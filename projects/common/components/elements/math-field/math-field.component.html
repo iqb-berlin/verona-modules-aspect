@@ -1,4 +1,16 @@
-<div [style.line-height.%]="elementModel.styling.lineHeight"
+<!-- The rows of a multi-line field are counted as the text area counts them: from the characters expected and
+     the width the text has, or as set (#1703). That width is measured here, on the element, less the field's
+     frame (`textFrameWidth`): the host of the math input is inline and has none of its own, and the field's
+     content lies in MathLive's shadow root.
+     The height is worked out at the math input's own bindings, which read `dynamicRows` after the directive
+     has counted the rows anew in the same update. Worked out once above, in a `@let`, it was read before:
+     the field took a new number of characters one update late. -->
+<div dynamicRows
+     [expectedCharactersCount]="elementModel.expectedCharactersCount"
+     [fontSize]="elementModel.styling.fontSize"
+     [frameWidth]="textFrameWidth"
+     (dynamicRowsChange)="dynamicRows = $event"
+     [style.line-height.%]="elementModel.styling.lineHeight"
      [style.color]="elementModel.styling.fontColor"
      [style.font-size.px]="elementModel.styling.fontSize"
      [style.font-weight]="elementModel.styling.bold ? 'bold' : ''"
@@ -13,6 +25,11 @@
                      [mathKeyboardPresets]="elementModel.mathKeyboardPresets"
                      [enableModeSwitch]="elementModel.enableModeSwitch"
                      [multiline]="elementModel.multiline"
+                     [minHeight]="elementModel.multiline | mathFieldRowsHeight : elementModel.styling.fontSize :
+                                  elementModel.rowCount : elementModel.hasDynamicRowCount && dynamicRows"
+                     [fixedHeight]="elementModel.multiline && !elementModel.hasAutoHeight | mathFieldRowsHeight :
+                                    elementModel.styling.fontSize :
+                                    elementModel.rowCount : elementModel.hasDynamicRowCount && dynamicRows"
                      (valueChange)="elementFormControl.setValue($event)"
                      (focusIn)="focusChanged.emit({ inputElement: $event, focused: true })"
                      (focusOut)="elementFormControl.markAsTouched();

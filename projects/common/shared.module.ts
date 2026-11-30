@@ -116,6 +116,7 @@ import { ArrayIncludesPipe } from './pipes/array-includes.pipe';
 import { SpinnerComponent } from './components/spinner/spinner.component';
 import { GetValuePipe } from './pipes/get-value.pipe';
 import { AreaRowHeightPipe } from './pipes/area-row-height.pipe';
+import { MathFieldRowsHeightPipe } from './pipes/math-field-rows-height.pipe';
 import { MathFieldComponent } from './components/elements/math-field/math-field.component';
 import { SplitPipe } from './pipes/split.pipe';
 import { TextImagePanelComponent } from './components/text-image-panel/text-image-panel.component';
@@ -215,6 +216,7 @@ import { FirstLineAlignedControlDirective } from './directives/first-line-aligne
     AreaSegmentComponent,
     AreaTextInputComponent,
     AreaRowHeightPipe,
+    MathFieldRowsHeightPipe,
     TextMarkingButtonSvgComponent,
     UnitNavNextComponent
   ],

@@ -97,7 +97,7 @@
     </aspect-button-alignment-properties>
   }
 
-  @if (show.multiLineText) {
+  @if (showMultiLineText) {
     <aspect-multi-line-text-properties [combinedProperties]="$any(combinedProperties)"
                                        (updateModel)="updateModel.emit($event)">
     </aspect-multi-line-text-properties>

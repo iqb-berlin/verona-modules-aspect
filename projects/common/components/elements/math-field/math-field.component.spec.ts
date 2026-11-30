@@ -8,7 +8,10 @@ import {
 } from '@angular/core';
 import { PropertyGroupGenerators } from 'common/models/elements/property-group-interfaces';
 import { MathfieldElement } from 'mathlive';
+import { By } from '@angular/platform-browser';
 import { GetValuePipe } from 'common/pipes/get-value.pipe';
+import { MathFieldRowsHeightPipe } from 'common/pipes/math-field-rows-height.pipe';
+import { DynamicRowsDirective } from 'common/directives/dynamic-rows.directive';
 import { MathFieldComponent } from './math-field.component';
 
 @Component({
@@ -22,6 +25,8 @@ class MockMathInputComponent {
   @Input() mathKeyboardPresets!: string[];
   @Input() enableModeSwitch!: boolean;
   @Input() multiline!: boolean;
+  @Input() fixedHeight!: number | null;
+  @Input() minHeight!: number | null;
   @Output() valueChange = new EventEmitter<string>();
   @Output() focusIn = new EventEmitter<MathfieldElement>();
   @Output() focusOut = new EventEmitter<MathfieldElement>();
@@ -43,7 +48,9 @@ describe('MathFieldComponent', () => {
         MathFieldComponent,
         MockMathInputComponent,
         MockErrorTransformPipe,
-        GetValuePipe
+        GetValuePipe,
+        MathFieldRowsHeightPipe,
+        DynamicRowsDirective
       ],
       imports: [
         ReactiveFormsModule,
@@ -94,6 +101,77 @@ describe('MathFieldComponent', () => {
     mockMathInput.focusOut.emit(document.createElement('div'));
 
     expect(control.touched).toBe(true);
+  });
+
+  describe('the height it hands the math input (#1703)', () => {
+    const mathInput = (): MockMathInputComponent => fixture.debugElement
+      .query(p => p.componentInstance instanceof MockMathInputComponent).componentInstance;
+    /** At the font size of 20 the fixture has. */
+    const heightOfRows = (rows: number): number => 32 + rows * 30;
+
+    beforeEach(() => {
+      component.elementModel.styling.fontSize = 20;
+      component.elementModel.rowCount = 4;
+      component.elementModel.hasDynamicRowCount = false;
+    });
+
+    it('should hand none to a single-line field', () => {
+      fixture.detectChanges();
+      expect(mathInput().fixedHeight).toBeNull();
+      expect(mathInput().minHeight).toBeNull();
+    });
+
+    it('should fix a multi-line field at the height of its rows', () => {
+      component.elementModel.multiline = true;
+      fixture.detectChanges();
+      expect(mathInput().fixedHeight).toBe(heightOfRows(4));
+      expect(mathInput().minHeight).toBe(heightOfRows(4));
+    });
+
+    describe('with dynamic rows', () => {
+      /* The directive measures the element's width when it resizes; measured here at once, at the width the
+         element is given, so that no test waits for the browser. */
+      beforeEach(() => {
+        component.elementModel.multiline = true;
+        component.elementModel.hasDynamicRowCount = true;
+        component.elementModel.expectedCharactersCount = 135;
+        fixture.nativeElement.style.cssText = 'display: block; width: 230px';
+        fixture.detectChanges();
+        const rowsDirective = fixture.debugElement.query(By.directive(DynamicRowsDirective))
+          .injector.get(DynamicRowsDirective);
+        rowsDirective.width = 230;
+        rowsDirective.calculateDynamicRows();
+      });
+
+      /* 135 characters of half the font size take 1350 px: seven rows of the 204 px the text has inside the
+         field's frame, as a text area of this width shows, where the element's 230 px would give six. */
+      it('should count the rows from the characters expected and the width of the text', () => {
+        expect(mathInput().fixedHeight).toBe(heightOfRows(7));
+        expect(mathInput().minHeight).toBe(heightOfRows(7));
+      });
+
+      /* The editor hands each keystroke in the number field on to the element: the height has to follow in
+         the same update, not one keystroke late. */
+      it('should follow a change of the characters expected in the same update', () => {
+        component.elementModel.expectedCharactersCount = 270;
+        fixture.detectChanges();
+        expect(mathInput().fixedHeight).toBe(heightOfRows(14));
+      });
+
+      it('should go back to the row count once the rows are no longer dynamic', () => {
+        component.elementModel.hasDynamicRowCount = false;
+        fixture.detectChanges();
+        expect(mathInput().fixedHeight).toBe(heightOfRows(4));
+      });
+    });
+
+    it('should let a field of automatic height grow beyond its rows', () => {
+      component.elementModel.multiline = true;
+      component.elementModel.hasAutoHeight = true;
+      fixture.detectChanges();
+      expect(mathInput().fixedHeight).toBeNull();
+      expect(mathInput().minHeight).toBe(heightOfRows(4));
+    });
   });
 
   describe('startsWithText', () => {

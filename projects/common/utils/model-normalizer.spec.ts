@@ -451,6 +451,17 @@ describe('ModelNormalizer', () => {
         .toBe(false);
     });
 
+    /* The height of a multi-line math field is set as the text area's is, and starts from the same values
+       (#1703). A single-line field ignores them. */
+    it('should fill the height settings of a math field in: dynamic rows for 135 characters, else 3 (#1703)', () => {
+      const heightSettings = {
+        rowCount: 3, hasAutoHeight: false, hasDynamicRowCount: true, expectedCharactersCount: 135
+      };
+      expect(ELEMENT_DEFAULTS['math-field']).toEqual(expect.objectContaining(heightSettings));
+      expect(ownProperties(ModelNormalizer.normalizeElement({ type: 'math-field', id: 'mf1' })))
+        .toEqual(expect.objectContaining(heightSettings));
+    });
+
     /* Units stored before 4.13.0 had no word count, so the default must leave the strip away. */
     it('should fill showWordCount into a unit stored without it as off (#989)', () => {
       expect(ELEMENT_DEFAULTS['text-area'].showWordCount).toBe(false);

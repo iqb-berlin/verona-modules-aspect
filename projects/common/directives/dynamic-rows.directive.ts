@@ -20,6 +20,10 @@ import {
 export class DynamicRowsDirective implements OnInit, AfterViewInit, OnChanges, OnDestroy {
   @Input() fontSize!: number;
   @Input() expectedCharactersCount!: number;
+  /** The part of the measured width that holds no text: the frame of a field that sits inside the
+      element measured, as the math field's inside its element (#1703). 0 for a textarea, which is
+      measured itself. */
+  @Input() frameWidth: number = 0;
   @Output() dynamicRowsChange: EventEmitter<number> = new EventEmitter<number>();
 
   width = 0;
@@ -47,11 +51,12 @@ export class DynamicRowsDirective implements OnInit, AfterViewInit, OnChanges, O
 
   calculateDynamicRows(): void {
     const averageCharWidth = this.fontSize / 2;
-    if (this.width) {
+    // An element no wider than its frame, or not measured yet, has no room for text to count rows in.
+    if (this.width > this.frameWidth) {
       this.dynamicRowsChange.emit(
         Math.ceil((
           this.expectedCharactersCount * averageCharWidth) /
-          this.width
+          (this.width - this.frameWidth)
         )
       );
       this.changeDetectorRef.detectChanges();

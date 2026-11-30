@@ -4,6 +4,7 @@ Allgemein
 ### Neue Funktionen
 - **Formelfeld**
   - Mit der neuen Option „Mehrzeilig“ beginnen im Modus Text Return und die Enter-Taste der Tastatur unter „Lateinische Buchstaben“ eine neue Zeile, im Modus Formel nicht. Im Modus Formel bleiben auch die Pfeiltasten in ihrer Zeile, auf der Tastatur wie auf der Bildschirmtastatur; ein Tippen in eine andere Zeile setzt den Cursor weiterhin dorthin. Zu langer Text bricht am Rand des Feldes um; eine Formel bleibt in einer Zeile. Die Option ist standardmäßig aus und nur bei änderbarem Eingabemodus wählbar; bestehende Formelfelder bleiben einzeilig ([#1648](https://github.com/iqb-berlin/verona-modules-aspect/issues/1648), [#1696](https://github.com/iqb-berlin/verona-modules-aspect/issues/1696))
+  - Ein mehrzeiliges Formelfeld hat dieselben Einstellungen zur Höhe wie der Eingabebereich: „Zeilen“, „Dynamische Zeilen“ mit „Erwartete Zeichenanzahl“ und im erweiterten Modus „Automatische Höhenanpassung“. Standardmäßig sind dynamische Zeilen für 135 Zeichen eingestellt. Passt der Inhalt nicht mehr hinein, erscheint eine Scrollleiste, und das Feld folgt beim Tippen dem Cursor; mit automatischer Höhenanpassung wächst es stattdessen. Eine Formel zählt so viele Zeichen, wie sie lang aussieht. Ein Hinweis unter „Zeilen“ und „Erwartete Zeichenanzahl“ sagt, dass Zeilen mit Brüchen höher sind ([#1703](https://github.com/iqb-berlin/verona-modules-aspect/issues/1703))
 
 ### Änderungen
 - **Formelfeld, Formelbereich**

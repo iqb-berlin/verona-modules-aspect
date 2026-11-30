@@ -139,7 +139,7 @@ describe('MultiLineTextPropertiesComponent', () => {
     expect(emitted).toEqual([{ property: 'showWordCount', value: true }]);
   });
 
-  // The two height modes exclude each other, each disabling the other's switch.
+  // The two height modes exclude each other: the one that is on disables the other's switch, not its own.
   it('should disable the auto height while the row count is dynamic', () => {
     component.combinedProperties = { hasAutoHeight: false, hasDynamicRowCount: true };
     fixture.detectChanges();
@@ -153,6 +153,26 @@ describe('MultiLineTextPropertiesComponent', () => {
     fixture.detectChanges();
 
     expect(checkboxFor('hasDynamicRowCount').componentInstance.disabled).toBe(true);
+    expect(checkboxFor('hasAutoHeight').componentInstance.disabled).toBe(false);
+  });
+
+  /* A multi-selection can switch both on for an element (#1703); the panel then has to let either be
+     switched off again, rather than disable each for the other. */
+  it('should leave both switches enabled when both are on', () => {
+    component.combinedProperties = { hasAutoHeight: true, hasDynamicRowCount: true };
+    fixture.detectChanges();
+
+    expect(checkboxFor('hasAutoHeight').componentInstance.disabled).toBe(false);
+    expect(checkboxFor('hasDynamicRowCount').componentInstance.disabled).toBe(false);
+  });
+
+  // A selection that disagrees on the automatic height, beside dynamic rows that are on everywhere.
+  it('should keep the auto height disabled while it diverges and the row count is dynamic', () => {
+    component.combinedProperties = { hasAutoHeight: null, hasDynamicRowCount: true };
+    fixture.detectChanges();
+
+    expect(checkboxFor('hasAutoHeight').componentInstance.disabled).toBe(true);
+    expect(checkboxFor('hasDynamicRowCount').componentInstance.disabled).toBe(false);
   });
 
   it('should hide the auto height outside expert mode', () => {
@@ -231,6 +251,33 @@ describe('MultiLineTextPropertiesComponent', () => {
       await fixture.whenStable();
 
       expect(fixture.nativeElement.querySelector('aspect-merged-marker mat-icon')).toBeNull();
+    });
+  });
+
+  /* A line with a fraction is taller than the rows count it, by about half a row; the rows get no room for
+     it, the author is told instead (#1703). A text area has no formulas. */
+  describe('the hint on lines with fractions', () => {
+    const hint = (): HTMLElement | null => fixture.nativeElement.querySelector('mat-hint');
+    /** Whether the field makes room below it for all lines of its hint, rather than for one. */
+    const roomForHint = (): boolean => !!fixture.nativeElement
+      .querySelector('.mat-mdc-form-field-subscript-dynamic-size');
+    const heightOf = (type: 'math-field' | 'text-area', hasDynamicRowCount: boolean) => ({
+      type, rowCount: 3, hasAutoHeight: false, hasDynamicRowCount, expectedCharactersCount: 135
+    });
+
+    it.each([false, true])('should be given for a math field, with a dynamic row count %s', hasDynamicRowCount => {
+      component.combinedProperties = heightOf('math-field', hasDynamicRowCount);
+      fixture.detectChanges();
+      expect(hint()?.textContent).toContain('propertiesPanel.fractionRowsHint');
+      // Two lines in the narrow panel; one line of room would let the second run into the field below.
+      expect(roomForHint()).toBe(true);
+    });
+
+    it('should not be given for a text area', () => {
+      component.combinedProperties = heightOf('text-area', false);
+      fixture.detectChanges();
+      expect(hint()).toBeNull();
+      expect(roomForHint()).toBe(false);
     });
   });
 });

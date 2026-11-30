@@ -14,7 +14,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
 import { Mock } from 'vitest';
 import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interfaces';
-import { FileService } from 'common/services/file.service';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 import { IDService } from 'editor/src/app/services/id.service';
@@ -69,7 +68,7 @@ describe('DropListOptionEditDialogComponent', () => {
 
   beforeEach(async () => {
     value = createValue();
-    dialogService = createSpyObj<DialogService>(['importImage', 'compressEmbeddedImage']);
+    dialogService = createSpyObj<DialogService>(['importImage', 'importAudio', 'compressEmbeddedImage']);
     dialogRefMock = { close: vi.fn() };
     idService = createSpyObj<IDService>(['isAliasAvailable']);
     idService.isAliasAvailable.mockReturnValue(true);
@@ -135,13 +134,23 @@ describe('DropListOptionEditDialogComponent', () => {
   });
 
   it('should apply the loaded audio to the copy', async () => {
-    vi.spyOn(FileService, 'loadAudio')
-      .mockResolvedValue({ name: 'ton.mp3', content: 'data:audio/mp3;base64,abc' });
+    dialogService.importAudio.mockResolvedValue({ name: 'ton.mp3', content: 'data:audio/webm;base64,abc' });
 
     await component.loadAudio();
 
-    expect(component.newLabel.audioSrc).toBe('data:audio/mp3;base64,abc');
+    expect(component.newLabel.audioSrc).toBe('data:audio/webm;base64,abc');
     expect(component.newLabel.audioFileName).toBe('ton.mp3');
+  });
+
+  it('should keep the audio untouched when the import hands back nothing', async () => {
+    component.newLabel.audioSrc = 'data:audio/webm;base64,old';
+    component.newLabel.audioFileName = 'alt.mp3';
+    dialogService.importAudio.mockResolvedValue(null);
+
+    await component.loadAudio();
+
+    expect(component.newLabel.audioSrc).toBe('data:audio/webm;base64,old');
+    expect(component.newLabel.audioFileName).toBe('alt.mp3');
   });
 
   it('should close with the edited copy', async () => {

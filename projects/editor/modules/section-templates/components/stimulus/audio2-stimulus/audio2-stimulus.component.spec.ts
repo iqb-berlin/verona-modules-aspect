@@ -9,7 +9,8 @@ import { FormsModule } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
-import { FileService } from 'common/services/file.service';
+import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
+import { DialogService } from 'editor/src/app/services/dialog.service';
 import {
   Audio2StimulusComponent
 } from 'editor/modules/section-templates/components/stimulus/audio2-stimulus/audio2-stimulus.component';
@@ -41,8 +42,11 @@ class MockWizardAudioComponent {
 describe('Audio2StimulusComponent', () => {
   let component: Audio2StimulusComponent;
   let fixture: ComponentFixture<Audio2StimulusComponent>;
+  let dialogService: SpyObj<DialogService>;
 
   beforeEach(async () => {
+    dialogService = createSpyObj<DialogService>(['importAudio']);
+
     await TestBed.configureTestingModule({
       declarations: [
         Audio2StimulusComponent,
@@ -54,7 +58,8 @@ describe('Audio2StimulusComponent', () => {
         MatRadioModule,
         MatTooltipModule,
         TranslateModule.forRoot()
-      ]
+      ],
+      providers: [{ provide: DialogService, useValue: dialogService }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(Audio2StimulusComponent);
@@ -71,7 +76,7 @@ describe('Audio2StimulusComponent', () => {
   });
 
   it('should set the instruction audio source after loading a file', fakeAsync(() => {
-    vi.spyOn(FileService, 'loadAudio').mockResolvedValue({ name: 'intro.mp3', content: 'intro-content' });
+    dialogService.importAudio.mockResolvedValue({ name: 'intro.mp3', content: 'intro-content' });
 
     component.changeMediaSrc('src1');
     flushMicrotasks();
@@ -82,13 +87,28 @@ describe('Audio2StimulusComponent', () => {
   }));
 
   it('should set the stimulus audio source after loading a file', fakeAsync(() => {
-    vi.spyOn(FileService, 'loadAudio').mockResolvedValue({ name: 'stimulus.mp3', content: 'stimulus-content' });
+    dialogService.importAudio.mockResolvedValue({ name: 'stimulus.mp3', content: 'stimulus-content' });
 
     component.changeMediaSrc('src2');
     flushMicrotasks();
 
     expect(component.options.src2).toBe('stimulus-content');
     expect(component.options.fileName2).toBe('stimulus.mp3');
+  }));
+
+  /* `null` is a cancelled import or a failure it has already reported: the other source being set
+     must not make the step valid. */
+  it('should keep the audio source empty and the step invalid when the import hands back nothing', fakeAsync(() => {
+    component.options.src1 = 'intro-content';
+    dialogService.importAudio.mockResolvedValue(null);
+    const emitSpy = vi.spyOn(component.validityChange, 'emit');
+
+    component.changeMediaSrc('src2');
+    flushMicrotasks();
+
+    expect(component.options.src2).toBeUndefined();
+    expect(component.options.fileName2).toBeUndefined();
+    expect(emitSpy).not.toHaveBeenCalled();
   }));
 
   it('should not emit validity while one audio source is missing', () => {

@@ -606,6 +606,10 @@ export const ELEMENT_DEFAULTS = {
   'math-field': {
     enableModeSwitch: false,
     multiline: false,
+    rowCount: 3,
+    hasAutoHeight: false,
+    hasDynamicRowCount: true,
+    expectedCharactersCount: 135,
     mathKeyboardPresets: ['math', 'symbols', 'latin', 'greek'],
     required: false,
     requiredWarnMessage: 'Eingabe erforderlich',

@@ -291,3 +291,7 @@ iqb-aspect-definition@1.0.0
   - visibilityRules[].operator: new values 'answered', 'notAnswered', 'changed', 'notChanged' (#1718)
 - MathFieldElement:
   - new property: multiline: boolean (default false) (#1696)
+  - new property: rowCount: number (default 3) (#1703)
+  - new property: hasAutoHeight: boolean (default false) (#1703)
+  - new property: hasDynamicRowCount: boolean (default true) (#1703)
+  - new property: expectedCharactersCount: number (default 135) (#1703)

@@ -166,6 +166,39 @@ describe('Math-field element', { testIsolation: false }, () => {
       cy.clickOutside();
     });
 
+    /* Text in text mode is set in the font of the rest of the unit, not in the system font of the device,
+       which MathLive takes unless told otherwise (#1746). MathLive draws each character in an element of
+       its own; together they are as wide as the text is in NunitoSans. The field with the union preset
+       stands in formula mode, so that pressing „Text“ switches the mode and hands the focus back. */
+    it('sets text in text mode in NunitoSans (#1746)', () => {
+      cy.contains('aspect-element-group-selection', 'Formel Feld mit Union Vorbelegung').within(() => {
+        cy.get('math-field').shadow().find('.ML__content').click()
+          .type('{end}');
+        cy.contains('mat-button-toggle', 'Text').find('button').click({ force: true });
+        cy.get('math-field').shadow().find('[part=keyboard-sink]').type('Gesamtpreis', { force: true });
+      });
+      cy.document().then(doc => doc.fonts.load('20px NunitoSans', 'Gesamtpreis'));
+      cy.contains('aspect-element-group-selection', 'Formel Feld mit Union Vorbelegung').find('math-field')
+        .should($field => {
+          const characters = Array.from($field[0].shadowRoot?.querySelectorAll<HTMLElement>('.ML__text') ?? []);
+          const text = characters.map(character => character.textContent).join('');
+          expect(text).to.contain('Gesamtpreis');
+          const doc = $field[0].ownerDocument;
+          const size = (doc.defaultView as Window).getComputedStyle(characters[0]).fontSize;
+          const context = doc.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+          const widthIn = (family: string): number => {
+            context.font = `${size} ${family}`;
+            return context.measureText(text).width;
+          };
+          const drawn = characters.reduce((width, character) => width + character.getBoundingClientRect().width, 0);
+          // Only where the two fonts set the text differently can the test tell which one was used.
+          expect(Math.abs(widthIn('NunitoSans') - widthIn('system-ui')), 'NunitoSans unlike the system font')
+            .to.be.greaterThan(1);
+          expect(drawn, 'width of the text').to.be.closeTo(widthIn('NunitoSans'), 0.5);
+        });
+      cy.clickOutside();
+    });
+
     /* Emptied, the root used to lose its box and to drop by about 5px, as MathLive lays out an empty part
        lower than one with a box in it (#760). */
     it('keeps the root sign where it was when the content of the root is deleted (#760)', () => {

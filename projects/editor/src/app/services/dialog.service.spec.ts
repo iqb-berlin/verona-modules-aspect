@@ -449,7 +449,7 @@ describe('DialogService', () => {
     it('should open the file picker before the support check has answered', () => {
       vi.spyOn(AudioTranscoder, 'isSupported').mockReturnValue(new Promise(() => {}));
 
-      service.importAudio(false);
+      service.importAudio();
 
       expect(getRawFile).toHaveBeenCalledWith('audio/*');
     });
@@ -457,7 +457,7 @@ describe('DialogService', () => {
     it('should refuse a browser that cannot encode without decoding the file', async () => {
       vi.spyOn(AudioTranscoder, 'isSupported').mockResolvedValue(false);
 
-      const result = await service.importAudio(false);
+      const result = await service.importAudio();
 
       expect(result).toBeNull();
       expect(messageService.showError).toHaveBeenCalledWith('audioImportUnsupported');
@@ -469,8 +469,8 @@ describe('DialogService', () => {
       const isSupported = vi.spyOn(AudioTranscoder, 'isSupported').mockResolvedValue(true);
       mockDialogResult(undefined);
 
-      await service.importAudio(false);
-      await service.importAudio(false);
+      await service.importAudio();
+      await service.importAudio();
 
       expect(isSupported).toHaveBeenCalledTimes(1);
     });
@@ -478,22 +478,22 @@ describe('DialogService', () => {
     it('should report a file that cannot be decoded without opening the dialog', async () => {
       vi.spyOn(AudioTranscoder, 'decode').mockRejectedValue(new Error('not audio'));
 
-      const result = await service.importAudio(false);
+      const result = await service.importAudio();
 
       expect(result).toBeNull();
       expect(messageService.showError).toHaveBeenCalledWith('audioImportDecodeFailed');
       expect(dialogMock.open).not.toHaveBeenCalled();
     });
 
-    it('should open the dialog with the decoded audio, the size of the file and the mode', async () => {
+    it('should open the dialog with the decoded audio and the size of the file', async () => {
       mockDialogResult(undefined);
 
-      await service.importAudio(true);
+      await service.importAudio();
 
       expect(dialogMock.open).toHaveBeenCalledWith(
         AudioImportDialogComponent,
         {
-          data: { decoded, originalSize: 1234, expertMode: true },
+          data: { decoded, originalSize: 1234 },
           width: '500px',
           autoFocus: false
         }
@@ -505,7 +505,7 @@ describe('DialogService', () => {
     it('should return null without a message when the dialog is left without saving', async () => {
       mockDialogResult(undefined);
 
-      const result = await service.importAudio(false);
+      const result = await service.importAudio();
 
       expect(result).toBeNull();
       expect(messageService.showError).not.toHaveBeenCalled();
@@ -514,7 +514,7 @@ describe('DialogService', () => {
     it('should return the encoded audio under the name of the picked file', async () => {
       mockDialogResult({ content: 'data:audio/webm;base64,AAAA', size: 3, channelCount: 1 });
 
-      const result = await service.importAudio(false);
+      const result = await service.importAudio();
 
       expect(result).toEqual({ name: 'hoertext.mp3', content: 'data:audio/webm;base64,AAAA' });
     });

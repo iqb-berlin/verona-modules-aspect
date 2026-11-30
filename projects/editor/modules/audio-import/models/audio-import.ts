@@ -21,8 +21,6 @@ export interface AudioImportDialogData {
   decoded: AudioBuffer;
   /** Size of the file the author picked, in bytes. */
   originalSize: number;
-  /** Whether quality and channels are offered, which only the expert mode of the editor does. */
-  expertMode: boolean;
 }
 
 /** An imported audio after encoding. */

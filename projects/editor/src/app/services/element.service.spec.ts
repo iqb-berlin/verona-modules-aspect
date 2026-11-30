@@ -37,7 +37,6 @@ describe('ElementService', () => {
     updateUnitDefinition: Mock;
     prepareDelete: Mock;
     referenceManager: { getElementsReferences: Mock; getTextAnchorReferences: Mock };
-    expertMode: boolean;
     // One page with one section, which the tests about deleting and about position writes extend.
     unit: {
       pages: { sections: { elements: UIElement[]; dynamicPositioning: boolean }[] }[];
@@ -96,7 +95,6 @@ describe('ElementService', () => {
       presetValueUpdated: new Subject<string>(),
       updateUnitDefinition: vi.fn(),
       prepareDelete: vi.fn(),
-      expertMode: true,
       referenceManager: {
         getElementsReferences: vi.fn(() => []),
         getTextAnchorReferences: vi.fn(() => [])
@@ -533,16 +531,12 @@ describe('ElementService', () => {
     expect(unitServiceMock.updateUnitDefinition).not.toHaveBeenCalled();
   });
 
-  /* The audio comes from the import dialog, which only the expert mode lets choose quality and
-     channels -- so the mode has to reach it from here. */
-  it('should add an audio with what the import hands back, asked in the current mode', async () => {
+  it('should add an audio with what the import hands back', async () => {
     const section = new EditorSection(undefined, idService);
-    unitServiceMock.expertMode = false;
     dialogServiceSpy.importAudio.mockResolvedValue({ name: 'hoertext.mp3', content: 'data:audio/webm;base64,AAAA' });
 
     await service.addElementToSection('audio', section);
 
-    expect(dialogServiceSpy.importAudio).toHaveBeenCalledWith(false);
     const audio = section.elements[0] as UIElement & { src: string; fileName: string };
     expect(audio.src).toBe('data:audio/webm;base64,AAAA');
     expect(audio.fileName).toBe('hoertext.mp3');

@@ -418,11 +418,10 @@ export class DialogService {
    * can encode is asked meanwhile and read once the file is there, and asked once per session, since
    * the answer cannot change.
    *
-   * `expertMode` is passed in rather than read from `UnitService`, which injects this service and so
-   * cannot be injected here. The name stays the file's own: it is only shown in the properties panel,
-   * the file itself is in `content`.
+   * The name stays the file's own: it is only shown in the properties panel, the file itself is in
+   * `content`.
    */
-  async importAudio(expertMode: boolean): Promise<FileInformation | null> {
+  async importAudio(): Promise<FileInformation | null> {
     this.audioEncodingSupported ??= AudioTranscoder.isSupported().catch(() => false);
     const supported = this.audioEncodingSupported;
     const file = await FileService.getRawFile('audio/*');
@@ -440,7 +439,7 @@ export class DialogService {
     const dialogRef = this.dialog.open<AudioImportDialogComponent, AudioImportDialogData, EncodedAudio>(
       AudioImportDialogComponent,
       {
-        data: { decoded, originalSize: file.size, expertMode },
+        data: { decoded, originalSize: file.size },
         width: '500px',
         autoFocus: false
       }

@@ -31,36 +31,34 @@
       </div>
     </div>
 
-    @if (data.expertMode) {
-      <div class="option-block">
-        <label class="option-label" id="audio-import-quality-label">{{ 'audioImportDialog.quality' | translate }}</label>
-        <mat-button-toggle-group class="quality-toggle" aria-labelledby="audio-import-quality-label"
-                                 [(ngModel)]="options.quality" (ngModelChange)="onOptionsChange()">
-          <mat-button-toggle class="quality-standard" value="standard">
-            {{ 'audioImportDialog.qualityStandard' | translate }}
-          </mat-button-toggle>
-          <mat-button-toggle class="quality-high" value="high">
-            {{ 'audioImportDialog.qualityHigh' | translate }}
-          </mat-button-toggle>
-        </mat-button-toggle-group>
-      </div>
+    <div class="option-block">
+      <label class="option-label" id="audio-import-quality-label">{{ 'audioImportDialog.quality' | translate }}</label>
+      <mat-button-toggle-group class="quality-toggle" aria-labelledby="audio-import-quality-label"
+                               [(ngModel)]="options.quality" (ngModelChange)="onOptionsChange()">
+        <mat-button-toggle class="quality-standard" value="standard">
+          {{ 'audioImportDialog.qualityStandard' | translate }}
+        </mat-button-toggle>
+        <mat-button-toggle class="quality-high" value="high">
+          {{ 'audioImportDialog.qualityHigh' | translate }}
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
 
-      <div class="option-block">
-        <label class="option-label" id="audio-import-channels-label">{{ 'audioImportDialog.channels' | translate }}</label>
-        <mat-button-toggle-group class="channels-toggle" aria-labelledby="audio-import-channels-label"
-                                 [(ngModel)]="options.channelMode" (ngModelChange)="onOptionsChange()">
-          <mat-button-toggle class="channels-auto" value="auto">
-            {{ 'audioImportDialog.channelsAuto' | translate }}
-          </mat-button-toggle>
-          <mat-button-toggle class="channels-mono" value="mono">
-            {{ 'audioImportDialog.channelsMono' | translate }}
-          </mat-button-toggle>
-          <mat-button-toggle class="channels-stereo" value="stereo">
-            {{ 'audioImportDialog.channelsStereo' | translate }}
-          </mat-button-toggle>
-        </mat-button-toggle-group>
-      </div>
-    }
+    <div class="option-block">
+      <label class="option-label" id="audio-import-channels-label">{{ 'audioImportDialog.channels' | translate }}</label>
+      <mat-button-toggle-group class="channels-toggle" aria-labelledby="audio-import-channels-label"
+                               [(ngModel)]="options.channelMode" (ngModelChange)="onOptionsChange()">
+        <mat-button-toggle class="channels-auto" value="auto">
+          {{ 'audioImportDialog.channelsAuto' | translate }}
+        </mat-button-toggle>
+        <mat-button-toggle class="channels-mono" value="mono">
+          {{ 'audioImportDialog.channelsMono' | translate }}
+        </mat-button-toggle>
+        <mat-button-toggle class="channels-stereo" value="stereo">
+          {{ 'audioImportDialog.channelsStereo' | translate }}
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
   </div>
 </mat-dialog-content>
 <mat-dialog-actions>

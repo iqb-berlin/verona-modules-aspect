@@ -132,7 +132,7 @@ export class ElementService {
       case 'audio': {
         /* `null` is a cancelled dialog or a failure `importAudio` has already reported, so neither
            gets a second message. */
-        const audio = await this.dialogService.importAudio(this.unitService.expertMode);
+        const audio = await this.dialogService.importAudio();
         if (!audio) return Promise.reject(new DialogCanceledError());
         (newElementProperties as AudioProperties).src = audio.content;
         (newElementProperties as AudioProperties).fileName = audio.name;

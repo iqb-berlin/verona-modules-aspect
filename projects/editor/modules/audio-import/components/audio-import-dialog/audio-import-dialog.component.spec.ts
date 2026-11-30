@@ -32,13 +32,13 @@ describe('AudioImportDialogComponent', () => {
     return { promise, resolve };
   };
 
-  const createDialog = (expertMode: boolean = false): void => {
+  const createDialog = (): void => {
     dialogRef = { close: vi.fn() };
     messageService = { showError: vi.fn() };
     TestBed.configureTestingModule({
       imports: [AudioImportModule, TranslateModule.forRoot()],
       providers: [
-        { provide: MAT_DIALOG_DATA, useValue: { decoded, originalSize: 100000, expertMode } },
+        { provide: MAT_DIALOG_DATA, useValue: { decoded, originalSize: 100000 } },
         { provide: MatDialogRef, useValue: dialogRef },
         { provide: MessageService, useValue: messageService }
       ]
@@ -62,7 +62,7 @@ describe('AudioImportDialogComponent', () => {
 
   it('should encode once with every option changed in quick succession', fakeAsync(() => {
     const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
-    createDialog(true);
+    createDialog();
     tick(ENCODE_DELAY);
     fixture.detectChanges();
 
@@ -158,17 +158,6 @@ describe('AudioImportDialogComponent', () => {
     expect(saveButton().disabled).toBe(false);
   }));
 
-  [false, true].forEach(expertMode => {
-    it(`should offer quality and channels only in the expert mode (expert mode: ${expertMode})`, fakeAsync(() => {
-      vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
-      createDialog(expertMode);
-      tick(ENCODE_DELAY);
-
-      expect(element('.quality-toggle') !== null).toBe(expertMode);
-      expect(element('.channels-toggle') !== null).toBe(expertMode);
-    }));
-  });
-
   /* Opened by the real `MatDialog`, since Escape is handled by the dialog's overlay and not by
      anything in the component: the caller gets one value for every way out without saving. */
   describe('closing without saving', () => {
@@ -186,7 +175,7 @@ describe('AudioImportDialogComponent', () => {
           imports: [AudioImportModule, TranslateModule.forRoot()],
           providers: [{ provide: MessageService, useValue: { showError: vi.fn() } }]
         });
-        const data: AudioImportDialogData = { decoded, originalSize: 100000, expertMode: false };
+        const data: AudioImportDialogData = { decoded, originalSize: 100000 };
         const opened = TestBed.inject(MatDialog)
           .open<AudioImportDialogComponent, AudioImportDialogData, EncodedAudio>(AudioImportDialogComponent, { data });
         const closed = vi.fn();

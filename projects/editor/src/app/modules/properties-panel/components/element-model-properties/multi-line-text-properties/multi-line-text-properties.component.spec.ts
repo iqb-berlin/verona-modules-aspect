@@ -139,7 +139,7 @@ describe('MultiLineTextPropertiesComponent', () => {
     expect(emitted).toEqual([{ property: 'showWordCount', value: true }]);
   });
 
-  // The two height modes exclude each other, each disabling the other's switch.
+  // The two height modes exclude each other: the one that is on disables the other's switch, not its own.
   it('should disable the auto height while the row count is dynamic', () => {
     component.combinedProperties = { hasAutoHeight: false, hasDynamicRowCount: true };
     fixture.detectChanges();
@@ -153,6 +153,26 @@ describe('MultiLineTextPropertiesComponent', () => {
     fixture.detectChanges();
 
     expect(checkboxFor('hasDynamicRowCount').componentInstance.disabled).toBe(true);
+    expect(checkboxFor('hasAutoHeight').componentInstance.disabled).toBe(false);
+  });
+
+  /* A multi-selection can switch both on for an element (#1703); the panel then has to let either be
+     switched off again, rather than disable each for the other. */
+  it('should leave both switches enabled when both are on', () => {
+    component.combinedProperties = { hasAutoHeight: true, hasDynamicRowCount: true };
+    fixture.detectChanges();
+
+    expect(checkboxFor('hasAutoHeight').componentInstance.disabled).toBe(false);
+    expect(checkboxFor('hasDynamicRowCount').componentInstance.disabled).toBe(false);
+  });
+
+  // A selection that disagrees on the automatic height, beside dynamic rows that are on everywhere.
+  it('should keep the auto height disabled while it diverges and the row count is dynamic', () => {
+    component.combinedProperties = { hasAutoHeight: null, hasDynamicRowCount: true };
+    fixture.detectChanges();
+
+    expect(checkboxFor('hasAutoHeight').componentInstance.disabled).toBe(true);
+    expect(checkboxFor('hasDynamicRowCount').componentInstance.disabled).toBe(false);
   });
 
   it('should hide the auto height outside expert mode', () => {

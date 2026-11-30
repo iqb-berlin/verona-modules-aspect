@@ -5,8 +5,12 @@
   </aspect-merged-checkbox>
 }
 
+<!-- Automatic height and dynamic rows exclude each other: each checkbox is disabled while the other is on and
+     it is off. One that is on stays enabled, as a multi-selection can switch both on for an element -- with a
+     formula area, which has no dynamic rows and so merges them away, or with elements that disagree on one of
+     the two. Each can then be switched off again (#1703). -->
 @if (unitService.expertMode && combinedProperties.hasAutoHeight !== undefined) {
-  <aspect-merged-checkbox [disabled]="!!combinedProperties.hasDynamicRowCount"
+  <aspect-merged-checkbox [disabled]="!!combinedProperties.hasDynamicRowCount && !combinedProperties.hasAutoHeight"
                           [value]="combinedProperties.hasAutoHeight"
                           (valueChange)="updateModel.emit({ property: 'hasAutoHeight', value: $event })">
     {{'propertiesPanel.hasAutoHeight' | translate }}
@@ -14,7 +18,7 @@
 }
 
 @if (combinedProperties.hasDynamicRowCount !== undefined) {
-  <aspect-merged-checkbox [disabled]="!!combinedProperties.hasAutoHeight"
+  <aspect-merged-checkbox [disabled]="!!combinedProperties.hasAutoHeight && !combinedProperties.hasDynamicRowCount"
                           [value]="combinedProperties.hasDynamicRowCount"
                           (valueChange)="updateModel.emit({ property: 'hasDynamicRowCount', value: $event })">
     {{'propertiesPanel.hasDynamicRowCount' | translate }}

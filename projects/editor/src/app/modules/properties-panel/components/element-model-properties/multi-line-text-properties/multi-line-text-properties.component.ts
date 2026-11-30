@@ -10,9 +10,9 @@ import { UnitService } from 'editor/src/app/services/unit.service';
 /**
  * The panel's view of how tall a multi-line text input is.
  *
- * The four controls are one cluster because they gate each other: a fixed row count and an
- * automatic height are mutually exclusive, and a dynamic row count replaces the row count with an
- * expected number of characters. `rowCount` and `hasAutoHeight` are shared with the math text area
+ * The four controls are one cluster because they gate each other: dynamic rows and an automatic
+ * height are mutually exclusive, and a dynamic row count replaces the row count with an expected
+ * number of characters. `rowCount` and `hasAutoHeight` are shared with the math text area
  * (`MultiLineTextProperties`); the text area and the math field have the other two as well (#1703),
  * the math text area does not, which is why they are picked by name rather than assumed to be
  * everywhere. The word count belongs here as well, although it gates nothing: it adds a line of its

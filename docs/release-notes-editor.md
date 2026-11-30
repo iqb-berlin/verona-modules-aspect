@@ -29,6 +29,8 @@ Editor
   - Tragen Einträge von Ablegelisten denselben Namen, zeigt der Editor sie unter „Hinweise zur Aufgabe“: Der Player stellt eine Antwort über den Namen wieder her und kann die Einträge dabei vertauschen. Ein eingefügter Abschnitt bekommt für Einträge, deren Namen die Aufgabe schon vergibt, neue Namen. Bisher blieben solche Namen unbemerkt ([#1741](https://github.com/iqb-berlin/verona-modules-aspect/issues/1741))
 - **Bildbereiche**
   - Sind mehrere Bildbereiche-Elemente mit unterschiedlichen Bereichen ausgewählt, werden die Bereiche nicht mehr angeboten. Bisher meldete der Editor beim Hinzufügen eines Bereichs einen Fehler ([#1739](https://github.com/iqb-berlin/verona-modules-aspect/issues/1739))
+- **Eingabebereich**
+  - Sind „Automatische Höhenanpassung“ und „Dynamische Zeilen“ beide angehakt – das kann über eine Mehrfachauswahl geschehen, etwa mit einem Formelbereich –, lässt sich jede der beiden wieder abwählen. Bisher sperrten sich die beiden Kästchen gegenseitig ([#1703](https://github.com/iqb-berlin/verona-modules-aspect/issues/1703))
 - **Formelfeld**
   - Ein Formelfeld mit Vorbelegung auszuwählen ändert die Aufgabe nicht mehr. Bisher meldete der Editor sie dabei dem Studio als geändert, und kam man von einem Formelfeld mit Moduswechsel, dessen Vorbelegung auf Text endet, wurde die Formel als Text gespeichert ([#1734](https://github.com/iqb-berlin/verona-modules-aspect/issues/1734))
   - Nach einem Formelfeld mit Moduswechsel, dessen Vorbelegung auf Text endet, zeigt das Feld „Vorbelegung“ die Formel des nächsten gewählten Formelfelds wieder als Formel und im Modus Formel. Bisher stand sie dort als Text, und wer weiterschrieb, speicherte sie so ([#1736](https://github.com/iqb-berlin/verona-modules-aspect/issues/1736))

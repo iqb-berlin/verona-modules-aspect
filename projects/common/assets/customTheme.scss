@@ -44,6 +44,11 @@ math-field {
   border-radius: 4px;
   border: 1px solid $aspect-element-border-color;
   padding: 8px;
+  // MathLive sets text (text mode, `\text{…}`) in this font, and in the device's system font without it:
+  // San Francisco on the iPad, Segoe UI on Windows (#1746). The rest of a unit is in NunitoSans
+  // (common-styles.css), together with the fonts the family takes some characters from. Formulas keep their
+  // own font.
+  --text-font-family: 'NunitoSans', sans-serif;
   &:hover {
     border-color: $aspect-element-border-hover-color
   };

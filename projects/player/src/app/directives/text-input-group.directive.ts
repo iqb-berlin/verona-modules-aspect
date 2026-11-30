@@ -408,8 +408,8 @@ export abstract class TextInputGroupDirective extends ElementFormGroupDirective 
 
   /** Where the keys act. In the last part of a formula area a caret behind the line break that keeps the
       last line open stands, as far as the keys are concerned, in front of it: that is the line it is drawn
-      on. The arrow keys stop there, but removing a formula focuses the merged text at its end, and a key
-      there added a line nobody saw the caret on (#1011). */
+      on. The arrow keys stop there, but removing a formula with nothing behind it focuses the merged text
+      at its end, and a key there added a line nobody saw the caret on (#1011). */
   private getSelection(): { start: number; end: number } {
     if (this.inputElement instanceof HTMLInputElement || this.inputElement instanceof HTMLTextAreaElement) {
       return { start: this.inputElement.selectionStart || 0, end: this.inputElement.selectionEnd || 0 };

@@ -381,8 +381,9 @@ describe('TextInputGroupDirective', () => {
       expect(segment.textContent).toBe('abc');
     }));
 
-    /* Removing a formula focuses the merged text at its end, behind the line break that keeps the last line
-       open. Return there counted as one at the very end and added two line breaks more (#1011). */
+    /* Removing a formula with nothing behind it focuses the merged text at its end, behind the line break
+       that keeps the last line open. Return there counted as one at the very end and added two line breaks
+       more (#1011). */
     it('should take a caret behind the line that is kept open for one in front of it', fakeAsync(() => {
       const segment = document.createElement('span');
       segment.contentEditable = 'true';

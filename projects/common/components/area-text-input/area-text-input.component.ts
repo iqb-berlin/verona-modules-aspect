@@ -50,15 +50,15 @@ export class AreaTextInputComponent implements OnInit, OnChanges {
     this.setDisplayType(value);
   }
 
+  /** Focuses the part with the caret at the offset into its text, counted across its text nodes. A caret
+      right after a line break -- where a formula that started a line was removed -- goes to the start of a
+      text node of its own, as Firefox draws it at the end of the line before otherwise. That splits the
+      text, and removing a second formula without typing in between keeps it split (#1711). */
   setFocus(offset?: number) {
     if (offset) {
-      const range = new Range();
-      const sel = window.getSelection();
-      range.setStart(this.inputRef.nativeElement.firstChild, offset);
-      range.setEnd(this.inputRef.nativeElement.firstChild, offset);
-      sel?.removeAllRanges();
-      sel?.addRange(range);
+      RangeSelectionService.setSelectionRange(this.inputRef.nativeElement, offset, offset);
       this.inputRef.nativeElement.focus();
+      EditableLineBreak.moveCaretToNextLine(this.inputRef.nativeElement);
     } else {
       this.inputRef.nativeElement.focus();
     }

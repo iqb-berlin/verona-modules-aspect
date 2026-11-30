@@ -113,9 +113,9 @@ export class TextAreaMathComponent extends TextInputComponent implements OnInit 
     const segments: TextAreaMath[] = [...this.elementFormControl.value];
     if (segments[index] && segments[index].type === 'math') {
       segments.splice(index, 1);
-      // combine text segments
-      segments[index - 1].value += segments[index].value;
+      // The caret goes where the formula was: behind the text before it, read before the text after it joins (#1711)
       const offset = segments[index - 1].value.length;
+      segments[index - 1].value += segments[index].value;
       segments.splice(index, 1);
       this.segments = segments;
       super.setElementValue([...this.segments]);

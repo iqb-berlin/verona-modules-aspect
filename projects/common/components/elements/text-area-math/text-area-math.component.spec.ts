@@ -256,6 +256,26 @@ describe('TextAreaMathComponent', () => {
     }));
   });
 
+  /* Backspace in front of the text behind a formula, Delete behind the text before it and Backspace of the
+     player's keyboard all remove the formula this way. The caret went behind the joined text, and what was
+     typed next landed at its end instead of where the formula had been (#1711). */
+  it('should put the caret where the formula was when a key removes it (#1711)', fakeAsync(() => {
+    const value = [{ type: 'text', value: 'ab' }, { type: 'math', value: 'x' }, { type: 'text', value: 'cd' }];
+    component.elementFormControl.setValue(value.map(segment => ({ ...segment })));
+    component.segments = value.map(segment => ({ ...segment })) as typeof component.segments;
+    fixture.detectChanges();
+    const setFocus = vi.spyOn(MockAreaSegmentComponent.prototype, 'setFocus');
+
+    // Backspace in front of "cd": the part behind the formula asks for the formula to go
+    component.segmentComponents.get(2)?.remove.emit(1);
+    fixture.detectChanges();
+    tick();
+
+    expect(component.segments.map(segment => segment.value)).toEqual(['abcd']);
+    expect(setFocus).toHaveBeenCalledExactlyOnceWith(2);
+    expect(setFocus.mock.contexts[0]).toBe(component.segmentComponents.get(0));
+  }));
+
   it('should be disabled when readonly', () => {
     component.elementModel.readOnly = true;
     fixture.detectChanges();

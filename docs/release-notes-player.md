@@ -11,6 +11,8 @@ Player
 - **GeoGebra**
   - Die Antwort enthält nur noch die Konstruktion, nicht mehr die ganze GeoGebra-Datei. Bilder, Einstellungen und Skript kommen beim Wiederherstellen aus der Aufgabe; eine Antwort eines früheren Players bringt sie weiter selbst mit. Jede Zustandsmeldung an die Testumgebung wird dadurch kleiner, bei einer Datei mit einem Bild von 1,4 MB von 1,9 MB auf wenige KB. Eine in coding-box heruntergeladene `.ggb`-Datei der Antwort enthält dadurch nur die Konstruktion, ohne die Bilder der Aufgabe ([#1650](https://github.com/iqb-berlin/verona-modules-aspect/issues/1650))
   - Das Werkzeug „Bild“ wird nicht mehr angeboten, auch nicht in der Standard-Werkzeugleiste, und ein Bild lässt sich nicht mehr in die Zeichnung ziehen oder einfügen. So gelangen keine Dateien vom Gerät und keine Kamerafotos in die Aufgabe ([#1700](https://github.com/iqb-berlin/verona-modules-aspect/issues/1700))
+- **Metadaten**
+  - Die Metadaten enthalten kein Feld `$schema` mehr, das die Spezifikation der Modul-Metadaten (3.1) nicht zulässt. Das Testcenter liest sie ab Version 19.1.0 ohne das Feld; ältere Versionen nehmen Kennung und Version wie bisher aus dem Dateinamen ([#1330](https://github.com/iqb-berlin/verona-modules-aspect/issues/1330))
 
 ### Fehlerbehebungen
 - **Ablegeliste**

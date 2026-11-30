@@ -16,6 +16,8 @@ Editor
   - Die Elementauswahl bietet Knopf, Auslöser, Rahmen und Textmarkierung nicht mehr an, Text nur mit Markiermöglichkeit und Bild nur mit Lupe. Ein Element, auf das eine Bedingung des Abschnitts schon zeigt, bleibt wählbar ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
 - **GeoGebra**
   - Das Werkzeug „Bild“ wird auch in der Vorschau nicht mehr angeboten, wie im Player. Steht es im Feld „Anpassung Werkzeugleiste“ (26), weist ein Hinweis am Feld darauf hin ([#1700](https://github.com/iqb-berlin/verona-modules-aspect/issues/1700))
+- **Metadaten**
+  - Die Metadaten enthalten kein Feld `$schema` mehr, das die Spezifikation der Modul-Metadaten (3.1) nicht zulässt. Das Studio liest sie unverändert ([#1330](https://github.com/iqb-berlin/verona-modules-aspect/issues/1330))
 - **Studio**
   - Der Editor folgt der Editor-Spezifikation 5.0 und braucht deshalb ein Studio ab Version 22.0.0. Seine Metadaten schickt er jetzt als Text, wie es die Spezifikation verlangt ([#1623](https://github.com/iqb-berlin/verona-modules-aspect/issues/1623))
 - **Texteditor**

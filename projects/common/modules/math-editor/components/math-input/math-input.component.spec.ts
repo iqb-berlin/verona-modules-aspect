@@ -448,13 +448,57 @@ describe('MathInputComponent', () => {
 
     /* The height a multi-line math field gets for its rows, held against MathLive's lines in this test
        runner, which lays them out a pixel lower than the player (#1703): were they to grow, a field would
-       scroll lines it should show. Only up to the font size of 24: from 26 on, the last line breaks too
-       early (#1747). */
-    it.each([16, 20, 24])('should show three lines of text in three rows at the font size %i (#1703)', async size => {
+       scroll lines it should show. */
+    it.each([16, 20, 24, 32])('should show three lines of text in three rows at font size %i (#1703)', async size => {
       const three = await fieldOfThreeRows(3, size);
       expect(three.scrollHeight).toBeLessThanOrEqual(three.clientHeight);
       const four = await fieldOfThreeRows(4, size);
       expect(four.scrollHeight).toBeGreaterThan(four.clientHeight);
+    });
+
+    /* At most font sizes from 26 on, the line the cursor stood in broke before its last word, with room
+       to spare: the cursor took itself for narrower than nothing (#1747). The cursor of LaTeX mode, which
+       Escape switches to, is drawn the same way. */
+    it.each([
+      ['text', 26], ['latex', 32]
+    ] as const)('should keep the line with the %s cursor in one piece at font size %i (#1747)', async (mode, size) => {
+      const multiline = createMultilineField('\\displaylines{\\text{Zeile 1}\\\\ \\text{Zeile 2}}');
+      multiline.elementRef.nativeElement.style.cssText = `display: block; width: 400px; font-size: ${size}px`;
+      const field = multiline.mathFieldElement;
+      field.position = field.lastOffset;
+      if (mode === 'latex') field.executeCommand(['switchMode', 'latex']);
+      // Counted only once the cursor is drawn: before, the line holds nothing that could break it.
+      await vi.waitFor(() => {
+        expect(field.shadowRoot?.querySelector(`.ML__${mode}-caret`)).toBeTruthy();
+        expect(lineCount(field)).toBe(2);
+      }, layout);
+    });
+
+    /* A multi-line field draws the cursor as a filled area instead of MathLive's border (#1747); it is to
+       be seen in the colour MathLive gives the border, which a single-line field shows as it is. */
+    it.each([
+      ['text', '.ML__text-caret'], ['latex', '.ML__latex-caret']
+    ] as const)('should draw the %s cursor in the colour MathLive gives it (#1747)', async (mode, selector) => {
+      const cursorOf = async (multiline: boolean): Promise<{ backgroundColor: string, borderRightColor: string }> => {
+        const cursorFixture = TestBed.createComponent(MathInputComponent);
+        cursorFixture.componentInstance.value = '\\text{Zeile 1}';
+        cursorFixture.componentInstance.multiline = multiline;
+        cursorFixture.detectChanges();
+        const field = cursorFixture.componentInstance.mathFieldElement;
+        field.position = field.lastOffset;
+        if (mode === 'latex') field.executeCommand(['switchMode', 'latex']);
+        const caret = await vi.waitFor(() => {
+          const element = field.shadowRoot?.querySelector(selector);
+          expect(element).toBeTruthy();
+          return element as Element;
+        }, layout);
+        // Read at once: creating the next component, TestBed takes this one off the page, and its style with it.
+        const { backgroundColor, borderRightColor } = getComputedStyle(caret, '::after');
+        return { backgroundColor, borderRightColor };
+      };
+      const singleLine = await cursorOf(false);
+      const multiLine = await cursorOf(true);
+      expect(multiLine.backgroundColor).toBe(singleLine.borderRightColor);
     });
 
     /* MathLive keeps the cursor in view by scrolling its own element, so that is where the height goes. */

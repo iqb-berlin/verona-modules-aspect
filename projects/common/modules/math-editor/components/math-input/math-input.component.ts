@@ -68,7 +68,14 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       row above. So those rows -- and only they, by child selectors, not the fractions or exponents
       inside them, which are built the same way -- are laid out as plain blocks of their own height.
       The two struts beside the block are left out as well: MathLive sizes them for unwrapped rows, and
-      below the last row they added most of a line of empty space. */
+      below the last row they added most of a line of empty space.
+      The cursors of text and of LaTeX mode are lines MathLive draws as a right border and takes back with
+      a negative margin of the same width. The browser rounds a border down to whole pixels but leaves a
+      margin as it is. Wherever the width came out at a fraction of a pixel -- at most font sizes from 26
+      on, and in a page zoomed to 90, 110 or 125 % at smaller ones too -- the line of text the cursor stood
+      in took itself for narrower than its text, and in Chrome and Firefox its last word wrapped (#1747).
+      Drawn as a filled padding of the same width, which is not rounded, the cursor takes no room. The
+      cursor of a formula sits in a box of its own and takes no room as it is. */
   private static readonly WRAP_STYLE = MathInputComponent.createWrapStyle();
 
   /** MathLive keeps the browser from handling touch gestures in the field (`touch-action: none` on its
@@ -415,7 +422,11 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
     const row = '.ML__multiline_environment > .col-align-l > .ML__vlist-t > .ML__vlist-r';
     const line = `${row} > .ML__vlist > span > span`;
     const struts = '.ML__latex:has(> .ML__multiline_environment) > :is(.ML__strut, .ML__strut--bottom)';
+    const carets = ':is(.ML__text-caret, .ML__latex-caret)::after';
     return `
+      ${carets} { border-right: none !important; padding-right: var(--_caret-width); }
+      .ML__text-caret::after { background: var(--_caret-color); }
+      .ML__latex-caret::after { background: var(--_latex-color); }
       .ML__latex, .ML__base { width: auto !important; }
       .ML__content { container-type: inline-size; }
       ${line} > .ML__text { white-space: pre-wrap !important; }

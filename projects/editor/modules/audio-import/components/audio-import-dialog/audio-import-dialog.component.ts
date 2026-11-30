@@ -13,6 +13,7 @@ import {
 import { AudioTranscoder } from 'editor/modules/audio-import/utils/audio-transcoder';
 import { AudioTrim } from 'editor/modules/audio-import/utils/audio-trim';
 import { AudioWaveform } from 'editor/modules/audio-import/utils/audio-waveform';
+import { AudioBitrate } from 'editor/modules/audio-import/utils/audio-bitrate';
 import { AUDIO_IMPORT_CONFIG } from 'editor/modules/audio-import/audio-import-config';
 
 /**
@@ -62,6 +63,9 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
    */
   readonly stereoPossible = AudioTranscoder.canEncodeStereo(this.data.decoded);
 
+  /** The bitrate of the picked file, which caps the one it is encoded with; the whole file's, also when trimmed. */
+  private readonly sourceBitrate = AudioBitrate.ofFile(this.data.originalSize, this.data.decoded.duration);
+
   /** The audio encoded with the options on screen; `null` before the first result and after a failure. */
   encoded: EncodedAudio | null = null;
 
@@ -96,7 +100,9 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
         switchMap(() => {
           const abort = new AbortController();
           const options = { ...this.options, trim: { ...this.options.trim } };
-          return from(AudioTranscoder.encode(this.data.decoded, options, abort.signal))
+          return from(AudioTranscoder.encode(
+            this.data.decoded, options, { sourceBitrate: this.sourceBitrate, signal: abort.signal }
+          ))
             .pipe(
               catchError(() => {
                 this.messageService.showError(this.translateService.instant('audioImportDialog.encodingFailed'));

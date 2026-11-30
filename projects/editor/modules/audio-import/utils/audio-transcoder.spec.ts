@@ -241,6 +241,36 @@ describe('AudioTranscoder', () => {
       expect(high.size).toBeGreaterThan(standard.size * 1.2);
     });
 
+    it('should lower the tier to the bitrate of a tighter source, and keep it without one', async () => {
+      const tier = await AudioTranscoder.encode(toneSilenceTone(1), options());
+      /* Not a whole number, as the estimate from a file's size and duration rarely is. */
+      const lowered = await AudioTranscoder.encode(toneSilenceTone(1), options(), { sourceBitrate: 39999.6 });
+
+      expect(tier).toEqual(expect.objectContaining({ bitrate: 64000, bitrateLimit: 'tier' }));
+      expect(lowered).toEqual(expect.objectContaining({ bitrate: 32000, bitrateLimit: 'source' }));
+      expect(lowered.size).toBeLessThan(tier.size * 0.7);
+    });
+
+    /* The minimum bitrate is there for the noise floor: below it the codec lowers the noise, and a
+       lower minimum has to pass this first. */
+    ([[1, 'mono'], [2, 'stereo']] as const).forEach(([channelCount, channelMode]) => {
+      it(`should keep the noise floor at its level at the minimum bitrate (${channelMode})`, async () => {
+        const encoded = await AudioTranscoder.encode(
+          toneSilenceTone(channelCount), options({ channelMode }), { sourceBitrate: 1 }
+        );
+
+        expect(encoded).toEqual(expect.objectContaining({
+          bitrate: channelCount === 1 ? 24000 : 48000, bitrateLimit: 'minimum'
+        }));
+        const decoded = await decodeDataUrl(encoded.content);
+        Array.from({ length: decoded.numberOfChannels }, (_, c) => decoded.getChannelData(c)).forEach(samples => {
+          expect(silentWindows(samples)).toBe(0);
+          const pause = samples.subarray(Math.round(1.6 * sampleRate), Math.round(2.4 * sampleRate));
+          expect(Math.abs(rmsDb(pause) - -70)).toBeLessThan(3);
+        });
+      });
+    });
+
     /* Aborted while the encoder has the audio: the moment the import dialog drops an encoding is
        usually this one, since `add` takes nearly all of the time. Cancelling the output is what closes
        the encoder; rejecting alone would leave it working through the rest. */
@@ -266,7 +296,7 @@ describe('AudioTranscoder', () => {
         return cancel.call(this);
       });
 
-      await expect(AudioTranscoder.encode(toneSilenceTone(1), options(), abort.signal))
+      await expect(AudioTranscoder.encode(toneSilenceTone(1), options(), { signal: abort.signal }))
         .rejects.toHaveProperty('name', 'AbortError');
       expect(cancelledWhileAdding[0]).toBe(true);
     });

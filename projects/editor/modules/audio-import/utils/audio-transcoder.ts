@@ -2,11 +2,14 @@ import {
   AudioBufferSource, BufferTarget, canEncodeAudio, Output, Quality
 } from 'mediabunny';
 import { FileService } from 'common/services/file.service';
-import { AudioImportOptions, AudioQuality, EncodedAudio } from 'editor/modules/audio-import/models/audio-import';
+import {
+  AudioEncodeContext, AudioImportOptions, EncodedAudio
+} from 'editor/modules/audio-import/models/audio-import';
 import { AUDIO_IMPORT_CONFIG } from 'editor/modules/audio-import/audio-import-config';
 import { AudioChannelCount } from 'editor/modules/audio-import/utils/audio-channel-count';
 import { AudioNoiseFloor } from 'editor/modules/audio-import/utils/audio-noise-floor';
 import { AudioTrim } from 'editor/modules/audio-import/utils/audio-trim';
+import { AudioBitrate } from 'editor/modules/audio-import/utils/audio-bitrate';
 
 /**
  * Turns an audio file of whatever format into the one format units store: decoded by the browser,
@@ -55,11 +58,16 @@ export abstract class AudioTranscoder {
   /**
    * The decoded audio encoded with the options of the import dialog.
    *
+   * With a `sourceBitrate`, the bitrate of the tier is lowered below the source's, down to the minimum
+   * of the format: a file that was compressed more tightly would only grow, not sound better. Without
+   * one, the tier is used as it is.
+   *
    * `signal` stops an encoding nobody waits for any more, and with it the encoder: the import dialog
    * starts a new one on every change of its options and must not leave the old ones running. An
    * aborted encoding rejects with the signal's reason. A trim range that keeps no sample rejects too.
    */
-  static async encode(decoded: AudioBuffer, options: AudioImportOptions, signal?: AbortSignal): Promise<EncodedAudio> {
+  static async encode(decoded: AudioBuffer, options: AudioImportOptions,
+                      { sourceBitrate, signal }: AudioEncodeContext = {}): Promise<EncodedAudio> {
     const { format, noiseFloor, monoThresholdDb } = AUDIO_IMPORT_CONFIG;
     signal?.throwIfAborted();
     /* Cut first: the lead-in then goes in front of the part that is kept, and nothing that is cut away
@@ -77,9 +85,15 @@ export abstract class AudioTranscoder {
         AudioTranscoder.channelData(mixed), mixed.sampleRate, noiseFloor.leadInSeconds, noiseFloor.levelDb
       ), mixed.sampleRate) :
       mixed;
-    const file = await AudioTranscoder.write(audio, channelCount, options.quality, signal);
+    const tier = format.bitrates[options.quality][channelCount];
+    const { bitrate, limit } = sourceBitrate === undefined ?
+      { bitrate: tier, limit: 'tier' as const } :
+      AudioBitrate.target(tier, sourceBitrate, format.minBitrates[channelCount], format.sourceBitrateFactor);
+    const file = await AudioTranscoder.write(audio, bitrate, signal);
     const content = await FileService.readFileAsText(new File([file], 'audio', { type: format.mimeType }), true);
-    return { content, size: file.byteLength, channelCount };
+    return {
+      content, size: file.byteLength, channelCount, bitrate, bitrateLimit: limit
+    };
   }
 
   /**
@@ -141,14 +155,13 @@ export abstract class AudioTranscoder {
    * An abort cancels the output at once rather than at the next check: `add` hands the whole audio to
    * the encoder in one call, and a cancelled output closes the encoder, which then skips the rest.
    */
-  private static async write(audio: AudioBuffer, channelCount: 1 | 2, quality: AudioQuality,
-                             signal?: AbortSignal): Promise<ArrayBuffer> {
+  private static async write(audio: AudioBuffer, bitrate: number, signal?: AbortSignal): Promise<ArrayBuffer> {
     const { format } = AUDIO_IMPORT_CONFIG;
     const target = new BufferTarget();
     const output = new Output({ format: format.createOutputFormat(), target });
     const source = new AudioBufferSource({
       codec: format.codec,
-      quality: new Quality({ bitrate: format.bitrates[quality][channelCount], bitrateMode: 'variable' })
+      quality: new Quality({ bitrate, bitrateMode: 'variable' })
     });
     output.addAudioTrack(source);
     const cancel = () => output.cancel();

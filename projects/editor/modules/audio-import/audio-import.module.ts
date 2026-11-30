@@ -14,6 +14,7 @@ import { EditorSharedModule } from 'editor/modules/editor-shared/editor-shared.m
 import { AudioImportDialogComponent } from './components/audio-import-dialog/audio-import-dialog.component';
 import { AudioWaveformComponent } from './components/audio-waveform/audio-waveform.component';
 import { TrimTimePipe } from './pipes/trim-time.pipe';
+import { KbpsPipe } from './pipes/kbps.pipe';
 import { WaveformColumnPipe } from './pipes/waveform-column.pipe';
 
 /** The import of audio files: the dialog, and beside it the transcoding it runs in `utils/`. */
@@ -22,6 +23,7 @@ import { WaveformColumnPipe } from './pipes/waveform-column.pipe';
     AudioImportDialogComponent,
     AudioWaveformComponent,
     TrimTimePipe,
+    KbpsPipe,
     WaveformColumnPipe
   ],
   imports: [

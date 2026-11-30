@@ -30,6 +30,20 @@ export interface AudioImportDialogData {
   originalSize: number;
 }
 
+/**
+ * What decided the bitrate of an imported audio: the quality `tier` as configured, the tighter
+ * `source` it was lowered to, or the `minimum` a still tighter source was raised to.
+ */
+export type AudioBitrateLimit = 'tier' | 'source' | 'minimum';
+
+/** What `AudioTranscoder.encode` needs besides the author's options: facts about the file, and control. */
+export interface AudioEncodeContext {
+  /** The bitrate of the source file in bits per second. Lowers the tier when given, see `AudioBitrate`. */
+  sourceBitrate?: number;
+  /** Stops an encoding nobody waits for any more. */
+  signal?: AbortSignal;
+}
+
 /** An imported audio after encoding. */
 export interface EncodedAudio {
   /** The audio as a base64 data URL, which is what the unit stores as `src`. */
@@ -37,4 +51,8 @@ export interface EncodedAudio {
   /** Size of the encoded file in bytes, before the base64 encoding of the data URL. */
   size: number;
   channelCount: 1 | 2;
+  /** The bitrate the encoder aimed at, in bits per second -- an average, since it encodes with a variable one. */
+  bitrate: number;
+  /** What decided `bitrate`, which the import dialog tells the author when it was not the tier. */
+  bitrateLimit: AudioBitrateLimit;
 }

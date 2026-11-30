@@ -44,6 +44,11 @@
   margin-top: 4px;
 }
 
+/* Beside the bitrate it explains; Angular drops the whitespace between the two elements. */
+.bitrate-limit {
+  margin-left: 4px;
+}
+
 .option-block {
   display: flex;
   flex-direction: column;

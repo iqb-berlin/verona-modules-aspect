@@ -29,6 +29,17 @@
               }
             </strong>
           </div>
+          <div class="new-bitrate" [class.preview-pending]="encodePending">
+            {{ 'audioImportDialog.bitrate' | translate }}: <strong>{{ encoded.bitrate | kbps }}</strong>
+            @switch (encoded.bitrateLimit) {
+              @case ('source') {
+                <span class="bitrate-limit">({{ 'audioImportDialog.bitrateSource' | translate }})</span>
+              }
+              @case ('minimum') {
+                <span class="bitrate-limit">({{ 'audioImportDialog.bitrateMinimum' | translate }})</span>
+              }
+            }
+          </div>
         }
       </div>
     </div>

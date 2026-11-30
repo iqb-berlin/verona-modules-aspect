@@ -8,7 +8,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { MessageService } from 'editor/src/app/services/message.service';
 import { AudioImportModule } from 'editor/modules/audio-import/audio-import.module';
 import {
-  AudioImportDialogData, AudioImportOptions, EncodedAudio
+  AudioBitrateLimit, AudioImportDialogData, AudioImportOptions, EncodedAudio
 } from 'editor/modules/audio-import/models/audio-import';
 import { AudioTranscoder } from 'editor/modules/audio-import/utils/audio-transcoder';
 import { AudioWaveform } from 'editor/modules/audio-import/utils/audio-waveform';
@@ -26,9 +26,12 @@ describe('AudioImportDialogComponent', () => {
     noiseFloor: true, quality: 'standard', channelMode: 'auto', trim: { start: 0, end: 10 }
   };
 
-  const encodedAudio = (size: number, channelCount: 1 | 2 = 1): EncodedAudio => ({
-    content: `data:audio/webm;base64,${'A'.repeat(4)}`, size, channelCount
+  const encodedAudio = (size: number, channelCount: 1 | 2 = 1,
+                        bitrateLimit: AudioBitrateLimit = 'tier'): EncodedAudio => ({
+    content: `data:audio/webm;base64,${'A'.repeat(4)}`, size, channelCount, bitrate: 64000, bitrateLimit
   });
+  /** 100000 bytes over the ten seconds of `decoded`. */
+  const context = { sourceBitrate: 80000, signal: expect.any(AbortSignal) };
 
   /** A promise the test settles by hand, to decide in which order encodings finish. */
   const deferred = () => {
@@ -73,7 +76,7 @@ describe('AudioImportDialogComponent', () => {
     expect(encode).not.toHaveBeenCalled();
     tick(1);
     expect(encode).toHaveBeenCalledTimes(1);
-    expect(encode).toHaveBeenCalledWith(decoded, defaults, expect.any(AbortSignal));
+    expect(encode).toHaveBeenCalledWith(decoded, defaults, context);
   }));
 
   it('should encode once with every option changed in quick succession', fakeAsync(() => {
@@ -93,7 +96,7 @@ describe('AudioImportDialogComponent', () => {
       {
         noiseFloor: false, quality: 'high', channelMode: 'mono', trim: { start: 0, end: 10 }
       },
-      expect.any(AbortSignal)
+      context
     );
   }));
 
@@ -127,6 +130,21 @@ describe('AudioImportDialogComponent', () => {
     }));
   });
 
+  ([
+    ['tier', null], ['source', 'audioImportDialog.bitrateSource'], ['minimum', 'audioImportDialog.bitrateMinimum']
+  ] as const)
+    .forEach(([bitrateLimit, label]) => {
+      it(`should say what decided the bitrate when it was not the tier (${bitrateLimit})`, fakeAsync(() => {
+        vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000, 1, bitrateLimit));
+        createDialog();
+        tick(ENCODE_DELAY);
+        fixture.detectChanges();
+
+        expect(element('.new-bitrate')?.textContent).toContain('64 kbit/s');
+        expect(element('.bitrate-limit')?.textContent ?? null).toBe(label && `(${label})`);
+      }));
+    });
+
   it('should show the waveform of every channel of the decoded audio', fakeAsync(() => {
     vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
     const peaks = vi.spyOn(AudioWaveform, 'peaks').mockReturnValue([0.5, 1]);
@@ -149,7 +167,7 @@ describe('AudioImportDialogComponent', () => {
 
     expect(encode).toHaveBeenCalledTimes(2);
     expect(encode).toHaveBeenLastCalledWith(
-      decoded, { ...defaults, trim: { start: 2, end: 7 } }, expect.any(AbortSignal)
+      decoded, { ...defaults, trim: { start: 2, end: 7 } }, context
     );
   }));
 
@@ -217,7 +235,7 @@ describe('AudioImportDialogComponent', () => {
 
     element('.noise-floor-checkbox input')?.click();
     tick(ENCODE_DELAY);
-    const [overtaken, running] = encode.mock.calls.map(call => call[2] as AbortSignal);
+    const [overtaken, running] = encode.mock.calls.map(call => call[2]?.signal as AbortSignal);
     expect(overtaken.aborted).toBe(true);
     expect(running.aborted).toBe(false);
 

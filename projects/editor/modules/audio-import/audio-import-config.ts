@@ -9,8 +9,20 @@ export interface AudioImportFormat {
   /** A new container format for every encoding: an output may not share one with another. */
   createOutputFormat: () => OutputFormat;
   sampleRate: number;
-  /** Bits per second, by quality tier and channel count. */
+  /** Bits per second, by quality tier and channel count; an upper bound a tighter source lowers, see `AudioBitrate`. */
   bitrates: Record<AudioQuality, Record<1 | 2, number>>;
+  /**
+   * The lowest bitrate a tighter source lowers the tier to, by channel count. Measured in Chromium, the
+   * noise floor keeps its level from 16 kbit/s mono and 24 kbit/s stereo on; these leave room for speech.
+   */
+  minBitrates: Record<1 | 2, number>;
+  /**
+   * How much of a tighter source's bitrate is aimed at, see `AudioBitrate.target`. Below one so that
+   * the lead-in, the noise floor and the encoder's overshoot still leave the result no larger than the
+   * file it came from. Measured in Chromium: 91-95 % of the original for clips of ten seconds; a clip
+   * of three seconds stays a few percent above, since half a second of lead-in is a sixth of it.
+   */
+  sourceBitrateFactor: number;
 }
 
 export interface AudioImportConfig {
@@ -40,7 +52,9 @@ export const AUDIO_IMPORT_CONFIG: AudioImportConfig = {
     bitrates: {
       standard: { 1: 64000, 2: 128000 },
       high: { 1: 96000, 2: 192000 }
-    }
+    },
+    minBitrates: { 1: 24000, 2: 48000 },
+    sourceBitrateFactor: 0.8
   },
   noiseFloor: { leadInSeconds: 0.5, levelDb: -70 },
   monoThresholdDb: -40,

@@ -55,6 +55,13 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
 
   readonly trimStep = AUDIO_IMPORT_CONFIG.trimStepSeconds;
 
+  /**
+   * Whether choosing stereo would change anything. For a source that can only become mono the option
+   * is locked rather than left to do nothing: a button whose click changes neither the size nor the
+   * channels reads as broken.
+   */
+  readonly stereoPossible = AudioTranscoder.canEncodeStereo(this.data.decoded);
+
   /** The audio encoded with the options on screen; `null` before the first result and after a failure. */
   encoded: EncodedAudio | null = null;
 

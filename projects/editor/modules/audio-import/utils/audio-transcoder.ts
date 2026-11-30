@@ -31,6 +31,15 @@ export abstract class AudioTranscoder {
   }
 
   /**
+   * Whether `encode` can make stereo of this audio at all. It cannot of a single channel, and not of a
+   * channel count Web Audio has no speaker layout for: those are averaged into mono whatever the
+   * options say. The import dialog asks this to offer stereo only where choosing it changes something.
+   */
+  static canEncodeStereo(audio: AudioBuffer): boolean {
+    return audio.numberOfChannels >= 2 && AudioTranscoder.hasSpeakerLayout(audio);
+  }
+
+  /**
    * The file decoded and resampled to the sample rate of the target format. Rejects what the browser
    * cannot decode, and a file without samples.
    *

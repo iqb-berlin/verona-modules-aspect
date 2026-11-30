@@ -26,8 +26,8 @@ describe('AudioImportDialogComponent', () => {
     noiseFloor: true, quality: 'standard', channelMode: 'auto', trim: { start: 0, end: 10 }
   };
 
-  const encodedAudio = (size: number): EncodedAudio => ({
-    content: `data:audio/webm;base64,${'A'.repeat(4)}`, size, channelCount: 1
+  const encodedAudio = (size: number, channelCount: 1 | 2 = 1): EncodedAudio => ({
+    content: `data:audio/webm;base64,${'A'.repeat(4)}`, size, channelCount
   });
 
   /** A promise the test settles by hand, to decide in which order encodings finish. */
@@ -37,13 +37,13 @@ describe('AudioImportDialogComponent', () => {
     return { promise, resolve };
   };
 
-  const createDialog = (): void => {
+  const createDialog = (source: AudioBuffer = decoded): void => {
     dialogRef = { close: vi.fn() };
     messageService = { showError: vi.fn() };
     TestBed.configureTestingModule({
       imports: [AudioImportModule, TranslateModule.forRoot()],
       providers: [
-        { provide: MAT_DIALOG_DATA, useValue: { decoded, originalSize: 100000 } },
+        { provide: MAT_DIALOG_DATA, useValue: { decoded: source, originalSize: 100000 } },
         { provide: MatDialogRef, useValue: dialogRef },
         { provide: MessageService, useValue: messageService }
       ]
@@ -96,6 +96,36 @@ describe('AudioImportDialogComponent', () => {
       expect.any(AbortSignal)
     );
   }));
+
+  /* The decoded audio has two channels either way: what is shown is what the encoding made of them. */
+  ([[1, 'audioImportDialog.channelsMono'], [2, 'audioImportDialog.channelsStereo']] as const)
+    .forEach(([channelCount, label]) => {
+      it(`should show the channel count of the encoded audio (${channelCount})`, fakeAsync(() => {
+        vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000, channelCount));
+        createDialog();
+        tick(ENCODE_DELAY);
+        fixture.detectChanges();
+
+        expect(element('.new-channels')?.textContent).toContain(label);
+      }));
+    });
+
+  /* One channel has nothing to become stereo of, and three have no speaker layout to be mixed by. */
+  ([[1, true], [2, false], [3, true]] as const).forEach(([numberOfChannels, locked]) => {
+    it(`should ${locked ? '' : 'not '}lock stereo for a source with ${numberOfChannels} channels`, fakeAsync(() => {
+      const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
+      createDialog(new AudioBuffer({ numberOfChannels, length: 48000, sampleRate: 48000 }));
+      tick(ENCODE_DELAY);
+      fixture.detectChanges();
+
+      element('.channels-stereo button')?.click();
+      tick(ENCODE_DELAY);
+
+      expect(element('.channels-stereo button')?.getAttribute('aria-disabled') === 'true').toBe(locked);
+      expect(fixture.componentInstance.options.channelMode).toBe(locked ? 'auto' : 'stereo');
+      expect(encode).toHaveBeenCalledTimes(locked ? 1 : 2);
+    }));
+  });
 
   it('should show the waveform of every channel of the decoded audio', fakeAsync(() => {
     vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));

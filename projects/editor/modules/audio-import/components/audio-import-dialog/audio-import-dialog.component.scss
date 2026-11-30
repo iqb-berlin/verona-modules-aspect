@@ -1,3 +1,7 @@
+/* Colours come from the Material theme, which sets its component tokens on `html`: secondary text in
+   the dialog's supporting-text colour, the preview box as a faint tint of the dialog's text over its
+   background -- the way Material builds its state layers, so it holds in a dark theme as well. The
+   noise floor hint keeps its amber: the theme has no colour for a notice. */
 .main-container {
   display: flex;
   flex-direction: column;
@@ -11,7 +15,8 @@
   align-items: stretch;
   gap: 10px;
   padding: 10px;
-  background-color: #f5f5f5;
+  background-color: color-mix(in srgb, var(--mat-dialog-subhead-color, rgba(0, 0, 0, 0.87)) 4%,
+                             var(--mat-dialog-container-color, white));
   border-radius: 4px;
 }
 
@@ -31,7 +36,7 @@
 
 .audio-info {
   font-size: 0.85em;
-  color: #666;
+  color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
   text-align: center;
 }
 
@@ -68,7 +73,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 0.85em;
-  color: #666;
+  color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
 }
 
 .trim-length {
@@ -77,7 +82,7 @@
 
 .trim-hint {
   font-size: 0.85em;
-  color: #666;
+  color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
 }
 
 .noise-floor-hint {

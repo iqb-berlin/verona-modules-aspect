@@ -105,6 +105,13 @@ describe('AudioTranscoder', () => {
     });
   });
 
+  it('should offer stereo only for a source with two or more channels Web Audio can mix', () => {
+    const withChannels = (numberOfChannels: number) => AudioTranscoder
+      .canEncodeStereo(new AudioBuffer({ numberOfChannels, length: 1, sampleRate }));
+
+    expect([1, 2, 3, 4, 5, 6, 8].map(withChannels)).toEqual([false, true, false, true, false, true, false]);
+  });
+
   describe('encode', () => {
     it('should produce a WebM data URL whose size is the size of the file in it', async () => {
       const encoded = await AudioTranscoder.encode(toneSilenceTone(1), options());

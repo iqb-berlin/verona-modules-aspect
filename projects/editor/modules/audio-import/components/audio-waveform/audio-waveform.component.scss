@@ -8,12 +8,14 @@
   height: 64px;
 }
 
+/* The colours come from the Material theme, which sets its component tokens on `html`: the bars take
+   the colour of the slider's track, which runs right below them, and change with the theme. */
 .waveform-bar {
-  fill: #3f51b5; /* Material Indigo 500 */
+  fill: var(--mat-slider-active-track-color, #3f51b5);
 }
 
-/* Over the bars, so what is cut away stays visible but reads as not taken. */
+/* Over the bars in the colour of the dialog behind them, so what is cut away fades out but stays visible. */
 .waveform-cut {
-  fill: #f5f5f5;
+  fill: var(--mat-dialog-container-color, white);
   opacity: 0.75;
 }

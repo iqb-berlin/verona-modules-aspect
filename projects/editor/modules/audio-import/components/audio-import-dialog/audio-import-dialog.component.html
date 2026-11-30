@@ -17,6 +17,18 @@
           <div class="new-size" [class.preview-pending]="encodePending">
             {{ 'audioImportDialog.newSize' | translate }}: <strong>{{ encoded.size | bytes }}</strong>
           </div>
+          <!--What the encoding produced, not what was chosen: "Automatisch" decides here, and a source
+              with one channel stays mono even when stereo is chosen.-->
+          <div class="new-channels" [class.preview-pending]="encodePending">
+            {{ 'audioImportDialog.newChannels' | translate }}:
+            <strong>
+              @if (encoded.channelCount === 1) {
+                {{ 'audioImportDialog.channelsMono' | translate }}
+              } @else {
+                {{ 'audioImportDialog.channelsStereo' | translate }}
+              }
+            </strong>
+          </div>
         }
       </div>
     </div>
@@ -77,7 +89,11 @@
         <mat-button-toggle class="channels-mono" value="mono">
           {{ 'audioImportDialog.channelsMono' | translate }}
         </mat-button-toggle>
-        <mat-button-toggle class="channels-stereo" value="stereo">
+        <!--Interactive while disabled, so the tooltip that says why can still appear.-->
+        <mat-button-toggle class="channels-stereo" value="stereo"
+                           [disabled]="!stereoPossible" [disabledInteractive]="true"
+                           [matTooltip]="'audioImportDialog.channelsStereoUnavailable' | translate"
+                           [matTooltipDisabled]="stereoPossible">
           {{ 'audioImportDialog.channelsStereo' | translate }}
         </mat-button-toggle>
       </mat-button-toggle-group>

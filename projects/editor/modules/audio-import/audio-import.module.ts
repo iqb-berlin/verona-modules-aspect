@@ -8,6 +8,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSliderModule } from '@angular/material/slider';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
 import { EditorSharedModule } from 'editor/modules/editor-shared/editor-shared.module';
 import { AudioImportDialogComponent } from './components/audio-import-dialog/audio-import-dialog.component';
@@ -33,6 +34,7 @@ import { WaveformColumnPipe } from './pipes/waveform-column.pipe';
     MatIconModule,
     MatProgressBarModule,
     MatSliderModule,
+    MatTooltipModule,
     TranslateModule,
     EditorSharedModule
   ],

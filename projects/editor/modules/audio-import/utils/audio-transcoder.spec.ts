@@ -14,7 +14,11 @@ describe('AudioTranscoder', () => {
   const windowLength = sampleRate / 50;
 
   const options = (overrides: Partial<AudioImportOptions> = {}): AudioImportOptions => ({
-    noiseFloor: true, quality: 'standard', channelMode: 'auto', ...overrides
+    noiseFloor: true,
+    quality: 'standard',
+    channelMode: 'auto',
+    trim: { start: 0, end: Number.POSITIVE_INFINITY },
+    ...overrides
   });
 
   /* One second of a tone, one second of exact zeros, one second of a tone: the zeros are where a
@@ -150,6 +154,49 @@ describe('AudioTranscoder', () => {
       expect(apply).not.toHaveBeenCalled();
       const audio = await mediaElement(encoded.content);
       expect(Math.abs(audio.duration - 3)).toBeLessThan(0.05);
+    });
+
+    /* Cut from the start of the pause: what follows the lead-in has to be the pause, not the first
+       tone, and the second tone is cut short. */
+    it('should keep only the trimmed part and put the lead-in in front of it', async () => {
+      const encoded = await AudioTranscoder.encode(toneSilenceTone(1), options({ trim: { start: 1, end: 2.5 } }));
+
+      const audio = await mediaElement(encoded.content);
+      expect(Math.abs(audio.duration - 2)).toBeLessThan(0.05);
+      const decoded = (await decodeDataUrl(encoded.content)).getChannelData(0);
+      const pause = decoded.subarray(Math.round(0.6 * sampleRate), Math.round(1.4 * sampleRate));
+      const tone = decoded.subarray(Math.round(1.6 * sampleRate), Math.round(1.9 * sampleRate));
+      expect(Math.abs(rmsDb(pause) - -70)).toBeLessThan(3);
+      expect(rmsDb(tone)).toBeGreaterThan(-20);
+    });
+
+    it('should decide on mono by the part that is kept', async () => {
+      const audio = toneSilenceTone(2);
+      audio.getChannelData(1).fill(0, 0, sampleRate);
+
+      const whole = await AudioTranscoder.encode(audio, options());
+      const trimmed = await AudioTranscoder.encode(audio, options({ trim: { start: 1, end: 3 } }));
+
+      expect(whole.channelCount).toBe(2);
+      expect(trimmed.channelCount).toBe(1);
+    });
+
+    /* Mixing to mono is skipped as well here, so the decoded audio would reach the encoder as it is --
+       a copy would only show as memory. */
+    it('should hand the decoded audio on without a copy when the trim range keeps all of it', async () => {
+      const audio = toneSilenceTone(1);
+      const write = vi.spyOn(
+        AudioTranscoder as unknown as { write: (audio: AudioBuffer) => Promise<ArrayBuffer> }, 'write'
+      );
+
+      await AudioTranscoder.encode(audio, options({ noiseFloor: false, trim: { start: 0, end: audio.duration } }));
+
+      expect(write.mock.calls[0][0]).toBe(audio);
+    });
+
+    it('should reject a trim range that keeps no sample', async () => {
+      await expect(AudioTranscoder.encode(toneSilenceTone(1), options({ trim: { start: 1, end: 1 } })))
+        .rejects.toThrow('no audio samples');
     });
 
     it('should encode two identical channels as mono', async () => {

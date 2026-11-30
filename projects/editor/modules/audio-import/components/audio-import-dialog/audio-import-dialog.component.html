@@ -21,6 +21,29 @@
       </div>
     </div>
 
+    <div class="option-block trim-block">
+      <label class="option-label" id="audio-import-trim-label">{{ 'audioImportDialog.trim' | translate }}</label>
+      <!--The waveform follows the thumbs while they are dragged; encoding waits until one is let go.-->
+      <aspect-audio-waveform class="trim-waveform" [peaks]="peaks" [duration]="data.decoded.duration"
+                             [start]="options.trim.start" [end]="options.trim.end">
+      </aspect-audio-waveform>
+      <mat-slider class="trim-slider" min="0" [max]="data.decoded.duration" [step]="trimStep"
+                  aria-labelledby="audio-import-trim-label">
+        <input matSliderStartThumb class="trim-start" [(ngModel)]="options.trim.start" (change)="onTrimChange('start')"
+               [attr.aria-label]="'audioImportDialog.trimStart' | translate">
+        <input matSliderEndThumb class="trim-end" [(ngModel)]="options.trim.end" (change)="onTrimChange('end')"
+               [attr.aria-label]="'audioImportDialog.trimEnd' | translate">
+      </mat-slider>
+      <div class="trim-times">
+        <span>{{ 'audioImportDialog.trimStart' | translate }}: {{ options.trim.start | trimTime }}</span>
+        <span class="trim-length">
+          {{ 'audioImportDialog.trimLength' | translate }}: {{ options.trim.end - options.trim.start | trimTime }}
+        </span>
+        <span>{{ 'audioImportDialog.trimEnd' | translate }}: {{ options.trim.end | trimTime }}</span>
+      </div>
+      <div class="trim-hint">{{ 'audioImportDialog.trimHint' | translate }}</div>
+    </div>
+
     <div class="option-block">
       <mat-checkbox class="noise-floor-checkbox" [(ngModel)]="options.noiseFloor" (ngModelChange)="onOptionsChange()">
         {{ 'audioImportDialog.noiseFloor' | translate }}

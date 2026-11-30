@@ -6,10 +6,12 @@ import { AudioImportOptions, AudioQuality, EncodedAudio } from 'editor/modules/a
 import { AUDIO_IMPORT_CONFIG } from 'editor/modules/audio-import/audio-import-config';
 import { AudioChannelCount } from 'editor/modules/audio-import/utils/audio-channel-count';
 import { AudioNoiseFloor } from 'editor/modules/audio-import/utils/audio-noise-floor';
+import { AudioTrim } from 'editor/modules/audio-import/utils/audio-trim';
 
 /**
  * Turns an audio file of whatever format into the one format units store: decoded by the browser,
- * mixed to the channel count it needs, given its noise floor and encoded anew.
+ * cut to the part the author keeps, mixed to the channel count it needs, given its noise floor and
+ * encoded anew.
  *
  * Every file is encoded anew, also one that is already in the target format: the header of the
  * result is then the encoder's and not whatever an author's tools wrote, and the player cannot play
@@ -46,17 +48,20 @@ export abstract class AudioTranscoder {
    *
    * `signal` stops an encoding nobody waits for any more, and with it the encoder: the import dialog
    * starts a new one on every change of its options and must not leave the old ones running. An
-   * aborted encoding rejects with the signal's reason.
+   * aborted encoding rejects with the signal's reason. A trim range that keeps no sample rejects too.
    */
   static async encode(decoded: AudioBuffer, options: AudioImportOptions, signal?: AbortSignal): Promise<EncodedAudio> {
     const { format, noiseFloor, monoThresholdDb } = AUDIO_IMPORT_CONFIG;
     signal?.throwIfAborted();
-    const channelCount = AudioTranscoder.hasSpeakerLayout(decoded) ?
-      AudioChannelCount.resolve(AudioTranscoder.channelData(decoded), options.channelMode, monoThresholdDb) :
+    /* Cut first: the lead-in then goes in front of the part that is kept, and nothing that is cut away
+       has a say in whether the audio counts as mono. */
+    const trimmed = AudioTranscoder.trim(decoded, options.trim.start, options.trim.end);
+    const channelCount = AudioTranscoder.hasSpeakerLayout(trimmed) ?
+      AudioChannelCount.resolve(AudioTranscoder.channelData(trimmed), options.channelMode, monoThresholdDb) :
       1;
     /* Mixed before the noise is added: averaging two channels of noise of their own would leave the
        noise 3 dB below the level it was made for. */
-    const mixed = await AudioTranscoder.mix(decoded, channelCount);
+    const mixed = await AudioTranscoder.mix(trimmed, channelCount);
     signal?.throwIfAborted();
     const audio = options.noiseFloor ?
       AudioTranscoder.toAudioBuffer(AudioNoiseFloor.apply(
@@ -66,6 +71,23 @@ export abstract class AudioTranscoder {
     const file = await AudioTranscoder.write(audio, channelCount, options.quality, signal);
     const content = await FileService.readFileAsText(new File([file], 'audio', { type: format.mimeType }), true);
     return { content, size: file.byteLength, channelCount };
+  }
+
+  /**
+   * The audio from `start` to `end` in seconds. An `AudioBuffer` cannot be empty, so neither can the
+   * range.
+   *
+   * The audio itself when the range keeps all of it, and otherwise one copy, made by the new buffer
+   * from views into the old one: every change of an option encodes again, and a long recording is
+   * hundreds of megabytes as samples.
+   */
+  private static trim(audio: AudioBuffer, start: number, end: number): AudioBuffer {
+    const { from, to } = AudioTrim.samples(audio.length, audio.sampleRate, start, end);
+    if (from === to) throw new Error('The trim range keeps no audio samples.');
+    if (from === 0 && to === audio.length) return audio;
+    return AudioTranscoder.toAudioBuffer(
+      AudioTranscoder.channelData(audio).map(channel => channel.subarray(from, to)), audio.sampleRate
+    );
   }
 
   /**

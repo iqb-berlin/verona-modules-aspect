@@ -19,6 +19,10 @@ export interface AudioImportConfig {
   noiseFloor: { leadInSeconds: number; levelDb: number };
   /** How far below the signal the difference of two channels has to be to count as mono, see `AudioChannelCount`. */
   monoThresholdDb: number;
+  /** The shortest part of an audio the import dialog lets be kept, in seconds. */
+  minTrimSeconds: number;
+  /** How far a thumb of the trim slider moves in one step, in seconds. */
+  trimStepSeconds: number;
 }
 
 /**
@@ -39,5 +43,7 @@ export const AUDIO_IMPORT_CONFIG: AudioImportConfig = {
     }
   },
   noiseFloor: { leadInSeconds: 0.5, levelDb: -70 },
-  monoThresholdDb: -40
+  monoThresholdDb: -40,
+  minTrimSeconds: 0.1,
+  trimStepSeconds: 0.01
 };

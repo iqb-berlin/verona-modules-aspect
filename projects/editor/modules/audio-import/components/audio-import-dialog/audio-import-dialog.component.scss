@@ -50,6 +50,36 @@
   font-size: 0.9em;
 }
 
+.trim-block {
+  align-items: stretch;
+}
+
+/* The slider's track runs between the centres of its thumbs, 8px inside the slider's own edges:
+   the waveform is inset by as much, so a thumb stands exactly over the point it cuts at. */
+.trim-waveform {
+  margin: 0 8px;
+}
+
+.trim-slider {
+  margin-top: -12px;
+}
+
+.trim-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85em;
+  color: #666;
+}
+
+.trim-length {
+  font-weight: 500;
+}
+
+.trim-hint {
+  font-size: 0.85em;
+  color: #666;
+}
+
 .noise-floor-hint {
   display: flex;
   align-items: flex-start;

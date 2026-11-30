@@ -992,7 +992,12 @@
     "channels": "Kanäle",
     "channelsAuto": "Automatisch",
     "channelsMono": "Mono",
-    "channelsStereo": "Stereo"
+    "channelsStereo": "Stereo",
+    "trim": "Zuschnitt",
+    "trimStart": "Anfang",
+    "trimEnd": "Ende",
+    "trimLength": "Länge",
+    "trimHint": "Was vor dem Anfang und nach dem Ende liegt, wird abgeschnitten. Der Vorlauf des Grundrauschens kommt vor den neuen Anfang."
   },
   "dropListOptionEditDialog": {
     "title": "Ablegelistenoption anpassen",

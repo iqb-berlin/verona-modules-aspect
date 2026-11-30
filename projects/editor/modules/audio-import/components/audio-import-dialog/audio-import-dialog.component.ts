@@ -11,6 +11,9 @@ import {
   AudioImportDialogData, AudioImportOptions, EncodedAudio
 } from 'editor/modules/audio-import/models/audio-import';
 import { AudioTranscoder } from 'editor/modules/audio-import/utils/audio-transcoder';
+import { AudioTrim } from 'editor/modules/audio-import/utils/audio-trim';
+import { AudioWaveform } from 'editor/modules/audio-import/utils/audio-waveform';
+import { AUDIO_IMPORT_CONFIG } from 'editor/modules/audio-import/audio-import-config';
 
 /**
  * How long the dialog waits after a change of the options before it encodes again. The controls are
@@ -19,8 +22,11 @@ import { AudioTranscoder } from 'editor/modules/audio-import/utils/audio-transco
  */
 export const ENCODE_DELAY = 150;
 
+/** How many bars the waveform has, whatever the length of the audio; the picture stretches to its width. */
+export const WAVEFORM_COLUMNS = 200;
+
 /**
- * Lets the author hear and size an imported audio before it goes into the unit.
+ * Lets the author hear, trim and size an imported audio before it goes into the unit.
  *
  * The dialog encodes itself and closes with the result: the preview needs the encoded file anyway,
  * and handing back only the options would encode the whole audio a second time on saving. Decoding
@@ -37,7 +43,17 @@ export const ENCODE_DELAY = 150;
   standalone: false
 })
 export class AudioImportDialogComponent implements OnInit, OnDestroy {
-  options: AudioImportOptions = { noiseFloor: true, quality: 'standard', channelMode: 'auto' };
+  options: AudioImportOptions = {
+    noiseFloor: true,
+    quality: 'standard',
+    channelMode: 'auto',
+    trim: { start: 0, end: this.data.decoded.duration }
+  };
+
+  /** The waveform of the decoded audio, worked out once: the audio does not change while the dialog is open. */
+  peaks: number[] = [];
+
+  readonly trimStep = AUDIO_IMPORT_CONFIG.trimStepSeconds;
 
   /** The audio encoded with the options on screen; `null` before the first result and after a failure. */
   encoded: EncodedAudio | null = null;
@@ -56,17 +72,24 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
               private translateService: TranslateService) { }
 
   ngOnInit(): void {
+    const { decoded } = this.data;
+    this.peaks = AudioWaveform.peaks(
+      Array.from({ length: decoded.numberOfChannels }, (_, channel) => decoded.getChannelData(channel)),
+      WAVEFORM_COLUMNS
+    );
     /* `switchMap` drops the answer to a setting that has been overtaken, so an earlier encoding that
        finishes late cannot replace the current one -- and `finalize` aborts it, since dropping the
        answer alone would leave the encoding running beside the next one, and after the dialog has
        closed. Aborting one that has finished does nothing. The options are copied as they are now,
-       since the controls keep writing into the same object while an encoding runs. */
+       down to the trim range, since the controls keep writing into the same objects while an encoding
+       runs -- the slider's thumbs on every step of a drag. */
     this.encodeRequested
       .pipe(
         debounceTime(ENCODE_DELAY),
         switchMap(() => {
           const abort = new AbortController();
-          return from(AudioTranscoder.encode(this.data.decoded, { ...this.options }, abort.signal))
+          const options = { ...this.options, trim: { ...this.options.trim } };
+          return from(AudioTranscoder.encode(this.data.decoded, options, abort.signal))
             .pipe(
               catchError(() => {
                 this.messageService.showError(this.translateService.instant('audioImportDialog.encodingFailed'));
@@ -92,5 +115,19 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
   onOptionsChange(): void {
     this.encodePending = true;
     this.encodeRequested.next();
+  }
+
+  /**
+   * A thumb of the trim slider was let go. Before the range is encoded, an end next to the end of the
+   * audio is put on it, which the slider's step grid cannot reach, and the minimum length is kept: the
+   * slider keeps the thumbs from crossing but not from meeting.
+   */
+  onTrimChange(moved: 'start' | 'end'): void {
+    const { duration } = this.data.decoded;
+    this.options.trim = AudioTrim.withMinimumLength(
+      AudioTrim.withEndSnapped(this.options.trim, duration, this.trimStep),
+      moved, duration, AUDIO_IMPORT_CONFIG.minTrimSeconds
+    );
+    this.onOptionsChange();
   }
 }

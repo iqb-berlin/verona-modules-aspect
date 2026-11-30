@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+.waveform {
+  display: block;
+  width: 100%;
+  height: 64px;
+}
+
+.waveform-bar {
+  fill: #3f51b5; /* Material Indigo 500 */
+}
+
+/* Over the bars, so what is cut away stays visible but reads as not taken. */
+.waveform-cut {
+  fill: #f5f5f5;
+  opacity: 0.75;
+}

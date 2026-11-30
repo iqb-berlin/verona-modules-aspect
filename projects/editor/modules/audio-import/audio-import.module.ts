@@ -7,14 +7,21 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSliderModule } from '@angular/material/slider';
 import { TranslateModule } from '@ngx-translate/core';
 import { EditorSharedModule } from 'editor/modules/editor-shared/editor-shared.module';
 import { AudioImportDialogComponent } from './components/audio-import-dialog/audio-import-dialog.component';
+import { AudioWaveformComponent } from './components/audio-waveform/audio-waveform.component';
+import { TrimTimePipe } from './pipes/trim-time.pipe';
+import { WaveformColumnPipe } from './pipes/waveform-column.pipe';
 
 /** The import of audio files: the dialog, and beside it the transcoding it runs in `utils/`. */
 @NgModule({
   declarations: [
-    AudioImportDialogComponent
+    AudioImportDialogComponent,
+    AudioWaveformComponent,
+    TrimTimePipe,
+    WaveformColumnPipe
   ],
   imports: [
     CommonModule,
@@ -25,6 +32,7 @@ import { AudioImportDialogComponent } from './components/audio-import-dialog/aud
     MatDialogModule,
     MatIconModule,
     MatProgressBarModule,
+    MatSliderModule,
     TranslateModule,
     EditorSharedModule
   ],

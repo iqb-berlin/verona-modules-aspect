@@ -7,12 +7,19 @@ export type AudioChannelMode = 'auto' | 'mono' | 'stereo';
 /** The two bitrate tiers of the import; which bitrate each one means is set in `AUDIO_IMPORT_CONFIG`. */
 export type AudioQuality = 'standard' | 'high';
 
+/** The part of the decoded audio that is kept, in seconds from its beginning. */
+export interface AudioTrimRange {
+  start: number;
+  end: number;
+}
+
 /** What the author decides in the import dialog. */
 export interface AudioImportOptions {
   /** Whether the noise floor against swallowed word onsets is laid under the audio. */
   noiseFloor: boolean;
   quality: AudioQuality;
   channelMode: AudioChannelMode;
+  trim: AudioTrimRange;
 }
 
 /** What the import dialog is opened with. */

@@ -3,6 +3,7 @@ import {
   ComponentFixture, TestBed, fakeAsync, flush, tick
 } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { MessageService } from 'editor/src/app/services/message.service';
 import { AudioImportModule } from 'editor/modules/audio-import/audio-import.module';
@@ -10,7 +11,9 @@ import {
   AudioImportDialogData, AudioImportOptions, EncodedAudio
 } from 'editor/modules/audio-import/models/audio-import';
 import { AudioTranscoder } from 'editor/modules/audio-import/utils/audio-transcoder';
-import { AudioImportDialogComponent, ENCODE_DELAY } from './audio-import-dialog.component';
+import { AudioWaveform } from 'editor/modules/audio-import/utils/audio-waveform';
+import { AudioWaveformComponent } from '../audio-waveform/audio-waveform.component';
+import { AudioImportDialogComponent, ENCODE_DELAY, WAVEFORM_COLUMNS } from './audio-import-dialog.component';
 
 /* `AudioTranscoder.encode` is replaced throughout: what it produces is its own spec's business. This
    one is about when the dialog asks for an encoding, with which options, and which answer it keeps. */
@@ -18,8 +21,10 @@ describe('AudioImportDialogComponent', () => {
   let fixture: ComponentFixture<AudioImportDialogComponent>;
   let dialogRef: { close: ReturnType<typeof vi.fn> };
   let messageService: { showError: ReturnType<typeof vi.fn> };
-  const decoded = new AudioBuffer({ numberOfChannels: 2, length: 480, sampleRate: 48000 });
-  const defaults: AudioImportOptions = { noiseFloor: true, quality: 'standard', channelMode: 'auto' };
+  const decoded = new AudioBuffer({ numberOfChannels: 2, length: 10 * 48000, sampleRate: 48000 });
+  const defaults: AudioImportOptions = {
+    noiseFloor: true, quality: 'standard', channelMode: 'auto', trim: { start: 0, end: 10 }
+  };
 
   const encodedAudio = (size: number): EncodedAudio => ({
     content: `data:audio/webm;base64,${'A'.repeat(4)}`, size, channelCount: 1
@@ -49,6 +54,17 @@ describe('AudioImportDialogComponent', () => {
 
   const element = <T extends HTMLElement>(selector: string): T | null => fixture.nativeElement.querySelector(selector);
   const saveButton = (): HTMLButtonElement => element<HTMLButtonElement>('.save-button') as HTMLButtonElement;
+  const waveform = (): AudioWaveformComponent => fixture.debugElement
+    .query(By.directive(AudioWaveformComponent)).componentInstance as AudioWaveformComponent;
+
+  /** Moves a thumb of the trim slider the way the browser reports it: `input` on every step, `change` when let go. */
+  const moveThumb = (thumb: '.trim-start' | '.trim-end', seconds: number, letGo: boolean = true): void => {
+    const input = element<HTMLInputElement>(thumb) as HTMLInputElement;
+    input.value = String(seconds);
+    input.dispatchEvent(new Event('input'));
+    if (letGo) input.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+  };
 
   it('should encode once with the default options when it opens', fakeAsync(() => {
     const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
@@ -73,8 +89,94 @@ describe('AudioImportDialogComponent', () => {
 
     expect(encode).toHaveBeenCalledTimes(2);
     expect(encode).toHaveBeenLastCalledWith(
-      decoded, { noiseFloor: false, quality: 'high', channelMode: 'mono' }, expect.any(AbortSignal)
+      decoded,
+      {
+        noiseFloor: false, quality: 'high', channelMode: 'mono', trim: { start: 0, end: 10 }
+      },
+      expect.any(AbortSignal)
     );
+  }));
+
+  it('should show the waveform of every channel of the decoded audio', fakeAsync(() => {
+    vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
+    const peaks = vi.spyOn(AudioWaveform, 'peaks').mockReturnValue([0.5, 1]);
+    createDialog();
+    tick(ENCODE_DELAY);
+
+    expect(peaks).toHaveBeenCalledWith([decoded.getChannelData(0), decoded.getChannelData(1)], WAVEFORM_COLUMNS);
+    expect(waveform().peaks).toEqual([0.5, 1]);
+  }));
+
+  it('should encode the trimmed range once the thumbs are let go', fakeAsync(() => {
+    const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
+    createDialog();
+    tick(ENCODE_DELAY);
+    fixture.detectChanges();
+
+    moveThumb('.trim-start', 2);
+    moveThumb('.trim-end', 7);
+    tick(ENCODE_DELAY);
+
+    expect(encode).toHaveBeenCalledTimes(2);
+    expect(encode).toHaveBeenLastCalledWith(
+      decoded, { ...defaults, trim: { start: 2, end: 7 } }, expect.any(AbortSignal)
+    );
+  }));
+
+  /* A drag reports every step, and each encoding is a full pass over the audio. */
+  it('should follow a dragged thumb in the waveform and encode only when it is let go', fakeAsync(() => {
+    const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
+    createDialog();
+    tick(ENCODE_DELAY);
+    fixture.detectChanges();
+
+    moveThumb('.trim-start', 2, false);
+    tick(ENCODE_DELAY);
+
+    expect(waveform().start).toBe(2);
+    expect(encode).toHaveBeenCalledTimes(1);
+    expect(saveButton().disabled).toBe(false);
+  }));
+
+  it('should keep the minimum length when a thumb is let go on the other one', fakeAsync(() => {
+    const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
+    createDialog();
+    tick(ENCODE_DELAY);
+    fixture.detectChanges();
+
+    moveThumb('.trim-end', 5);
+    moveThumb('.trim-start', 5);
+    tick(ENCODE_DELAY);
+
+    const { trim } = encode.mock.lastCall?.[1] as AudioImportOptions;
+    expect(trim.start).toBeCloseTo(4.9);
+    expect(trim.end).toBe(5);
+  }));
+
+  /* A range input only takes values on its step grid, and the duration of an audio rarely lies on it. */
+  it('should put an end let go just before the end of the audio on it', fakeAsync(() => {
+    const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
+    createDialog();
+    tick(ENCODE_DELAY);
+
+    fixture.componentInstance.options.trim.end = 9.995;
+    fixture.componentInstance.onTrimChange('end');
+    tick(ENCODE_DELAY);
+
+    expect((encode.mock.lastCall?.[1] as AudioImportOptions).trim.end).toBe(10);
+  }));
+
+  /* The slider writes into the range in place on every step of a drag, while an encoding may still
+     be reading it. */
+  it('should hand the encoding a range of its own', fakeAsync(() => {
+    const encode = vi.spyOn(AudioTranscoder, 'encode').mockReturnValue(new Promise(() => {}));
+    createDialog();
+    tick(ENCODE_DELAY);
+
+    fixture.componentInstance.options.trim.start = 3;
+
+    expect((encode.mock.calls[0][1] as AudioImportOptions).trim.start).toBe(0);
+    fixture.destroy();
   }));
 
   it('should abort an overtaken encoding, and the running one when the dialog closes', fakeAsync(() => {

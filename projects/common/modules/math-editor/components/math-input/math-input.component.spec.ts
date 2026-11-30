@@ -7,6 +7,7 @@ import { MatButtonToggle, MatButtonToggleChange, MatButtonToggleModule } from '@
 import { userEvent } from 'vitest/browser';
 import { EmptyBoxRestorer } from 'common/modules/math-editor/utils/empty-box-restorer';
 import { ENTER_KEY } from 'common/modules/math-editor/configs/formula-keyboard-presets.config';
+import { MathFieldRowsHeightPipe } from 'common/pipes/math-field-rows-height.pipe';
 import { MathInputComponent } from './math-input.component';
 
 describe('MathInputComponent', () => {
@@ -425,6 +426,101 @@ describe('MathInputComponent', () => {
         expect(field.getBoundingClientRect().height).toBeGreaterThan(heightBefore);
       }, layout);
       expect(field.getBoundingClientRect().height - heightBefore).toBeLessThan(lineHeight * 1.3);
+    });
+
+    const fieldOfThreeRows = async (lines: number, fontSize: number): Promise<MathfieldElement> => {
+      const rowsFixture = TestBed.createComponent(MathInputComponent);
+      const input = rowsFixture.componentInstance;
+      const text = Array.from({ length: lines }, (_, index) => `\\text{Zeile ${index + 1}}`);
+      input.value = `\\displaylines{${text.join('\\\\ ')}}`;
+      input.multiline = true;
+      input.fixedHeight = new MathFieldRowsHeightPipe().transform(true, fontSize, 3);
+      input.elementRef.nativeElement.style.cssText = `display: block; width: 300px; font-size: ${fontSize}px`;
+      rowsFixture.detectChanges();
+      // The frame the theme gives the field in editor and player (customTheme.scss), which these tests lack.
+      input.mathFieldElement.style.border = '1px solid';
+      input.mathFieldElement.style.padding = '8px';
+      await vi.waitFor(() => {
+        expect(lineCount(input.mathFieldElement)).toBe(lines);
+      }, layout);
+      return input.mathFieldElement;
+    };
+
+    /* The height a multi-line math field gets for its rows, held against MathLive's lines in this test
+       runner, which lays them out a pixel lower than the player (#1703): were they to grow, a field would
+       scroll lines it should show. Only up to the font size of 24: from 26 on, the last line breaks too
+       early (#1747). */
+    it.each([16, 20, 24])('should show three lines of text in three rows at the font size %i (#1703)', async size => {
+      const three = await fieldOfThreeRows(3, size);
+      expect(three.scrollHeight).toBeLessThanOrEqual(three.clientHeight);
+      const four = await fieldOfThreeRows(4, size);
+      expect(four.scrollHeight).toBeGreaterThan(four.clientHeight);
+    });
+
+    /* MathLive keeps the cursor in view by scrolling its own element, so that is where the height goes. */
+    it('should scroll a field of fixed height to the cursor as lines are added below its edge (#1703)', async () => {
+      const multiline = createMultilineField('\\text{Zeile 1}');
+      multiline.elementRef.nativeElement.style.cssText = 'display: block; width: 300px; font-size: 20px';
+      multiline.fixedHeight = new MathFieldRowsHeightPipe().transform(true, 20, 2);
+      multiline.ngOnChanges({ fixedHeight: new SimpleChange(null, multiline.fixedHeight, false) });
+      const field = multiline.mathFieldElement;
+      await rendered(field);
+      ['Zeile 2', 'Zeile 3', 'Zeile 4'].forEach(line => {
+        pressEnter(field, 'text');
+        field.executeCommand(['typedText', line]);
+      });
+      await vi.waitFor(() => {
+        expect(lineCount(field)).toBe(4);
+        expect(field.scrollTop).toBeGreaterThan(0);
+      }, layout);
+    });
+
+    /* In the player, the element's line height adds to the room around MathLive's lines: at 300 %, three
+       lines in three rows took 129 px of the 120 the field had, and it scrolled. This test runner lays the
+       lines out without that room, so the rule that keeps it out is held here rather than by its effect. */
+    it('should keep the element\'s line height out of a field of fixed or minimum height (#1703)', () => {
+      const multiline = createMultilineField('\\text{Zeile 1}');
+      multiline.elementRef.nativeElement.style.cssText = 'display: block; font-size: 20px; line-height: 300%';
+      expect(getComputedStyle(multiline.mathFieldElement).lineHeight).toBe('60px');
+      multiline.minHeight = 100;
+      multiline.ngOnChanges({ minHeight: new SimpleChange(null, 100, false) });
+      expect(getComputedStyle(multiline.mathFieldElement).lineHeight).toBe('normal');
+    });
+
+    /* A fixed height scrolls what does not fit, with a scrollbar, and a minimum height holds the field open.
+       Switched to single-line or to a height that grows with the content, the field drops what it had. */
+    it('should give the field the heights it is handed, and its own back once none is (#1703)', () => {
+      const multiline = createMultilineField('\\text{Zeile 1}');
+      const { style } = multiline.mathFieldElement;
+      multiline.fixedHeight = 120;
+      multiline.minHeight = 100;
+      multiline.ngOnChanges({
+        fixedHeight: new SimpleChange(null, 120, false), minHeight: new SimpleChange(null, 100, false)
+      });
+      expect([style.height, style.minHeight, style.overflowY]).toEqual(['120px', '100px', 'auto']);
+      multiline.fixedHeight = null;
+      multiline.minHeight = null;
+      multiline.ngOnChanges({
+        fixedHeight: new SimpleChange(120, null, false), minHeight: new SimpleChange(100, null, false)
+      });
+      expect([style.height, style.minHeight, style.overflowY, style.lineHeight]).toEqual(['', '', '', '']);
+    });
+
+    /* MathLive switches the browser's touch gestures off in its container. In a field of fixed height a
+       swipe is then the only way on a tablet to the lines above or below, so vertical panning is let
+       through there, and only there. */
+    it('should let a swipe scroll a field of fixed height, and only such a field (#1703)', () => {
+      const touchAction = (field: MathfieldElement): string => getComputedStyle(
+        field.shadowRoot?.querySelector('.ML__container') as Element
+      ).touchAction;
+      const multiline = createMultilineField('\\text{Zeile 1}');
+      expect(touchAction(multiline.mathFieldElement)).toBe('none');
+      multiline.fixedHeight = 100;
+      multiline.ngOnChanges({ fixedHeight: new SimpleChange(null, 100, false) });
+      expect(touchAction(multiline.mathFieldElement)).toBe('pan-y');
+      multiline.fixedHeight = null;
+      multiline.ngOnChanges({ fixedHeight: new SimpleChange(100, null, false) });
+      expect(touchAction(multiline.mathFieldElement)).toBe('none');
     });
 
     it('should not wrap when single-line', async () => {

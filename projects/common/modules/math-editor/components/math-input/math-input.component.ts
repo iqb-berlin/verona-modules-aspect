@@ -39,6 +39,12 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       formula keyboard get an Enter key for text mode (#1696). Can change after the setup: the editor
       switches it on the field it shows. */
   @Input() multiline: boolean = false;
+  /** The height of the field in pixels, frame included, for the rows a multi-line math field is set to
+      (#1703). What does not fit scrolls. `null` leaves the field as high as its content, as the formula
+      area and the preset field keep it. See `updateHeight`. */
+  @Input() fixedHeight: number | null = null;
+  /** The height below which the field does not shrink while it grows with its content (#1703). */
+  @Input() minHeight: number | null = null;
   @Output() valueChange: EventEmitter<string> = new EventEmitter();
   @Output() focusIn: EventEmitter<MathfieldElement> = new EventEmitter();
   @Output() focusOut: EventEmitter<MathfieldElement> = new EventEmitter();
@@ -65,6 +71,12 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       below the last row they added most of a line of empty space. */
   private static readonly WRAP_STYLE = MathInputComponent.createWrapStyle();
 
+  /** MathLive keeps the browser from handling touch gestures in the field (`touch-action: none` on its
+      container), so that a tap is not held back for a double tap. A swipe in a field of fixed height then
+      had nothing to scroll it; vertical panning is let through, a double tap still zooms nothing. A
+      vertical drag scrolls the field rather than select text (#1703). */
+  private static readonly PAN_STYLE = '.ML__container { touch-action: pan-y !important; }';
+
   /** The input shortcuts of the field, in place of MathLive's own table of 259, which turned what was
       typed on a physical keyboard into something else: nn into ∩, mm into the unit millimetre, sin into
       the function, <= into ≤ (#760). The formula keyboard never triggered them, as MathLive clears the
@@ -83,6 +95,9 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   /** The rules of `WRAP_STYLE` in MathLive's shadow root, while the field is multi-line. */
   private wrapStyle?: HTMLStyleElement;
+
+  /** The rule of `PAN_STYLE` in MathLive's shadow root, while the field has a fixed height. */
+  private panStyle?: HTMLStyleElement;
 
   /** Whether MathLive has built the field before, see `onMount`. */
   private mountedBefore = false;
@@ -143,6 +158,7 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.mathFieldElement.readOnly = this.readonly;
     this.mathFieldElement.placeholder = this.placeholder;
     this.updateWrapStyle();
+    this.updateHeight();
     this.setFieldValue(this.toFieldValue(this.value));
     this.mathFieldElement.addEventListener('pointerdown', this.onFramePointerDown);
     this.mathFieldElement.addEventListener('mode-change', this.onModeChange);
@@ -348,6 +364,31 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.updateWrapStyle();
       if (!this.multiline) this.rebuildField();
       this.setFieldValue(this.toFieldValue(this.value));
+    }
+    if ((changes.fixedHeight && !changes.fixedHeight.firstChange) ||
+      (changes.minHeight && !changes.minHeight.firstChange)) {
+      this.updateHeight();
+    }
+  }
+
+  /** The height goes on MathLive's own element, which so becomes the box that scrolls: MathLive keeps the
+      cursor in view by scrolling that element, as lines are added below its edge (`scrollIntoView`), and
+      would not scroll a box around it. Its line height is set to `normal`: the element's own line height,
+      which the math field's "Zeilenhöhe" sets, adds to the room around MathLive's lines -- 2 px at 200 %,
+      up to 17 px at 300 % -- and would leave the rows short of their lines. The lines themselves take
+      their height from MathLive (#1703). */
+  private updateHeight(): void {
+    const { style } = this.mathFieldElement;
+    const fixed = this.fixedHeight !== null;
+    style.height = fixed ? `${this.fixedHeight}px` : '';
+    style.overflowY = fixed ? 'auto' : '';
+    style.minHeight = this.minHeight !== null ? `${this.minHeight}px` : '';
+    style.lineHeight = fixed || this.minHeight !== null ? 'normal' : '';
+    if (!fixed) {
+      this.panStyle?.remove();
+      this.panStyle = undefined;
+    } else if (!this.panStyle) {
+      this.panStyle = this.addShadowStyle(MathInputComponent.PAN_STYLE);
     }
   }
 

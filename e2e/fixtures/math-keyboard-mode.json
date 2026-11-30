@@ -33,6 +33,9 @@
               "alias": "math-field_multiline",
               "enableModeSwitch": true,
               "multiline": true,
+              "hasDynamicRowCount": false,
+              "hasAutoHeight": true,
+              "rowCount": 1,
               "mathKeyboardPresets": ["math", "latin"]
             }
           ]
@@ -45,6 +48,9 @@
               "alias": "math-field_lines",
               "enableModeSwitch": true,
               "multiline": true,
+              "hasDynamicRowCount": false,
+              "hasAutoHeight": true,
+              "rowCount": 1,
               "mathKeyboardPresets": ["math", "latin"],
               "value": "\\displaylines{x+1\\\\ \\text{ab}}"
             }

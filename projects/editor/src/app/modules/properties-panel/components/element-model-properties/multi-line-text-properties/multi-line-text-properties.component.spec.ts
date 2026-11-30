@@ -233,4 +233,31 @@ describe('MultiLineTextPropertiesComponent', () => {
       expect(fixture.nativeElement.querySelector('aspect-merged-marker mat-icon')).toBeNull();
     });
   });
+
+  /* A line with a fraction is taller than the rows count it, by about half a row; the rows get no room for
+     it, the author is told instead (#1703). A text area has no formulas. */
+  describe('the hint on lines with fractions', () => {
+    const hint = (): HTMLElement | null => fixture.nativeElement.querySelector('mat-hint');
+    /** Whether the field makes room below it for all lines of its hint, rather than for one. */
+    const roomForHint = (): boolean => !!fixture.nativeElement
+      .querySelector('.mat-mdc-form-field-subscript-dynamic-size');
+    const heightOf = (type: 'math-field' | 'text-area', hasDynamicRowCount: boolean) => ({
+      type, rowCount: 3, hasAutoHeight: false, hasDynamicRowCount, expectedCharactersCount: 135
+    });
+
+    it.each([false, true])('should be given for a math field, with a dynamic row count %s', hasDynamicRowCount => {
+      component.combinedProperties = heightOf('math-field', hasDynamicRowCount);
+      fixture.detectChanges();
+      expect(hint()?.textContent).toContain('propertiesPanel.fractionRowsHint');
+      // Two lines in the narrow panel; one line of room would let the second run into the field below.
+      expect(roomForHint()).toBe(true);
+    });
+
+    it('should not be given for a text area', () => {
+      component.combinedProperties = heightOf('text-area', false);
+      fixture.detectChanges();
+      expect(hint()).toBeNull();
+      expect(roomForHint()).toBe(false);
+    });
+  });
 });

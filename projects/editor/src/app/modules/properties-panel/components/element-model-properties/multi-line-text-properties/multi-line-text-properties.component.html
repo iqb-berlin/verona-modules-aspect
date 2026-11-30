@@ -21,15 +21,21 @@
   </aspect-merged-checkbox>
 }
 
+<!-- The math field's hint takes two lines in this narrow panel, and a form field reserves one below its box
+     unless its subscript is sized to what it holds. The text area's fields keep their reserved line. -->
+@let hintSizing = combinedProperties.type === 'math-field' ? 'dynamic' : 'fixed';
 @if ((combinedProperties.rowCount !== undefined && combinedProperties.hasDynamicRowCount === false) ||
      (combinedProperties.rowCount !== undefined && combinedProperties.hasDynamicRowCount === undefined)) {
-  <mat-form-field class="wide-form-field" appearance="fill">
+  <mat-form-field class="wide-form-field" appearance="fill" [subscriptSizing]="hintSizing">
     <mat-label>{{'rows' | translate }}</mat-label>
     <input matInput type="number" min="1" required aspectNumberField #rowCountField="aspectNumberField"
            [ngModel]="combinedProperties.rowCount"
            (numberChange)="updateModel.emit(
                   { property: 'rowCount', value: $event.value, isInputValid: $event.isInputValid })">
     <mat-error>{{ rowCountField.errorText }}</mat-error>
+    @if (combinedProperties.type === 'math-field') {
+      <mat-hint>{{ 'propertiesPanel.fractionRowsHint' | translate }}</mat-hint>
+    }
     @if (combinedProperties.rowCount === null) {
       <aspect-merged-marker matSuffix></aspect-merged-marker>
     }
@@ -37,7 +43,7 @@
 }
 
 @if (combinedProperties.expectedCharactersCount !== undefined && combinedProperties.hasDynamicRowCount) {
-  <mat-form-field class="wide-form-field" appearance="fill">
+  <mat-form-field class="wide-form-field" appearance="fill" [subscriptSizing]="hintSizing">
     <mat-label>{{'propertiesPanel.expectedCharactersCount' | translate }}</mat-label>
     <input matInput type="number" min="1" required aspectNumberField
            #expectedCharactersCountField="aspectNumberField"
@@ -46,6 +52,9 @@
            (numberChange)="updateModel.emit(
                   { property: 'expectedCharactersCount', value: $event.value, isInputValid: $event.isInputValid })">
     <mat-error>{{ expectedCharactersCountField.errorText }}</mat-error>
+    @if (combinedProperties.type === 'math-field') {
+      <mat-hint>{{ 'propertiesPanel.fractionRowsHint' | translate }}</mat-hint>
+    }
     @if (combinedProperties.expectedCharactersCount === null) {
       <aspect-merged-marker matSuffix></aspect-merged-marker>
     }

@@ -16,6 +16,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
 import { UIElement } from 'common/models/elements/element';
+import { MathFieldElement } from 'common/models/elements/math-field';
 import { UIElementType, UIElementValue } from 'common/models/ui-element-interfaces';
 import {
   PanelSection
@@ -71,6 +72,7 @@ class MockMediaSourcePropertiesComponent {
 @Component({ selector: 'aspect-preset-value-properties', standalone: false, template: '' })
 class MockPresetValuePropertiesComponent {
   @Input() combinedProperties!: CombinedProperties;
+  @Input() divergingProperties: ReadonlySet<string> | undefined;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
@@ -365,6 +367,44 @@ describe('UIElementPropertiesComponent', () => {
       fixture.detectChanges();
 
       expect(actionPanel()).toBeNull();
+    });
+  });
+
+  /* A single-line math field is one line high, and offers no rows (#1703). */
+  describe('the rows and height of a multi-line text', () => {
+    const offered = (): boolean => fixture.debugElement
+      .query(By.directive(MockMultiLineTextPropertiesComponent)) !== null;
+    const selectElements = (...elements: Partial<MathFieldElement>[]): void => {
+      component.selectedElements = elements as unknown as UIElement[];
+      component.ngOnChanges({ selectedElements: new SimpleChange(undefined, component.selectedElements, false) });
+      fixture.detectChanges();
+    };
+
+    it('should be offered for a multi-line math field', () => {
+      selectElements({ type: 'math-field', multiline: true });
+      expect(offered()).toBe(true);
+    });
+
+    it('should not be offered for a single-line math field', () => {
+      selectElements({ type: 'math-field', multiline: false });
+      expect(offered()).toBe(false);
+    });
+
+    it('should follow "Mehrzeilig" as it is switched', () => {
+      const mathField: Partial<MathFieldElement> = { type: 'math-field', multiline: false };
+      selectElements(mathField);
+      mathField.multiline = true;
+      const previous = component.combinedProperties;
+      component.combinedProperties = { ...previous };
+      component.ngOnChanges({ combinedProperties: new SimpleChange(previous, component.combinedProperties, false) });
+      fixture.detectChanges();
+      expect(offered()).toBe(true);
+    });
+
+    // The text area has no `multiline`, which the merge of the two therefore leaves out.
+    it('should not be offered for a text area selected with a single-line math field', () => {
+      selectElements({ type: 'text-area' }, { type: 'math-field', multiline: false });
+      expect(offered()).toBe(false);
     });
   });
 

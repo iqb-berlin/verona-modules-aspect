@@ -27,6 +27,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ScrollPagesPipe } from 'common/pipes/scroll-pages.pipe';
 import { MathEditorModule } from 'common/modules/math-editor/math-editor.module';
 import { DynamicRowsDirective } from 'common/directives/dynamic-rows.directive';
+import { DynamicallyPositionedDirective } from 'common/directives/dynamically-positioned.directive';
 import { TooltipEventTooltipDirective } from 'common/directives/tooltip-event-tooltip.directive';
 import { TooltipComponent } from 'common/components/tooltip/tooltip.component';
 import { PointerEventTooltipDirective } from 'common/directives/pointer-event-tooltip.directive';
@@ -188,6 +189,7 @@ import { FirstLineAlignedControlDirective } from './directives/first-line-aligne
     SplitPipe,
     MathFieldComponent,
     DynamicRowsDirective,
+    DynamicallyPositionedDirective,
     TextImagePanelComponent,
     UnitDefErrorDialogComponent,
     TooltipComponent,
@@ -274,7 +276,8 @@ import { FirstLineAlignedControlDirective } from './directives/first-line-aligne
     MarkingPanelComponent,
     MeasurePipe,
     TableGridRowsPipe,
-    UnitNavNextComponent
+    UnitNavNextComponent,
+    DynamicallyPositionedDirective
   ],
   imports: [
     CommonModule,

@@ -143,6 +143,103 @@ describe('TextAreaComponent', () => {
     expect(component.onKeyDown.emit).toHaveBeenCalledWith({ keyboardEvent, inputElement: textarea });
   });
 
+  // The frame stands in for the player's (`ElementGroupSelectionComponent`): as high as its grid cell, and
+  // no higher than the element's maximum height. The form field fills it with `height: 100%`.
+  describe('with a maximum height (#1753)', () => {
+    let grid: HTMLElement;
+    let frame: HTMLElement;
+    const textarea = (): HTMLTextAreaElement => fixture.nativeElement.querySelector('textarea');
+    const frameBottom = (): number => frame.getBoundingClientRect().bottom;
+
+    beforeEach(() => {
+      grid = document.createElement('div');
+      grid.style.display = 'grid';
+      const cell = document.createElement('div');
+      frame = document.createElement('div');
+      frame.style.height = '100%';
+      frame.style.maxHeight = '150px';
+      cell.appendChild(frame);
+      grid.appendChild(cell);
+      document.body.appendChild(grid);
+      frame.appendChild(fixture.nativeElement);
+      // TestBed builds the host as a div; in the page it is the custom element, inline as such, and the
+      // form field's `height: 100%` refers to the frame.
+      fixture.nativeElement.style.display = 'inline';
+      component.dynamicallyPositioned = true;
+      component.elementModel.hasDynamicRowCount = false;
+      component.elementModel.rowCount = 20;
+      component.elementModel.dimensions.maxHeight = 150;
+    });
+
+    afterEach(() => grid.remove());
+
+    it('should keep a textarea of many rows inside the frame and let it scroll', () => {
+      fixture.detectChanges();
+      textarea().value = Array.from({ length: 20 }, (_, i) => `line ${i}`).join('\n');
+
+      expect(textarea().getBoundingClientRect().bottom).toBeLessThanOrEqual(frameBottom());
+      expect(textarea().scrollHeight).toBeGreaterThan(textarea().clientHeight);
+    });
+
+    // What `AutoHeightDirective` writes when the textarea grows with its content.
+    it('should keep a textarea grown with its content inside the frame', () => {
+      component.elementModel.rowCount = 2;
+      component.elementModel.hasAutoHeight = true;
+      fixture.detectChanges();
+      textarea().style.height = '800px';
+
+      expect(textarea().getBoundingClientRect().bottom).toBeLessThanOrEqual(frameBottom());
+    });
+
+    it('should leave the word count strip its line inside the frame', () => {
+      component.elementModel.showWordCount = true;
+      fixture.detectChanges();
+      const strip: HTMLElement = fixture.nativeElement.querySelector('.word-count');
+
+      expect(strip.getBoundingClientRect().top).toBeGreaterThanOrEqual(textarea().getBoundingClientRect().bottom);
+      expect(strip.getBoundingClientRect().bottom).toBeLessThanOrEqual(frameBottom());
+    });
+
+    // Material holds the field at a minimum height, which one small row does not reach.
+    it('should be as high as without a maximum height where the frame has room', () => {
+      frame.style.maxHeight = '600px';
+      component.elementModel.rowCount = 1;
+      component.elementModel.styling.fontSize = 12;
+      component.elementModel.dimensions.maxHeight = null;
+      fixture.detectChanges();
+      const formField: HTMLElement = fixture.nativeElement.querySelector('mat-form-field');
+      const heightWithoutLimit = formField.getBoundingClientRect().height;
+
+      component.elementModel.dimensions.maxHeight = 600;
+      fixture.detectChanges();
+
+      expect(formField.getBoundingClientRect().height).toBe(heightWithoutLimit);
+    });
+
+    it('should not limit the textarea without a maximum height', () => {
+      component.elementModel.dimensions.maxHeight = null;
+      fixture.detectChanges();
+
+      expect(textarea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());
+    });
+
+    // A fixed height gets no maximum height at the frame, so the textarea keeps its rows there as before.
+    it('should not limit the textarea when the element has a fixed height', () => {
+      component.elementModel.dimensions.isHeightFixed = true;
+      fixture.detectChanges();
+
+      expect(textarea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());
+    });
+
+    // In a static section the element's box decides; the editor shows no maximum height there.
+    it('should not limit the textarea in a static section', () => {
+      component.dynamicallyPositioned = false;
+      fixture.detectChanges();
+
+      expect(textarea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());
+    });
+  });
+
   describe('word count strip', () => {
     const findStrip = (): HTMLElement | null => fixture.nativeElement.querySelector('.word-count');
     const strip = (): HTMLElement => {

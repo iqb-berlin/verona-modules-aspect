@@ -9,8 +9,8 @@
   Formel einfügen
 </button>
 <div #textArea class="text-area"
-     [style.min-height.px]="elementModel.rowCount | areaRowHeight :
-                            elementModel.styling.fontSize : elementModel.styling.lineHeight"
+     [style.--rows-height.px]="elementModel.rowCount | areaRowHeight :
+                               elementModel.styling.fontSize : elementModel.styling.lineHeight"
      [style.height.px]="!elementModel.hasAutoHeight && (elementModel.rowCount | areaRowHeight :
                         elementModel.styling.fontSize : elementModel.styling.lineHeight)"
      [style.overflow-y]="!elementModel.hasAutoHeight && 'auto'"

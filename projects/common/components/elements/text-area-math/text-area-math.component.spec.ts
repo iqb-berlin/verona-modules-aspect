@@ -214,6 +214,38 @@ describe('TextAreaMathComponent', () => {
       expect(valueChanged).not.toHaveBeenCalled();
     }));
 
+    /* A limited area scrolls, and its scrollbar belongs to it: a press there focused the last segment, which
+       scrolled back to it while the thumb was dragged (#1753). */
+    it('leaves the focus alone on a press on the scrollbar of the area', fakeAsync(() => {
+      const area = textArea();
+      // The test browser draws no scrollbars: the area gets the client width a scrollbar of 15 px leaves.
+      Object.defineProperty(area, 'clientWidth', { value: area.clientWidth - 15 });
+      const setFocus = vi.spyOn(MockAreaSegmentComponent.prototype, 'setFocus');
+      const onScrollbar = area.getBoundingClientRect().right - area.clientLeft - 2;
+
+      component.selectLastSegment(new PointerEvent('pointerdown', { pointerType: 'mouse', clientX: onScrollbar }));
+      fixture.detectChanges();
+      tick();
+
+      expect(setFocus).not.toHaveBeenCalled();
+      expect(component.segments).toEqual([]);
+    }));
+
+    it('leaves the mousedown on the scrollbar alone, even right after a finger beside the text', fakeAsync(() => {
+      press(textArea(), 'touch');
+      const area = textArea();
+      Object.defineProperty(area, 'clientWidth', { value: area.clientWidth - 15 });
+      const clientX = area.getBoundingClientRect().right - area.clientLeft - 2;
+
+      area.dispatchEvent(new PointerEvent('pointerdown', {
+        pointerType: 'mouse', clientX, bubbles: true, cancelable: true
+      }));
+      const mousedown = new MouseEvent('mousedown', { clientX, bubbles: true, cancelable: true });
+      area.dispatchEvent(mousedown);
+
+      expect(mousedown.defaultPrevented).toBe(false);
+    }));
+
     it('leaves a finger on a segment alone, even right after one beside the text', fakeAsync(() => {
       press(textArea(), 'touch');
       fixture.detectChanges();
@@ -275,6 +307,104 @@ describe('TextAreaMathComponent', () => {
     expect(setFocus).toHaveBeenCalledExactlyOnceWith(2);
     expect(setFocus.mock.contexts[0]).toBe(component.segmentComponents.get(0));
   }));
+
+  // The frame stands in for the player's (`ElementGroupSelectionComponent`): as high as its grid cell, and
+  // no higher than the element's maximum height. A row is 20px high here (`MockAreaRowHeightPipe`).
+  describe('with a maximum height (#1753)', () => {
+    let grid: HTMLElement;
+    let frame: HTMLElement;
+    const textArea = (): HTMLElement => fixture.nativeElement.querySelector('.text-area');
+    const frameBottom = (): number => frame.getBoundingClientRect().bottom;
+    const limitTo = (maxHeight: number): void => {
+      frame.style.maxHeight = `${maxHeight}px`;
+      component.elementModel.dimensions.maxHeight = maxHeight;
+    };
+    // The area is rendered with its settings from the start, in the frame. Switched to automatic height
+    // after the first rendering, it would keep the height of its rows: the binding hands `false` on as
+    // the height, which the browser rejects, and the old one stays.
+    const render = (dynamicallyPositioned = true): void => {
+      const { elementModel, parentForm } = component;
+      fixture.destroy();
+      fixture = TestBed.createComponent(TextAreaMathComponent);
+      component = fixture.componentInstance;
+      component.elementModel = elementModel;
+      component.parentForm = parentForm;
+      component.dynamicallyPositioned = dynamicallyPositioned;
+      frame.appendChild(fixture.nativeElement);
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      grid = document.createElement('div');
+      grid.style.display = 'grid';
+      const cell = document.createElement('div');
+      frame = document.createElement('div');
+      frame.style.height = '100%';
+      cell.appendChild(frame);
+      grid.appendChild(cell);
+      document.body.appendChild(grid);
+      limitTo(150);
+    });
+
+    afterEach(() => grid.remove());
+
+    it('should keep an area of many rows inside the frame and let it scroll', () => {
+      component.elementModel.rowCount = 20;
+      render();
+
+      expect(textArea().getBoundingClientRect().bottom).toBeLessThanOrEqual(frameBottom());
+      expect(textArea().scrollHeight).toBeGreaterThan(textArea().clientHeight);
+    });
+
+    it('should keep an area grown with its content inside the frame', () => {
+      component.elementModel.hasAutoHeight = true;
+      render();
+      const content = document.createElement('div');
+      content.style.height = '400px';
+      textArea().appendChild(content);
+
+      expect(textArea().getBoundingClientRect().bottom).toBeLessThanOrEqual(frameBottom());
+      expect(textArea().scrollHeight).toBeGreaterThan(textArea().clientHeight);
+    });
+
+    it('should keep the height of the rows where the frame has room for them', () => {
+      component.elementModel.hasAutoHeight = true;
+      component.elementModel.rowCount = 4;
+      component.elementModel.dimensions.maxHeight = null;
+      render();
+      const heightWithoutLimit = textArea().getBoundingClientRect().height;
+
+      limitTo(600);
+      fixture.detectChanges();
+
+      expect(textArea().getBoundingClientRect().height).toBe(heightWithoutLimit);
+    });
+
+    it('should not limit the area without a maximum height', () => {
+      component.elementModel.rowCount = 20;
+      component.elementModel.dimensions.maxHeight = null;
+      render();
+
+      expect(textArea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());
+    });
+
+    // A fixed height gets no maximum height at the frame, so the area keeps its rows there as before.
+    it('should not limit the area when the element has a fixed height', () => {
+      component.elementModel.rowCount = 20;
+      component.elementModel.dimensions.isHeightFixed = true;
+      render();
+
+      expect(textArea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());
+    });
+
+    // In a static section the element's box decides; the editor shows no maximum height there.
+    it('should not limit the area in a static section', () => {
+      component.elementModel.rowCount = 20;
+      render(false);
+
+      expect(textArea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());
+    });
+  });
 
   it('should be disabled when readonly', () => {
     component.elementModel.readOnly = true;

@@ -24,6 +24,33 @@
   line-height: var(--text-area-line-height);
   // Buchstabenketten ohne Leerzeichen in Text-Segmenten umbrechen (#1076)
   overflow-wrap: anywhere;
+  // The height of the rows, which the area does not go below. See `.height-limited` for where it goes then.
+  min-height: var(--rows-height);
+}
+
+// With a maximum height in a dynamically positioned section (`DYNAMIC_POSITIONING`; in a static one the
+// element's box decides, as before) the element's frame stops there, but the area grew with its content, or by its
+// rows, and ran out of the frame over whatever follows (#1753). The element now takes no more than the
+// frame and the area shrinks to what the label and the button leave, and scrolls; they keep their height,
+// as a flex item does not shrink below its content unless it scrolls.
+// The rows can no longer be the area's `min-height`, which would beat the maximum height. They are a strut
+// inside it instead, which is room for the content to fill, not a size: as high as the rows where there is
+// space for them, scrolled where there is not. It takes no width, so the lines run beside it as before.
+:host(.height-limited) {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+}
+
+:host(.height-limited) .text-area {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+:host(.height-limited) .text-area::before {
+  content: '';
+  float: left;
+  height: var(--rows-height);
 }
 
 // The first text part reaches back over the 8px of padding and pads its text by as much: the text

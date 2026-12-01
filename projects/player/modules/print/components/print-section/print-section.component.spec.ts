@@ -11,6 +11,9 @@ import { TextFieldElement } from 'common/models/elements/text-field';
 import { Section } from 'common/models/section';
 import { SectionCounter } from 'common/utils/section-counter';
 import { PrintMode } from 'player/modules/verona/models/verona';
+import {
+  DYNAMIC_POSITIONING, DynamicallyPositionedDirective
+} from 'common/directives/dynamically-positioned.directive';
 import { PrintSectionComponent } from './print-section.component';
 
 @Component({
@@ -64,7 +67,7 @@ describe('PrintSectionComponent', () => {
     SectionCounter.reset();
 
     await TestBed.configureTestingModule({
-      declarations: [PrintSectionComponent, MockPrintElementComponent, MockMeasurePipe],
+      declarations: [PrintSectionComponent, MockPrintElementComponent, MockMeasurePipe, DynamicallyPositionedDirective],
       imports: [CommonModule]
     }).compileComponents();
 
@@ -92,6 +95,19 @@ describe('PrintSectionComponent', () => {
 
     expect(fixture.debugElement.query(By.css('.dynamic-section'))).toBeTruthy();
     expect(fixture.debugElement.query(By.css('.static-section'))).toBeNull();
+  });
+
+  // A maximum height limits the text inputs only in a dynamic section, which they learn from their frame.
+  it('should tell the elements of a dynamic section, and only those, that they are positioned so (#1753)', () => {
+    const positioning = (): boolean[] => fixture.debugElement
+      .queryAll(By.directive(MockPrintElementComponent))
+      .map(frame => frame.injector.get(DYNAMIC_POSITIONING));
+    fixture.detectChanges();
+    expect(positioning()).toEqual([false]);
+
+    component.section = createSection([createElement('text-field_1')], true);
+    fixture.detectChanges();
+    expect(positioning()).toEqual([true]);
   });
 
   it('should hand print mode and page index over to the elements', () => {

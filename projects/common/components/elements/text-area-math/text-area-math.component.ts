@@ -1,16 +1,22 @@
 import {
-  ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, QueryList, ViewChild, ViewChildren
+  ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, QueryList, ViewChild,
+  ViewChildren
 } from '@angular/core';
 import { TextAreaMathElement, TextAreaMath } from 'common/models/elements/text-area-math';
 import { AreaSegmentComponent } from 'common/components/area-segment/area-segment.component';
 import { BehaviorSubject } from 'rxjs';
 import { RangeSelectionService } from 'common/services/range-selection.service';
 import { TextInputComponent } from 'common/directives/text-input-component.directive';
+import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.directive';
 
 @Component({
   selector: 'aspect-text-area-math',
   templateUrl: './text-area-math.component.html',
   styleUrls: ['./text-area-math.component.scss'],
+  host: {
+    '[class.height-limited]':
+      'dynamicallyPositioned && !elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight'
+  },
   standalone: false
 })
 export class TextAreaMathComponent extends TextInputComponent implements OnInit {
@@ -19,6 +25,9 @@ export class TextAreaMathComponent extends TextInputComponent implements OnInit 
   @Output() mathInputFocusOut: EventEmitter<FocusEvent> = new EventEmitter();
   @ViewChildren('segment') segmentComponents!: QueryList<AreaSegmentComponent>;
   @ViewChild('textArea') textArea!: ElementRef;
+  /** Whether the element stands in a dynamically positioned section, where alone a maximum height limits
+      it (#1753). */
+  dynamicallyPositioned = inject(DYNAMIC_POSITIONING);
 
   segments: TextAreaMath[] = [];
   selectedFocus: BehaviorSubject<number> = new BehaviorSubject<number>(0);
@@ -162,10 +171,15 @@ export class TextAreaMathComponent extends TextInputComponent implements OnInit 
    * that renders a segment just added.
    * Not in a read-only area: the segment it adds to an empty one is a value, and reported the area as
    * answered after a mere click.
+   * Nor on the area's scrollbar, which the browser counts as part of the area: the focus would scroll the
+   * last segment into view while the thumb is dragged elsewhere (#1753). The mousedown that follows is the
+   * scrollbar's as well, whatever pressed before, and `keepFocusAfterTouch` leaves it alone.
    */
   selectLastSegment(event: PointerEvent) {
     if (this.elementModel.readOnly) return;
-    this.pressedWithoutMouse = event.pointerType !== 'mouse';
+    const onScrollbar = this.isOnScrollbar(event);
+    this.pressedWithoutMouse = !onScrollbar && event.pointerType !== 'mouse';
+    if (onScrollbar) return;
     if (this.segments.length === 0) {
       this.addStartSegment();
     }
@@ -176,6 +190,12 @@ export class TextAreaMathComponent extends TextInputComponent implements OnInit 
     } else {
       setTimeout(() => this.updateFocus(this.segments.length - 1));
     }
+  }
+
+  /** Whether the press is right of the area's content and padding, where a vertical scrollbar sits. */
+  private isOnScrollbar(event: PointerEvent): boolean {
+    const area: HTMLElement = this.textArea.nativeElement;
+    return event.clientX >= area.getBoundingClientRect().left + area.clientLeft + area.clientWidth;
   }
 
   /**

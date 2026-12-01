@@ -5,7 +5,8 @@
      The height is worked out at the math input's own bindings, which read `dynamicRows` after the directive
      has counted the rows anew in the same update. Worked out once above, in a `@let`, it was read before:
      the field took a new number of characters one update late. -->
-<div dynamicRows
+<div class="field-content"
+     dynamicRows
      [expectedCharactersCount]="elementModel.expectedCharactersCount"
      [fontSize]="elementModel.styling.fontSize"
      [frameWidth]="textFrameWidth"
@@ -25,6 +26,8 @@
                      [mathKeyboardPresets]="elementModel.mathKeyboardPresets"
                      [enableModeSwitch]="elementModel.enableModeSwitch"
                      [multiline]="elementModel.multiline"
+                     [heightLimited]="dynamicallyPositioned && elementModel.multiline &&
+                                      !elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight"
                      [minHeight]="elementModel.multiline | mathFieldRowsHeight : elementModel.styling.fontSize :
                                   elementModel.rowCount : elementModel.hasDynamicRowCount && dynamicRows"
                      [fixedHeight]="elementModel.multiline && !elementModel.hasAutoHeight | mathFieldRowsHeight :

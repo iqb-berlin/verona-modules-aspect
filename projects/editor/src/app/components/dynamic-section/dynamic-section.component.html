@@ -22,6 +22,7 @@
        is the content.-->
   <aspect-editor-dynamic-overlay *ngFor="let element of section.elements"
                                  #elementComponent
+                                 dynamicallyPositioned
                                  [style.z-index]="element.position.zIndex"
                                  [element]="$any(element)"
                                  [section]="section"

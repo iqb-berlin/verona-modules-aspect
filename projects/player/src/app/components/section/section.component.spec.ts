@@ -10,6 +10,9 @@ import { TextFieldElement } from 'common/models/elements/text-field';
 import { PositionedUIElement } from 'common/models/ui-element-interfaces';
 import { Section } from 'common/models/section';
 import { SectionCounter } from 'common/utils/section-counter';
+import {
+  DYNAMIC_POSITIONING, DynamicallyPositionedDirective
+} from 'common/directives/dynamically-positioned.directive';
 import { SectionComponent } from './section.component';
 
 @Pipe({
@@ -52,7 +55,8 @@ describe('SectionComponent', () => {
       declarations: [
         SectionComponent,
         MockMeasurePipe,
-        MockElementGroupSelectionComponent
+        MockElementGroupSelectionComponent,
+        DynamicallyPositionedDirective
       ],
       imports: [MatDialogModule]
     })
@@ -81,6 +85,19 @@ describe('SectionComponent', () => {
 
     expect(fixture.debugElement.query(By.css('.static-section'))).toBeTruthy();
     expect(fixture.debugElement.queryAll(By.directive(MockElementGroupSelectionComponent)).length).toBe(2);
+  });
+
+  // A maximum height limits the text inputs only in a dynamic section, which they learn from their frame.
+  it('should tell the elements of a dynamic section, and only those, that they are positioned so (#1753)', () => {
+    const positioning = (): boolean[] => fixture.debugElement
+      .queryAll(By.directive(MockElementGroupSelectionComponent))
+      .map(frame => frame.injector.get(DYNAMIC_POSITIONING));
+    fixture.detectChanges();
+    expect(positioning()).toEqual([true]);
+
+    component.section = createSection([createElement('text-field_1')], false);
+    fixture.detectChanges();
+    expect(positioning()).toEqual([false]);
   });
 
   it('should hand the page index over to the elements', () => {

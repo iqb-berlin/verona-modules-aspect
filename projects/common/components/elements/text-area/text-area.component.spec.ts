@@ -165,6 +165,7 @@ describe('TextAreaComponent', () => {
       // TestBed builds the host as a div; in the page it is the custom element, inline as such, and the
       // form field's `height: 100%` refers to the frame.
       fixture.nativeElement.style.display = 'inline';
+      component.dynamicallyPositioned = true;
       component.elementModel.hasDynamicRowCount = false;
       component.elementModel.rowCount = 20;
       component.elementModel.dimensions.maxHeight = 150;
@@ -225,6 +226,14 @@ describe('TextAreaComponent', () => {
     // A fixed height gets no maximum height at the frame, so the textarea keeps its rows there as before.
     it('should not limit the textarea when the element has a fixed height', () => {
       component.elementModel.dimensions.isHeightFixed = true;
+      fixture.detectChanges();
+
+      expect(textarea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());
+    });
+
+    // In a static section the element's box decides; the editor shows no maximum height there.
+    it('should not limit the textarea in a static section', () => {
+      component.dynamicallyPositioned = false;
       fixture.detectChanges();
 
       expect(textarea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());

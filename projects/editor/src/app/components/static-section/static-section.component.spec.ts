@@ -3,12 +3,14 @@ import {
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
+import { By } from '@angular/platform-browser';
 import { PositionedUIElement } from 'common/models/ui-element-interfaces';
 import { Section } from 'common/models/section';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
 import { StaticSectionComponent } from 'editor/src/app/components/static-section/static-section.component';
 import { ElementService } from 'editor/src/app/services/element.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
+import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.directive';
 
 @Component({
   selector: 'aspect-editor-static-overlay',
@@ -56,6 +58,12 @@ describe('StaticSectionComponent', () => {
 
   it('should render one overlay per section element', () => {
     expect(fixture.nativeElement.querySelectorAll('aspect-editor-static-overlay').length).toBe(2);
+  });
+
+  // A maximum height limits the text inputs only in a dynamic section; here the element's box decides (#1753).
+  it('should not tell the elements that they are positioned dynamically', () => {
+    const overlays = fixture.debugElement.queryAll(By.directive(MockStaticOverlayComponent));
+    expect(overlays.map(overlay => overlay.injector.get(DYNAMIC_POSITIONING))).toEqual([false, false]);
   });
 
   it('should mark the section wrapper as selected', () => {

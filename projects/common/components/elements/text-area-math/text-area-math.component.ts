@@ -1,18 +1,21 @@
 import {
-  ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, QueryList, ViewChild, ViewChildren
+  ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, QueryList, ViewChild,
+  ViewChildren
 } from '@angular/core';
 import { TextAreaMathElement, TextAreaMath } from 'common/models/elements/text-area-math';
 import { AreaSegmentComponent } from 'common/components/area-segment/area-segment.component';
 import { BehaviorSubject } from 'rxjs';
 import { RangeSelectionService } from 'common/services/range-selection.service';
 import { TextInputComponent } from 'common/directives/text-input-component.directive';
+import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.directive';
 
 @Component({
   selector: 'aspect-text-area-math',
   templateUrl: './text-area-math.component.html',
   styleUrls: ['./text-area-math.component.scss'],
   host: {
-    '[class.height-limited]': '!elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight'
+    '[class.height-limited]':
+      'dynamicallyPositioned && !elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight'
   },
   standalone: false
 })
@@ -22,6 +25,9 @@ export class TextAreaMathComponent extends TextInputComponent implements OnInit 
   @Output() mathInputFocusOut: EventEmitter<FocusEvent> = new EventEmitter();
   @ViewChildren('segment') segmentComponents!: QueryList<AreaSegmentComponent>;
   @ViewChild('textArea') textArea!: ElementRef;
+  /** Whether the element stands in a dynamically positioned section, where alone a maximum height limits
+      it (#1753). */
+  dynamicallyPositioned = inject(DYNAMIC_POSITIONING);
 
   segments: TextAreaMath[] = [];
   selectedFocus: BehaviorSubject<number> = new BehaviorSubject<number>(0);

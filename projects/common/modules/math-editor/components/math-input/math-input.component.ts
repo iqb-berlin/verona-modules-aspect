@@ -50,9 +50,10 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() fixedHeight: number | null = null;
   /** The height below which the field does not shrink while it grows with its content (#1703). */
   @Input() minHeight: number | null = null;
-  /** Whether the element the field stands in has a maximum height (#1753). The field then gets the height
-      the element has left for it, which can be less than its rows or its content, and scrolls what does
-      not fit, as at a fixed height. See `updateHeight`. */
+  /** Whether the field keeps within the height its element leaves it (#1753): set for a multi-line field
+      whose element has a maximum height in a dynamically positioned section. That height can be less than
+      its rows or its content, and the field scrolls what does not fit, as at a fixed height. See
+      `updateHeight`. */
   @Input() heightLimited: boolean = false;
   @Output() valueChange: EventEmitter<string> = new EventEmitter();
   @Output() focusIn: EventEmitter<MathfieldElement> = new EventEmitter();

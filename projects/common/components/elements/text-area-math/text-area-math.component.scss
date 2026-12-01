@@ -28,7 +28,8 @@
   min-height: var(--rows-height);
 }
 
-// With a maximum height the element's frame stops there, but the area grew with its content, or by its
+// With a maximum height in a dynamically positioned section (`DYNAMIC_POSITIONING`; in a static one the
+// element's box decides, as before) the element's frame stops there, but the area grew with its content, or by its
 // rows, and ran out of the frame over whatever follows (#1753). The element now takes no more than the
 // frame and the area shrinks to what the label and the button leave, and scrolls; they keep their height,
 // as a flex item does not shrink below its content unless it scrolls.

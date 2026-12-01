@@ -1,7 +1,8 @@
 @if (!tableMode) {
   <mat-form-field
     [ngClass]="{ 'no-label' : !elementModel.label}"
-    [class.height-limited]="!elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight"
+    [class.height-limited]="dynamicallyPositioned && !elementModel.dimensions.isHeightFixed &&
+                            !!elementModel.dimensions.maxHeight"
     [style.width.%]="100"
     [style.height.%]="100"
     [style.min-height.%]="100"

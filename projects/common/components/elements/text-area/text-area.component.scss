@@ -10,7 +10,8 @@
 :host ::ng-deep .mat-mdc-text-field-wrapper.mdc-text-field--filled {
   background-color: var(--backgroundColor) !important;
 }
-/* With a maximum height the element's frame stops there, but the textarea sets its own height -- from
+/* With a maximum height in a dynamically positioned section (`DYNAMIC_POSITIONING`; in a static one the
+   element's box decides, as before) the element's frame stops there, but the textarea sets its own height -- from
    its rows, or from its content (`AutoHeightDirective`) -- and ran out of the frame over whatever follows
    (#1753). The form field already fills the frame (`height: 100%`); from there down every box takes only
    what is left, and the textarea, last in line, scrolls. The height of its rows, or the one the directive

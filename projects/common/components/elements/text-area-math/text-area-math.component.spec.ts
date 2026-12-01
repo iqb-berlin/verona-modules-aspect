@@ -322,13 +322,14 @@ describe('TextAreaMathComponent', () => {
     // The area is rendered with its settings from the start, in the frame. Switched to automatic height
     // after the first rendering, it would keep the height of its rows: the binding hands `false` on as
     // the height, which the browser rejects, and the old one stays.
-    const render = (): void => {
+    const render = (dynamicallyPositioned = true): void => {
       const { elementModel, parentForm } = component;
       fixture.destroy();
       fixture = TestBed.createComponent(TextAreaMathComponent);
       component = fixture.componentInstance;
       component.elementModel = elementModel;
       component.parentForm = parentForm;
+      component.dynamicallyPositioned = dynamicallyPositioned;
       frame.appendChild(fixture.nativeElement);
       fixture.detectChanges();
     };
@@ -392,6 +393,14 @@ describe('TextAreaMathComponent', () => {
       component.elementModel.rowCount = 20;
       component.elementModel.dimensions.isHeightFixed = true;
       render();
+
+      expect(textArea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());
+    });
+
+    // In a static section the element's box decides; the editor shows no maximum height there.
+    it('should not limit the area in a static section', () => {
+      component.elementModel.rowCount = 20;
+      render(false);
 
       expect(textArea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());
     });

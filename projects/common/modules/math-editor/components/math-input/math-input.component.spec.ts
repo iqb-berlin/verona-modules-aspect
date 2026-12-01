@@ -295,6 +295,44 @@ describe('MathInputComponent', () => {
       expect(values).toEqual(['\\sqrt[3]{\\placeholder{}}', '\\sqrt[3]{}', '']);
     }));
 
+    // An empty |x| saved before #1715 left a single bar that no deletion inside it took
+    it('should delete an |x| that was empty before the deletion, before it emits the value (#1715)', fakeAsync(() => {
+      const field = component.mathFieldElement;
+      field.focus();
+      field.setValue('\\left\\vert\\right\\vert');
+      field.position = 1;
+      tick();
+      const emitSpy = vi.spyOn(component.valueChange, 'emit');
+      field.executeCommand('deleteBackward');
+      tick();
+      expect(field.getValue()).toBe('');
+      expect(emitSpy).toHaveBeenCalledWith('');
+      expect(emitSpy).not.toHaveBeenCalledWith('\\left.\\right\\vert');
+    }));
+
+    // Whether the |x| was empty is asked before the deletion: the one that empties it leaves the bar standing
+    it('should leave the bar of an |x| standing on the deletion that empties it (#1715)', fakeAsync(() => {
+      const field = component.mathFieldElement;
+      field.focus();
+      field.setValue('\\left.2\\right\\vert');
+      field.position = 2;
+      tick();
+      field.executeCommand('deleteBackward');
+      tick();
+      expect(field.getValue()).toBe('\\left.\\right\\vert');
+    }));
+
+    it('should delete an empty |x| on Delete as well (#1715)', fakeAsync(() => {
+      const field = component.mathFieldElement;
+      field.focus();
+      field.setValue('\\left\\vert\\right\\vert');
+      field.position = 1;
+      tick();
+      field.executeCommand('deleteForward');
+      tick();
+      expect(field.getValue()).toBe('');
+    }));
+
     it('should ask for the box on a deletion only', () => {
       const restoreSpy = vi.spyOn(EmptyBoxRestorer, 'restore');
       component.onInput(new InputEvent('input', { inputType: 'insertText', data: '2' }));

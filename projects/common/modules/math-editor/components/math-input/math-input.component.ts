@@ -19,6 +19,7 @@ import { MathKeyboardPreset } from 'common/models/input-element-interfaces';
 import { MathKeyboardAdapter } from 'common/modules/math-editor/utils/math-keyboard-adapter';
 import { MathKeyboardLayouts } from 'common/modules/math-editor/utils/math-keyboard-layouts';
 import { EmptyBoxRestorer } from 'common/modules/math-editor/utils/empty-box-restorer';
+import { EmptyKeyBracketRemover } from 'common/modules/math-editor/utils/empty-key-bracket-remover';
 
 @Component({
   selector: 'aspect-math-input',
@@ -130,6 +131,10 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       before it makes it (`beforeinput`) and after it only one turn of the event loop later (`input`). */
   private boxesBeforeInput = 0;
 
+  /** The empty bracket of a key, such as |x|, that the deletion under way started in, see `onInput`. Taken
+      on `beforeinput`, as `boxesBeforeInput` is. */
+  private emptyKeyBracketBeforeInput: object | undefined;
+
   /** Whether a change made in text mode is under way, see `onModeChange`. */
   private textInputUnderway = false;
 
@@ -205,7 +210,7 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       mode there instead, whether the switch was pressed or the cursor was placed after text, as in an answer
       that is resumed. Only the change from text is called off: a LaTeX command closed at the start of a line
       goes into formula mode, as MathLive has it. A deletion that ends in a formula still takes the field into
-      formula mode, and the box an emptied root or fraction gets back is a formula's (`onInput`). During the
+      formula mode, and the box an emptied structure gets back is a formula's (`onInput`). During the
       event, `mode` is the mode MathLive changes to.
 
       In a multi-line field, whether its mode can be switched or not, a new line started in text mode stays in
@@ -522,7 +527,7 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       (`endTextInput`). A change that ends without one is unmarked on the next turn of the event loop; not on
       the next microtask, which zone.js runs as soon as this listener returns, before the change is made. A
       deletion is not marked: it takes the field into formula mode where it ends in a formula, as before, and
-      the box a root or fraction gets back after it is a formula's (`onInput`). A new line is announced
+      the box an emptied structure gets back after it is a formula's (`onInput`). A new line is announced
       twice, as the line break and as the line MathLive then adds (`isNewRow`), and stays marked until its
       selection.
       Only a multi-line field in text mode gets the new line (#1696). Everywhere else the line is called off,
@@ -544,6 +549,8 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
     this.boxesBeforeInput = EmptyBoxRestorer.countBoxes(this.mathFieldElement);
+    this.emptyKeyBracketBeforeInput = MathInputComponent.isDeletion(event) ?
+      EmptyKeyBracketRemover.emptyKeyBracketAt(this.mathFieldElement) : undefined;
     this.selectionDeleted = MathInputComponent.isDeletion(event) && !this.mathFieldElement.selectionIsCollapsed;
     this.textInputUnderway = !MathInputComponent.isDeletion(event) && (this.textInputUnderway ||
       (this.mathFieldElement.mode === 'text' &&
@@ -553,11 +560,19 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
   }
 
-  /** After a deletion, a root or fraction that was emptied gets its box back before the value goes out
-      (#760), and a field left with nothing but empty lines is emptied (#1692). The input that only
-      announces a value set from outside does not go out (#1734). */
+  /** After a deletion, before the value goes out: a bracket of a key, such as |x|, that was empty already is
+      deleted (#1715), a structure that was emptied, such as a root or |x|, gets its box back (#760, #1715),
+      and a field left with nothing but empty lines is emptied (#1692). The bracket goes first, so that the
+      part it was in gets its box with the same input. The bracket is taken from the field before the
+      removal, as the removal is a deletion of its own and notes again. The input that only announces a value
+      set from outside does not go out (#1734). */
   onInput(event: Event) {
     if (MathInputComponent.isDeletion(event)) {
+      const emptyKeyBracket = this.emptyKeyBracketBeforeInput;
+      if (emptyKeyBracket) {
+        const forward = MathInputComponent.isForwardDeletion(event);
+        EmptyKeyBracketRemover.remove(this.mathFieldElement, emptyKeyBracket, forward);
+      }
       EmptyBoxRestorer.restore(this.mathFieldElement, this.boxesBeforeInput);
       this.removeEmptyLines();
     }
@@ -583,6 +598,11 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       so MathLive also hands it on as `data`. */
   private static isDeletion(event: Event): boolean {
     return event instanceof InputEvent && (event.inputType || event.data || '').startsWith('delete');
+  }
+
+  /** Whether MathLive's `input` is of a deletion forward, by Delete, read as `isDeletion` reads its own. */
+  private static isForwardDeletion(event: Event): boolean {
+    return event instanceof InputEvent && (event.inputType || event.data) === 'deleteContentForward';
   }
 
   /** Whether MathLive's `beforeinput` is of Return or of the Enter key, read as `isDeletion` reads its own. */

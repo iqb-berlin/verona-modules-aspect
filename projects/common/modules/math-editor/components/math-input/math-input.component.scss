@@ -5,6 +5,24 @@ mat-button-toggle-group {
   display: block;
 }
 
+/* With a limited height the field takes what the mode switch leaves of the input's height, and scrolls
+   (#1753, `updateHeight`): as a scrolling flex item it can shrink to any height. The switch stays as it is,
+   neither stretched to the width nor squeezed, which its `overflow: hidden` would otherwise allow. */
+:host(.height-limited) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+:host(.height-limited) .mode-switch {
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+:host(.height-limited) .full-width {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .inline-block{
   display: inline-block;
   /* Formel-Segmente nie breiter als der umgebende Bereich werden lassen;

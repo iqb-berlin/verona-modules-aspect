@@ -567,6 +567,84 @@ describe('MathInputComponent', () => {
       expect(touchAction(multiline.mathFieldElement)).toBe('none');
     });
 
+    /* In an element of limited height the field gets what the element has left for it, which the math field
+       hands on as a flex column; the container here stands in for it. */
+    describe('in an element of limited height (#1753)', () => {
+      let container: HTMLElement;
+      const createField = (settings: Partial<Pick<MathInputComponent, 'minHeight' | 'fixedHeight' |
+      'heightLimited' | 'enableModeSwitch' | 'value'>>): MathInputComponent => {
+        const fieldFixture = TestBed.createComponent(MathInputComponent);
+        Object.assign(fieldFixture.componentInstance, { value: '\\text{Zeile 1}', multiline: true, ...settings });
+        container.appendChild(fieldFixture.nativeElement);
+        fieldFixture.detectChanges();
+        return fieldFixture.componentInstance;
+      };
+
+      beforeEach(() => {
+        container = document.createElement('div');
+        container.style.cssText = 'display: flex; flex-direction: column; width: 300px; font-size: 20px';
+        document.body.appendChild(container);
+      });
+
+      afterEach(() => container.remove());
+
+      it('should scroll what does not fit, also where it grows with its content', () => {
+        container.style.height = '100px';
+        const field = createField({ minHeight: 200, heightLimited: true }).mathFieldElement;
+
+        expect(field.getBoundingClientRect().bottom).toBeLessThanOrEqual(container.getBoundingClientRect().bottom);
+        expect(field.scrollHeight).toBeGreaterThan(field.clientHeight);
+        expect(getComputedStyle(field.shadowRoot?.querySelector('.ML__container') as Element).touchAction)
+          .toBe('pan-y');
+      });
+
+      it('should shrink below a fixed height', () => {
+        container.style.height = '100px';
+        const field = createField({ minHeight: 200, fixedHeight: 200, heightLimited: true }).mathFieldElement;
+
+        expect(field.getBoundingClientRect().bottom).toBeLessThanOrEqual(container.getBoundingClientRect().bottom);
+      });
+
+      /* The empty rows below the lines lie in MathLive's shadow root, not on the field: a press there has to
+         focus the field as a press on its frame does (#1648). */
+      it('should take the focus on a press on its empty rows', () => {
+        const field = createField({ minHeight: 200, heightLimited: true }).mathFieldElement;
+        const box = field.getBoundingClientRect();
+        const pressed = field.shadowRoot?.elementFromPoint(box.left + box.width / 2, box.bottom - 20);
+        expect(pressed?.matches('.ML__container, .ML__container *')).toBe(false);
+
+        pressed?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }));
+
+        expect(document.activeElement).toBe(field);
+        field.blur();
+      });
+
+      it('should keep the mode switch as it is, neither stretched across the field nor squeezed', () => {
+        const modeSwitch = (input: MathInputComponent): DOMRect => (input.elementRef.nativeElement as HTMLElement)
+          .querySelector('.mode-switch')?.getBoundingClientRect() as DOMRect;
+        // A formula, which leaves the switch at the mode it starts in.
+        const settings = { value: 'x+1', minHeight: 200, enableModeSwitch: true };
+        const { width, height } = modeSwitch(createField(settings));
+
+        container.style.height = '80px';
+        const limited = modeSwitch(createField({ ...settings, heightLimited: true }));
+
+        expect([limited.width, limited.height]).toEqual([width, height]);
+      });
+
+      /* As high as without the limit, where the minimum height on the field makes it 200 px, frame included.
+         The frame is the theme's, which the rows inside the field leave out. */
+      it('should be as high as its rows where the element has room for them', async () => {
+        const theme = document.createElement('style');
+        theme.textContent = 'math-field { padding: 8px; border: 1px solid; }';
+        container.appendChild(theme);
+        const field = createField({ minHeight: 200, heightLimited: true }).mathFieldElement;
+
+        await vi.waitFor(() => expect(field.getBoundingClientRect().height).toBe(200), layout);
+        expect(field.style.minHeight).toBe('');
+      });
+    });
+
     it('should not wrap when single-line', async () => {
       component.elementRef.nativeElement.style.cssText = 'display: block; width: 200px';
       component.ngOnChanges({ value: new SimpleChange('1+2', longText, false) });

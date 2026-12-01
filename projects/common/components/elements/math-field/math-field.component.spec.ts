@@ -27,6 +27,7 @@ class MockMathInputComponent {
   @Input() multiline!: boolean;
   @Input() fixedHeight!: number | null;
   @Input() minHeight!: number | null;
+  @Input() heightLimited!: boolean;
   @Output() valueChange = new EventEmitter<string>();
   @Output() focusIn = new EventEmitter<MathfieldElement>();
   @Output() focusOut = new EventEmitter<MathfieldElement>();
@@ -171,6 +172,30 @@ describe('MathFieldComponent', () => {
       fixture.detectChanges();
       expect(mathInput().fixedHeight).toBeNull();
       expect(mathInput().minHeight).toBe(heightOfRows(4));
+    });
+  });
+
+  // The frame stops at the maximum height; the field has to know it is to scroll there.
+  describe('the limit it hands the math input (#1753)', () => {
+    const mathInput = (): MockMathInputComponent => fixture.debugElement
+      .query(p => p.componentInstance instanceof MockMathInputComponent).componentInstance;
+
+    it('should limit the field of an element with a maximum height', () => {
+      component.elementModel.dimensions.maxHeight = 150;
+      fixture.detectChanges();
+      expect(mathInput().heightLimited).toBe(true);
+      expect(fixture.nativeElement.classList).toContain('height-limited');
+    });
+
+    it('should not limit it without a maximum height, nor at a fixed height, where the frame has none', () => {
+      fixture.detectChanges();
+      expect(mathInput().heightLimited).toBe(false);
+
+      component.elementModel.dimensions.maxHeight = 150;
+      component.elementModel.dimensions.isHeightFixed = true;
+      fixture.detectChanges();
+      expect(mathInput().heightLimited).toBe(false);
+      expect(fixture.nativeElement.classList).not.toContain('height-limited');
     });
   });
 

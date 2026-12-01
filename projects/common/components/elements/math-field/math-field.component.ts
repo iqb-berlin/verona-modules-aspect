@@ -6,6 +6,9 @@ import { TextInputComponent } from 'common/directives/text-input-component.direc
   selector: 'aspect-math-field',
   templateUrl: './math-field.component.html',
   styleUrls: ['./math-field.component.scss'],
+  host: {
+    '[class.height-limited]': '!elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight'
+  },
   standalone: false
 })
 export class MathFieldComponent extends TextInputComponent {

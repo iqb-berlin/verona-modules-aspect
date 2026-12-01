@@ -10,6 +10,28 @@
 :host ::ng-deep .mat-mdc-text-field-wrapper.mdc-text-field--filled {
   background-color: var(--backgroundColor) !important;
 }
+/* With a maximum height the element's frame stops there, but the textarea sets its own height -- from
+   its rows, or from its content (`AutoHeightDirective`) -- and ran out of the frame over whatever follows
+   (#1753). The form field already fills the frame (`height: 100%`); from there down every box takes only
+   what is left, and the textarea, last in line, scrolls. The height of its rows, or the one the directive
+   writes, is then only where it starts from. The word count strip keeps its line: as a flex item it
+   shrinks no lower than its text. */
+.height-limited ::ng-deep .mat-mdc-text-field-wrapper {
+  min-height: 0;
+}
+.height-limited ::ng-deep .mat-mdc-form-field-flex {
+  align-self: stretch;
+}
+.height-limited ::ng-deep .mat-mdc-form-field-infix {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.height-limited .form-field-textarea {
+  flex: 0 1 auto;
+  min-height: 0;
+}
 .table-child {
   min-height: calc(100% - 1px);
   width: 100%;

@@ -22,6 +22,9 @@ import { EmptyBoxRestorer } from 'common/modules/math-editor/utils/empty-box-res
   selector: 'aspect-math-input',
   templateUrl: './math-input.component.html',
   styleUrls: ['./math-input.component.scss'],
+  host: {
+    '[class.height-limited]': 'heightLimited'
+  },
   standalone: false
 })
 export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
@@ -45,6 +48,10 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() fixedHeight: number | null = null;
   /** The height below which the field does not shrink while it grows with its content (#1703). */
   @Input() minHeight: number | null = null;
+  /** Whether the element the field stands in has a maximum height (#1753). The field then gets the height
+      the element has left for it, which can be less than its rows or its content, and scrolls what does
+      not fit, as at a fixed height. See `updateHeight`. */
+  @Input() heightLimited: boolean = false;
   @Output() valueChange: EventEmitter<string> = new EventEmitter();
   @Output() focusIn: EventEmitter<MathfieldElement> = new EventEmitter();
   @Output() focusOut: EventEmitter<MathfieldElement> = new EventEmitter();
@@ -84,6 +91,10 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       vertical drag scrolls the field rather than select text (#1703). */
   private static readonly PAN_STYLE = '.ML__container { touch-action: pan-y !important; }';
 
+  /** The box in MathLive's shadow root that holds its container, and the rows of a field of limited height
+      (see `updateHeight`). MathLive gives it no class of its own. */
+  private static readonly ROWS_BOX = 'span:has(> .ML__container)';
+
   /** The input shortcuts of the field, in place of MathLive's own table of 259, which turned what was
       typed on a physical keyboard into something else: nn into ∩, mm into the unit millimetre, sin into
       the function, <= into ≤ (#760). The formula keyboard never triggered them, as MathLive clears the
@@ -103,8 +114,11 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
   /** The rules of `WRAP_STYLE` in MathLive's shadow root, while the field is multi-line. */
   private wrapStyle?: HTMLStyleElement;
 
-  /** The rule of `PAN_STYLE` in MathLive's shadow root, while the field has a fixed height. */
+  /** The rule of `PAN_STYLE` in MathLive's shadow root, while the field scrolls. */
   private panStyle?: HTMLStyleElement;
+
+  /** The rows of `minHeight` in MathLive's shadow root, while the field's height is limited. */
+  private rowsStyle?: HTMLStyleElement;
 
   /** Whether MathLive has built the field before, see `onMount`. */
   private mountedBefore = false;
@@ -316,6 +330,8 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (this.multiline && this.mountedBefore) {
       this.setFieldValue(this.toFieldValue(this.mathFieldElement.getValue()));
     }
+    // Only on the page has the field the padding and border its rows are measured against.
+    if (this.heightLimited) this.updateHeight();
     this.mountedBefore = true;
   };
 
@@ -347,11 +363,13 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       (`delegatesFocus`); `MathfieldElement.focus()` would do nothing, as MathLive already counts the
       field as focused. The place is told by the element first hit: `target` names the field for a
       press anywhere in it. The container matters for a multi-line field, whose container reaches up to
-      where a single-line field has its frame. */
+      where a single-line field has its frame, and so does the box around it (`ROWS_BOX`) in a field of
+      limited height, which holds the empty rows below the lines. */
   private readonly onFramePointerDown = (event: PointerEvent): void => {
     const field = this.mathFieldElement;
     const pressed = event.composedPath()[0];
-    const outsideContent = pressed === field || (pressed instanceof Element && pressed.matches('[part=container]'));
+    const outsideContent = pressed === field ||
+      (pressed instanceof Element && pressed.matches(`[part=container], ${MathInputComponent.ROWS_BOX}`));
     if (!outsideContent || field.ownerDocument.activeElement === field) return;
     HTMLElement.prototype.focus.call(field, { preventScroll: true });
   };
@@ -373,7 +391,8 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.setFieldValue(this.toFieldValue(this.value));
     }
     if ((changes.fixedHeight && !changes.fixedHeight.firstChange) ||
-      (changes.minHeight && !changes.minHeight.firstChange)) {
+      (changes.minHeight && !changes.minHeight.firstChange) ||
+      (changes.heightLimited && !changes.heightLimited.firstChange)) {
       this.updateHeight();
     }
   }
@@ -383,20 +402,39 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       would not scroll a box around it. Its line height is set to `normal`: the element's own line height,
       which the math field's "Zeilenhöhe" sets, adds to the room around MathLive's lines -- 2 px at 200 %,
       up to 17 px at 300 % -- and would leave the rows short of their lines. The lines themselves take
-      their height from MathLive (#1703). */
+      their height from MathLive (#1703).
+      With a limited height the element's layout hands the field what is left, and a fixed height is only
+      where it starts from. The minimum height cannot stay on the element, where it would beat the limit
+      (#1753): it goes inside, onto the box that holds MathLive's container, less the field's padding and
+      border, so that the rows are room to be filled -- as high as before where the element has space for
+      them, scrolled where it has not. MathLive holds its container itself at `min-height: auto
+      !important`. The padding and border come from the theme and are read from the field, which has them
+      only on the page: it is measured again when it joins it (`onMount`). */
   private updateHeight(): void {
     const { style } = this.mathFieldElement;
+    const { minHeight } = this;
     const fixed = this.fixedHeight !== null;
+    const scrolls = fixed || this.heightLimited;
+    const rowsInside = this.heightLimited && minHeight !== null;
     style.height = fixed ? `${this.fixedHeight}px` : '';
-    style.overflowY = fixed ? 'auto' : '';
-    style.minHeight = this.minHeight !== null ? `${this.minHeight}px` : '';
-    style.lineHeight = fixed || this.minHeight !== null ? 'normal' : '';
-    if (!fixed) {
+    style.overflowY = scrolls ? 'auto' : '';
+    style.minHeight = minHeight !== null && !rowsInside ? `${minHeight}px` : '';
+    style.lineHeight = fixed || minHeight !== null ? 'normal' : '';
+    if (!scrolls) {
       this.panStyle?.remove();
       this.panStyle = undefined;
     } else if (!this.panStyle) {
       this.panStyle = this.addShadowStyle(MathInputComponent.PAN_STYLE);
     }
+    this.rowsStyle?.remove();
+    this.rowsStyle = rowsInside ? this.addShadowStyle(this.createRowsStyle(minHeight)) : undefined;
+  }
+
+  private createRowsStyle(minHeight: number): string {
+    const field = getComputedStyle(this.mathFieldElement);
+    const frame = [field.paddingTop, field.paddingBottom, field.borderTopWidth, field.borderBottomWidth]
+      .reduce((sum, width) => sum + (parseFloat(width) || 0), 0);
+    return `${MathInputComponent.ROWS_BOX} { display: block; min-height: ${minHeight - frame}px; }`;
   }
 
   /** MathLive makes a value in `\displaylines` the root of the field itself, and a value set later only

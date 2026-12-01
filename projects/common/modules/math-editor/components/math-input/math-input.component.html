@@ -1,5 +1,6 @@
 @if (enableModeSwitch) {
-  <mat-button-toggle-group [value]="mathFieldElement.mode"
+  <mat-button-toggle-group class="mode-switch"
+                           [value]="mathFieldElement.mode"
                            (change)="setParseMode($event)">
     <mat-button-toggle value="math">Formel</mat-button-toggle>
     <mat-button-toggle value="text">Text</mat-button-toggle>

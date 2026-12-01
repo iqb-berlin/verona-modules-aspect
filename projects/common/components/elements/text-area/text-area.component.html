@@ -1,6 +1,7 @@
 @if (!tableMode) {
   <mat-form-field
     [ngClass]="{ 'no-label' : !elementModel.label}"
+    [class.height-limited]="!elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight"
     [style.width.%]="100"
     [style.height.%]="100"
     [style.min-height.%]="100"
@@ -13,6 +14,7 @@
     [appearance]="$any(elementModel.appearance)">
     <mat-label>{{elementModel.label}}</mat-label>
     <textarea matInput #input
+              class="form-field-textarea"
               autocomplete="off"
               autocapitalize="none"
               autocorrect="off"

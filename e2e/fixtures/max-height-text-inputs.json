@@ -1,0 +1,90 @@
+{
+  "type": "aspect-unit-definition",
+  "version": "4.14.0",
+  "pages": [
+    {
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "text-area",
+              "id": "text-area_limited",
+              "alias": "text-area_limited",
+              "hasAutoHeight": true,
+              "hasDynamicRowCount": false,
+              "rowCount": 2,
+              "dimensions": {
+                "maxHeight": 200
+              },
+              "position": {
+                "gridRow": 1,
+                "gridColumn": 1
+              }
+            },
+            {
+              "type": "text",
+              "id": "text_after_text-area",
+              "alias": "text_after_text-area",
+              "text": "<p>Nach dem Eingabebereich</p>",
+              "position": {
+                "gridRow": 2,
+                "gridColumn": 1
+              }
+            },
+            {
+              "type": "math-field",
+              "id": "math-field_limited",
+              "alias": "math-field_limited",
+              "multiline": true,
+              "hasAutoHeight": true,
+              "hasDynamicRowCount": false,
+              "rowCount": 2,
+              "value": "\\displaylines{\\text{Zeile 1}\\\\ \\text{Zeile 2}\\\\ \\text{Zeile 3}\\\\ \\text{Zeile 4}\\\\ \\text{Zeile 5}\\\\ \\text{Zeile 6}\\\\ \\text{Zeile 7}\\\\ \\text{Zeile 8}\\\\ \\text{Zeile 9}\\\\ \\text{Zeile 10}\\\\ \\text{Zeile 11}\\\\ \\text{Zeile 12}}",
+              "dimensions": {
+                "maxHeight": 200
+              },
+              "position": {
+                "gridRow": 3,
+                "gridColumn": 1
+              }
+            },
+            {
+              "type": "text",
+              "id": "text_after_math-field",
+              "alias": "text_after_math-field",
+              "text": "<p>Nach dem Formelfeld</p>",
+              "position": {
+                "gridRow": 4,
+                "gridColumn": 1
+              }
+            },
+            {
+              "type": "text-area-math",
+              "id": "text-area-math_limited",
+              "alias": "text-area-math_limited",
+              "hasAutoHeight": true,
+              "rowCount": 1,
+              "dimensions": {
+                "maxHeight": 200
+              },
+              "position": {
+                "gridRow": 5,
+                "gridColumn": 1
+              }
+            },
+            {
+              "type": "text",
+              "id": "text_after_text-area-math",
+              "alias": "text_after_text-area-math",
+              "text": "<p>Nach dem Formelbereich</p>",
+              "position": {
+                "gridRow": 6,
+                "gridColumn": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -199,6 +199,22 @@ describe('TextAreaComponent', () => {
       expect(strip.getBoundingClientRect().bottom).toBeLessThanOrEqual(frameBottom());
     });
 
+    // Material holds the field at a minimum height, which one small row does not reach.
+    it('should be as high as without a maximum height where the frame has room', () => {
+      frame.style.maxHeight = '600px';
+      component.elementModel.rowCount = 1;
+      component.elementModel.styling.fontSize = 12;
+      component.elementModel.dimensions.maxHeight = null;
+      fixture.detectChanges();
+      const formField: HTMLElement = fixture.nativeElement.querySelector('mat-form-field');
+      const heightWithoutLimit = formField.getBoundingClientRect().height;
+
+      component.elementModel.dimensions.maxHeight = 600;
+      fixture.detectChanges();
+
+      expect(formField.getBoundingClientRect().height).toBe(heightWithoutLimit);
+    });
+
     it('should not limit the textarea without a maximum height', () => {
       component.elementModel.dimensions.maxHeight = null;
       fixture.detectChanges();

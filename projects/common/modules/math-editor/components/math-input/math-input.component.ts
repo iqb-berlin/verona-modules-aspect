@@ -1,8 +1,10 @@
 import {
+  afterNextRender,
   AfterViewInit,
   Component,
   ElementRef,
   EventEmitter,
+  Injector,
   Input,
   NgZone,
   OnChanges,
@@ -159,7 +161,7 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
   /** Held so that the two focusout events of one blur -- the browser's and mathlive's own -- are acted on once. */
   private focusOutTimeout?: ReturnType<typeof setTimeout>;
 
-  constructor(public elementRef: ElementRef, private ngZone: NgZone) {}
+  constructor(public elementRef: ElementRef, private ngZone: NgZone, private injector: Injector) {}
 
   ngAfterViewInit(): void {
     this.setupMathField();
@@ -384,6 +386,8 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
     if (changes.readonly && this.mathFieldElement) {
       this.mathFieldElement.readOnly = changes.readonly.currentValue;
+      // A read-only field has no border (`.read-only`), which the template sets only after this.
+      if (this.heightLimited) afterNextRender(() => this.updateHeight(), { injector: this.injector });
     }
     if (changes.multiline && !changes.multiline.firstChange) {
       this.updateWrapStyle();
@@ -409,7 +413,8 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       border, so that the rows are room to be filled -- as high as before where the element has space for
       them, scrolled where it has not. MathLive holds its container itself at `min-height: auto
       !important`. The padding and border come from the theme and are read from the field, which has them
-      only on the page: it is measured again when it joins it (`onMount`). */
+      only on the page: it is measured again when it joins it (`onMount`), and when it becomes read-only or
+      editable, which takes its border away or gives it back. */
   private updateHeight(): void {
     const { style } = this.mathFieldElement;
     const { minHeight } = this;

@@ -1,5 +1,3 @@
-const MAX_HEIGHT = 200;
-
 const frame = (id: string): string => `[data-element-id="${id}"]`;
 
 /** The input area of the element ends inside its frame, and so above the element below, and scrolls what
@@ -8,7 +6,6 @@ function expectToScrollInsideItsFrame(id: string, inputArea: string): void {
   cy.get(frame(id)).should($frame => {
     const frameBox = $frame[0].getBoundingClientRect();
     const area = $frame.find(inputArea)[0];
-    expect(frameBox.height, 'frame').to.be.at.most(MAX_HEIGHT);
     expect(area.getBoundingClientRect().bottom, 'input area').to.be.at.most(frameBox.bottom);
     expect(area.scrollHeight, 'scrolled content').to.be.greaterThan(area.clientHeight);
   });

@@ -180,11 +180,24 @@ describe('MathFieldComponent', () => {
     const mathInput = (): MockMathInputComponent => fixture.debugElement
       .query(p => p.componentInstance instanceof MockMathInputComponent).componentInstance;
 
+    beforeEach(() => {
+      component.elementModel.multiline = true;
+    });
+
     it('should limit the field of an element with a maximum height', () => {
       component.elementModel.dimensions.maxHeight = 150;
       fixture.detectChanges();
       expect(mathInput().heightLimited).toBe(true);
       expect(fixture.nativeElement.classList).toContain('height-limited');
+    });
+
+    // One line has nothing to scroll to; the field keeps the touch gestures of an unlimited one.
+    it('should not limit a single-line field', () => {
+      component.elementModel.multiline = false;
+      component.elementModel.dimensions.maxHeight = 150;
+      fixture.detectChanges();
+      expect(mathInput().heightLimited).toBe(false);
+      expect(fixture.nativeElement.classList).not.toContain('height-limited');
     });
 
     it('should not limit it without a maximum height, nor at a fixed height, where the frame has none', () => {

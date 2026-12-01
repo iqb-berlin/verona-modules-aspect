@@ -166,11 +166,14 @@ export class TextAreaMathComponent extends TextInputComponent implements OnInit 
    * Not in a read-only area: the segment it adds to an empty one is a value, and reported the area as
    * answered after a mere click.
    * Nor on the area's scrollbar, which the browser counts as part of the area: the focus would scroll the
-   * last segment into view while the thumb is dragged elsewhere (#1753).
+   * last segment into view while the thumb is dragged elsewhere (#1753). The mousedown that follows is the
+   * scrollbar's as well, whatever pressed before, and `keepFocusAfterTouch` leaves it alone.
    */
   selectLastSegment(event: PointerEvent) {
-    if (this.elementModel.readOnly || this.isOnScrollbar(event)) return;
-    this.pressedWithoutMouse = event.pointerType !== 'mouse';
+    if (this.elementModel.readOnly) return;
+    const onScrollbar = this.isOnScrollbar(event);
+    this.pressedWithoutMouse = !onScrollbar && event.pointerType !== 'mouse';
+    if (onScrollbar) return;
     if (this.segments.length === 0) {
       this.addStartSegment();
     }

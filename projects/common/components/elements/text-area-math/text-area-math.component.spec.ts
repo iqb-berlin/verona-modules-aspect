@@ -231,6 +231,21 @@ describe('TextAreaMathComponent', () => {
       expect(component.segments).toEqual([]);
     }));
 
+    it('leaves the mousedown on the scrollbar alone, even right after a finger beside the text', fakeAsync(() => {
+      press(textArea(), 'touch');
+      const area = textArea();
+      Object.defineProperty(area, 'clientWidth', { value: area.clientWidth - 15 });
+      const clientX = area.getBoundingClientRect().right - area.clientLeft - 2;
+
+      area.dispatchEvent(new PointerEvent('pointerdown', {
+        pointerType: 'mouse', clientX, bubbles: true, cancelable: true
+      }));
+      const mousedown = new MouseEvent('mousedown', { clientX, bubbles: true, cancelable: true });
+      area.dispatchEvent(mousedown);
+
+      expect(mousedown.defaultPrevented).toBe(false);
+    }));
+
     it('leaves a finger on a segment alone, even right after one beside the text', fakeAsync(() => {
       press(textArea(), 'touch');
       fixture.detectChanges();

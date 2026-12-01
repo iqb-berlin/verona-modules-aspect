@@ -571,9 +571,10 @@ describe('MathInputComponent', () => {
        hands on as a flex column; the container here stands in for it. */
     describe('in an element of limited height (#1753)', () => {
       let container: HTMLElement;
+      let fieldFixture: ComponentFixture<MathInputComponent>;
       const createField = (settings: Partial<Pick<MathInputComponent, 'minHeight' | 'fixedHeight' |
       'heightLimited' | 'enableModeSwitch' | 'value'>>): MathInputComponent => {
-        const fieldFixture = TestBed.createComponent(MathInputComponent);
+        fieldFixture = TestBed.createComponent(MathInputComponent);
         Object.assign(fieldFixture.componentInstance, { value: '\\text{Zeile 1}', multiline: true, ...settings });
         container.appendChild(fieldFixture.nativeElement);
         fieldFixture.detectChanges();
@@ -642,6 +643,21 @@ describe('MathInputComponent', () => {
 
         await vi.waitFor(() => expect(field.getBoundingClientRect().height).toBe(200), layout);
         expect(field.style.minHeight).toBe('');
+      });
+
+      // A read-only field has no border, so its rows inside have more room to fill than before.
+      it('should stay as high as its rows when it becomes read-only', async () => {
+        const theme = document.createElement('style');
+        theme.textContent = 'math-field { padding: 8px; border: 1px solid; }';
+        container.appendChild(theme);
+        const field = createField({ minHeight: 200, heightLimited: true }).mathFieldElement;
+        await vi.waitFor(() => expect(field.getBoundingClientRect().height).toBe(200), layout);
+
+        fieldFixture.componentRef.setInput('readonly', true);
+        fieldFixture.detectChanges();
+
+        expect(getComputedStyle(field).borderTopWidth).toBe('0px');
+        await vi.waitFor(() => expect(field.getBoundingClientRect().height).toBe(200), layout);
       });
     });
 

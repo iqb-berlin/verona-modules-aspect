@@ -26,7 +26,8 @@
                      [mathKeyboardPresets]="elementModel.mathKeyboardPresets"
                      [enableModeSwitch]="elementModel.enableModeSwitch"
                      [multiline]="elementModel.multiline"
-                     [heightLimited]="!elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight"
+                     [heightLimited]="elementModel.multiline && !elementModel.dimensions.isHeightFixed &&
+                                      !!elementModel.dimensions.maxHeight"
                      [minHeight]="elementModel.multiline | mathFieldRowsHeight : elementModel.styling.fontSize :
                                   elementModel.rowCount : elementModel.hasDynamicRowCount && dynamicRows"
                      [fixedHeight]="elementModel.multiline && !elementModel.hasAutoHeight | mathFieldRowsHeight :

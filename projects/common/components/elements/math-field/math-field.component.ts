@@ -7,7 +7,8 @@ import { TextInputComponent } from 'common/directives/text-input-component.direc
   templateUrl: './math-field.component.html',
   styleUrls: ['./math-field.component.scss'],
   host: {
-    '[class.height-limited]': '!elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight'
+    '[class.height-limited]':
+      'elementModel.multiline && !elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight'
   },
   standalone: false
 })

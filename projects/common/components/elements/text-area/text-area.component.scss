@@ -15,7 +15,7 @@
    (#1753). The form field already fills the frame (`height: 100%`); from there down every box takes only
    what is left, and the textarea, last in line, scrolls. The height of its rows, or the one the directive
    writes, is then only where it starts from. The word count strip keeps its line: as a flex item it
-   shrinks no lower than its text. */
+   shrinks no lower than its text. The infix keeps Material's minimum height, as it does without a limit. */
 .height-limited ::ng-deep .mat-mdc-text-field-wrapper {
   min-height: 0;
 }
@@ -26,7 +26,6 @@
   align-self: stretch;
   display: flex;
   flex-direction: column;
-  min-height: 0;
 }
 .height-limited .form-field-textarea {
   flex: 0 1 auto;

@@ -19,7 +19,7 @@
 // With a maximum height the element's frame stops there, but the field grew with its content, or by its
 // rows, and ran out of the frame over whatever follows (#1753). The element now takes no more than the
 // frame; label and error message keep their height, and the math input gets the rest (see `heightLimited`
-// in `MathInputComponent`).
+// in `MathInputComponent`). A single-line field has no rows to grow by and is left as it is.
 :host(.height-limited) {
   display: flex;
   flex-direction: column;

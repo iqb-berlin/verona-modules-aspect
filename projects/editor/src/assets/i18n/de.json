@@ -466,8 +466,10 @@
     "symbols": "Mathematische Symbole",
     "physics": "Physik",
     "latin": "Lateinische Buchstaben",
+    "german": "Deutsche Buchstaben",
     "greek": "Griechische Buchstaben",
-    "modeSwitchHint": "Bei änderbarem Eingabemodus sollten „Lateinische Buchstaben“ und mindestens ein Formellayout (Mathematik, Mathematische Symbole, Physik oder Griechische Buchstaben) ausgewählt sein."
+    "modeSwitchHint": "Bei änderbarem Eingabemodus sollten „Lateinische Buchstaben“ oder „Deutsche Buchstaben“ und mindestens ein Formellayout (Mathematik, Mathematische Symbole, Physik oder Griechische Buchstaben) ausgewählt sein.",
+    "lettersTwiceHint": "Es sollte nur „Lateinische Buchstaben“ oder „Deutsche Buchstaben“ ausgewählt sein: Beide erscheinen als Reiter „abc“."
   },
   "hotspot": {
     "top": "Abstand von oben",

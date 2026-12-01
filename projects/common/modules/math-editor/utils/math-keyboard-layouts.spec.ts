@@ -6,12 +6,12 @@ import { MathKeyboardLayouts } from './math-keyboard-layouts';
 
 describe('MathKeyboardLayouts', () => {
   const {
-    iqbPhysics, iqbNumeric, iqbSymbols, iqbText, iqbGreek
+    iqbPhysics, iqbNumeric, iqbSymbols, iqbText, iqbGerman, iqbGreek
   } = FORMULA_KEYBOARD_PRESETS;
 
   it('should give every selected preset its layout, in the order of the tabs', () => {
-    expect(MathKeyboardLayouts.select(['greek', 'latin', 'symbols', 'math', 'physics'], false))
-      .toEqual([iqbPhysics, iqbNumeric, iqbSymbols, iqbText, iqbGreek]);
+    expect(MathKeyboardLayouts.select(['greek', 'german', 'latin', 'symbols', 'math', 'physics'], false))
+      .toEqual([iqbPhysics, iqbNumeric, iqbSymbols, iqbText, iqbGerman, iqbGreek]);
   });
 
   it('should leave out what is not selected', () => {
@@ -23,9 +23,10 @@ describe('MathKeyboardLayouts', () => {
 
     const rowsOf = (layout: unknown): unknown[][] => (layout as { layers: { rows: unknown[][] }[] }).layers[0].rows;
 
-    it('should give the Latin letters the Enter key, and only them', () => {
-      const [numeric, text, greek] = MathKeyboardLayouts.select(['math', 'latin', 'greek'], true);
-      expect(keysOf(text)).toContain(ENTER_KEY);
+    it('should give the letters, Latin and German, the Enter key, and only them', () => {
+      const [numeric, latin, german, greek] = MathKeyboardLayouts.select(['math', 'latin', 'german', 'greek'], true);
+      expect(keysOf(latin)).toContain(ENTER_KEY);
+      expect(keysOf(german)).toContain(ENTER_KEY);
       expect([numeric, greek]).toEqual([iqbNumeric, iqbGreek]);
     });
 
@@ -42,14 +43,17 @@ describe('MathKeyboardLayouts', () => {
       expect(widths).toEqual([10, 10, 10, 10]);
     });
 
-    it('should leave the Latin letters of a single-line field without it', () => {
-      expect(MathKeyboardLayouts.select(['latin'], false)[0]).toBe(iqbText);
+    it('should leave the letters of a single-line field without it', () => {
+      const [latin, german] = MathKeyboardLayouts.select(['latin', 'german'], false);
+      expect(latin).toBe(iqbText);
+      expect(german).toBe(iqbGerman);
       expect(keysOf(iqbText)).not.toContain(ENTER_KEY);
+      expect(keysOf(iqbGerman)).not.toContain(ENTER_KEY);
     });
 
     // The math input assigns layouts only when they are not the keyboard's already (#1600).
     it('should hand out the same layouts on every call', () => {
-      const presets: MathKeyboardPreset[] = ['math', 'latin'];
+      const presets: MathKeyboardPreset[] = ['math', 'latin', 'german'];
       const first = MathKeyboardLayouts.select(presets, true);
       MathKeyboardLayouts.select(presets, true).forEach((layout, index) => expect(layout).toBe(first[index]));
     });
@@ -61,8 +65,16 @@ describe('MathKeyboardLayouts', () => {
     });
 
     // The Greek keys insert formulas, so the Greek letters are a preset of formulas.
-    it('should be the first tab in text mode when the Latin letters are not selected', () => {
+    it('should be the first tab in text mode when no letters are selected', () => {
       expect(MathKeyboardLayouts.openingIndex(['math', 'greek'], 'text')).toBe(0);
+    });
+
+    it('should be the German letters in text mode when the Latin letters are not selected (#1691)', () => {
+      expect(MathKeyboardLayouts.openingIndex(['math', 'german', 'greek'], 'text')).toBe(1);
+    });
+
+    it('should be the Latin letters in text mode when both are selected, as they come first (#1691)', () => {
+      expect(MathKeyboardLayouts.openingIndex(['german', 'math', 'latin'], 'text')).toBe(1);
     });
 
     it('should be the first preset of formulas in formula mode', () => {

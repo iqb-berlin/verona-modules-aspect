@@ -3,12 +3,18 @@ import { MathKeyboardPresetsIncompletePipe } from './math-keyboard-presets-incom
 describe('MathKeyboardPresetsIncompletePipe (#1692)', () => {
   const pipe = new MathKeyboardPresetsIncompletePipe();
 
-  it('should warn when the Latin letters are missing while the mode can be switched', () => {
+  it('should warn when the letters are missing while the mode can be switched', () => {
     expect(pipe.transform(['math', 'symbols', 'greek'], true)).toBe(true);
   });
 
   it('should warn when no preset of formulas is selected while the mode can be switched', () => {
     expect(pipe.transform(['latin'], true)).toBe(true);
+    expect(pipe.transform(['latin', 'german'], true)).toBe(true);
+  });
+
+  // The German letters type text as the Latin ones do, so either is enough for text mode.
+  it('should take the German letters as a preset of text (#1691)', () => {
+    expect(pipe.transform(['math', 'german'], true)).toBe(false);
   });
 
   // The Greek keys insert formulas, so the Greek letters count as a preset of formulas.

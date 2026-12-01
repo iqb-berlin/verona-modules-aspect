@@ -181,9 +181,10 @@ describe('Properties panel with several elements selected', () => {
       cy.document().then(doc => doc.documentElement.style.setProperty('scrollbar-gutter', 'stable'));
       cy.get('aspect-preset-value-properties math-field').shadow().find('.ML__content').click();
 
-      // Physics is labelled 123 like the numbers, and comes first.
+      // Physics is labelled 123 like the numbers, and comes first; the Latin and the German letters are both abc.
       cy.get('.MLK__layer.is-visible .MLK__toolbar .left > div').should($tabs => {
-        expect([...$tabs].map(tab => tab.textContent?.trim())).to.deep.equal(['123', '123', '∞π%', 'abc', 'αβγ']);
+        expect([...$tabs].map(tab => tab.textContent?.trim()))
+          .to.deep.equal(['123', '123', '∞π%', 'abc', 'abc', 'αβγ']);
       });
       cy.get('mat-dialog-container').should('not.exist');
     });

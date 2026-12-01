@@ -213,6 +213,73 @@ describe('The arrows in formula mode in a multi-line math field (#1696)', () => 
   });
 });
 
+/* The German letters are letters of text like the Latin ones (#1691): text mode opens on them when the Latin
+   letters are not selected, and a multi-line field has the Enter key on them. Formelfeld and Formelbereich
+   offer them alike. */
+describe('The German letters of the formula keyboard (#1691)', () => {
+  const GERMAN = '[data-element-id="math-field_german"]';
+  const AREA = '[data-element-id="text-area-math_german"]';
+  /** MathLive draws the Shift key as `.shift`, not as `.MLK__keycap`, so `keycapWith` does not find it. */
+  const shiftKey = () => cy.get(`${VISIBLE_LAYER} .MLK__rows .shift`);
+
+  beforeEach('opens the unit', () => {
+    cy.openPlayer();
+    cy.loadUnit('math-keyboard-german.json');
+  });
+
+  /* What the keys show, as drawn: `innerText` leaves out the small shift hint, which a letter key carries
+     hidden. */
+  it('shows ä, ö, ü and ß on its keys, and Ä, Ö, Ü and ẞ while Shift is on', () => {
+    const shownLabels = (expected: string[], absent: string[]) => {
+      cy.get(`${VISIBLE_LAYER} .MLK__keycap`).should($keys => {
+        const labels = [...$keys].map(key => key.innerText.trim());
+        expect(labels).to.include.members(expected);
+        absent.forEach(label => expect(labels).not.to.include(label));
+      });
+    };
+    openKeyboard(GERMAN);
+    switchMode('Text', GERMAN);
+    expectTabs(['123', 'abc'], 'abc');
+    shownLabels(['ä', 'ö', 'ü', 'ß'], ['Ä', 'Ö', 'Ü', 'ẞ']);
+    pressKeycap(shiftKey());
+    shownLabels(['Ä', 'Ö', 'Ü', 'ẞ'], ['ä', 'ö', 'ü', 'ß']);
+  });
+
+  // MathLive types SS for ß under Shift if the key leaves the capital to `toUpperCase`.
+  it('opens text mode on them, and types ä, Ö with Shift, ẞ with Shift, and ß', () => {
+    openKeyboard(GERMAN);
+    switchMode('Text', GERMAN);
+    expectTabs(['123', 'abc'], 'abc');
+    pressKeycap(keycapWith('the ä of the German letters', definition => definition.label === 'ä'));
+    pressKeycap(shiftKey());
+    pressKeycap(keycapWith('the ö of the German letters', definition => definition.label === 'ö'));
+    pressKeycap(shiftKey());
+    pressKeycap(keycapWith('the ß of the German letters', definition => definition.label === 'ß'));
+    pressKeycap(keycapWith('the ß of the German letters', definition => definition.label === 'ß'));
+    expectTextMode('\\text{äÖẞ\\ss}', GERMAN);
+  });
+
+  it('starts a new line with their Enter key in a multi-line field in text mode', () => {
+    openKeyboard(GERMAN);
+    switchMode('Text', GERMAN);
+    pressKeycap(keycapWith('the ü of the German letters', definition => definition.label === 'ü'));
+    pressKeycap(keycapWith('the Enter key', definition => definition.command === 'performWithFeedback(commit)'));
+    pressKeycap(keycapWith('the ü of the German letters', definition => definition.label === 'ü'));
+    expectTextMode('\\displaylines{\\text{ü}\\\\ \\text{ü}}', GERMAN);
+  });
+
+  it('are offered in the formula of a Formelbereich', () => {
+    cy.get(AREA).find('button:contains("Formel einfügen")').click({ force: true });
+    openKeyboard(AREA);
+    expectTabs(['123', 'abc'], '123');
+    cy.get(`${VISIBLE_LAYER} [data-layer]`).contains('abc').trigger('pointerdown', { button: 0 });
+    pressKeycap(keycapWith('the ä of the German letters', definition => definition.label === 'ä'));
+    cy.get(`${AREA} math-field`).should($field => {
+      expect(($field[0] as HTMLElement & { getValue(): string }).getValue()).to.equal('ä');
+    });
+  });
+});
+
 /** Focuses the field; its keyboard opens. */
 function openKeyboard(field: string): void {
   cy.get(`${field} math-field`).shadow().find('.ML__content').click();

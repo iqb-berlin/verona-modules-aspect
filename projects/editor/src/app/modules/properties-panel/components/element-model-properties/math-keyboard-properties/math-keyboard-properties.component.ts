@@ -13,7 +13,9 @@ import { UnitService } from 'editor/src/app/services/unit.service';
  *
  * Writes exactly `MathKeyboardProperties`, so the property name is checked on both the read and the
  * write side. It also reads the math field's `enableModeSwitch`, to warn when a mode that can be switched
- * lacks a preset of text or of formulas (#1692). The math text area has no such property and no warning.
+ * lacks a preset of text or of formulas (#1692); the math text area has no such property and no such
+ * warning. Both elements warn when the Latin and the German letters are both selected, two tabs named
+ * „abc“ (#1691).
  */
 @Component({
   selector: 'aspect-math-keyboard-properties',

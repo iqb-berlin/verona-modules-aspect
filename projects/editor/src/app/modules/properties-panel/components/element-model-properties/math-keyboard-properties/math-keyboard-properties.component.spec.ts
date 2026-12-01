@@ -9,6 +9,9 @@ import {
   MathKeyboardPresetsIncompletePipe
 } from 'editor/src/app/modules/properties-panel/pipes/math-keyboard-presets-incomplete.pipe';
 import {
+  MathKeyboardLettersTwicePipe
+} from 'editor/src/app/modules/properties-panel/pipes/math-keyboard-letters-twice.pipe';
+import {
   MathKeyboardPropertiesComponent
 } from './math-keyboard-properties.component';
 
@@ -21,7 +24,7 @@ describe('MathKeyboardPropertiesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MathKeyboardPropertiesComponent, MathKeyboardPresetsIncompletePipe],
+      declarations: [MathKeyboardPropertiesComponent, MathKeyboardPresetsIncompletePipe, MathKeyboardLettersTwicePipe],
       imports: [MatFormFieldModule, MatSelectModule, MatIconModule, TranslateModule.forRoot()],
       providers: [{ provide: UnitService, useValue: unitServiceMock }]
     }).compileComponents();
@@ -42,6 +45,13 @@ describe('MathKeyboardPropertiesComponent', () => {
     expect(emitted).toEqual([
       { property: 'mathKeyboardPresets', value: ['math', 'greek'] }
     ]);
+  });
+
+  // Formelfeld and Formelbereich share this select, so both offer the German letters.
+  it('should offer the German letters after the Latin ones (#1691)', () => {
+    const offered = (select().componentInstance as MatSelect).options.map(option => option.value);
+
+    expect(offered).toEqual(['math', 'symbols', 'physics', 'latin', 'german', 'greek']);
   });
 
   it('should render nothing when the property is absent', () => {
@@ -85,5 +95,24 @@ describe('MathKeyboardPropertiesComponent', () => {
 
       expect(fixture.nativeElement.textContent).not.toContain('formulaPreset.modeSwitchHint');
     });
+
+    // A form field shows one hint on each side, so one hint holds both warnings (#1691).
+    it('should show both warnings when only the two layouts of letters are selected', () => {
+      component.combinedProperties = { mathKeyboardPresets: ['latin', 'german'], enableModeSwitch: true };
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain('formulaPreset.modeSwitchHint');
+      expect(fixture.nativeElement.textContent).toContain('formulaPreset.lettersTwiceHint');
+    });
+  });
+
+  /* Both letter layouts are tabs named „abc“, whether the input mode can be switched or not, so the
+     warning does not depend on the switch -- the math text area, which has none, takes the same path. */
+  it('should warn when the Latin and the German letters are both selected, without the switch (#1691)', () => {
+    component.combinedProperties = { mathKeyboardPresets: ['math', 'latin', 'german'], enableModeSwitch: false };
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('formulaPreset.lettersTwiceHint');
+    expect(fixture.nativeElement.textContent).not.toContain('formulaPreset.modeSwitchHint');
   });
 });

@@ -1,8 +1,9 @@
 @if (unitService.expertMode && combinedProperties.mathKeyboardPresets !== undefined) {
   @let incomplete = combinedProperties.mathKeyboardPresets
                     | mathKeyboardPresetsIncomplete : combinedProperties.enableModeSwitch;
-  <!-- The warning runs over several lines; a fixed subscript would let it run into the next field. -->
-  <mat-form-field class="wide-form-field" [subscriptSizing]="incomplete ? 'dynamic' : 'fixed'">
+  @let lettersTwice = combinedProperties.mathKeyboardPresets | mathKeyboardLettersTwice;
+  <!-- The warnings run over several lines; a fixed subscript would let them run into the next field. -->
+  <mat-form-field class="wide-form-field" [subscriptSizing]="incomplete || lettersTwice ? 'dynamic' : 'fixed'">
     <mat-label>{{'formulaPreset.title' | translate}}</mat-label>
     <mat-select multiple
                 [value]="combinedProperties.mathKeyboardPresets"
@@ -14,10 +15,21 @@
     @if (combinedProperties.mathKeyboardPresets === null) {
       <aspect-merged-marker matSuffix></aspect-merged-marker>
     }
-    @if (incomplete) {
-      <mat-hint class="mode-switch-warning">
-        <mat-icon class="mode-switch-warning-icon">warning</mat-icon>
-        {{'formulaPreset.modeSwitchHint' | translate}}
+    <!-- One hint holds both warnings: a form field takes only one hint on each side. -->
+    @if (incomplete || lettersTwice) {
+      <mat-hint class="mode-switch-warnings">
+        @if (incomplete) {
+          <span class="mode-switch-warning">
+            <mat-icon class="mode-switch-warning-icon">warning</mat-icon>
+            {{'formulaPreset.modeSwitchHint' | translate}}
+          </span>
+        }
+        @if (lettersTwice) {
+          <span class="mode-switch-warning">
+            <mat-icon class="mode-switch-warning-icon">warning</mat-icon>
+            {{'formulaPreset.lettersTwiceHint' | translate}}
+          </span>
+        }
       </mat-hint>
     }
   </mat-form-field>

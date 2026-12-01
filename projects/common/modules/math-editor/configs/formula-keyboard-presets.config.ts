@@ -35,7 +35,8 @@ export const ENTER_KEY: Partial<VirtualKeyboardKeycap> = {
   label: '<svg class=svg-glyph><use xlink:href=#svg-commit /></svg>'
 };
 
-export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
+/** The layouts written out key by key; `FORMULA_KEYBOARD_PRESETS` adds the one built from them. */
+const LAYOUTS: Record<string, VirtualKeyboardLayout> = {
   iqbPhysics: {
     label: '123',
     labelClass: 'MLK__tex-math',
@@ -956,4 +957,54 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
       ]
     ]
   }
+};
+
+/** A key of the German letters in the shape of those of `iqbText`: the letter, and its capital under Shift. */
+const germanLetter = (letter: string): Partial<VirtualKeyboardKeycap> => ({
+  label: letter,
+  class: 'hide-shift',
+  shift: { label: letter.toUpperCase() }
+});
+
+/** ß has ẞ, the capital sharp S, under Shift. MathLive turns whatever it types while Shift is on into
+    capitals with `toUpperCase`, which makes `SS` of ß, with or without a shift layer of its own; ẞ it
+    leaves as it is. */
+const SHARP_S: Partial<VirtualKeyboardKeycap> = { label: 'ß', class: 'hide-shift', shift: { label: 'ẞ' } };
+
+/**
+ * The German letters (#1691): the Latin letters with ü after p, ö and ä after l and ß after m, where a
+ * German tablet keyboard has them. The three rows of letters grow to eleven keys; ö and ä take the place of
+ * the half keys that centre the middle row of the Latin letters. The bottom row stays as it is.
+ *
+ * Built from the Latin letters rather than written out, so that a change to them reaches the German letters
+ * as well. Every row is a new array, so the Latin letters stay as they are; the keys in them are the Latin
+ * ones, which MathLive does not change. The layer gets an id of its own: MathLive finds a layer by its id,
+ * and keeps the one it is given.
+ */
+const germanLetters = (latin: VirtualKeyboardLayout): VirtualKeyboardLayout => {
+  const [layer] = 'layers' in latin ? latin.layers : [];
+  if (typeof layer !== 'object' || !layer.rows) return latin;
+  const [top, middle, bottom, ...rest] = layer.rows;
+  return {
+    ...latin,
+    layers: [{
+      ...layer,
+      id: 'ML__layer_german',
+      rows: [
+        [...top, germanLetter('ü')],
+        [
+          ...middle.filter(key => typeof key === 'string' || key.class !== 'separator'),
+          germanLetter('ö'),
+          germanLetter('ä')
+        ],
+        [...bottom.slice(0, -1), SHARP_S, ...bottom.slice(-1)],
+        ...rest.map(row => [...row])
+      ]
+    }]
+  };
+};
+
+export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
+  ...LAYOUTS,
+  iqbGerman: germanLetters(LAYOUTS.iqbText)
 };

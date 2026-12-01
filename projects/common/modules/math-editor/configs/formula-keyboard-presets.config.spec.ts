@@ -213,3 +213,62 @@ describe('FORMULA_KEYBOARD_PRESETS', () => {
     ]);
   });
 });
+
+describe('FORMULA_KEYBOARD_PRESETS iqbGerman (#1691)', () => {
+  type Layer = { id?: string; rows: unknown[][] };
+
+  const layerOf = (layoutName: string): Layer => (
+    FORMULA_KEYBOARD_PRESETS[layoutName] as unknown as { layers: Layer[] }).layers[0];
+
+  /** The letters of each row of letters, as their keys show them. */
+  const lettersOf = (layoutName: string): string[][] => layerOf(layoutName).rows
+    .map(row => row
+      .map(keycap => (keycap as { label?: string }).label ?? '')
+      .filter(label => /^\p{L}$/u.test(label)))
+    .filter(row => row.length > 0);
+
+  /** In key widths, as MathLive lays them out. */
+  const widthsOf = (layoutName: string): number[] => layerOf(layoutName).rows
+    .map(row => row.reduce((width: number, keycap) => width + ((keycap as { width?: number }).width ?? 1), 0));
+
+  it('puts ü after p, ö and ä after l and ß after m, and leaves the Latin letters as they are', () => {
+    expect(lettersOf('iqbGerman')).toEqual([
+      ['q', 'w', 'e', 'r', 't', 'z', 'u', 'i', 'o', 'p', 'ü'],
+      ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ö', 'ä'],
+      ['y', 'x', 'c', 'v', 'b', 'n', 'm', 'ß']
+    ]);
+    expect(lettersOf('iqbText')).toEqual([
+      ['q', 'w', 'e', 'r', 't', 'z', 'u', 'i', 'o', 'p'],
+      ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+      ['y', 'x', 'c', 'v', 'b', 'n', 'm']
+    ]);
+  });
+
+  // ö and ä take the place of the half keys that centre the middle row of the Latin letters.
+  it('makes the rows of letters eleven keys wide, and keeps the bottom row of the Latin letters', () => {
+    expect(widthsOf('iqbGerman')).toEqual([11, 11, 11, 9]);
+    expect(layerOf('iqbGerman').rows[3]).toEqual(layerOf('iqbText').rows[3]);
+    // A row of its own, so that a change to it in place does not reach the Latin letters.
+    expect(layerOf('iqbGerman').rows[3]).not.toBe(layerOf('iqbText').rows[3]);
+  });
+
+  /* A key with a label only is typed as on a physical keyboard, in the mode of the field (see the punctuation
+     of the letters above). MathLive turns what it types under Shift into capitals with `toUpperCase`, which
+     makes SS of ß; the capital sharp S stays as it is. */
+  it('types Ä, Ö, Ü and the capital sharp S under Shift', () => {
+    const keycapOf = (letter: string): unknown => layerOf('iqbGerman').rows.flat()
+      .find(keycap => (keycap as { label?: string }).label === letter);
+    expect(['ä', 'ö', 'ü', 'ß'].map(keycapOf)).toEqual([
+      { label: 'ä', class: 'hide-shift', shift: { label: 'Ä' } },
+      { label: 'ö', class: 'hide-shift', shift: { label: 'Ö' } },
+      { label: 'ü', class: 'hide-shift', shift: { label: 'Ü' } },
+      { label: 'ß', class: 'hide-shift', shift: { label: 'ẞ' } }
+    ]);
+  });
+
+  // MathLive finds a layer by its id and keeps the id it is given: a copy of the Latin one would be a second
+  // layer it cannot tell apart from the first.
+  it('has a layer id of its own', () => {
+    expect(layerOf('iqbGerman').id).not.toBe(layerOf('iqbText').id);
+  });
+});

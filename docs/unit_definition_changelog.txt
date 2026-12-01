@@ -295,3 +295,5 @@ iqb-aspect-definition@1.0.0
   - new property: hasAutoHeight: boolean (default false) (#1703)
   - new property: hasDynamicRowCount: boolean (default true) (#1703)
   - new property: expectedCharactersCount: number (default 135) (#1703)
+- MathFieldElement, TextAreaMathElement:
+  - mathKeyboardPresets: new value 'german' (#1691)

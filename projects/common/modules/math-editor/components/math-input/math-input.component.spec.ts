@@ -333,6 +333,18 @@ describe('MathInputComponent', () => {
       expect(field.getValue()).toBe('');
     }));
 
+    // The bar goes before the box is asked for, so the root it stood in gets its box with the same deletion
+    it('should give a root its box back with the deletion that removes the bar in it (#1715)', fakeAsync(() => {
+      const field = component.mathFieldElement;
+      field.focus();
+      field.setValue('\\sqrt{\\left.\\right\\vert}');
+      field.position = 2;
+      tick();
+      field.executeCommand('deleteBackward');
+      tick();
+      expect(field.getValue()).toBe('\\sqrt{\\placeholder{}}');
+    }));
+
     it('should ask for the box on a deletion only', () => {
       const restoreSpy = vi.spyOn(EmptyBoxRestorer, 'restore');
       component.onInput(new InputEvent('input', { inputType: 'insertText', data: '2' }));

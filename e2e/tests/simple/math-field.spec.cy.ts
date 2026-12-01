@@ -1,6 +1,6 @@
 import {
-  addElementHover, addNewSection, addPostMessageStub, keycapWith, pressKeycap, setPreferencesElement, setCheckbox,
-  VISIBLE_KEYBOARD_LAYER
+  addElementHover, addNewSection, addPostMessageStub, KeycapDefinition, keycapWith, pressKeycap, setPreferencesElement,
+  setCheckbox, VISIBLE_KEYBOARD_LAYER
 } from '../util';
 
 describe('Math-field element', { testIsolation: false }, () => {
@@ -225,6 +225,73 @@ describe('Math-field element', { testIsolation: false }, () => {
               expect(signFromFieldTop($el[0]), 'top of the root sign').to.be.closeTo(freshTop, 0.5);
             });
           });
+        });
+      cy.clickOutside();
+    });
+
+    /* Emptied, an overline stayed in the field without being drawn, and of |x| the next deletion left a
+       single bar; neither could be deleted any further (#1715). One key for each way the box is recognised:
+       by the command of the structure, and as a pair of \left…\right brackets. */
+    it('gives an emptied overline and |x| their box back and deletes them on the next Backspace (#1715)', () => {
+      const keys: { name: string, matches: (definition: KeycapDefinition) => boolean, emptied: string }[] = [
+        {
+          name: 'the overline key',
+          matches: definition => definition.insert === '\\overline{#@}',
+          emptied: '\\overline{\\placeholder{}}'
+        },
+        {
+          name: 'the |x| key',
+          matches: definition => definition.latex === '\\left\\vert#0\\right\\vert',
+          emptied: '\\left\\vert\\placeholder{}\\right\\vert'
+        }
+      ];
+      cy.contains('aspect-element-group-selection', 'Standard Formel Feld').find('math-field')
+        .then($mathField => {
+          const field = $mathField[0] as HTMLElement & { getValue(): string; setValue(value: string): void };
+          const pressBackspace = () => pressKeycap(
+            keycapWith('the backspace key', ({ command }) => String(command).includes('deleteBackward'))
+          );
+          const expectValue = (value: string) => cy.wrap($mathField).should($el => {
+            expect(($el[0] as typeof field).getValue()).to.equal(value);
+          });
+          keys.forEach(key => {
+            cy.then(() => field.setValue(''));
+            cy.wrap($mathField).shadow().find('.ML__content').click();
+            pressKeycap(keycapWith(key.name, key.matches));
+            pressKeycap(keycapWith('the key 2', definition => definition.latex === '2'));
+            pressBackspace();
+            expectValue(key.emptied);
+            pressBackspace();
+            expectValue('');
+          });
+        });
+      cy.clickOutside();
+    });
+
+    /* With its left bar deleted before its content, |x| left a single bar that no Backspace inside it took
+       (#1715). */
+    it('deletes the bar of an |x| whose left bar went first with the next Backspace (#1715)', () => {
+      cy.contains('aspect-element-group-selection', 'Standard Formel Feld').find('math-field')
+        .then($mathField => {
+          const field = $mathField[0] as HTMLElement & { getValue(): string; setValue(value: string): void };
+          const press = (name: string, command: string) => pressKeycap(
+            keycapWith(name, definition => String(definition.command).includes(command))
+          );
+          const expectValue = (value: string) => cy.wrap($mathField).should($el => {
+            expect(($el[0] as typeof field).getValue()).to.equal(value);
+          });
+          field.setValue('');
+          cy.wrap($mathField).shadow().find('.ML__content').click();
+          pressKeycap(keycapWith('the |x| key', definition => definition.latex === '\\left\\vert#0\\right\\vert'));
+          pressKeycap(keycapWith('the key 2', definition => definition.latex === '2'));
+          press('the arrow key to the left', 'moveToPreviousChar');
+          press('the backspace key', 'deleteBackward');
+          expectValue('\\left.2\\right\\vert');
+          press('the arrow key to the right', 'moveToNextChar');
+          press('the backspace key', 'deleteBackward');
+          expectValue('\\left.\\right\\vert');
+          press('the backspace key', 'deleteBackward');
+          expectValue('');
         });
       cy.clickOutside();
     });

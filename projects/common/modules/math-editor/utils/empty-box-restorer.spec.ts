@@ -86,6 +86,52 @@ describe('EmptyBoxRestorer (#760)', () => {
     expect(field.getValue()).toBe('\\frac{3}{\\placeholder{}}');
   });
 
+  /* Without the box, overline, underline and vector arrows stayed however often they were deleted, and of
+     |x| and the bracket of exp() a single bar or bracket stayed. Of a freshly inserted exp(), the deletion
+     of the box leaves exp. */
+  it.each([
+    ['overline', '\\overline{\\placeholder{}}', ''],
+    ['underline', '\\underline{\\placeholder{}}', ''],
+    ['vector arrow to the right', '\\overrightarrow{\\placeholder{}}', ''],
+    ['vector arrow to the left', '\\overleftarrow{\\placeholder{}}', ''],
+    ['|x|', '\\left\\vert\\placeholder{}\\right\\vert', ''],
+    ['bracket of exp()', '\\exp\\left(\\placeholder{}\\right)', '\\exp'],
+    ['bracket of log with a base', '\\log_2\\left(\\placeholder{}\\right)', '\\log_2']
+  ])('should give an emptied %s its box back, then delete it as a fresh one (#1715)', (_, structure, afterNext) => {
+    insertAndType(structure, 'x');
+    deleteBackward();
+    expect(field.getValue()).toBe(structure);
+    deleteBackward();
+    expect(field.getValue()).toBe(afterNext);
+  });
+
+  /* MathLive makes brackets typed on a physical keyboard `\left…\right` brackets as well, like those of the
+     keys. They stay as MathLive leaves them, as before #1715. Emptied from inside, as here, the next deletion
+     leaves a single closing bracket, which stays. */
+  it.each([
+    ['a bracket', '', '(x)', '\\left(\\right)'],
+    ['a bar', '', '|x|', '\\left|\\right|'],
+    ['a bracket after a log without a base', '\\log', '(x)', '\\log\\left(\\right)']
+  ])('should leave %s typed on a keyboard without a box (#1715)', (_, before, typed, emptied) => {
+    if (before) field.insert(before);
+    [...typed].forEach(character => field.executeCommand(['typedText', character, { simulateKeystroke: true }]));
+    field.executeCommand('moveToPreviousChar');
+    deleteBackward();
+    expect(field.getValue()).toBe(emptied);
+  });
+
+  /* Backspace after |x| takes its right bar first. Emptied, a half bracket gets no box; MathLive deletes it on
+     the next deletion, as it does any bracket that lost its right side. */
+  it('should give a bracket of a key that lost a side no box (#1715)', () => {
+    insertAndType('\\left\\vert\\placeholder{}\\right\\vert', '2');
+    field.executeCommand('moveToNextChar');
+    deleteBackward();
+    deleteBackward();
+    expect(field.getValue()).toBe('\\left\\vert\\right.');
+    deleteBackward();
+    expect(field.getValue()).toBe('');
+  });
+
   // An emptied exponent goes away on the next deletion; a box would keep it
   it('should leave an emptied exponent as it is', () => {
     insertAndType('3^{\\placeholder{}}', '2');
@@ -101,7 +147,7 @@ describe('EmptyBoxRestorer (#760)', () => {
     expect(field.getValue()).toBe('\\sqrt2');
   });
 
-  it('should leave a deletion outside of a root or fraction as it is', () => {
+  it('should leave a deletion outside of a structure as it is', () => {
     field.insert('ab');
     deleteBackward();
     expect(field.getValue()).toBe('a');

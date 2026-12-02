@@ -101,10 +101,16 @@ describe('ImageResizeDialogComponent', () => {
     setTimeout(() => {
       expect(component.originalWidth).toBe(1);
       expect(component.originalHeight).toBe(1);
-      expect(component.originalSize).toBeGreaterThan(0);
       done();
     }, 200);
   }));
+
+  /* The unit holds the data URL itself, so its length is the space the picture takes there. The file
+     size next to it is what the author knows from the file manager (#1758). */
+  it('should give the original both as a file and as the space in the unit', () => {
+    expect(component.originalSizeInUnit).toBe(118); // the whole data URL of the fixture
+    expect(component.originalFileSize).toBe(89); // three quarters of it
+  });
 
   it('should clamp maxWidth to the original width and sync maxHeight on init', () => new Promise<void>(done => {
     setTimeout(() => {
@@ -285,17 +291,20 @@ describe('ImageResizeDialogComponent', () => {
     const readout = () => fixture.nativeElement.querySelector('.estimated-size');
 
     it('should mark a result that is bigger than what is there now', () => {
-      component.originalSize = 1000;
-      component.estimatedSize = 1500;
+      component.originalSizeInUnit = 1000;
+      component.estimatedSizeInUnit = 1500;
       fixture.detectChanges();
 
       expect(readout().classList).toContain('estimated-size-larger');
       expect(readout().textContent).toContain('newSizeLarger');
     });
 
+    /* Measured against the space in the unit, which the result is given in. The file size is a quarter
+       below it, and against that this saving would read as bigger (#1758). */
     it('should leave a saving unmarked', () => {
-      component.originalSize = 1000;
-      component.estimatedSize = 400;
+      component.originalFileSize = 750;
+      component.originalSizeInUnit = 1000;
+      component.estimatedSizeInUnit = 900;
       fixture.detectChanges();
 
       expect(readout().classList).not.toContain('estimated-size-larger');
@@ -378,6 +387,16 @@ describe('ImageResizeDialogComponent', () => {
 
       tick(300);
       expect(component.estimatePending).toBe(false);
+    }));
+
+    // Not worked back to the bytes of a file: the unit holds the data URL, prefix and all (#1758).
+    it('should give the scaled picture as the space it takes in the unit', fakeAsync(() => {
+      vi.spyOn(FileService, 'scaleImage').mockResolvedValue('data:image/png;base64,abcd');
+
+      component.updateEstimatedSize();
+      tick(300);
+
+      expect(component.estimatedSizeInUnit).toBe(26);
     }));
 
     it('should not scale before the typing has come to rest', fakeAsync(() => {

@@ -359,6 +359,14 @@ describe('MathInputComponent', () => {
       component.onInput(new InputEvent('input', { data: 'deleteContentBackward' }));
       expect(restoreSpy).toHaveBeenCalledWith(component.mathFieldElement, expect.any(Number));
     });
+
+    // In Safari, text pasted into the field arrives as `data` without `inputType`, just like a deletion
+    it('should not take pasted text beginning with "delete" for a deletion, as Safari reports it (#1725)', () => {
+      const restoreSpy = vi.spyOn(EmptyBoxRestorer, 'restore');
+      component.onInput(new InputEvent('input', { data: 'deleted' }));
+      component.onInput(new InputEvent('input', { data: 'deleteItem' }));
+      expect(restoreSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('as a multi-line field', () => {

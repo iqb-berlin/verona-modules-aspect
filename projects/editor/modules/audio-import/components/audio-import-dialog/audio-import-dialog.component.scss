@@ -90,6 +90,20 @@
   color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
 }
 
+.noise-floor-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.noise-floor-info {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
+  cursor: help;
+}
+
 .noise-floor-hint {
   display: flex;
   align-items: flex-start;

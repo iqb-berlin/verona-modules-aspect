@@ -3,7 +3,7 @@ import { addElement, uploadAudio, uploadFile } from '../util';
 type AudioElement = { type: string; src: string; fileName: string };
 type Unit = { pages: { sections: { elements: AudioElement[] }[] }[] };
 
-/** The lead-in of noise the import puts in front of every audio, in seconds (`AUDIO_IMPORT_CONFIG`). */
+/** The lead-in of noise in front of an audio whose noise floor is chosen, in seconds (`AUDIO_IMPORT_CONFIG`). */
 const LEAD_IN = 0.5;
 /** `bird-sound.mp3`: 1.54 seconds of stereo at 256 kbit/s. */
 const SOURCE_DURATION = 1.54;
@@ -33,7 +33,8 @@ function durationOf(src: string): Cypress.Chainable<number> {
 }
 
 /* An audio file reaches the unit only through the import dialog: converted in the browser to WebM/Opus,
-   trimmed as set there, with a lead-in of noise in front. Which quality, channel count and size the
+   trimmed as set there, with a lead-in of noise in front only where the author chose the noise floor,
+   which is off unless turned on. Which quality, channel count and size the
    dialog offers is covered by its unit tests with real encoding; this file is about what only the
    running editor shows -- that the conversion works in the browser and its result is what is stored,
    wherever an audio is uploaded (#1688). */
@@ -54,10 +55,11 @@ describe('Audio import (#1688)', { testIsolation: false }, () => {
     savedAudios('e2e/downloads/audio-import-cancelled.json').should('have.length', 0);
   });
 
-  it('stores the converted audio, trimmed as set in the dialog', () => {
+  it('stores the converted audio, trimmed and with the noise floor as set in the dialog', () => {
     cy.stubFileInput();
     addElement('Audio', 'Medium');
     uploadFile('bird-sound.mp3');
+    cy.get('aspect-audio-import-dialog .noise-floor-checkbox input').check();
     cy.get('aspect-audio-import-dialog .trim-end')
       .invoke('val', 1)
       .trigger('input')
@@ -73,7 +75,8 @@ describe('Audio import (#1688)', { testIsolation: false }, () => {
     });
   });
 
-  it('converts an audio that replaces the one of an element as well', () => {
+  /* Left at the defaults: the full length without a lead-in shows that the noise floor is off unless chosen. */
+  it('converts an audio that replaces the one of an element as well, without noise by default', () => {
     cy.get('aspect-editor-page-view aspect-audio').click({ force: true });
     cy.stubFileInput();
     cy.get('aspect-ui-element-properties .media-src-button').click();
@@ -81,7 +84,7 @@ describe('Audio import (#1688)', { testIsolation: false }, () => {
 
     savedAudio('e2e/downloads/audio-import-replaced.json').then(audio => {
       expect(audio.src).to.match(/^data:audio\/webm;base64,/);
-      durationOf(audio.src).should('be.closeTo', LEAD_IN + SOURCE_DURATION, 0.05);
+      durationOf(audio.src).should('be.closeTo', SOURCE_DURATION, 0.05);
     });
   });
 });

@@ -23,7 +23,7 @@ describe('AudioImportDialogComponent', () => {
   let messageService: { showError: ReturnType<typeof vi.fn> };
   const decoded = new AudioBuffer({ numberOfChannels: 2, length: 10 * 48000, sampleRate: 48000 });
   const defaults: AudioImportOptions = {
-    noiseFloor: true, quality: 'standard', channelMode: 'auto', trim: { start: 0, end: 10 }
+    noiseFloor: false, quality: 'standard', channelMode: 'auto', trim: { start: 0, end: 10 }
   };
 
   /** An encoded audio whose data URL is `length` characters long, which is what the dialog shows as its size. */
@@ -100,10 +100,25 @@ describe('AudioImportDialogComponent', () => {
     expect(encode).toHaveBeenLastCalledWith(
       decoded,
       {
-        noiseFloor: false, quality: 'high', channelMode: 'mono', trim: { start: 0, end: 10 }
+        noiseFloor: true, quality: 'high', channelMode: 'mono', trim: { start: 0, end: 10 }
       },
       context
     );
+  }));
+
+  it('should show the noise floor hint only while the noise floor is chosen', fakeAsync(() => {
+    vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
+    createDialog();
+    expect(element('.noise-floor-hint')).toBeNull();
+
+    element('.noise-floor-checkbox input')?.click();
+    fixture.detectChanges();
+    expect(element('.noise-floor-hint')).not.toBeNull();
+
+    element('.noise-floor-checkbox input')?.click();
+    fixture.detectChanges();
+    expect(element('.noise-floor-hint')).toBeNull();
+    tick(ENCODE_DELAY);
   }));
 
   /* The decoded audio has two channels either way: what is shown is what the encoding made of them. */

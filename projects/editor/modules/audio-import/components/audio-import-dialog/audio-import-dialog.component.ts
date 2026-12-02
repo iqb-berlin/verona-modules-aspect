@@ -45,7 +45,7 @@ export const WAVEFORM_COLUMNS = 200;
 })
 export class AudioImportDialogComponent implements OnInit, OnDestroy {
   options: AudioImportOptions = {
-    noiseFloor: true,
+    noiseFloor: false,
     quality: 'standard',
     channelMode: 'auto',
     trim: { start: 0, end: this.data.decoded.duration }

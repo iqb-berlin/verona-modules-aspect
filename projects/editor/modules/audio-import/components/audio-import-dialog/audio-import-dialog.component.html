@@ -68,13 +68,25 @@
     </div>
 
     <div class="option-block">
-      <mat-checkbox class="noise-floor-checkbox" [(ngModel)]="options.noiseFloor" (ngModelChange)="onOptionsChange()">
-        {{ 'audioImportDialog.noiseFloor' | translate }}
-      </mat-checkbox>
-      <div class="noise-floor-hint">
-        <mat-icon class="hint-icon">info</mat-icon>
-        <span>{{ 'audioImportDialog.noiseFloorHint' | translate }}</span>
+      <div class="noise-floor-row">
+        <mat-checkbox class="noise-floor-checkbox" [(ngModel)]="options.noiseFloor" (ngModelChange)="onOptionsChange()">
+          {{ 'audioImportDialog.noiseFloor' | translate }}
+        </mat-checkbox>
+        <!--Focusable and labelled, so that the explanation reaches keyboard and screen reader as well;
+            `aria-hidden` set, because MatIcon hides itself from screen readers otherwise.-->
+        <mat-icon class="noise-floor-info" tabindex="0" aria-hidden="false"
+                  [matTooltip]="'audioImportDialog.noiseFloorTooltip' | translate"
+                  [attr.aria-label]="'audioImportDialog.noiseFloorTooltip' | translate">
+          info
+        </mat-icon>
       </div>
+      <!--Follows the checkbox, not the encoded result, so it appears with the click.-->
+      @if (options.noiseFloor) {
+        <div class="noise-floor-hint">
+          <mat-icon class="hint-icon">info</mat-icon>
+          <span>{{ 'audioImportDialog.noiseFloorHint' | translate }}</span>
+        </div>
+      }
     </div>
 
     <div class="option-block">

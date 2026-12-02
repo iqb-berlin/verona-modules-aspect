@@ -988,18 +988,6 @@ describe('MathInputComponent', () => {
     expect(fixture.nativeElement.querySelector('mat-button-toggle-group')).toBeTruthy();
   });
 
-  it('should leave the current group when switching to math mode', () => {
-    const executeCommandSpy = vi.spyOn(component.mathFieldElement, 'executeCommand');
-    component.setParseMode(createParseModeChange('math'));
-    expect(executeCommandSpy).toHaveBeenCalledWith('moveAfterParent');
-  });
-
-  it('should not execute a command when switching to text mode', () => {
-    const executeCommandSpy = vi.spyOn(component.mathFieldElement, 'executeCommand');
-    component.setParseMode(createParseModeChange('text'));
-    expect(executeCommandSpy).not.toHaveBeenCalled();
-  });
-
   it('should emit focusIn and show the virtual keyboard on focus in', () => {
     const emitSpy = vi.spyOn(component.focusIn, 'emit');
     const showSpy = vi.spyOn(window.mathVirtualKeyboard, 'show');
@@ -1130,6 +1118,92 @@ describe('MathInputComponent', () => {
       expect(field.getValue()).toBe('\\frac{\\placeholder{}}{\\placeholder{}}');
       flush();
     }));
+
+    // The fraction key selects the box of the numerator; formula mode is entered there, not behind it.
+    it('should keep the cursor in the box of a fraction when switched to formula mode (#1720)', fakeAsync(() => {
+      const field = component.mathFieldElement;
+      component.enableModeSwitch = true;
+      field.setValue('');
+      component.setParseMode(createParseModeChange('text'));
+      tick(60);
+      field.executeCommand(['insert', '\\frac{#@}{#?}', { mode: 'math', format: 'latex' }]);
+      component.setParseMode(createParseModeChange('math'));
+      expect(field.getValue()).toBe('\\frac{\\placeholder{}}{\\placeholder{}}');
+      field.executeCommand(['typedText', 'x']);
+      expect(field.getValue()).toBe('\\frac{x}{\\placeholder{}}');
+      flush();
+    }));
+
+    it('should keep the box of a fraction when switched to text mode (#1720)', fakeAsync(() => {
+      const field = component.mathFieldElement;
+      component.enableModeSwitch = true;
+      field.setValue('');
+      component.setParseMode(createParseModeChange('math'));
+      tick(60);
+      field.executeCommand(['insert', '\\frac{#@}{#?}', { mode: 'math', format: 'latex' }]);
+      component.setParseMode(createParseModeChange('text'));
+      expect(field.getValue()).toBe('\\frac{\\placeholder{}}{\\placeholder{}}');
+      field.executeCommand(['typedText', 'a']);
+      expect(field.getValue()).toBe('\\frac{\\text{a}}{\\placeholder{}}');
+      flush();
+    }));
+
+    describe('undo and redo after the switch to formula mode in the box of a fraction (#1720)', () => {
+      const typeXInBox = (): MathfieldElement => {
+        const field = component.mathFieldElement;
+        component.enableModeSwitch = true;
+        field.setValue('');
+        component.setParseMode(createParseModeChange('text'));
+        tick(60);
+        field.executeCommand(['insert', '\\frac{#@}{#?}', { mode: 'math', format: 'latex' }]);
+        component.setParseMode(createParseModeChange('math'));
+        field.executeCommand(['typedText', 'x']);
+        tick();
+        return field;
+      };
+      // MathLive announces each step one turn of the event loop later.
+      const repeat = (field: MathfieldElement, command: 'undo' | 'redo', times: number): void => {
+        for (let i = 0; i < times; i++) {
+          field.executeCommand(command);
+          tick();
+        }
+      };
+
+      /* One undo more than it takes, to the field as it was before the switch to text: from there, redo goes
+         forward only while it is marked as well. */
+      it('should go back to the empty field and forward to the x again', fakeAsync(() => {
+        const field = typeXInBox();
+        repeat(field, 'undo', 4);
+        expect(field.getValue()).toBe('');
+        repeat(field, 'redo', 4);
+        expect(field.getValue()).toBe('\\frac{x}{\\placeholder{}}');
+        flush();
+      }));
+
+      // The undo brings back text mode without a change of mode to announce; the switch shows it, and an
+      // emptied line keeps it as after the switch pressed (#1692).
+      it('should stay in text mode when the fraction is deleted after an undo into text mode', fakeAsync(() => {
+        const field = typeXInBox();
+        repeat(field, 'undo', 2);
+        for (let i = 0; i < 4 && field.getValue() !== ''; i++) {
+          field.executeCommand('deleteBackward');
+          tick();
+        }
+        expect(field.getValue()).toBe('');
+        expect(field.mode).toBe('text');
+        flush();
+      }));
+
+      // Two undos go back to before the switch: text mode, with the box selected as the fraction key left it.
+      it('should put what is typed after an undo into the box', fakeAsync(() => {
+        const field = typeXInBox();
+        repeat(field, 'undo', 2);
+        expect(field.mode).toBe('text');
+        field.executeCommand(['typedText', 'a']);
+        expect(field.getValue()).toBe('\\frac{\\text{a}}{\\placeholder{}}');
+        flush();
+      }));
+    });
 
     /* Where nothing stands left of the cursor, MathLive falls back to formula mode. Multi-line, as in the
        Formelfeld. */

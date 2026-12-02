@@ -509,16 +509,19 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   /** The keyboard turns to the tab of the new mode (#1692) here, not on the focus: Safari leaves the focus
-      in the field when the switch is pressed, so no focusin follows. A closed keyboard opens on it. */
+      in the field when the switch is pressed, so no focusin follows. A closed keyboard opens on it.
+      MathLive converts what is selected into the new mode, and a box converts into nothing. The key of a
+      fraction or root selects its first box, so the switch pressed after it took the box away (#1720): the
+      mode is changed with the cursor in front of the box, and the box is selected again afterwards. */
   setParseMode(event: MatButtonToggleChange) {
+    const field = this.mathFieldElement;
+    const box = field.getValue(field.selection, 'latex') === '\\placeholder{}' ? field.selection : undefined;
     // Before the mode is set: while the switch shows text, formula mode at the start of a line is called off.
     this.modeShown = event.value;
-    this.mathFieldElement.mode = event.value;
-    this.mathFieldElement.focus();
-    if (event.value === 'math') {
-      // Exit any current group (like \text{}) to allow formula entry
-      this.mathFieldElement.executeCommand('moveAfterParent');
-    }
+    if (box) field.position = box.ranges[0][0];
+    field.mode = event.value;
+    if (box) field.selection = box;
+    field.focus();
     MathKeyboardAdapter.showLayout(this.openingIndex());
   }
 
@@ -529,7 +532,9 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       deletion is not marked: it takes the field into formula mode where it ends in a formula, as before, and
       the box an emptied structure gets back after it is a formula's (`onInput`). A new line is announced
       twice, as the line break and as the line MathLive then adds (`isNewRow`), and stays marked until its
-      selection.
+      selection. In a field whose mode can be switched, undo and redo are marked in both modes (#1720): the
+      step they bring back has its own mode, which MathLive would otherwise change for the cursor it brings
+      back, recording a step of its own that every further undo returned to.
       Only a multi-line field in text mode gets the new line (#1696). Everywhere else the line is called off,
       not the line break, so that Return and the Enter key of the formula keyboard do what they do in a
       single-line field. That covers a field without „Mehrzeilig“ whose value has several lines, where
@@ -553,6 +558,7 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       EmptyKeyBracketRemover.emptyKeyBracketAt(this.mathFieldElement) : undefined;
     this.selectionDeleted = MathInputComponent.isDeletion(event) && !this.mathFieldElement.selectionIsCollapsed;
     this.textInputUnderway = !MathInputComponent.isDeletion(event) && (this.textInputUnderway ||
+      (this.enableModeSwitch && MathInputComponent.isHistory(event)) ||
       (this.mathFieldElement.mode === 'text' &&
         (this.enableModeSwitch || (this.multiline && MathInputComponent.isLineBreak(event)))));
     if (this.textInputUnderway) {
@@ -576,10 +582,26 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
       EmptyBoxRestorer.restore(this.mathFieldElement, this.boxesBeforeInput);
       this.removeEmptyLines();
     }
+    if (this.enableModeSwitch && MathInputComponent.isHistory(event)) {
+      // The mode came back with the step, without a change of mode to announce (`onBeforeInput`).
+      this.modeShown = this.mathFieldElement.mode;
+      this.selectBoxAfterHistory();
+    }
     const value = this.mathFieldElement.getValue();
     if (value === this.valueSetFromOutside) return;
     this.valueSetFromOutside = undefined;
     this.valueChange.emit(value);
+  }
+
+  /** After an undo or a redo: a box was selected in the step brought back when the switch was pressed there,
+      but the step keeps the cursor `setParseMode` put in front of the box, so what was typed next landed
+      beside it. An empty box directly behind the cursor is selected again (#1720). */
+  private selectBoxAfterHistory(): void {
+    const field = this.mathFieldElement;
+    const position = field.position;
+    if (field.selectionIsCollapsed && field.getValue(position, position + 1, 'latex') === '\\placeholder{}') {
+      field.selection = { ranges: [[position, position + 1]] };
+    }
   }
 
   /** Text deleted across several lines at once, as when all of it is selected, leaves the lines behind,
@@ -605,6 +627,11 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
   /** The deletion types of the Input Events specification, of which MathLive sends a part. */
   private static readonly DELETION_TYPE =
     /^delete(Content(Backward|Forward)?|(Word|SoftLine|HardLine)(Backward|Forward)|EntireSoftLine|By(Drag|Cut))$/;
+
+  /** Whether MathLive's `beforeinput` or `input` is of an undo or a redo, read as `isDeletion` reads its own. */
+  private static isHistory(event: Event): boolean {
+    return event instanceof InputEvent && ['historyUndo', 'historyRedo'].includes(event.inputType || event.data || '');
+  }
 
   /** Whether MathLive's `input` is of a deletion forward, by Delete, read as `isDeletion` reads its own. */
   private static isForwardDeletion(event: Event): boolean {

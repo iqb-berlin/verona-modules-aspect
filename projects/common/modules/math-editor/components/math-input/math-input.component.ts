@@ -595,10 +595,16 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   /** Whether MathLive's `beforeinput` or `input` is of a deletion. Safari strips `inputType` from the event,
-      so MathLive also hands it on as `data`. */
+      so MathLive also hands it on as `data` — but only when the input brings no text, and pasted text is
+      there instead. Only a whole deletion type of the Input Events specification counts, so that pasted text
+      such as "deleted" or "deleteItem" does not (#1725). */
   private static isDeletion(event: Event): boolean {
-    return event instanceof InputEvent && (event.inputType || event.data || '').startsWith('delete');
+    return event instanceof InputEvent && MathInputComponent.DELETION_TYPE.test(event.inputType || event.data || '');
   }
+
+  /** The deletion types of the Input Events specification, of which MathLive sends a part. */
+  private static readonly DELETION_TYPE =
+    /^delete(Content(Backward|Forward)?|(Word|SoftLine|HardLine)(Backward|Forward)|EntireSoftLine|By(Drag|Cut))$/;
 
   /** Whether MathLive's `input` is of a deletion forward, by Delete, read as `isDeletion` reads its own. */
   private static isForwardDeletion(event: Event): boolean {

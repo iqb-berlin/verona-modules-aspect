@@ -153,6 +153,10 @@ describe('A math field preset that ends in text (#1724)', () => {
   beforeEach(() => {
     cy.viewport(1300, 900);
     cy.openEditor();
+    /* The formula keyboard opened in the panel pads the body, the page gets a scrollbar, and the browser Cypress
+       drives crashes while the widths are worked out anew -- a real browser does not (#1744). With the scrollbar's
+       place reserved no width changes. */
+    cy.document().then(doc => doc.documentElement.style.setProperty('scrollbar-gutter', 'stable'));
   });
 
   it('shows the preset typed in text mode as text on the canvas', () => {

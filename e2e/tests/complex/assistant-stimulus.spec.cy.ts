@@ -1,6 +1,6 @@
 import {
   addNewPage, clickButtonDialog,
-  editText, selectRadioOption, uploadFile
+  editText, selectRadioOption, uploadAudio
 } from '../util';
 import { openAssistant } from '../helpers/assistant-util';
 
@@ -91,7 +91,7 @@ describe('Stimulus assistant', { testIsolation: false }, () => {
       // Upload Instruktion und Hörtext Audio
       cy.stubFileInput();
       cy.get('mat-dialog-container').find('aspect-editor-wizard-audio button').click();
-      uploadFile('bird-sound.mp3');
+      uploadAudio('bird-sound.mp3');
 
       // Assert audio src is loaded
       cy.get('mat-dialog-container aspect-editor-wizard-audio audio')
@@ -111,7 +111,7 @@ describe('Stimulus assistant', { testIsolation: false }, () => {
 
       // Upload Instruktionsaudio
       cy.get('mat-dialog-container').find('aspect-editor-wizard-audio button').eq(0).click();
-      uploadFile('bird-sound.mp3');
+      uploadAudio('bird-sound.mp3');
 
       // Assert first audio src is loaded
       cy.get('mat-dialog-container aspect-editor-wizard-audio audio').eq(0)
@@ -120,7 +120,7 @@ describe('Stimulus assistant', { testIsolation: false }, () => {
 
       // Upload Stimulusaudio
       cy.get('mat-dialog-container').find('aspect-editor-wizard-audio button').eq(1).click();
-      uploadFile('bird-sound.mp3');
+      uploadAudio('bird-sound.mp3');
 
       // Assert second audio src is loaded
       cy.get('mat-dialog-container aspect-editor-wizard-audio audio').eq(1)

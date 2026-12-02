@@ -1,9 +1,9 @@
-import { uploadFile } from '../util';
+import { uploadAudio } from '../util';
 import { addList, connectLists, dragTo } from '../helpers/droplist-util';
 
 type AudioWindow = Cypress.AUTWindow & { playedAudio?: HTMLAudioElement };
 
-/* `bird-sound.mp3` runs for a second and a half, and the service drops the mark the moment it ends.
+/* `bird-sound.mp3` runs for about two seconds once imported, and the service drops the mark the moment it ends.
    Every assertion about a running sound would have to win that race on a runner that is also carrying
    two `ng serve` processes, and a lost race fails permanently -- the mark never comes back for a retry
    to find. So the sound is made to loop, which takes the clock out of those tests entirely. The one
@@ -55,7 +55,7 @@ describe('Droplist item audio highlight (#1107)', { testIsolation: false }, () =
 
       cy.stubFileInput();
       cy.get('aspect-drop-list-option-edit-dialog').contains('button', 'Audio laden').click();
-      uploadFile('bird-sound.mp3');
+      uploadAudio('bird-sound.mp3');
       // The dialog previews the item with the very panel the player uses, so the button appears here too
       cy.get('aspect-drop-list-option-edit-dialog .audio-button').should('exist');
       cy.get('aspect-drop-list-option-edit-dialog').contains('button', 'Speichern').click();

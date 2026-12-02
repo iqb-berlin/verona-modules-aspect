@@ -4,7 +4,7 @@ import {
 } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'editor/src/app/services/message.service';
 import { AudioImportModule } from 'editor/modules/audio-import/audio-import.module';
 import {
@@ -26,9 +26,9 @@ describe('AudioImportDialogComponent', () => {
     noiseFloor: true, quality: 'standard', channelMode: 'auto', trim: { start: 0, end: 10 }
   };
 
-  const encodedAudio = (size: number, channelCount: 1 | 2 = 1, more: Partial<EncodedAudio> = {}): EncodedAudio => ({
-    content: `data:audio/webm;base64,${'A'.repeat(4)}`,
-    size,
+  /** An encoded audio whose data URL is `length` characters long, which is what the dialog shows as its size. */
+  const encodedAudio = (length: number, channelCount: 1 | 2 = 1, more: Partial<EncodedAudio> = {}): EncodedAudio => ({
+    content: `data:audio/webm;base64,${'A'.repeat(length - 'data:audio/webm;base64,'.length)}`,
     channelCount,
     quality: 'standard',
     qualities: { standard: true, high: true, original: false },
@@ -135,6 +135,20 @@ describe('AudioImportDialogComponent', () => {
       expect(encode).toHaveBeenCalledTimes(locked ? 1 : 2);
     }));
   });
+
+  /* The unit stores the audio as base64 in a data URL, a third larger than the file. */
+  it('should show the original as a file and in the unit, and the new size in the unit', fakeAsync(() => {
+    vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(2048));
+    createDialog();
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('de', { audioImportDialog: { originalSize: 'file {{file}}, unit {{unit}}' } });
+    translate.use('de');
+    tick(ENCODE_DELAY);
+    fixture.detectChanges();
+
+    expect(element('.original-size')?.textContent?.trim()).toBe('file 97.66 KB, unit 130.21 KB');
+    expect(element('.new-size')?.textContent).toContain('2 KB');
+  }));
 
   ([[false, null], [true, '(audioImportDialog.bitrateMinimum)']] as const).forEach(([bitrateAtMinimum, label]) => {
     it(`should ${label ? '' : 'not '}say that the minimum decided the bitrate`, fakeAsync(() => {
@@ -369,7 +383,7 @@ describe('AudioImportDialogComponent', () => {
     first.resolve(encodedAudio(1000));
     tick();
 
-    expect(fixture.componentInstance.encoded?.size).toBe(2000);
+    expect(fixture.componentInstance.encoded?.content.length).toBe(2000);
   }));
 
   it('should offer saving only for the result of the options on screen', fakeAsync(() => {

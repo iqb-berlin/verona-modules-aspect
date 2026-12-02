@@ -15,6 +15,7 @@ import { AudioImportDialogComponent } from './components/audio-import-dialog/aud
 import { AudioWaveformComponent } from './components/audio-waveform/audio-waveform.component';
 import { TrimTimePipe } from './pipes/trim-time.pipe';
 import { KbpsPipe } from './pipes/kbps.pipe';
+import { Base64SizePipe } from './pipes/base64-size.pipe';
 import { WaveformColumnPipe } from './pipes/waveform-column.pipe';
 
 /** The import of audio files: the dialog, and beside it the transcoding it runs in `utils/`. */
@@ -24,6 +25,7 @@ import { WaveformColumnPipe } from './pipes/waveform-column.pipe';
     AudioWaveformComponent,
     TrimTimePipe,
     KbpsPipe,
+    Base64SizePipe,
     WaveformColumnPipe
   ],
   imports: [

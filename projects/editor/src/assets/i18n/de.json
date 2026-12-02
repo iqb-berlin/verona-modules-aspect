@@ -980,8 +980,8 @@
   },
   "audioImportDialog": {
     "title": "Audio importieren",
-    "originalSize": "Originaldatei",
-    "newSize": "Größe nach dem Import",
+    "originalSize": "Originalgröße: Datei {{file}} · in der Aufgabe {{unit}}",
+    "newSize": "Größe in der Aufgabe",
     "newChannels": "Kanäle nach dem Import",
     "bitrate": "Bitrate",
     "bitrateMinimum": "Mindestbitrate des Imports",

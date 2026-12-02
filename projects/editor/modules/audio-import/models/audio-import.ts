@@ -48,8 +48,6 @@ export interface AudioEncodeContext {
 export interface EncodedAudio {
   /** The audio as a base64 data URL, which is what the unit stores as `src`. */
   content: string;
-  /** Size of the encoded file in bytes, before the base64 encoding of the data URL. */
-  size: number;
   channelCount: 1 | 2;
   /**
    * The quality the audio was encoded with, which is the requested one only where that was open: one

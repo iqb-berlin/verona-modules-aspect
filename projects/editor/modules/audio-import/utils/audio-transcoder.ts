@@ -101,7 +101,7 @@ export abstract class AudioTranscoder {
     const file = await AudioTranscoder.write(audio, bitrate, signal);
     const content = await FileService.readFileAsText(new File([file], 'audio', { type: format.mimeType }), true);
     return {
-      content, size: file.byteLength, channelCount, quality, qualities: available, bitrate, bitrateAtMinimum: atMinimum
+      content, channelCount, quality, qualities: available, bitrate, bitrateAtMinimum: atMinimum
     };
   }
 

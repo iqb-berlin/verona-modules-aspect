@@ -12,10 +12,15 @@
                         mode="indeterminate" [attr.aria-label]="'audioImportDialog.encoding' | translate">
       </mat-progress-bar>
       <div class="audio-info">
-        <div>{{ 'audioImportDialog.originalSize' | translate }}: {{ data.originalSize | bytes }}</div>
+        <!--The file's own size is the one a file manager shows; the size in the unit, as base64 in a data
+            URL, is the one the new size compares to.-->
+        <div class="original-size">
+          {{ 'audioImportDialog.originalSize' | translate:
+             { file: data.originalSize | bytes, unit: data.originalSize | base64Size | bytes } }}
+        </div>
         @if (encoded) {
           <div class="new-size" [class.preview-pending]="encodePending">
-            {{ 'audioImportDialog.newSize' | translate }}: <strong>{{ encoded.size | bytes }}</strong>
+            {{ 'audioImportDialog.newSize' | translate }}: <strong>{{ encoded.content.length | bytes }}</strong>
           </div>
           <!--What the encoding produced, not what was chosen: "Automatisch" decides here, and a source
               with one channel stays mono even when stereo is chosen.-->

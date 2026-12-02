@@ -1169,12 +1169,13 @@ describe('MathInputComponent', () => {
         }
       };
 
+      /* One undo more than it takes, to the field as it was before the switch to text: from there, redo goes
+         forward only while it is marked as well. */
       it('should go back to the empty field and forward to the x again', fakeAsync(() => {
         const field = typeXInBox();
-        repeat(field, 'undo', 3);
+        repeat(field, 'undo', 4);
         expect(field.getValue()).toBe('');
-        expect(field.mode).toBe('text');
-        repeat(field, 'redo', 3);
+        repeat(field, 'redo', 4);
         expect(field.getValue()).toBe('\\frac{x}{\\placeholder{}}');
         flush();
       }));

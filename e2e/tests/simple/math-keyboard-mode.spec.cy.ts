@@ -62,6 +62,24 @@ describe('Formula keyboard and the input mode of a math field (#1692)', () => {
     expectTabs(ALL_TABS, 'abc');
   });
 
+  it('keeps the cursor in the box of a fraction inserted in text mode when switched to formulas (#1720)', () => {
+    openKeyboard(SWITCHABLE);
+    switchMode('Text');
+    cy.get(`${VISIBLE_LAYER} [data-layer]`).contains('123').trigger('pointerdown', { button: 0 });
+    pressKeycap(keycapWith('the fraction of the formulas', definition => definition.insert === '\\frac{#@}{#?}'));
+    switchMode('Formel');
+    cy.get(`${SWITCHABLE} math-field`).should($field => {
+      const field = $field[0] as HTMLElement & { mode: string; getValue(): string };
+      expect(field.getValue()).to.equal('\\frac{\\placeholder{}}{\\placeholder{}}');
+      expect(field.mode).to.equal('math');
+    });
+    cy.get(`${VISIBLE_LAYER} [data-layer]`).contains('abc').trigger('pointerdown', { button: 0 });
+    pressKeycap(keycapWith('the x of the letters', definition => definition.label === 'x'));
+    cy.get(`${SWITCHABLE} math-field`).should($field => {
+      expect(($field[0] as HTMLElement & { getValue(): string }).getValue()).to.equal('\\frac{x}{\\placeholder{}}');
+    });
+  });
+
   // MathLive puts a field without content into formula mode.
   it('stays in text mode after a letter typed on the letters is deleted again', () => {
     openKeyboard(SWITCHABLE);

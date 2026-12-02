@@ -988,18 +988,6 @@ describe('MathInputComponent', () => {
     expect(fixture.nativeElement.querySelector('mat-button-toggle-group')).toBeTruthy();
   });
 
-  it('should leave the current group when switching to math mode', () => {
-    const executeCommandSpy = vi.spyOn(component.mathFieldElement, 'executeCommand');
-    component.setParseMode(createParseModeChange('math'));
-    expect(executeCommandSpy).toHaveBeenCalledWith('moveAfterParent');
-  });
-
-  it('should not execute a command when switching to text mode', () => {
-    const executeCommandSpy = vi.spyOn(component.mathFieldElement, 'executeCommand');
-    component.setParseMode(createParseModeChange('text'));
-    expect(executeCommandSpy).not.toHaveBeenCalled();
-  });
-
   it('should emit focusIn and show the virtual keyboard on focus in', () => {
     const emitSpy = vi.spyOn(component.focusIn, 'emit');
     const showSpy = vi.spyOn(window.mathVirtualKeyboard, 'show');
@@ -1128,6 +1116,35 @@ describe('MathInputComponent', () => {
       // MathLive announces the change one turn of the event loop later
       tick();
       expect(field.getValue()).toBe('\\frac{\\placeholder{}}{\\placeholder{}}');
+      flush();
+    }));
+
+    // The fraction key selects the box of the numerator; formula mode is entered there, not behind it.
+    it('should keep the cursor in the box of a fraction when switched to formula mode (#1720)', fakeAsync(() => {
+      const field = component.mathFieldElement;
+      component.enableModeSwitch = true;
+      field.setValue('');
+      component.setParseMode(createParseModeChange('text'));
+      tick(60);
+      field.executeCommand(['insert', '\\frac{#@}{#?}', { mode: 'math', format: 'latex' }]);
+      component.setParseMode(createParseModeChange('math'));
+      expect(field.getValue()).toBe('\\frac{\\placeholder{}}{\\placeholder{}}');
+      field.executeCommand(['typedText', 'x']);
+      expect(field.getValue()).toBe('\\frac{x}{\\placeholder{}}');
+      flush();
+    }));
+
+    it('should keep the box of a fraction when switched to text mode (#1720)', fakeAsync(() => {
+      const field = component.mathFieldElement;
+      component.enableModeSwitch = true;
+      field.setValue('');
+      component.setParseMode(createParseModeChange('math'));
+      tick(60);
+      field.executeCommand(['insert', '\\frac{#@}{#?}', { mode: 'math', format: 'latex' }]);
+      component.setParseMode(createParseModeChange('text'));
+      expect(field.getValue()).toBe('\\frac{\\placeholder{}}{\\placeholder{}}');
+      field.executeCommand(['typedText', 'a']);
+      expect(field.getValue()).toBe('\\frac{\\text{a}}{\\placeholder{}}');
       flush();
     }));
 

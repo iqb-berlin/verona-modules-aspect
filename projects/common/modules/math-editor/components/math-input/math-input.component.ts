@@ -509,16 +509,19 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   /** The keyboard turns to the tab of the new mode (#1692) here, not on the focus: Safari leaves the focus
-      in the field when the switch is pressed, so no focusin follows. A closed keyboard opens on it. */
+      in the field when the switch is pressed, so no focusin follows. A closed keyboard opens on it.
+      MathLive converts what is selected into the new mode, and a box converts into nothing. The key of a
+      fraction or root selects its first box, so the switch pressed after it took the box away (#1720): the
+      mode is changed with the cursor in front of the box, and the box is selected again afterwards. */
   setParseMode(event: MatButtonToggleChange) {
+    const field = this.mathFieldElement;
+    const box = field.getValue(field.selection, 'latex') === '\\placeholder{}' ? field.selection : undefined;
     // Before the mode is set: while the switch shows text, formula mode at the start of a line is called off.
     this.modeShown = event.value;
-    this.mathFieldElement.mode = event.value;
-    this.mathFieldElement.focus();
-    if (event.value === 'math') {
-      // Exit any current group (like \text{}) to allow formula entry
-      this.mathFieldElement.executeCommand('moveAfterParent');
-    }
+    if (box) field.position = box.ranges[0][0];
+    field.mode = event.value;
+    if (box) field.selection = box;
+    field.focus();
     MathKeyboardAdapter.showLayout(this.openingIndex());
   }
 

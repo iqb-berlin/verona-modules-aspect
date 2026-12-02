@@ -31,6 +31,8 @@ Allgemein
     - Die Beschriftung der Bruch-Taste und der Taste für das Integral mit Grenzen passt auf die Taste, auch auf den niedrigeren Tasten in Fenstern bis 768 px Höhe und auf einer schmalen Tastatur wie beim iPad im Hochformat. Bisher ragte der Bruch dort oben und unten über die Taste hinaus, war abgeschnitten und überdeckte beim Drücken die Taste darunter ([#760](https://github.com/iqb-berlin/verona-modules-aspect/issues/760))
     - Die Umschalt-Beschriftungen in der Ecke der Tasten sind kleiner und überdecken die Beschriftung von sin, cos, tan und log nicht mehr ([#760](https://github.com/iqb-berlin/verona-modules-aspect/issues/760))
     - \+, −, × und ÷ auf den Tasten werden fett gezeichnet, alle anderen Beschriftungen wie bisher. Bisher wirkten + und − auf Bildschirmen mit normaler Pixeldichte grau und unscharf neben den schwarzen Ziffern, × und ÷ standen in der Systemschrift und waren deutlich kleiner als + und −. In der Formel selbst bleiben die Zeichen wie bisher, damit eine Formel im Eingabefeld und im Aufgabentext gleich aussieht ([#760](https://github.com/iqb-berlin/verona-modules-aspect/issues/760))
+- **Formelfeld**
+  - Der Umschalter Formel/Text lässt den Cursor an seiner Stelle, und ein ausgewähltes Eingabekästchen, etwa nach der Taste für Bruch oder Wurzel, bleibt erhalten. Bisher verlor „Formel“ das Kästchen und setzte den Cursor hinter Bruch oder Wurzel: Nach „Text“, Bruch, „Formel“ und „x“ stand das x hinter dem Bruch statt im Zähler ([#1720](https://github.com/iqb-berlin/verona-modules-aspect/issues/1720))
 
 ## editor/3.1.2+player/3.1.2
 ### Änderungen

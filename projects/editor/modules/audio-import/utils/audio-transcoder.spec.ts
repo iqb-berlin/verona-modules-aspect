@@ -241,14 +241,36 @@ describe('AudioTranscoder', () => {
       expect(high.size).toBeGreaterThan(standard.size * 1.2);
     });
 
-    it('should lower the tier to the bitrate of a tighter source, and keep it without one', async () => {
+    it('should encode a tighter source as the original, and keep the tier without a source', async () => {
       const tier = await AudioTranscoder.encode(toneSilenceTone(1), options());
       /* Not a whole number, as the estimate from a file's size and duration rarely is. */
-      const lowered = await AudioTranscoder.encode(toneSilenceTone(1), options(), { sourceBitrate: 39999.6 });
+      const original = await AudioTranscoder.encode(toneSilenceTone(1), options(), { sourceBitrate: 39999.6 });
 
-      expect(tier).toEqual(expect.objectContaining({ bitrate: 64000, bitrateLimit: 'tier' }));
-      expect(lowered).toEqual(expect.objectContaining({ bitrate: 32000, bitrateLimit: 'source' }));
-      expect(lowered.size).toBeLessThan(tier.size * 0.7);
+      expect(tier).toEqual(expect.objectContaining({
+        quality: 'standard', bitrate: 64000, qualities: { standard: true, high: true, original: false }
+      }));
+      expect(original).toEqual(expect.objectContaining({
+        quality: 'original', bitrate: 32000, qualities: { standard: false, high: false, original: true }
+      }));
+      expect(original.size).toBeLessThan(tier.size * 0.7);
+    });
+
+    /* Whether a tier is open depends on the tiers of the channel count encoded: 80 kbit/s of a source
+       is below both stereo tiers, but above the lower mono one. */
+    it('should open the qualities by the channel count it encodes', async () => {
+      const stereo = await AudioTranscoder.encode(
+        toneSilenceTone(2), options({ channelMode: 'stereo' }), { sourceBitrate: 100000 }
+      );
+      const mono = await AudioTranscoder.encode(
+        toneSilenceTone(2), options({ channelMode: 'mono' }), { sourceBitrate: 100000 }
+      );
+
+      expect(stereo).toEqual(expect.objectContaining({
+        quality: 'original', bitrate: 80000, qualities: { standard: false, high: false, original: true }
+      }));
+      expect(mono).toEqual(expect.objectContaining({
+        quality: 'standard', bitrate: 64000, qualities: { standard: true, high: false, original: true }
+      }));
     });
 
     /* The minimum bitrate is there for the noise floor: below it the codec lowers the noise, and a
@@ -260,7 +282,7 @@ describe('AudioTranscoder', () => {
         );
 
         expect(encoded).toEqual(expect.objectContaining({
-          bitrate: channelCount === 1 ? 24000 : 48000, bitrateLimit: 'minimum'
+          quality: 'original', bitrate: channelCount === 1 ? 24000 : 48000, bitrateAtMinimum: true
         }));
         const decoded = await decodeDataUrl(encoded.content);
         Array.from({ length: decoded.numberOfChannels }, (_, c) => decoded.getChannelData(c)).forEach(samples => {

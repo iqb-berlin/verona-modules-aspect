@@ -24,7 +24,11 @@ import { AudioBitrate } from 'editor/modules/audio-import/utils/audio-bitrate';
  * container, which no browser API does.
  */
 export abstract class AudioTranscoder {
-  /** Whether the browser can encode the target format at all, which not every browser's WebCodecs can. */
+  /**
+   * Whether the browser can encode the target format at all, which not every browser's WebCodecs can.
+   * Asked at the higher tier, which every import can fall back to; the ceiling of `original` is left
+   * out, so that a browser refusing it loses that one quality and not the whole import.
+   */
   static async isSupported(): Promise<boolean> {
     const { codec, sampleRate, bitrates } = AUDIO_IMPORT_CONFIG.format;
     const checks = ([1, 2] as const).map(numberOfChannels => canEncodeAudio(codec, {
@@ -58,9 +62,9 @@ export abstract class AudioTranscoder {
   /**
    * The decoded audio encoded with the options of the import dialog.
    *
-   * With a `sourceBitrate`, the bitrate of the tier is lowered below the source's, down to the minimum
-   * of the format: a file that was compressed more tightly would only grow, not sound better. Without
-   * one, the tier is used as it is.
+   * With a `sourceBitrate` there is the quality `original`, and a tier above it is not open; a quality
+   * that is not open gives way to one that is, see `AudioBitrate.choose`. Without one, the tiers are all
+   * there is. Which qualities are open depends on the channel count, so it is decided here, after it.
    *
    * `signal` stops an encoding nobody waits for any more, and with it the encoder: the import dialog
    * starts a new one on every change of its options and must not leave the old ones running. An
@@ -85,14 +89,19 @@ export abstract class AudioTranscoder {
         AudioTranscoder.channelData(mixed), mixed.sampleRate, noiseFloor.leadInSeconds, noiseFloor.levelDb
       ), mixed.sampleRate) :
       mixed;
-    const tier = format.bitrates[options.quality][channelCount];
-    const { bitrate, limit } = sourceBitrate === undefined ?
-      { bitrate: tier, limit: 'tier' as const } :
-      AudioBitrate.target(tier, sourceBitrate, format.minBitrates[channelCount], format.sourceBitrateFactor);
+    const original = sourceBitrate === undefined ? null : AudioBitrate.original(
+      sourceBitrate, format.minBitrates[channelCount], format.maxBitrates[channelCount], format.sourceBitrateFactor
+    );
+    const {
+      quality, bitrate, atMinimum, available
+    } = AudioBitrate.choose(options.quality, {
+      standard: format.bitrates.standard[channelCount],
+      high: format.bitrates.high[channelCount]
+    }, original);
     const file = await AudioTranscoder.write(audio, bitrate, signal);
     const content = await FileService.readFileAsText(new File([file], 'audio', { type: format.mimeType }), true);
     return {
-      content, size: file.byteLength, channelCount, bitrate, bitrateLimit: limit
+      content, size: file.byteLength, channelCount, quality, qualities: available, bitrate, bitrateAtMinimum: atMinimum
     };
   }
 

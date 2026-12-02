@@ -8,7 +8,7 @@ import {
 } from 'rxjs';
 import { MessageService } from 'editor/src/app/services/message.service';
 import {
-  AudioImportDialogData, AudioImportOptions, EncodedAudio
+  AudioImportDialogData, AudioImportOptions, AudioQuality, EncodedAudio
 } from 'editor/modules/audio-import/models/audio-import';
 import { AudioTranscoder } from 'editor/modules/audio-import/utils/audio-transcoder';
 import { AudioTrim } from 'editor/modules/audio-import/utils/audio-trim';
@@ -50,6 +50,14 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
     channelMode: 'auto',
     trim: { start: 0, end: this.data.decoded.duration }
   };
+
+  /**
+   * The quality the toggle shows: the one encoded, which is the chosen one only where that was open, and
+   * the clicked one until its result is there. Held rather than bound as `encoded?.quality`: the toggle
+   * selects what was clicked by itself, so a result whose quality equals the one before would change no
+   * binding and leave the click shown in place of what was encoded.
+   */
+  shownQuality: AudioQuality = this.options.quality;
 
   /** The waveform of the decoded audio, worked out once: the audio does not change while the dialog is open. */
   peaks: number[] = [];
@@ -115,6 +123,7 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
       )
       .subscribe(encoded => {
         this.encoded = encoded;
+        this.shownQuality = encoded?.quality ?? this.options.quality;
         this.encodePending = false;
       });
     this.encodeRequested.next();
@@ -128,6 +137,12 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
   onOptionsChange(): void {
     this.encodePending = true;
     this.encodeRequested.next();
+  }
+
+  onQualityChange(quality: AudioQuality): void {
+    this.options.quality = quality;
+    this.shownQuality = quality;
+    this.onOptionsChange();
   }
 
   /**

@@ -8,7 +8,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { MessageService } from 'editor/src/app/services/message.service';
 import { AudioImportModule } from 'editor/modules/audio-import/audio-import.module';
 import {
-  AudioBitrateLimit, AudioImportDialogData, AudioImportOptions, EncodedAudio
+  AudioImportDialogData, AudioImportOptions, EncodedAudio
 } from 'editor/modules/audio-import/models/audio-import';
 import { AudioTranscoder } from 'editor/modules/audio-import/utils/audio-transcoder';
 import { AudioWaveform } from 'editor/modules/audio-import/utils/audio-waveform';
@@ -26,9 +26,15 @@ describe('AudioImportDialogComponent', () => {
     noiseFloor: true, quality: 'standard', channelMode: 'auto', trim: { start: 0, end: 10 }
   };
 
-  const encodedAudio = (size: number, channelCount: 1 | 2 = 1,
-                        bitrateLimit: AudioBitrateLimit = 'tier'): EncodedAudio => ({
-    content: `data:audio/webm;base64,${'A'.repeat(4)}`, size, channelCount, bitrate: 64000, bitrateLimit
+  const encodedAudio = (size: number, channelCount: 1 | 2 = 1, more: Partial<EncodedAudio> = {}): EncodedAudio => ({
+    content: `data:audio/webm;base64,${'A'.repeat(4)}`,
+    size,
+    channelCount,
+    quality: 'standard',
+    qualities: { standard: true, high: true, original: false },
+    bitrate: 64000,
+    bitrateAtMinimum: false,
+    ...more
   });
   /** 100000 bytes over the ten seconds of `decoded`. */
   const context = { sourceBitrate: 80000, signal: expect.any(AbortSignal) };
@@ -130,20 +136,123 @@ describe('AudioImportDialogComponent', () => {
     }));
   });
 
-  ([
-    ['tier', null], ['source', 'audioImportDialog.bitrateSource'], ['minimum', 'audioImportDialog.bitrateMinimum']
-  ] as const)
-    .forEach(([bitrateLimit, label]) => {
-      it(`should say what decided the bitrate when it was not the tier (${bitrateLimit})`, fakeAsync(() => {
-        vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000, 1, bitrateLimit));
-        createDialog();
-        tick(ENCODE_DELAY);
-        fixture.detectChanges();
+  ([[false, null], [true, '(audioImportDialog.bitrateMinimum)']] as const).forEach(([bitrateAtMinimum, label]) => {
+    it(`should ${label ? '' : 'not '}say that the minimum decided the bitrate`, fakeAsync(() => {
+      vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000, 1, { bitrateAtMinimum }));
+      createDialog();
+      tick(ENCODE_DELAY);
+      fixture.detectChanges();
 
-        expect(element('.new-bitrate')?.textContent).toContain('64 kbit/s');
-        expect(element('.bitrate-limit')?.textContent ?? null).toBe(label && `(${label})`);
-      }));
+      expect(element('.new-bitrate')?.textContent).toContain('64 kbit/s');
+      expect(element('.bitrate-limit')?.textContent ?? null).toBe(label);
+    }));
+  });
+
+  describe('quality', () => {
+    /* A single-selection toggle is a radio button to assistive technology. */
+    const checked = (quality: string): boolean => element(`.quality-${quality} button`)
+      ?.getAttribute('aria-checked') === 'true';
+    const locked = (quality: string): boolean => element(`.quality-${quality} button`)
+      ?.getAttribute('aria-disabled') === 'true';
+    /** `ngModel` hands its value to the toggle group a microtask after the change detection that bound it. */
+    const render = (): void => {
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+    };
+    const onlyOriginal = encodedAudio(1000, 1, {
+      quality: 'original', qualities: { standard: false, high: false, original: true }, bitrate: 52000
     });
+
+    it('should lock the original until the first result says whether there is one', fakeAsync(() => {
+      vi.spyOn(AudioTranscoder, 'encode').mockReturnValue(deferred().promise);
+      createDialog();
+      render();
+
+      expect(locked('original')).toBe(true);
+      expect(locked('standard')).toBe(false);
+      expect(checked('standard')).toBe(true);
+    }));
+
+    /* "Standard" was asked for and gave way: the toggle shows what was encoded, the choice stays. */
+    it('should show the quality encoded and lock the ones not open', fakeAsync(() => {
+      vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(onlyOriginal);
+      createDialog();
+      tick(ENCODE_DELAY);
+      render();
+
+      expect(checked('original')).toBe(true);
+      expect(checked('standard')).toBe(false);
+      expect([locked('standard'), locked('high'), locked('original')]).toEqual([true, true, false]);
+      expect(fixture.componentInstance.options.quality).toBe('standard');
+    }));
+
+    it('should not encode again on a click on a locked quality', fakeAsync(() => {
+      const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(onlyOriginal);
+      createDialog();
+      tick(ENCODE_DELAY);
+      fixture.detectChanges();
+
+      element('.quality-high button')?.click();
+      tick(ENCODE_DELAY);
+
+      expect(fixture.componentInstance.options.quality).toBe('standard');
+      expect(encode).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should encode the original once it is chosen where it is open', fakeAsync(() => {
+      const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000, 1, {
+        qualities: { standard: true, high: true, original: true }
+      }));
+      createDialog();
+      tick(ENCODE_DELAY);
+      fixture.detectChanges();
+
+      element('.quality-original button')?.click();
+      tick(ENCODE_DELAY);
+
+      expect(encode).toHaveBeenLastCalledWith(decoded, { ...defaults, quality: 'original' }, context);
+    }));
+
+    /* The click selects "Standard" in the toggle itself; the result is "Original" again, as before the
+       click, so only a value held apart from the result puts the toggle back on it. */
+    it('should show the quality encoded also when it is the one encoded before the click', fakeAsync(() => {
+      const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000, 1, {
+        quality: 'original', qualities: { standard: true, high: false, original: true }, bitrate: 80000
+      }));
+      createDialog();
+      tick(ENCODE_DELAY);
+      render();
+
+      encode.mockResolvedValue(onlyOriginal);
+      element('.quality-standard button')?.click();
+      /* What the app does after every click, and what lets the toggle's binding see the click. */
+      fixture.detectChanges();
+      element('.channels-stereo button')?.click();
+      tick(ENCODE_DELAY);
+      render();
+
+      expect(checked('original')).toBe(true);
+      expect(checked('standard')).toBe(false);
+      expect(fixture.componentInstance.options.quality).toBe('standard');
+    }));
+
+    /* Mono after stereo, say, where the lower tier is open again. */
+    it('should show the chosen quality again once it is open again', fakeAsync(() => {
+      const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(onlyOriginal);
+      createDialog();
+      tick(ENCODE_DELAY);
+      fixture.detectChanges();
+
+      encode.mockResolvedValue(encodedAudio(1000, 1, { qualities: { standard: true, high: false, original: true } }));
+      element('.channels-mono button')?.click();
+      tick(ENCODE_DELAY);
+      render();
+
+      expect(checked('standard')).toBe(true);
+      expect(locked('high')).toBe(true);
+    }));
+  });
 
   it('should show the waveform of every channel of the decoded audio', fakeAsync(() => {
     vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));

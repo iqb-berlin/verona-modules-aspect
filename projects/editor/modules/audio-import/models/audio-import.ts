@@ -4,8 +4,14 @@
  */
 export type AudioChannelMode = 'auto' | 'mono' | 'stereo';
 
-/** The two bitrate tiers of the import; which bitrate each one means is set in `AUDIO_IMPORT_CONFIG`. */
-export type AudioQuality = 'standard' | 'high';
+/**
+ * The qualities of the import: two tiers of a fixed bitrate each, set in `AUDIO_IMPORT_CONFIG`, and
+ * `original`, which follows the bitrate of the source file, see `AudioBitrate`.
+ */
+export type AudioQuality = 'standard' | 'high' | 'original';
+
+/** The qualities of a fixed bitrate. */
+export type AudioTier = Exclude<AudioQuality, 'original'>;
 
 /** The part of the decoded audio that is kept, in seconds from its beginning. */
 export interface AudioTrimRange {
@@ -30,15 +36,9 @@ export interface AudioImportDialogData {
   originalSize: number;
 }
 
-/**
- * What decided the bitrate of an imported audio: the quality `tier` as configured, the tighter
- * `source` it was lowered to, or the `minimum` a still tighter source was raised to.
- */
-export type AudioBitrateLimit = 'tier' | 'source' | 'minimum';
-
 /** What `AudioTranscoder.encode` needs besides the author's options: facts about the file, and control. */
 export interface AudioEncodeContext {
-  /** The bitrate of the source file in bits per second. Lowers the tier when given, see `AudioBitrate`. */
+  /** The bitrate of the source file in bits per second. Without it there is no quality `original`. */
   sourceBitrate?: number;
   /** Stops an encoding nobody waits for any more. */
   signal?: AbortSignal;
@@ -51,8 +51,15 @@ export interface EncodedAudio {
   /** Size of the encoded file in bytes, before the base64 encoding of the data URL. */
   size: number;
   channelCount: 1 | 2;
+  /**
+   * The quality the audio was encoded with, which is the requested one only where that was open: one
+   * that is not gives way, see `AudioBitrate.choose`.
+   */
+  quality: AudioQuality;
+  /** Which qualities were open for this source at this channel count, so the import dialog can lock the others. */
+  qualities: Record<AudioQuality, boolean>;
   /** The bitrate the encoder aimed at, in bits per second -- an average, since it encodes with a variable one. */
   bitrate: number;
-  /** What decided `bitrate`, which the import dialog tells the author when it was not the tier. */
-  bitrateLimit: AudioBitrateLimit;
+  /** Whether a source tighter than the minimum of the format was raised to it, which the dialog tells the author. */
+  bitrateAtMinimum: boolean;
 }

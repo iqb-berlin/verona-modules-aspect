@@ -31,13 +31,8 @@
           </div>
           <div class="new-bitrate" [class.preview-pending]="encodePending">
             {{ 'audioImportDialog.bitrate' | translate }}: <strong>{{ encoded.bitrate | kbps }}</strong>
-            @switch (encoded.bitrateLimit) {
-              @case ('source') {
-                <span class="bitrate-limit">({{ 'audioImportDialog.bitrateSource' | translate }})</span>
-              }
-              @case ('minimum') {
-                <span class="bitrate-limit">({{ 'audioImportDialog.bitrateMinimum' | translate }})</span>
-              }
+            @if (encoded.bitrateAtMinimum) {
+              <span class="bitrate-limit">({{ 'audioImportDialog.bitrateMinimum' | translate }})</span>
             }
           </div>
         }
@@ -79,13 +74,29 @@
 
     <div class="option-block">
       <label class="option-label" id="audio-import-quality-label">{{ 'audioImportDialog.quality' | translate }}</label>
+      <!--Shows the quality encoded, which is the one chosen only where that was open: a tier above the
+          source gives way to the original. The choice itself stays in the options, and comes back as soon
+          as it is open again.-->
       <mat-button-toggle-group class="quality-toggle" aria-labelledby="audio-import-quality-label"
-                               [(ngModel)]="options.quality" (ngModelChange)="onOptionsChange()">
-        <mat-button-toggle class="quality-standard" value="standard">
+                               [ngModel]="shownQuality" (ngModelChange)="onQualityChange($event)">
+        <mat-button-toggle class="quality-standard" value="standard"
+                           [disabled]="encoded?.qualities?.standard === false" [disabledInteractive]="true"
+                           [matTooltip]="'audioImportDialog.qualityAboveSource' | translate"
+                           [matTooltipDisabled]="encoded?.qualities?.standard !== false">
           {{ 'audioImportDialog.qualityStandard' | translate }}
         </mat-button-toggle>
-        <mat-button-toggle class="quality-high" value="high">
+        <mat-button-toggle class="quality-high" value="high"
+                           [disabled]="encoded?.qualities?.high === false" [disabledInteractive]="true"
+                           [matTooltip]="'audioImportDialog.qualityAboveSource' | translate"
+                           [matTooltipDisabled]="encoded?.qualities?.high !== false">
           {{ 'audioImportDialog.qualityHigh' | translate }}
+        </mat-button-toggle>
+        <!--Locked until the first result says whether the source has an original to offer.-->
+        <mat-button-toggle class="quality-original" value="original"
+                           [disabled]="!encoded?.qualities?.original" [disabledInteractive]="true"
+                           [matTooltip]="'audioImportDialog.qualityOriginalUnavailable' | translate"
+                           [matTooltipDisabled]="encoded?.qualities?.original !== false">
+          {{ 'audioImportDialog.qualityOriginal' | translate }}
         </mat-button-toggle>
       </mat-button-toggle-group>
     </div>

@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  AfterViewInit,
   Component,
   ElementRef,
   EventEmitter,
@@ -9,6 +8,7 @@ import {
   NgZone,
   OnChanges,
   OnDestroy,
+  OnInit,
   Output,
   SimpleChanges,
   ViewChild
@@ -30,7 +30,7 @@ import { EmptyKeyBracketRemover } from 'common/modules/math-editor/utils/empty-k
   },
   standalone: false
 })
-export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
+export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
   @Input() value!: string;
   @Input() fullWidth: boolean = true;
   @Input() readonly: boolean = false;
@@ -59,7 +59,7 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() valueChange: EventEmitter<string> = new EventEmitter();
   @Output() focusIn: EventEmitter<MathfieldElement> = new EventEmitter();
   @Output() focusOut: EventEmitter<MathfieldElement> = new EventEmitter();
-  @ViewChild('inputRef') inputRef!: ElementRef;
+  @ViewChild('inputRef', { static: true }) inputRef!: ElementRef;
 
   protected readonly window = window;
 
@@ -169,7 +169,9 @@ export class MathInputComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   constructor(public elementRef: ElementRef, private ngZone: NgZone, private injector: Injector) {}
 
-  ngAfterViewInit(): void {
+  /** The field is set up before the template is first checked: a value that ends in text puts it into text
+      mode, and the switch, bound to the mode, would find it changed after its check (#1726). */
+  ngOnInit(): void {
     this.setupMathField();
     MathKeyboardAdapter.listen();
     MathKeyboardAdapter.keyboard.addEventListener('math-virtual-keyboard-command', this.onKeyboardCommand);

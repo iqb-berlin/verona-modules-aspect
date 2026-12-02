@@ -196,3 +196,27 @@ describe('A math field preset that ends in text (#1724)', () => {
       });
   });
 });
+
+/* Back from the LaTeX view, the panel builds the preset's math field anew. A preset that ends in text puts it into text
+   mode while it is set up, which changed the mode under the switch after its first check: in development mode,
+   Angular's report of it opened the error dialog (#1726). */
+describe('A math field preset that ends in text, entered as LaTeX (#1726)', () => {
+  beforeEach(() => {
+    cy.viewport(1300, 900);
+    cy.openEditor();
+  });
+
+  it('shows the formula view in text mode without an error', () => {
+    addElementHover('Formel', 'Feld');
+    setCheckbox('Eingabemodus änderbar', true);
+    cy.get('aspect-preset-value-properties').contains('mat-icon', 'code').click();
+    cy.get('aspect-preset-value-properties input[matInput]')
+      .type('y\\text{ Antwort}', { parseSpecialCharSequences: false });
+    cy.get('aspect-preset-value-properties').contains('mat-icon', 'functions').click();
+
+    presetMathField().should('have.prop', 'value', 'y\\text{ Antwort}');
+    cy.get('aspect-preset-value-properties').contains('mat-button-toggle', 'Text')
+      .should('have.class', 'mat-button-toggle-checked');
+    cy.get('mat-dialog-container').should('not.exist');
+  });
+});

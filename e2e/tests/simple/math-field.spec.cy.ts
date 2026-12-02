@@ -363,4 +363,40 @@ describe('Math-field element', { testIsolation: false }, () => {
       cy.get('@postMessage').should('not.be.calledWithMatch', presetCode('VALUE_CHANGED'));
     });
   });
+
+  /* A preset that ends in text puts the field into text mode while it is set up. Set up after the mode switch
+     was first checked, the field changed the mode under it, which Angular reports in development mode. The player
+     shows no dialog for it, only the console does (#1726). */
+  context('player in the paging mode concat-scroll, with a preset that ends in text', () => {
+    const unit = {
+      type: 'aspect-unit-definition',
+      version: '4.14.0',
+      stateVariables: [],
+      pages: [{
+        sections: [{
+          elements: [{
+            type: 'math-field',
+            id: 'math-field_text',
+            alias: 'math-field_text',
+            label: 'Formel Feld mit Text am Ende',
+            value: 'y\\text{ Antwort}',
+            enableModeSwitch: true,
+            position: { gridRow: 1, gridColumn: 1 }
+          }]
+        }]
+      }]
+    };
+
+    it('shows text on the mode switch without an error (#1726)', () => {
+      cy.openPlayer();
+      cy.window().then(window => cy.spy(window.console, 'error').as('consoleError'));
+      cy.sendStartCommand({ unitDefinition: JSON.stringify(unit), playerConfig: { pagingMode: 'concat-scroll' } });
+
+      cy.contains('aspect-math-field', 'Formel Feld mit Text am Ende')
+        .find('mat-button-toggle.mat-button-toggle-checked')
+        .should('have.text', 'Text');
+      const ng0100 = Cypress.sinon.match.has('message', Cypress.sinon.match(/NG0100/));
+      cy.get('@consoleError').should('not.have.been.calledWithMatch', ng0100);
+    });
+  });
 });

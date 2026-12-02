@@ -16,6 +16,8 @@ Editor
 - **Bedingungen zur Sichtbarkeit**
   - Operatoren, die nicht zum gewählten Element passen, sind ausgegraut. Passt der Operator nach einem Elementwechsel nicht mehr, springt er auf den ersten passenden. Eine gespeicherte Bedingung behält ihren Operator, auch wenn er ausgegraut ist ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
   - Die Elementauswahl bietet Knopf, Auslöser, Rahmen und Textmarkierung nicht mehr an, Text nur mit Markiermöglichkeit und Bild nur mit Lupe. Ein Element, auf das eine Bedingung des Abschnitts schon zeigt, bleibt wählbar ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
+- **Bild komprimieren**
+  - Der Dialog nennt beim Original neben der Dateigröße auch den Platz, den das Bild in der Aufgabe belegt, und bei der neuen Größe nur noch diesen Platz. In der Aufgabe steht ein Bild als Base64-Text und braucht dort rund ein Drittel mehr als die Datei; bisher nannte der Dialog nur die Dateigröße ([#1758](https://github.com/iqb-berlin/verona-modules-aspect/issues/1758))
 - **GeoGebra**
   - Das Werkzeug „Bild“ wird auch in der Vorschau nicht mehr angeboten, wie im Player. Steht es im Feld „Anpassung Werkzeugleiste“ (26), weist ein Hinweis am Feld darauf hin ([#1700](https://github.com/iqb-berlin/verona-modules-aspect/issues/1700))
 - **Metadaten**

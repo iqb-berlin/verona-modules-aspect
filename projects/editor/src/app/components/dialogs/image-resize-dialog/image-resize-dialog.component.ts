@@ -25,8 +25,26 @@ const ESTIMATE_DELAY = 300;
 export class ImageResizeDialogComponent implements OnInit, OnDestroy {
   originalWidth: number = 0;
   originalHeight: number = 0;
-  originalSize: number = 0;
-  estimatedSize: number = 0;
+
+  /**
+   * The size of the picture as a file, worked back from the base64 (the prefix counted with it, a few
+   * bytes too many), shown next to the space in the unit so that the difference explains itself
+   * (#1758).
+   */
+  originalFileSize: number = 0;
+
+  /**
+   * The space the picture takes in the unit. The data URL goes into the unit as the `src`, prefix and
+   * all, so its length is that space -- about a third more than the file, which is what base64
+   * costs (#1758).
+   */
+  originalSizeInUnit: number = 0;
+
+  /**
+   * The same for the scaled picture. Compared with `originalSizeInUnit` only: next to the file size
+   * nearly every result would read as bigger than before.
+   */
+  estimatedSizeInUnit: number = 0;
 
   /**
    * Whether the figure on screen is still the one for the settings above it. Between an edit and the
@@ -77,10 +95,11 @@ export class ImageResizeDialogComponent implements OnInit, OnDestroy {
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe(scaled => {
-        this.estimatedSize = Math.round((scaled.length * 3) / 4);
+        this.estimatedSizeInUnit = scaled.length;
         this.estimatePending = false;
       });
-    this.originalSize = Math.round((this.data.base64.length * 3) / 4);
+    this.originalSizeInUnit = this.data.base64.length;
+    this.originalFileSize = Math.round((this.data.base64.length * 3) / 4);
     const img = new Image();
     img.src = this.data.base64;
     img.onload = () => {

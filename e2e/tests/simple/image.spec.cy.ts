@@ -8,10 +8,16 @@ describe('Image element', { testIsolation: false }, () => {
       cy.openEditor();
     });
 
+    /* In the unit the file stands as a data URL of 17279 characters, and the dialog names both: the
+       file size worked back from it (12959 bytes, the prefix counted with it) and the space in the
+       unit (#1758). */
     it('creates an image element with magnifier (default settings)', () => {
       cy.stubFileInput();
       addElement('Bild', 'Medium');
       uploadFile('446878.jpeg');
+      cy.get('aspect-image-resize-dialog').find('.original-size')
+        .should('contain.text', 'Datei 12.66 KB')
+        .and('contain.text', 'in der Aufgabe 16.87 KB');
       clickButtonDialog('Speichern');
       setCheckbox('Lupe');
     });

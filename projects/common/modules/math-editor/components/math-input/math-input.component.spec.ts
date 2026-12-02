@@ -988,6 +988,17 @@ describe('MathInputComponent', () => {
     expect(fixture.nativeElement.querySelector('mat-button-toggle-group')).toBeTruthy();
   });
 
+  /* A value that ends in text leaves the field in text mode, as an answer that is resumed. Set up after the
+     switch was first checked, the field changed the mode under it, which Angular reports in development mode. */
+  it('should show text on the mode switch from the start for a value that ends in text (#1726)', () => {
+    const textFixture = TestBed.createComponent(MathInputComponent);
+    textFixture.componentInstance.value = '\\text{Die Lösung}';
+    textFixture.componentInstance.enableModeSwitch = true;
+    textFixture.detectChanges();
+    const checked = textFixture.nativeElement.querySelector('mat-button-toggle.mat-button-toggle-checked');
+    expect(checked?.textContent?.trim()).toBe('Text');
+  });
+
   it('should emit focusIn and show the virtual keyboard on focus in', () => {
     const emitSpy = vi.spyOn(component.focusIn, 'emit');
     const showSpy = vi.spyOn(window.mathVirtualKeyboard, 'show');
@@ -1248,15 +1259,14 @@ describe('MathInputComponent', () => {
         flush();
       }));
 
-      /* As an answer that is resumed. The switch is shown only afterwards: its first check would find the
-         mode changed under it, which Angular reports in development mode. */
+      // As an answer that is resumed.
       it('should stay in text mode when an answer in text the field starts with is deleted', fakeAsync(() => {
         const answerFixture = TestBed.createComponent(MathInputComponent);
         formulaField = answerFixture.componentInstance;
         formulaField.value = '\\text{Die Lösung}';
+        formulaField.enableModeSwitch = true;
         formulaField.multiline = true;
         answerFixture.detectChanges();
-        formulaField.enableModeSwitch = true;
         const field = formulaField.mathFieldElement;
         field.focus();
         tick(60);

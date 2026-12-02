@@ -4,7 +4,8 @@ import { MathliveModel, ModelAtom } from './mathlive-model';
 
 /**
  * Puts the box back into a structure whose content was deleted: a root or fraction (#760), an overline,
- * underline or vector arrow, |x| and the bracket of exp() and of log with a base (#1715).
+ * underline or vector arrow, |x| and the bracket of exp() and of log with a base (#1715), and the base of a
+ * log (#1757).
  *
  * A key of the formula keyboard inserts such a structure with a box for each of its parts
  * (`\sqrt{\placeholder{}}`). Once the last character in such a part is deleted, MathLive leaves the part
@@ -59,13 +60,15 @@ export class EmptyBoxRestorer {
   }
 
   /**
-   * Whether `branch` of `structure` gets its box back: by type in `BRANCHES`, by command, or as the bracket
-   * of a key with both its sides. A bracket that lost a side gets no box but goes on the next deletion:
-   * without its right side by MathLive, without its left one by `EmptyKeyBracketRemover`. A bracket typed on
-   * a keyboard stays as MathLive leaves it.
+   * Whether `branch` of `structure` gets its box back: by type in `BRANCHES`, by command, as the base of a
+   * log, or as the bracket of a key with both its sides. A bracket that lost a side gets no box but goes on
+   * the next deletion: without its right side by MathLive, without its left one by `EmptyKeyBracketRemover`.
+   * A bracket typed on a keyboard stays as MathLive leaves it.
    */
   private static isHandled(structure: ModelAtom, branch: unknown): boolean {
     if (EmptyBoxRestorer.BRANCHES.get(structure.type ?? '')?.includes(branch)) return true;
+    // MathLive calls the base of a log its subscript
+    if (structure.command === '\\log' && branch === 'subscript') return true;
     return branch === 'body' && (EmptyBoxRestorer.BODY_COMMANDS.has(structure.command ?? '') ||
       (structure.type === 'leftright' && KeyBrackets.isKeyDelimiter(structure, structure.leftDelim) &&
         KeyBrackets.isKeyDelimiter(structure, structure.rightDelim)));

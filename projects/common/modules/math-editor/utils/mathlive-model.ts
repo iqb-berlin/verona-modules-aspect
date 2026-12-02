@@ -11,6 +11,7 @@ export interface ModelAtom {
   /** The closing delimiter of a `\left…\right` bracket, as `leftDelim`. */
   rightDelim?: string;
   leftSibling?: ModelAtom;
+  rightSibling?: ModelAtom;
   /** The base of a log, if it has one. */
   subscript?: unknown;
   parent?: ModelAtom;
@@ -25,6 +26,14 @@ export interface Model {
   position: number;
   at(offset: number): ModelAtom | undefined;
   offsetOf(atom: ModelAtom): number;
+}
+
+/** The part of MathLive's internal field that is used here, besides its model. */
+export interface MathfieldInternals {
+  stopRecording(): void;
+  startRecording(): void;
+  /** What MathLive does after the selection changed, such as setting the mode for the caret. */
+  onSelectionDidChange(): void;
 }
 
 /**
@@ -44,5 +53,18 @@ export class MathliveModel {
     if (typeof model !== 'object' || model === null) return undefined;
     const hasMethods = ['at', 'offsetOf'].every(method => typeof Reflect.get(model, method) === 'function');
     return hasMethods ? model as Model : undefined;
+  }
+
+  /**
+   * MathLive's internal field of `field`, for what its public API does not offer: switching undo recording
+   * off around a change, and what MathLive does after the selection changed (#1757). `undefined` if
+   * MathLive has not built it, or if it lacks a method used here.
+   */
+  static internalsOf(field: MathfieldElement): MathfieldInternals | undefined {
+    const mathfield: unknown = Reflect.get(field, '_mathfield');
+    if (typeof mathfield !== 'object' || mathfield === null) return undefined;
+    const hasMethods = ['stopRecording', 'startRecording', 'onSelectionDidChange']
+      .every(method => typeof Reflect.get(mathfield, method) === 'function');
+    return hasMethods ? mathfield as MathfieldInternals : undefined;
   }
 }

@@ -31,4 +31,15 @@ describe('MathliveModel', () => {
     const withoutOffsetOf = { _mathfield: { model: { position: 0, at: () => undefined } } };
     expect(MathliveModel.of(withoutOffsetOf as unknown as MathfieldElement)).toBeUndefined();
   });
+
+  it('should reach the internals of a field on the page', () => {
+    document.body.appendChild(field);
+    expect(MathliveModel.internalsOf(field)).toBeDefined();
+  });
+
+  // The log deletion then deletes without them, rather than fail (#1757)
+  it('should give no internals where a method used is missing', () => {
+    const withoutSelection = { _mathfield: { stopRecording: () => {}, startRecording: () => {} } };
+    expect(MathliveModel.internalsOf(withoutSelection as unknown as MathfieldElement)).toBeUndefined();
+  });
 });

@@ -40,6 +40,7 @@ Editor
 - **Formelfeld**
   - Ein Formelfeld mit Vorbelegung auszuwählen ändert die Aufgabe nicht mehr. Bisher meldete der Editor sie dabei dem Studio als geändert, und kam man von einem Formelfeld mit Moduswechsel, dessen Vorbelegung auf Text endet, wurde die Formel als Text gespeichert ([#1734](https://github.com/iqb-berlin/verona-modules-aspect/issues/1734))
   - Nach einem Formelfeld mit Moduswechsel, dessen Vorbelegung auf Text endet, zeigt das Feld „Vorbelegung“ die Formel des nächsten gewählten Formelfelds wieder als Formel und im Modus Formel. Bisher stand sie dort als Text, und wer weiterschrieb, speicherte sie so ([#1736](https://github.com/iqb-berlin/verona-modules-aspect/issues/1736))
+  - Eine Vorbelegung, die auf Text endet, steht auf der Arbeitsfläche als Text, auch während sie eingegeben wird. Bisher zeigte das Formelfeld dort den LaTeX-Code ([#1724](https://github.com/iqb-berlin/verona-modules-aspect/issues/1724))
   - Sind mehrere Formelfelder mit unterschiedlichen Formeleingabelayouts ausgewählt, öffnet ein Klick in die Vorbelegung die Formeltastatur mit allen Layouts. Bisher meldete der Editor dabei einen Fehler ([#1721](https://github.com/iqb-berlin/verona-modules-aspect/issues/1721))
 - **GeoGebra**
   - Sind mehrere GeoGebra-Elemente mit unterschiedlichen erwarteten Variablen ausgewählt, ist das Feld zum Eintragen gesperrt. Bisher meldete der Editor beim Eintragen einen Fehler ([#1739](https://github.com/iqb-berlin/verona-modules-aspect/issues/1739))

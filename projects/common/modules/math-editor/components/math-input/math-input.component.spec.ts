@@ -241,6 +241,13 @@ describe('MathInputComponent', () => {
       expect(lateFixture.componentInstance.mathFieldElement.mode).toBe('math');
     });
 
+    // The change of mode was a step of its own in the undo history, which Ctrl+Z took back into formula mode.
+    it('should stay in text mode after an undo right after the setup', async () => {
+      const lateFixture = await setUpOffThePage('y\\text{ Antwort}');
+      lateFixture.componentInstance.mathFieldElement.executeCommand('undo');
+      expect(lateFixture.componentInstance.mathFieldElement.mode).toBe('text');
+    });
+
     // Without the switch there would be no way back to formulas, and what is typed after the value is one.
     it('should stay in formula mode after a value ending in text in a field without the mode switch', async () => {
       const lateFixture = await setUpOffThePage('y\\text{ Antwort}', false);

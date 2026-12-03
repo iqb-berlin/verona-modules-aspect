@@ -354,32 +354,23 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     this.mountedBefore = true;
   };
 
-  /** Lets the field take the mode of the cursor MathLive put into it while building it, as a field on the
-      page takes it from a value set from outside: in the paging modes separate and buttons a page joins the
-      document only after its fields are set up, and a drag in the editor builds the field anew (#1727).
-      MathLive takes the mode from the cursor only when the cursor moves, and a selection set as it is
-      moves nothing, so the cursor goes to the start of the field and back. As with a value from outside,
-      the mode is the field's and not one the student chose, so `onModeChange` lets it through. At the
-      start of the field there is no mode to take: MathLive builds the field in formula mode, which holds
-      there. Not on the first build of a field that was on the page when it was set up (`builtOnSetup`):
-      its mode is right already, and one set in the meantime, such as LaTeX mode, would be lost. Only in a
-      field whose mode can be switched: in one without the switch, a student taken into text mode could not
-      get back to formulas, and what is typed after the value is to be a formula. */
+  /** Lets the field take the mode of its cursor, as a field on the page takes it from a value set from
+      outside: in the paging modes separate and buttons a page joins the document only after its fields are
+      set up, and a drag in the editor builds the field anew (#1727). The value goes in once more through
+      `setFieldValue`, emptied silently first, as MathLive leaves a value it already holds as it is. The
+      emptying goes in formula mode: in text mode MathLive announces it as text typed (`beforeinput`) even
+      when told to be silent, and `onBeforeInput` would take it for the student's. In a field just built,
+      MathLive starts the undo history afresh with the value: a change of mode would be a step of its own in
+      it, and Ctrl+Z would take the field back into formula mode. `toFieldValue`, because `getValue()` leaves
+      out the `\displaylines` of a value of one line, and a multi-line field would become single-line. The
+      cursor goes where MathLive puts it for every value set from outside. Not on the first build of a field
+      that was on the page when it was set up (`builtOnSetup`): its mode is right already. Only in a field
+      whose mode can be switched: in one without the switch, a student taken into text mode could not get
+      back to formulas, and what is typed after the value is to be a formula. */
   private takeCursorMode(): void {
-    const field = this.mathFieldElement;
-    if (field.position === 0) {
-      this.modeShown = field.mode;
-      return;
-    }
-    const { selection } = field;
-    this.settingValueFromOutside = true;
-    try {
-      field.position = 0;
-      field.selection = selection;
-    } finally {
-      this.settingValueFromOutside = false;
-    }
-    this.modeShown = field.mode;
+    const value = this.toFieldValue(this.mathFieldElement.getValue());
+    this.mathFieldElement.setValue('', { silenceNotifications: true, mode: 'math' });
+    this.setFieldValue(value);
   }
 
   /** Puts a value into the field that does not come from the student: the element's own, an answer that is

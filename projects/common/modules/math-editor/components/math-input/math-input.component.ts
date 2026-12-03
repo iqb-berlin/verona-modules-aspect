@@ -127,6 +127,10 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
   /** Whether MathLive has built the field before, see `onMount`. */
   private mountedBefore = false;
 
+  /** Whether the field was on the page when it was set up. MathLive built it at once then, and the value
+      set from outside took the field into the mode of its cursor; see `takeCursorMode`. */
+  private builtOnSetup = false;
+
   /** How many boxes the field held before the change under way, see `onInput`. MathLive announces a change
       before it makes it (`beforeinput`) and after it only one turn of the event loop later (`input`). */
   private boxesBeforeInput = 0;
@@ -186,6 +190,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     // Before the field joins the page, so that its first mount is heard as well.
     this.mathFieldElement.addEventListener('mount', this.onMount);
     this.inputRef.nativeElement.appendChild(this.mathFieldElement);
+    this.builtOnSetup = this.mathFieldElement.isConnected;
     this.mathFieldElement.readOnly = this.readonly;
     this.mathFieldElement.placeholder = this.placeholder;
     this.updateWrapStyle();
@@ -331,7 +336,10 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       MathLive kept of the old one, which is the value as text, and the text of one line has no
       `\displaylines`: a multi-line field gets it back, or Enter starts no new line. The first build
       keeps the value the setup gave it. The value goes in as a formula: told no mode, MathLive would
-      take the mode at the cursor, and a cursor in text would make text of all of it. */
+      take the mode at the cursor, and a cursor in text would make text of all of it.
+      MathLive puts the value and the cursor into a field it builds without announcing the cursor, and so
+      without taking the mode from it: a field with the mode switch whose value ends in text stood in
+      formula mode (#1727), see `takeCursorMode`. */
   private readonly onMount = (): void => {
     this.mathFieldElement.menuItems = [];
     this.mathFieldElement.inlineShortcuts = MathInputComponent.INLINE_SHORTCUTS;
@@ -340,10 +348,30 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     if (this.multiline && this.mountedBefore) {
       this.setFieldValue(this.toFieldValue(this.mathFieldElement.getValue()));
     }
+    if (this.enableModeSwitch && (this.mountedBefore || !this.builtOnSetup)) this.takeCursorMode();
     // Only on the page has the field the padding and border its rows are measured against.
     if (this.heightLimited) this.updateHeight();
     this.mountedBefore = true;
   };
+
+  /** Lets the field take the mode of its cursor, as a field on the page takes it from a value set from
+      outside: in the paging modes separate and buttons a page joins the document only after its fields are
+      set up, and a drag in the editor builds the field anew (#1727). The value goes in once more through
+      `setFieldValue`, emptied silently first, as MathLive leaves a value it already holds as it is. The
+      emptying goes in formula mode: in text mode MathLive announces it as text typed (`beforeinput`) even
+      when told to be silent, and `onBeforeInput` would take it for the student's. In a field just built,
+      MathLive starts the undo history afresh with the value: a change of mode would be a step of its own in
+      it, and Ctrl+Z would take the field back into formula mode. `toFieldValue`, because `getValue()` leaves
+      out the `\displaylines` of a value of one line, and a multi-line field would become single-line. The
+      cursor goes where MathLive puts it for every value set from outside. Not on the first build of a field
+      that was on the page when it was set up (`builtOnSetup`): its mode is right already. Only in a field
+      whose mode can be switched: in one without the switch, a student taken into text mode could not get
+      back to formulas, and what is typed after the value is to be a formula. */
+  private takeCursorMode(): void {
+    const value = this.toFieldValue(this.mathFieldElement.getValue());
+    this.mathFieldElement.setValue('', { silenceNotifications: true, mode: 'math' });
+    this.setFieldValue(value);
+  }
 
   /** Puts a value into the field that does not come from the student: the element's own, an answer that is
       resumed, the field's own after a move or after Mehrzeilig was switched. See `valueSetFromOutside`.

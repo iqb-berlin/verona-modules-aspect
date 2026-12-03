@@ -51,6 +51,17 @@ describe('Math-field element', { testIsolation: false }, () => {
       setPreferencesElement('Formel Feld mit Union Vorbelegung', { id: 'field-preset-union' });
     });
 
+    it('creates a math-field with a preset ending in text', () => {
+      addElementHover('Formel', 'Feld');
+      setCheckbox('Eingabemodus änderbar', true);
+      cy.get('aspect-preset-value-properties').contains('button', 'code').click();
+      // In one input event: the properties panel renders anew on every change of the model.
+      cy.get('aspect-preset-value-properties').find('input')
+        .invoke('val', 'y\\text{ Antwort}')
+        .trigger('input');
+      setPreferencesElement('Formel Feld mit Text am Ende', { id: 'math-field-text-preset' });
+    });
+
     after('saves an unit definition', () => {
       cy.saveUnit('e2e/downloads/math-field.json');
     });
@@ -397,6 +408,22 @@ describe('Math-field element', { testIsolation: false }, () => {
         .should('have.text', 'Text');
       const ng0100 = Cypress.sinon.match.has('message', Cypress.sinon.match(/NG0100/));
       cy.get('@consoleError').should('not.have.been.calledWithMatch', ng0100);
+    });
+  });
+
+  /* In the paging mode separate a page joins the document only after its fields are set up. MathLive put
+     the preset into the field without taking the mode from the cursor, and a field whose preset ends in
+     text stood in formula mode until the cursor was moved (#1727). */
+  context('player in the paging mode separate', () => {
+    before('opens a player, and loads the saved unit page by page', () => {
+      cy.openPlayer();
+      cy.loadUnitWithOptions('../downloads/math-field.json', { pagingMode: 'separate' });
+    });
+
+    it('shows the mode switch of an untouched preset ending in text on Text (#1727)', () => {
+      cy.contains('aspect-element-group-selection', 'Formel Feld mit Text am Ende')
+        .find('mat-button-toggle.mat-button-toggle-checked')
+        .should('contain.text', 'Text');
     });
   });
 });

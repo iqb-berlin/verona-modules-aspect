@@ -203,6 +203,74 @@ describe('MathInputComponent', () => {
     expect(field.menuItems).toEqual([]);
   });
 
+  /* MathLive puts the value and the cursor into a field it builds without announcing the cursor, and the
+     field stood in formula mode after a value ending in text: set up before its page joined the document,
+     as in the paging modes separate and buttons, or moved, as in a drag in the editor. Not fakeAsync (§7):
+     MathLive announces the mount in a microtask of its own, which flushMicrotasks() does not reach. */
+  describe('when MathLive builds the field after its setup (#1727)', () => {
+    const mountOf = (field: MathfieldElement): Promise<unknown> => new Promise(resolve => {
+      field.addEventListener('mount', resolve, { once: true });
+    });
+
+    const setUpOffThePage = async (
+      value: string, enableModeSwitch = true
+    ): Promise<ComponentFixture<MathInputComponent>> => {
+      const lateFixture = TestBed.createComponent(MathInputComponent);
+      const host = lateFixture.nativeElement as HTMLElement;
+      const page = host.parentElement as HTMLElement;
+      host.remove();
+      lateFixture.componentInstance.value = value;
+      lateFixture.componentInstance.enableModeSwitch = enableModeSwitch;
+      lateFixture.detectChanges();
+      const mounted = mountOf(lateFixture.componentInstance.mathFieldElement);
+      page.appendChild(host);
+      await mounted;
+      lateFixture.detectChanges();
+      return lateFixture;
+    };
+
+    it('should stand in text mode after a value ending in text, the switch showing Text', async () => {
+      const lateFixture = await setUpOffThePage('y\\text{ Antwort}');
+      expect(lateFixture.componentInstance.mathFieldElement.mode).toBe('text');
+      const checked = lateFixture.nativeElement.querySelector('.mat-button-toggle-checked') as HTMLElement;
+      expect(checked.textContent?.trim()).toBe('Text');
+    });
+
+    it('should stay in formula mode after a value ending in a formula', async () => {
+      const lateFixture = await setUpOffThePage('\\text{a}x');
+      expect(lateFixture.componentInstance.mathFieldElement.mode).toBe('math');
+    });
+
+    // The change of mode was a step of its own in the undo history, which Ctrl+Z took back into formula mode.
+    it('should stay in text mode after an undo right after the setup', async () => {
+      const lateFixture = await setUpOffThePage('y\\text{ Antwort}');
+      lateFixture.componentInstance.mathFieldElement.executeCommand('undo');
+      expect(lateFixture.componentInstance.mathFieldElement.mode).toBe('text');
+    });
+
+    // Without the switch there would be no way back to formulas, and what is typed after the value is one.
+    it('should stay in formula mode after a value ending in text in a field without the mode switch', async () => {
+      const lateFixture = await setUpOffThePage('y\\text{ Antwort}', false);
+      expect(lateFixture.componentInstance.mathFieldElement.mode).toBe('math');
+    });
+
+    // On the page at setup, as in the editor: only a value set there loses its mode in a move.
+    it('should stand in text mode again after a move in the page', async () => {
+      const movedFixture = TestBed.createComponent(MathInputComponent);
+      movedFixture.componentInstance.value = 'y\\text{ Antwort}';
+      movedFixture.componentInstance.enableModeSwitch = true;
+      movedFixture.detectChanges();
+      const field = movedFixture.componentInstance.mathFieldElement;
+      await new Promise(resolve => {
+        setTimeout(resolve);
+      });
+      const mounted = mountOf(field);
+      field.parentElement?.appendChild(field);
+      await mounted;
+      expect(field.mode).toBe('text');
+    });
+  });
+
   it('should update the readonly state of the math field on input changes', () => {
     expect(component.mathFieldElement.readOnly).toBe(false);
     component.ngOnChanges({

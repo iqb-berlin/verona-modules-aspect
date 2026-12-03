@@ -350,6 +350,16 @@ describe('MathInputComponent', () => {
       expect(shownText(component.mathFieldElement)).toBe('a!b');
     });
 
+    /* The field passes over the announcement of a value it was handed by comparing it with what it would
+       send, `!` written as `\!`: compared with the value as MathLive read it, an untouched preset or answer
+       with a `!` in text would go out as changed, as in #1734. */
+    it('should not emit a value with a ! in text handed in', fakeAsync(() => {
+      const emitSpy = vi.spyOn(component.valueChange, 'emit');
+      component.ngOnChanges({ value: new SimpleChange('1+2', '\\text{a\\!b}', false) });
+      tick();
+      expect(emitSpy).not.toHaveBeenCalled();
+    }));
+
     /* MathLive writes the whole value anew after any change, every `!` in text as `\!`; undo brings back the
        value as it was read, which it writes with `!`. */
     it('should write the ! of a value handed in as \\! after an undo back to it', fakeAsync(() => {

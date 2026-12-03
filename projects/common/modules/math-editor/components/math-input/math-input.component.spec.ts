@@ -325,6 +325,112 @@ describe('MathInputComponent', () => {
     });
   });
 
+  /* MathLive writes a `!` typed in text mode as `\!` and reads `\!` as a negative thin space, which leaves
+     the LaTeX as it was and takes the `!` out of the field. What the field shows is its text; what goes out
+     writes each `!` in text as `\!`, also one MathLive has read and would write as `!`. */
+  describe('text typed in text mode (#1762)', () => {
+    const shownText = (field: MathfieldElement): string => field.getValue('plain-text');
+
+    const typeText = async (keys: string): Promise<void> => {
+      const field = component.mathFieldElement;
+      field.setValue('');
+      HTMLElement.prototype.focus.call(field);
+      component.enableModeSwitch = true;
+      component.setParseMode(createParseModeChange('text'));
+      await userEvent.keyboard(keys);
+    };
+
+    afterEach(() => {
+      component.mathFieldElement.blur();
+      window.mathVirtualKeyboard.hide();
+    });
+
+    it('should show a ! of a value handed in', () => {
+      component.ngOnChanges({ value: new SimpleChange('1+2', '\\text{a\\!b}', false) });
+      expect(shownText(component.mathFieldElement)).toBe('a!b');
+    });
+
+    /* The field passes over the announcement of a value it was handed by comparing it with what it would
+       send, `!` written as `\!`: compared with the value as MathLive read it, an untouched preset or answer
+       with a `!` in text would go out as changed, as in #1734. */
+    it('should not emit a value with a ! in text handed in', fakeAsync(() => {
+      const emitSpy = vi.spyOn(component.valueChange, 'emit');
+      component.ngOnChanges({ value: new SimpleChange('1+2', '\\text{a\\!b}', false) });
+      tick();
+      expect(emitSpy).not.toHaveBeenCalled();
+    }));
+
+    /* MathLive writes the whole value anew after any change, every `!` in text as `\!`; undo brings back the
+       value as it was read, which it writes with `!`. */
+    it('should write the ! of a value handed in as \\! after an undo back to it', fakeAsync(() => {
+      component.ngOnChanges({ value: new SimpleChange('1+2', '\\text{a\\!b}x', false) });
+      tick();
+      const field = component.mathFieldElement;
+      field.executeCommand('moveToMathfieldEnd');
+      field.executeCommand(['insert', '2']);
+      tick();
+      const emitSpy = vi.spyOn(component.valueChange, 'emit');
+      field.executeCommand('undo');
+      tick();
+      expect(emitSpy).toHaveBeenLastCalledWith('\\text{a\\!b}x');
+    }));
+
+    it('should show a ! of the value it is set up with', () => {
+      const presetFixture = TestBed.createComponent(MathInputComponent);
+      presetFixture.componentInstance.value = '\\text{a\\!b}';
+      presetFixture.detectChanges();
+      expect(shownText(presetFixture.componentInstance.mathFieldElement)).toBe('a!b');
+    });
+
+    it('should keep a typed ! after the field was moved in the page', async () => {
+      await typeText('a!b');
+      const field = component.mathFieldElement;
+      const mounted = new Promise(resolve => {
+        field.addEventListener('mount', resolve, { once: true });
+      });
+      field.parentElement?.appendChild(field);
+      await mounted;
+      expect(shownText(field)).toBe('a!b');
+    });
+
+    // A soft keyboard, as on Android, sends a keydown without the key, and the character with the input.
+    it('should take a $ in that comes without its key', async () => {
+      await typeText('a');
+      component.mathFieldElement.executeCommand(['typedText', '$']);
+      await Promise.resolve();
+      expect(component.mathFieldElement.getValue()).toBe('\\text{a\\$}');
+    });
+
+    it('should take a typed $ in, and stay in text mode', async () => {
+      await typeText('a$b');
+      const field = component.mathFieldElement;
+      expect(field.getValue()).toBe('\\text{a\\$b}');
+      expect(field.mode).toBe('text');
+    });
+
+    it('should show a typed $ once the value is handed in again', async () => {
+      await typeText('a$b');
+      const value = component.mathFieldElement.getValue();
+      component.ngOnChanges({ value: new SimpleChange('1+2', '', false) });
+      component.ngOnChanges({ value: new SimpleChange('', value, false) });
+      expect(shownText(component.mathFieldElement)).toBe('a$b');
+    });
+
+    it('should take a typed $ out again on undo', async () => {
+      await typeText('a$');
+      component.mathFieldElement.executeCommand('undo');
+      expect(component.mathFieldElement.getValue()).toBe('\\text{a}');
+    });
+
+    it('should leave a $ typed in formula mode to MathLive', async () => {
+      const field = component.mathFieldElement;
+      field.setValue('');
+      HTMLElement.prototype.focus.call(field);
+      await userEvent.keyboard('a$b');
+      expect(field.getValue()).toBe('a\\$b');
+    });
+  });
+
   describe('on a deletion (#760)', () => {
     afterEach(() => {
       component.mathFieldElement.blur();

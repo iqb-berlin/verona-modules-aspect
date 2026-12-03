@@ -646,6 +646,17 @@ describe('MathInputComponent', () => {
         })();
       });
 
+      // The box is for a deletion only: a character typed over the selected base takes its place
+      it('should let a character typed over a selected base replace it (#1768)', fakeAsync(() => {
+        typeIntoBase('2', '3');
+        const field = component.mathFieldElement;
+        field.selection = { ranges: [[3, 1]] };
+        tick();
+        field.executeCommand(['typedText', '5']);
+        tick();
+        expect(field.getValue()).toBe('\\log_5\\left(\\placeholder{}\\right)');
+      }));
+
       // Alt+Backspace and Alt+Delete widened a word that is all of the base the same way (#1768)
       it('should give the base its box back on Alt+Backspace behind it (#1768)', fakeAsync(() => {
         typeIntoBase('2', '3');

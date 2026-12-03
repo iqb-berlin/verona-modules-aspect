@@ -138,6 +138,10 @@ describe('LogScriptDeletion (#1757)', () => {
         field.position = 1;
       }],
       ['after a character of the base', () => insertAndType(LOG_WITH_BASE, '2')],
+      ['between two characters of the base', () => {
+        insertAndType(LOG_WITH_BASE, '2', '3');
+        field.executeCommand('moveToPreviousChar');
+      }],
       ['at the start of the argument', () => {
         insertAndType(LOG_WITH_BASE, '2');
         field.executeCommand('moveToNextPlaceholder');

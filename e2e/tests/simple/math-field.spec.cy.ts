@@ -338,6 +338,111 @@ describe('Math-field element', { testIsolation: false }, () => {
       cy.clickOutside();
     });
 
+    /* Backspace at the start of a filled base of log, Backspace, Delete or a cut with all of the base selected,
+       and Alt+Backspace or Alt+Delete whose word was all of the base deleted the whole log, base and all, and
+       left only its bracket (#1768). Now they do what they do in a numerator. The box of an empty base still
+       takes the log with it, as on a freshly inserted one. */
+    it('keeps the log on deleting at the start of its base or all of its base (#1768)', () => {
+      cy.contains('aspect-element-group-selection', 'Standard Formel Feld').find('math-field')
+        .then($mathField => {
+          type Field = HTMLElement & {
+            getValue(): string;
+            setValue(value: string): void;
+            position: number;
+            selection: { ranges: [number, number][] };
+          };
+          const field = $mathField[0] as Field;
+          const pressBackspace = () => pressKeycap(
+            keycapWith('the backspace key', ({ command }) => String(command).includes('deleteBackward'))
+          );
+          const typeKeys = (keys: string) => cy.wrap($mathField).shadow().find('[part=keyboard-sink]')
+            .type(keys, { force: true });
+          const expectValue = (value: string) => cy.wrap($mathField).should($el => {
+            expect(($el[0] as Field).getValue()).to.equal(value);
+          });
+          // 0 is the start of the field, 1 the start of the base, 2 and 3 behind its characters
+          const setLog = (caret: number) => cy.then(() => {
+            field.setValue('\\log_{23}\\left(8\\right)');
+            field.position = caret;
+          });
+          // The keyboard opens on „123“, with the digits and Backspace
+          cy.wrap($mathField).shadow().find('.ML__content').click();
+
+          setLog(1);
+          pressBackspace();
+          expectValue('\\log_{23}\\left(8\\right)');
+          pressKeycap(keycapWith('the key 5', definition => definition.latex === '5'));
+          expectValue('5\\log_{23}\\left(8\\right)');
+
+          setLog(3);
+          typeKeys('{shift}{leftarrow}{leftarrow}');
+          pressBackspace();
+          expectValue('\\log_{\\placeholder{}}\\left(8\\right)');
+          pressKeycap(keycapWith('the key 5', definition => definition.latex === '5'));
+          expectValue('\\log_5\\left(8\\right)');
+
+          setLog(3);
+          typeKeys('{shift}{leftarrow}{leftarrow}');
+          typeKeys('{del}');
+          expectValue('\\log_{\\placeholder{}}\\left(8\\right)');
+
+          // A cut as Ctrl+X or the menu hands it to MathLive, which copies into the event
+          setLog(3);
+          typeKeys('{shift}{leftarrow}{leftarrow}');
+          cy.wrap($mathField).shadow().find('[part=keyboard-sink]').then($sink => {
+            const cut = new ClipboardEvent('cut', { clipboardData: new DataTransfer(), bubbles: true, composed: true });
+            $sink[0].dispatchEvent(cut);
+            expect(cut.clipboardData?.getData('application/x-latex')).to.equal('23');
+          });
+          expectValue('\\log_{\\placeholder{}}\\left(8\\right)');
+
+          // The word Alt+Backspace and Alt+Delete delete, „23“, is all of the base
+          setLog(3);
+          typeKeys('{alt}{backspace}');
+          expectValue('\\log_{\\placeholder{}}\\left(8\\right)');
+          setLog(1);
+          typeKeys('{alt}{del}');
+          expectValue('\\log_{\\placeholder{}}\\left(8\\right)');
+
+          /* A base that is a fraction, selected as with the mouse: MathLive lists the parts of the fraction
+             before the fraction itself, 1 is the start of the base and 6 behind the fraction */
+          cy.then(() => {
+            field.setValue('\\log_{\\frac{1}{2}}\\left(8\\right)');
+            field.selection = { ranges: [[6, 1]] };
+          });
+          pressBackspace();
+          expectValue('\\log_{\\placeholder{}}\\left(8\\right)');
+
+          pressBackspace();
+          expectValue('\\left(8\\right)');
+        });
+      cy.clickOutside();
+    });
+
+    /* With the caret at the start of the base, the Backspace puts it before the log, behind text. MathLive
+       sets the mode for a caret it moves, but not while it announces the Backspace, so the field stayed in
+       formula mode and the next letter went into the formula (#1768). */
+    it('switches to text mode on Backspace at the start of a log base behind text (#1768)', () => {
+      cy.contains('aspect-element-group-selection', 'Formel Feld mit Union Vorbelegung').within(() => {
+        cy.get('math-field').shadow().find('.ML__content').click();
+        cy.get('math-field').then($mathField => {
+          const field = $mathField[0] as HTMLElement & { setValue(value: string): void; position: number };
+          field.setValue('\\text{ab}\\log_{2}\\left(8\\right)');
+          // 0 is the start of the field, 1 and 2 behind a and b, 3 the start of the base
+          field.position = 3;
+        });
+        cy.get('mat-button-toggle.mat-button-toggle-checked').should('have.text', 'Formel');
+        cy.get('math-field').shadow().find('[part=keyboard-sink]').type('{backspace}', { force: true });
+        cy.get('mat-button-toggle.mat-button-toggle-checked').should('have.text', 'Text');
+        cy.get('math-field').shadow().find('[part=keyboard-sink]').type('c', { force: true });
+        cy.get('math-field').should($el => {
+          const field = $el[0] as HTMLElement & { getValue(): string };
+          expect(field.getValue()).to.equal('\\text{abc}\\log_2\\left(8\\right)');
+        });
+      });
+      cy.clickOutside();
+    });
+
     it('keeps letters and signs typed on a physical keyboard as they were typed (#760)', () => {
       cy.contains('aspect-element-group-selection', 'Standard Formel Feld').find('math-field')
         .then($mathField => {

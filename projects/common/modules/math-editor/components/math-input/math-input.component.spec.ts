@@ -531,7 +531,8 @@ describe('MathInputComponent', () => {
         tick();
       };
 
-      const run = (command: 'deleteBackward' | 'undo'): string => {
+      type Command = 'deleteBackward' | 'deleteForward' | 'deletePreviousWord' | 'deleteNextWord' | 'undo';
+      const run = (command: Command): string => {
         component.mathFieldElement.executeCommand(command);
         tick();
         return component.mathFieldElement.getValue();
@@ -589,6 +590,126 @@ describe('MathInputComponent', () => {
       it('should let the Backspace on the box of the base take the log', fakeAsync(() => {
         typeIntoBase();
         expect(run('deleteBackward')).toBe('\\left(\\placeholder{}\\right)');
+      }));
+
+      // MathLive took the whole log with its base, leaving the bracket (#1768)
+      it('should put the caret before the log on a Backspace at the start of a filled base (#1768)', fakeAsync(() => {
+        typeIntoBase('2', '3');
+        const field = component.mathFieldElement;
+        field.executeCommand('moveToPreviousChar');
+        field.executeCommand('moveToPreviousChar');
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        expect(run('deleteBackward')).toBe('\\log_{23}\\left(\\placeholder{}\\right)');
+        expect(emitSpy).not.toHaveBeenCalled();
+        field.insert('5');
+        expect(field.getValue()).toBe('5\\log_{23}\\left(\\placeholder{}\\right)');
+      }));
+
+      /* MathLive sets the mode for the caret after it moved, but not when it is moved while MathLive announces
+         the Backspace: behind text, the field stayed in formula mode (#1768) */
+      it('should go into text mode on a Backspace at the start of a base behind text (#1768)', fakeAsync(() => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue('\\text{ab}\\log_{2}\\left(8\\right)');
+        // 0 is the start of the field, 1 and 2 behind a and b, 3 the start of the base
+        field.position = 3;
+        tick();
+        expect(field.mode).toBe('math');
+        run('deleteBackward');
+        expect(field.mode).toBe('text');
+        field.executeCommand(['typedText', 'c']);
+        tick();
+        expect(field.getValue()).toBe('\\text{abc}\\log_2\\left(8\\right)');
+      }));
+
+      // Delete deletes the first character of the base, as MathLive does
+      it('should leave a Delete at the start of the base to MathLive (#1768)', fakeAsync(() => {
+        typeIntoBase('2', '3');
+        const field = component.mathFieldElement;
+        field.executeCommand('moveToPreviousChar');
+        field.executeCommand('moveToPreviousChar');
+        expect(run('deleteForward')).toBe('\\log_3\\left(\\placeholder{}\\right)');
+      }));
+
+      // MathLive widened a selection that is all of the base to the whole log (#1768)
+      const deletions = ['deleteBackward', 'deleteForward'] as const;
+      it.each(deletions)('should give a selected base its box back on %s (#1768)', command => {
+        fakeAsync(() => {
+          typeIntoBase('2', '3');
+          const field = component.mathFieldElement;
+          field.selection = { ranges: [[3, 1]] };
+          const emitSpy = vi.spyOn(component.valueChange, 'emit');
+          expect(run(command)).toBe(LOG_WITH_EMPTY_BASE);
+          expect(emitSpy).toHaveBeenLastCalledWith(LOG_WITH_EMPTY_BASE);
+          expect(run('undo')).toBe('\\log_{23}\\left(\\placeholder{}\\right)');
+          expect(run('undo')).toBe(LOG_WITH_EMPTY_BASE);
+        })();
+      });
+
+      // Alt+Backspace and Alt+Delete widened a word that is all of the base the same way (#1768)
+      it('should give the base its box back on Alt+Backspace behind it (#1768)', fakeAsync(() => {
+        typeIntoBase('2', '3');
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        expect(run('deletePreviousWord')).toBe(LOG_WITH_EMPTY_BASE);
+        expect(emitSpy).toHaveBeenLastCalledWith(LOG_WITH_EMPTY_BASE);
+        expect(run('undo')).toBe('\\log_{23}\\left(\\placeholder{}\\right)');
+      }));
+
+      it('should give the base its box back on Alt+Delete before it (#1768)', fakeAsync(() => {
+        typeIntoBase('2', '3');
+        component.mathFieldElement.position = 1;
+        expect(run('deleteNextWord')).toBe(LOG_WITH_EMPTY_BASE);
+      }));
+
+      // MathLive deletes the word itself, from where the caret was
+      it('should leave Alt+Backspace on part of the base to MathLive (#1768)', fakeAsync(() => {
+        typeIntoBase('2', '3');
+        component.mathFieldElement.position = 2;
+        expect(run('deletePreviousWord')).toBe('\\log_3\\left(\\placeholder{}\\right)');
+      }));
+
+      /* A cut widened the same way; it goes ahead, copying the characters, and leaves the box. Its value goes
+         out from onInput, as for any deletion MathLive makes (#1768) */
+      it('should leave the box of a base that is all cut (#1768)', fakeAsync(() => {
+        typeIntoBase('2', '3');
+        const field = component.mathFieldElement;
+        field.selection = { ranges: [[3, 1]] };
+        // As a cut by the keyboard or the menu reaches MathLive; its copy goes into the event
+        const cut = new ClipboardEvent('cut', { clipboardData: new DataTransfer(), bubbles: true, composed: true });
+        field.shadowRoot?.querySelector('.ML__keyboard-sink')?.dispatchEvent(cut);
+        tick();
+        expect(field.getValue()).toBe(LOG_WITH_EMPTY_BASE);
+        expect(cut.clipboardData?.getData('application/x-latex')).toBe('23');
+        field.executeCommand(['typedText', '5']);
+        tick();
+        expect(field.getValue()).toBe('\\log_5\\left(\\placeholder{}\\right)');
+      }));
+
+      /* Undo kept the selection MathLive found when the cut went ahead, which the box had moved on by one: it
+         reached past the base, and the next Backspace took the whole log (#1768) */
+      it('should select the base again on undoing its cut (#1768)', fakeAsync(() => {
+        typeIntoBase('2', '3');
+        const field = component.mathFieldElement;
+        field.selection = { ranges: [[3, 1]] };
+        field.executeCommand('cutToClipboard');
+        tick();
+        expect(run('undo')).toBe('\\log_{23}\\left(\\placeholder{}\\right)');
+        expect(field.getValue(field.selection)).toBe('23');
+      }));
+
+      // A base ending in text left the field in text mode, and the box went in as text
+      it('should give a selected base ending in text a box of a formula (#1768)', fakeAsync(() => {
+        typeIntoBase('2');
+        const field = component.mathFieldElement;
+        field.mode = 'text';
+        field.executeCommand(['typedText', 'a']);
+        tick();
+        field.selection = { ranges: [[field.position, 1]] };
+        tick();
+        expect(run('deleteBackward')).toBe(LOG_WITH_EMPTY_BASE);
+        field.executeCommand(['typedText', '3']);
+        tick();
+        expect(field.getValue()).toBe('\\log_3\\left(\\placeholder{}\\right)');
       }));
     });
 

@@ -135,7 +135,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
 
   /** How many boxes the field held before the change under way, see `onInput`. MathLive announces a change
       before it makes it (`beforeinput`) and after it only one turn of the event loop later (`input`). A
-      Backspace in the base of a log is replaced within its `beforeinput`, and `deleteAloneInLog` reads the
+      deletion in the base of a log may be replaced within its `beforeinput`, and `keepLogOfBase` reads the
       count right then; it has to be taken before. */
   private boxesBeforeInput = 0;
 
@@ -584,8 +584,8 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       MathLive would add the line all the same. The line is told by coming right after the line break:
       announced on its own, it looks like an empty value set from outside. MathLive's shortcuts that add a
       line without a line break are taken out in `onMount` (`ROW_COMMANDS`).
-      A Backspace in the base of a log is cancelled and replaced here, and its value goes out from here, not
-      from `onInput`, see `deleteAloneInLog`. */
+      A deletion that would take a log with its base is handled here, see `keepLogOfBase` for which ones are
+      cancelled and replaced, with their value going out from here, and which go ahead. */
   onBeforeInput(event: Event) {
     if (this.insertDollar(event)) return;
     const newRow = this.lineBreakUnderway && MathInputComponent.isNewRow(event);
@@ -610,16 +610,42 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     if (this.textInputUnderway) {
       this.ngZone.runOutsideAngular(() => setTimeout(this.endTextInput));
     }
-    if (MathInputComponent.isBackwardDeletion(event)) this.deleteAloneInLog(event);
+    this.keepLogOfBase(event);
   }
 
-  /** A Backspace in the base of a log, which MathLive would turn into deleting the whole log, is cancelled,
-      and the character before the caret is deleted alone right away (#1757). MathLive announces nothing of
-      that deletion, as it is made while MathLive announces the Backspace, so what `onInput` does after a
-      deletion is done here: the base gets its box back if it was emptied, and the value goes out. The boxes
-      were counted for the Backspace. */
-  private deleteAloneInLog(event: Event): void {
-    if (!LogScriptDeletion.deleteCharacterTakingLog(this.mathFieldElement)) return;
+  /** A deletion in the base of a log, which MathLive would turn into deleting the whole log, is cancelled
+      and replaced right away (`LogScriptDeletion`): a Backspace at the start of a filled base only puts the
+      caret before the log (#1768); a base that is all selected, or all of it the word of Alt+Backspace or
+      Alt+Delete, gets its box back instead (#1768); and a Backspace after a character of the base deletes
+      that character alone (#1757). A caret only moved changes no value. A cut of all of the base goes ahead,
+      as it has to make its copy, once the box of the base is in behind the selection (#1768); MathLive then
+      announces it as any deletion. */
+  private keepLogOfBase(event: Event): void {
+    const field = this.mathFieldElement;
+    if (MathInputComponent.isCut(event)) {
+      LogScriptDeletion.keepBaseOfCut(field);
+      return;
+    }
+    const word = MathInputComponent.wordDeletion(event);
+    if (word) {
+      if (LogScriptDeletion.deleteWordTakingBase(field, word === 'backward')) this.endReplacedDeletion(event);
+      return;
+    }
+    const backward = MathInputComponent.isBackwardDeletion(event);
+    if (!backward && !MathInputComponent.isForwardDeletion(event)) return;
+    if (backward && LogScriptDeletion.leaveBaseAtStart(field)) {
+      event.preventDefault();
+      return;
+    }
+    if (LogScriptDeletion.deleteSelectedBase(field) ||
+      (backward && LogScriptDeletion.deleteCharacterTakingLog(field))) this.endReplacedDeletion(event);
+  }
+
+  /** Cancels the deletion MathLive is announcing, which was replaced. MathLive announces nothing of a
+      deletion made while it announces another, so what `onInput` does after a deletion is done here: the
+      base gets its box back if it was emptied, and the value goes out. The boxes were counted for the
+      cancelled deletion. */
+  private endReplacedDeletion(event: Event): void {
     event.preventDefault();
     EmptyBoxRestorer.restore(this.mathFieldElement, this.boxesBeforeInput);
     this.emitValue();
@@ -719,9 +745,23 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     return event instanceof InputEvent && (event.inputType || event.data) === 'deleteContentBackward';
   }
 
-  /** Whether MathLive's `input` is of a deletion forward, by Delete, read as `isDeletion` reads its own. */
+  /** Whether MathLive's `beforeinput` or `input` is of a deletion forward, by Delete, read as `isDeletion`
+      reads its own. */
   private static isForwardDeletion(event: Event): boolean {
     return event instanceof InputEvent && (event.inputType || event.data) === 'deleteContentForward';
+  }
+
+  /** The direction of the word MathLive's `beforeinput` deletes, by Alt+Backspace or Alt+Delete, read as
+      `isDeletion` reads its own; `undefined` if it deletes none. */
+  private static wordDeletion(event: Event): 'backward' | 'forward' | undefined {
+    const type = event instanceof InputEvent ? event.inputType || event.data : undefined;
+    if (type === 'deleteWordBackward') return 'backward';
+    return type === 'deleteWordForward' ? 'forward' : undefined;
+  }
+
+  /** Whether MathLive's `beforeinput` is of a cut, read as `isDeletion` reads its own. */
+  private static isCut(event: Event): boolean {
+    return event instanceof InputEvent && (event.inputType || event.data) === 'deleteByCut';
   }
 
   /** Whether MathLive's `beforeinput` is of Return or of the Enter key, read as `isDeletion` reads its own. */

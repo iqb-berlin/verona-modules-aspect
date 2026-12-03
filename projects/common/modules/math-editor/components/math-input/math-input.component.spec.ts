@@ -519,6 +519,79 @@ describe('MathInputComponent', () => {
       expect(field.getValue()).toBe('\\sqrt{\\placeholder{}}');
     }));
 
+    describe('in the base of a log (#1757)', () => {
+      const LOG_WITH_EMPTY_BASE = '\\log_{\\placeholder{}}\\left(\\placeholder{}\\right)';
+
+      const typeIntoBase = (...characters: string[]): void => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue('');
+        field.insert(LOG_WITH_EMPTY_BASE, { selectionMode: 'placeholder' });
+        characters.forEach(character => field.insert(character));
+        tick();
+      };
+
+      const run = (command: 'deleteBackward' | 'undo'): string => {
+        component.mathFieldElement.executeCommand(command);
+        tick();
+        return component.mathFieldElement.getValue();
+      };
+
+      // MathLive took the whole log with any character of its base, leaving the bracket
+      it('should delete the characters of the base one by one and give it its box back', fakeAsync(() => {
+        typeIntoBase('2', '3');
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        expect(run('deleteBackward')).toBe('\\log_2\\left(\\placeholder{}\\right)');
+        expect(emitSpy).toHaveBeenLastCalledWith('\\log_2\\left(\\placeholder{}\\right)');
+        expect(run('deleteBackward')).toBe(LOG_WITH_EMPTY_BASE);
+        expect(emitSpy).toHaveBeenLastCalledWith(LOG_WITH_EMPTY_BASE);
+      }));
+
+      /* Two keys before the next turn of the event loop, as on a busy device: a deletion made only then found
+         the caret where it was, lost the second Backspace and let a character in behind the one to go. */
+      it('should take every key pressed before the next turn of the event loop', fakeAsync(() => {
+        typeIntoBase('2', '3');
+        const field = component.mathFieldElement;
+        field.executeCommand('deleteBackward');
+        field.executeCommand('deleteBackward');
+        tick();
+        expect(field.getValue()).toBe(LOG_WITH_EMPTY_BASE);
+        typeIntoBase('2', '3');
+        field.executeCommand('deleteBackward');
+        field.insert('7');
+        tick();
+        expect(field.getValue()).toBe('\\log_{27}\\left(\\placeholder{}\\right)');
+      }));
+
+      /* MathLive sets the mode for the caret after a deletion, but not after one made while it announces the
+         Backspace: the field stayed in text mode, and the next character went in as text. */
+      it('should go back to formula mode after deleting a character typed in text mode', fakeAsync(() => {
+        typeIntoBase('2');
+        const field = component.mathFieldElement;
+        field.mode = 'text';
+        field.executeCommand(['typedText', 'a']);
+        tick();
+        run('deleteBackward');
+        field.executeCommand(['typedText', '3']);
+        tick();
+        expect(field.getValue()).toBe('\\log_{23}\\left(\\placeholder{}\\right)');
+      }));
+
+      // The cancelled Backspace took the step for undo; a step of the deletion's own needed a second undo
+      it('should undo a Backspace in the base with one undo', fakeAsync(() => {
+        typeIntoBase('2', '3');
+        run('deleteBackward');
+        expect(run('undo')).toBe('\\log_{23}\\left(\\placeholder{}\\right)');
+        expect(run('undo')).toBe(LOG_WITH_EMPTY_BASE);
+      }));
+
+      // As with a freshly inserted log: the Backspace on the box goes ahead and takes the log
+      it('should let the Backspace on the box of the base take the log', fakeAsync(() => {
+        typeIntoBase();
+        expect(run('deleteBackward')).toBe('\\left(\\placeholder{}\\right)');
+      }));
+    });
+
     it('should ask for the box on a deletion only', () => {
       const restoreSpy = vi.spyOn(EmptyBoxRestorer, 'restore');
       component.onInput(new InputEvent('input', { inputType: 'insertText', data: '2' }));

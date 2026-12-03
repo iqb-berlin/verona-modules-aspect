@@ -21,6 +21,7 @@ import { MathKeyboardLayouts } from 'common/modules/math-editor/utils/math-keybo
 import { EmptyBoxRestorer } from 'common/modules/math-editor/utils/empty-box-restorer';
 import { EmptyKeyBracketRemover } from 'common/modules/math-editor/utils/empty-key-bracket-remover';
 import { TextModeLatex } from 'common/modules/math-editor/utils/text-mode-latex';
+import { LogScriptDeletion } from 'common/modules/math-editor/utils/log-script-deletion';
 
 @Component({
   selector: 'aspect-math-input',
@@ -133,7 +134,9 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
   private builtOnSetup = false;
 
   /** How many boxes the field held before the change under way, see `onInput`. MathLive announces a change
-      before it makes it (`beforeinput`) and after it only one turn of the event loop later (`input`). */
+      before it makes it (`beforeinput`) and after it only one turn of the event loop later (`input`). A
+      Backspace in the base of a log is replaced within its `beforeinput`, and `deleteAloneInLog` reads the
+      count right then; it has to be taken before. */
   private boxesBeforeInput = 0;
 
   /** The empty bracket of a key, such as |x|, that the deletion under way started in, see `onInput`. Taken
@@ -580,7 +583,9 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       single-line field. That covers a field without „Mehrzeilig“ whose value has several lines, where
       MathLive would add the line all the same. The line is told by coming right after the line break:
       announced on its own, it looks like an empty value set from outside. MathLive's shortcuts that add a
-      line without a line break are taken out in `onMount` (`ROW_COMMANDS`). */
+      line without a line break are taken out in `onMount` (`ROW_COMMANDS`).
+      A Backspace in the base of a log is cancelled and replaced here, and its value goes out from here, not
+      from `onInput`, see `deleteAloneInLog`. */
   onBeforeInput(event: Event) {
     if (this.insertDollar(event)) return;
     const newRow = this.lineBreakUnderway && MathInputComponent.isNewRow(event);
@@ -605,6 +610,19 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     if (this.textInputUnderway) {
       this.ngZone.runOutsideAngular(() => setTimeout(this.endTextInput));
     }
+    if (MathInputComponent.isBackwardDeletion(event)) this.deleteAloneInLog(event);
+  }
+
+  /** A Backspace in the base of a log, which MathLive would turn into deleting the whole log, is cancelled,
+      and the character before the caret is deleted alone right away (#1757). MathLive announces nothing of
+      that deletion, as it is made while MathLive announces the Backspace, so what `onInput` does after a
+      deletion is done here: the base gets its box back if it was emptied, and the value goes out. The boxes
+      were counted for the Backspace. */
+  private deleteAloneInLog(event: Event): void {
+    if (!LogScriptDeletion.deleteCharacterTakingLog(this.mathFieldElement)) return;
+    event.preventDefault();
+    EmptyBoxRestorer.restore(this.mathFieldElement, this.boxesBeforeInput);
+    this.emitValue();
   }
 
   /** MathLive takes a `$` typed in text mode for the start of a formula, as in pasted text such as
@@ -628,7 +646,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       and a field left with nothing but empty lines is emptied (#1692). The bracket goes first, so that the
       part it was in gets its box with the same input. The bracket is taken from the field before the
       removal, as the removal is a deletion of its own and notes again. The input that only announces a value
-      set from outside does not go out (#1734). */
+      set from outside does not go out (#1734), see `emitValue`. */
   onInput(event: Event) {
     if (MathInputComponent.isDeletion(event)) {
       const emptyKeyBracket = this.emptyKeyBracketBeforeInput;
@@ -644,6 +662,11 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       this.modeShown = this.mathFieldElement.mode;
       this.selectBoxAfterHistory();
     }
+    this.emitValue();
+  }
+
+  /** Sends the field's value out, unless it only announces a value set from outside (#1734). */
+  private emitValue(): void {
     const value = this.fieldValue();
     if (value === this.valueSetFromOutside) return;
     this.valueSetFromOutside = undefined;
@@ -688,6 +711,12 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
   /** Whether MathLive's `beforeinput` or `input` is of an undo or a redo, read as `isDeletion` reads its own. */
   private static isHistory(event: Event): boolean {
     return event instanceof InputEvent && ['historyUndo', 'historyRedo'].includes(event.inputType || event.data || '');
+  }
+
+  /** Whether MathLive's `beforeinput` is of a deletion backward, by Backspace, read as `isDeletion` reads its
+      own. */
+  private static isBackwardDeletion(event: Event): boolean {
+    return event instanceof InputEvent && (event.inputType || event.data) === 'deleteContentBackward';
   }
 
   /** Whether MathLive's `input` is of a deletion forward, by Delete, read as `isDeletion` reads its own. */

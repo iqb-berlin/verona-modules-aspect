@@ -307,6 +307,37 @@ describe('Math-field element', { testIsolation: false }, () => {
       cy.clickOutside();
     });
 
+    /* Backspace after a character in the base of log deleted the whole log, base and all, and left only its
+       bracket (#1757). */
+    it('deletes the characters of the base of log one by one and gives the base its box back (#1757)', () => {
+      cy.contains('aspect-element-group-selection', 'Standard Formel Feld').find('math-field')
+        .then($mathField => {
+          const field = $mathField[0] as HTMLElement & { getValue(): string; setValue(value: string): void };
+          const pressBackspace = () => pressKeycap(
+            keycapWith('the backspace key', ({ command }) => String(command).includes('deleteBackward'))
+          );
+          const expectValue = (value: string) => cy.wrap($mathField).should($el => {
+            expect(($el[0] as typeof field).getValue()).to.equal(value);
+          });
+          field.setValue('');
+          cy.wrap($mathField).shadow().find('.ML__content').click();
+          cy.get(`${VISIBLE_KEYBOARD_LAYER} [data-layer]`).contains('∞π%')
+            .trigger('pointerdown', { button: 0 });
+          pressKeycap(cy.get(`${VISIBLE_KEYBOARD_LAYER} .shift[id]`));
+          pressKeycap(keycapWith('the log key', definition => definition.latex === '\\log'));
+          expectValue('\\log_{\\placeholder{}}\\left(\\placeholder{}\\right)');
+          cy.get(`${VISIBLE_KEYBOARD_LAYER} [data-layer]`).contains('123')
+            .trigger('pointerdown', { button: 0 });
+          pressKeycap(keycapWith('the key 2', definition => definition.latex === '2'));
+          pressKeycap(keycapWith('the key 3', definition => definition.latex === '3'));
+          pressBackspace();
+          expectValue('\\log_2\\left(\\placeholder{}\\right)');
+          pressBackspace();
+          expectValue('\\log_{\\placeholder{}}\\left(\\placeholder{}\\right)');
+        });
+      cy.clickOutside();
+    });
+
     it('keeps letters and signs typed on a physical keyboard as they were typed (#760)', () => {
       cy.contains('aspect-element-group-selection', 'Standard Formel Feld').find('math-field')
         .then($mathField => {

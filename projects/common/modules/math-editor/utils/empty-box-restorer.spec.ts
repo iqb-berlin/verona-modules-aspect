@@ -105,6 +105,17 @@ describe('EmptyBoxRestorer (#760)', () => {
     expect(field.getValue()).toBe(afterNext);
   });
 
+  /* Backspace in the base of a log reaches the restorer as Delete from before the character, see
+     `LogScriptDeletion`. */
+  it('should put the box back into an emptied base of a log (#1757)', () => {
+    insertAndType('\\log_{\\placeholder{}}\\left(\\placeholder{}\\right)', '2');
+    field.executeCommand('moveToPreviousChar');
+    const boxesBefore = EmptyBoxRestorer.countBoxes(field);
+    field.executeCommand('deleteForward');
+    EmptyBoxRestorer.restore(field, boxesBefore);
+    expect(field.getValue()).toBe('\\log_{\\placeholder{}}\\left(\\placeholder{}\\right)');
+  });
+
   /* MathLive makes brackets typed on a physical keyboard `\left…\right` brackets as well, like those of the
      keys. They stay as MathLive leaves them, as before #1715. Emptied from inside, as here, the next deletion
      leaves a single closing bracket, which stays. */

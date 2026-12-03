@@ -20,6 +20,7 @@ import { MathKeyboardAdapter } from 'common/modules/math-editor/utils/math-keybo
 import { MathKeyboardLayouts } from 'common/modules/math-editor/utils/math-keyboard-layouts';
 import { EmptyBoxRestorer } from 'common/modules/math-editor/utils/empty-box-restorer';
 import { EmptyKeyBracketRemover } from 'common/modules/math-editor/utils/empty-key-bracket-remover';
+import { TextModeLatex } from 'common/modules/math-editor/utils/text-mode-latex';
 
 @Component({
   selector: 'aspect-math-input',
@@ -334,9 +335,11 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       MathLive keeps none of them across a move, and takes the input shortcuts as a constructor option only
       with a warning. A field built anew comes from what
       MathLive kept of the old one, which is the value as text, and the text of one line has no
-      `\displaylines`: a multi-line field gets it back, or Enter starts no new line. The first build
-      keeps the value the setup gave it. The value goes in as a formula: told no mode, MathLive would
-      take the mode at the cursor, and a cursor in text would make text of all of it.
+      `\displaylines`: a multi-line field gets it back, or Enter starts no new line. Read back by MathLive,
+      the text also lost every `!` typed in text mode, with the LaTeX unchanged (`TextModeLatex`, #1762), so
+      every field built anew gets its value set again. The first build keeps the value the setup gave it.
+      The value goes in as a formula: told no mode, MathLive would take the mode at the cursor, and a cursor
+      in text would make text of all of it.
       MathLive puts the value and the cursor into a field it builds without announcing the cursor, and so
       without taking the mode from it: a field with the mode switch whose value ends in text stood in
       formula mode (#1727), see `takeCursorMode`. */
@@ -345,8 +348,8 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     this.mathFieldElement.inlineShortcuts = MathInputComponent.INLINE_SHORTCUTS;
     this.mathFieldElement.keybindings = this.mathFieldElement.keybindings.filter(keybinding => (
       typeof keybinding.command !== 'string' || !MathInputComponent.ROW_COMMANDS.includes(keybinding.command)));
-    if (this.multiline && this.mountedBefore) {
-      this.setFieldValue(this.toFieldValue(this.mathFieldElement.getValue()));
+    if (this.mountedBefore) {
+      this.setFieldValue(this.toFieldValue(this.fieldValue()));
     }
     if (this.enableModeSwitch && (this.mountedBefore || !this.builtOnSetup)) this.takeCursorMode();
     // Only on the page has the field the padding and border its rows are measured against.
@@ -382,16 +385,23 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       x^2 became \text{x\textasciicircum2} (#1736). For the same reason the mode the value brings is the
       field's, not one the student chose: `onModeChange` lets its change of mode through, though
       `onBeforeInput` took the setting for text typed in text mode, and the switch then shows the mode the
-      value leaves the field in -- text mode for one that ends in text, as an answer that is resumed. */
+      value leaves the field in -- text mode for one that ends in text, as an answer that is resumed.
+      MathLive writes a `!` typed in text as `\!`, which it reads as a space: `TextModeLatex` (#1762). */
   private setFieldValue(value: string): void {
     this.settingValueFromOutside = true;
     try {
-      this.mathFieldElement.setValue(value, { format: 'latex', mode: 'math' });
+      this.mathFieldElement.setValue(TextModeLatex.forReading(value), { format: 'latex', mode: 'math' });
     } finally {
       this.settingValueFromOutside = false;
     }
-    this.valueSetFromOutside = this.mathFieldElement.getValue();
+    this.valueSetFromOutside = this.fieldValue();
     this.modeShown = this.mathFieldElement.mode;
+  }
+
+  /** The field's value as it goes out: a `!` in text as `\!`, also one MathLive has read and writes as `!`
+      (`TextModeLatex`, #1762). */
+  private fieldValue(): string {
+    return TextModeLatex.forWriting(this.mathFieldElement.getValue());
   }
 
   /** A press on the field's own frame -- its padding and border -- or on MathLive's container around
@@ -414,7 +424,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.value && !changes.value.firstChange &&
-      changes.value.currentValue !== this.mathFieldElement.getValue()) {
+      changes.value.currentValue !== this.fieldValue()) {
       this.setFieldValue(this.toFieldValue(changes.value.currentValue));
     }
     if (changes.placeholder && this.mathFieldElement) {
@@ -572,6 +582,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       announced on its own, it looks like an empty value set from outside. MathLive's shortcuts that add a
       line without a line break are taken out in `onMount` (`ROW_COMMANDS`). */
   onBeforeInput(event: Event) {
+    if (this.insertDollar(event)) return;
     const newRow = this.lineBreakUnderway && MathInputComponent.isNewRow(event);
     this.lineBreakUnderway = MathInputComponent.isLineBreak(event);
     if (this.lineBreakUnderway) {
@@ -596,6 +607,22 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  /** MathLive takes a `$` typed in text mode for the start of a formula, as in pasted text such as
+      `Preis $x$`, and inserted nothing (#1762). Its change is called off, and the `$` goes in as the
+      character instead, in the form formula mode gives it and MathLive reads back: `\$`. Taken from the
+      change MathLive announces, not from the key: a soft keyboard, as on Android, sends a keydown without
+      the key and the character with the input. The formula keyboard has no `$`. Returns whether it did.
+      Inserted once MathLive has finished the change it announced: it records an undo step after it, and the
+      first undo would have brought back the same `$`. */
+  private insertDollar(event: Event): boolean {
+    if (!(event instanceof InputEvent) || event.data !== '$' || this.mathFieldElement.mode !== 'text') return false;
+    event.preventDefault();
+    queueMicrotask(() => {
+      this.mathFieldElement.executeCommand(['insert', '\\text{\\$}', { mode: 'math', format: 'latex' }]);
+    });
+    return true;
+  }
+
   /** After a deletion, before the value goes out: a bracket of a key, such as |x|, that was empty already is
       deleted (#1715), a structure that was emptied, such as a root or |x|, gets its box back (#760, #1715),
       and a field left with nothing but empty lines is emptied (#1692). The bracket goes first, so that the
@@ -617,7 +644,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       this.modeShown = this.mathFieldElement.mode;
       this.selectBoxAfterHistory();
     }
-    const value = this.mathFieldElement.getValue();
+    const value = this.fieldValue();
     if (value === this.valueSetFromOutside) return;
     this.valueSetFromOutside = undefined;
     this.valueChange.emit(value);

@@ -42,4 +42,25 @@ describe('MathliveModel', () => {
     const withoutSelection = { _mathfield: { stopRecording: () => {}, startRecording: () => {} } };
     expect(MathliveModel.internalsOf(withoutSelection as unknown as MathfieldElement)).toBeUndefined();
   });
+
+  /* MathLive's model lists the body of `\overset{…}{…}` before what is set over it, which the LaTeX writes
+     first: the order of the characters is only the LaTeX's through bodies and the cells of lines (#1770). */
+  describe('textCharactersOf (#1770)', () => {
+    it.each([
+      ['in text', '\\text{a”}', [['a', true], ['”', true]]],
+      ['in the lines of \\displaylines', '\\displaylines{\\text{a}\\\\ \\text{b}}', [['a', true], ['b', true]]],
+      ['set over other text', '\\overset{\\text{a}}{\\text{b}}', [['b', true], ['a', false]]],
+      ['in a fraction', '\\frac{\\text{a}}{2}', [['a', false]]],
+      ['in an exponent', 'x^{\\text{a}}', [['a', false]]]
+    ])('should give the characters of text %s, and whether they are in order', (_, latex, expected) => {
+      document.body.appendChild(field);
+      field.setValue(latex);
+      expect(MathliveModel.textCharactersOf(field)).toEqual(
+        expected.map(([character, inOrder]) => ({ character, inOrder })));
+    });
+
+    it('should give no characters for a field MathLive has not built', () => {
+      expect(MathliveModel.textCharactersOf(field)).toBeUndefined();
+    });
+  });
 });

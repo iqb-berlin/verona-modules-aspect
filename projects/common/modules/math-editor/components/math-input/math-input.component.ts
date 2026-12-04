@@ -22,6 +22,7 @@ import { EmptyBoxRestorer } from 'common/modules/math-editor/utils/empty-box-res
 import { EmptyKeyBracketRemover } from 'common/modules/math-editor/utils/empty-key-bracket-remover';
 import { TextModeLatex } from 'common/modules/math-editor/utils/text-mode-latex';
 import { LogScriptDeletion } from 'common/modules/math-editor/utils/log-script-deletion';
+import { MathliveModel } from 'common/modules/math-editor/utils/mathlive-model';
 
 @Component({
   selector: 'aspect-math-input',
@@ -168,6 +169,9 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       `silenceNotifications` would keep the announcement back as well, but it also keeps back the change of
       mode the value brings, which the switch and `onModeChange` go by (#1692). */
   private valueSetFromOutside?: string;
+
+  /** The field's value as it last went out, was set from outside or was changed by the switch, see `onMount`. */
+  private valueWritten?: string;
 
   /** Whether `setFieldValue` is putting a value into the field just now. */
   private settingValueFromOutside = false;
@@ -340,7 +344,10 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       MathLive kept of the old one, which is the value as text, and the text of one line has no
       `\displaylines`: a multi-line field gets it back, or Enter starts no new line. Read back by MathLive,
       the text also lost every `!` typed in text mode, with the LaTeX unchanged (`TextModeLatex`, #1762), so
-      every field built anew gets its value set again. The first build keeps the value the setup gave it.
+      every field built anew gets its value set again. MathLive kept a `”` as `''`, and read that back as two
+      `’` (#1770): so the value last written from the field goes in again, as long as it differs from what
+      MathLive kept in nothing but its quotation marks. A change that went out without an input announcing it
+      leaves what MathLive kept. The first build keeps the value the setup gave it.
       The value goes in as a formula: told no mode, MathLive would take the mode at the cursor, and a cursor
       in text would make text of all of it.
       MathLive puts the value and the cursor into a field it builds without announcing the cursor, and so
@@ -352,7 +359,10 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     this.mathFieldElement.keybindings = this.mathFieldElement.keybindings.filter(keybinding => (
       typeof keybinding.command !== 'string' || !MathInputComponent.ROW_COMMANDS.includes(keybinding.command)));
     if (this.mountedBefore) {
-      this.setFieldValue(this.toFieldValue(this.fieldValue()));
+      const kept = this.fieldValue();
+      const written = this.valueWritten;
+      const value = written !== undefined && TextModeLatex.sameApartFromQuotes(written, kept) ? written : kept;
+      this.setFieldValue(this.toFieldValue(value));
     }
     if (this.enableModeSwitch && (this.mountedBefore || !this.builtOnSetup)) this.takeCursorMode();
     // Only on the page has the field the padding and border its rows are measured against.
@@ -389,7 +399,8 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       field's, not one the student chose: `onModeChange` lets its change of mode through, though
       `onBeforeInput` took the setting for text typed in text mode, and the switch then shows the mode the
       value leaves the field in -- text mode for one that ends in text, as an answer that is resumed.
-      MathLive writes a `!` typed in text as `\!`, which it reads as a space: `TextModeLatex` (#1762). */
+      MathLive writes a `!` typed in text as `\!`, which it reads as a space, and a `”` as `''`, which it reads
+      as two `’`: `TextModeLatex` (#1762, #1770). */
   private setFieldValue(value: string): void {
     this.settingValueFromOutside = true;
     try {
@@ -398,13 +409,15 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       this.settingValueFromOutside = false;
     }
     this.valueSetFromOutside = this.fieldValue();
+    this.valueWritten = this.valueSetFromOutside;
     this.modeShown = this.mathFieldElement.mode;
   }
 
-  /** The field's value as it goes out: a `!` in text as `\!`, also one MathLive has read and writes as `!`
-      (`TextModeLatex`, #1762). */
+  /** The field's value as it goes out: a `!` in text as `\!`, also one MathLive has read and writes as `!`,
+      and two `’` in a row apart from a `”`, which MathLive writes alike (`TextModeLatex`, #1762, #1770). */
   private fieldValue(): string {
-    return TextModeLatex.forWriting(this.mathFieldElement.getValue());
+    const field = this.mathFieldElement;
+    return TextModeLatex.forWriting(field.getValue(), MathliveModel.textCharactersOf(field));
   }
 
   /** A press on the field's own frame -- its padding and border -- or on MathLive's container around
@@ -563,6 +576,8 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     this.modeShown = event.value;
     if (box) field.position = box.ranges[0][0];
     field.mode = event.value;
+    // MathLive converts a selection into the new mode without an input announcing it (`onMount`).
+    this.valueWritten = this.fieldValue();
     if (box) field.selection = box;
     field.focus();
     MathKeyboardAdapter.showLayout(this.openingIndex());
@@ -694,6 +709,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
   /** Sends the field's value out, unless it only announces a value set from outside (#1734). */
   private emitValue(): void {
     const value = this.fieldValue();
+    this.valueWritten = value;
     if (value === this.valueSetFromOutside) return;
     this.valueSetFromOutside = undefined;
     this.valueChange.emit(value);

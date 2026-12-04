@@ -286,7 +286,7 @@ describe('AudioTranscoder', () => {
     });
 
     /* The noise floor makes the encoder spend its bitrate throughout, so the file follows the bitrate
-       asked for: 96 against 64 kbit/s. */
+       asked for: 64 against 48 kbit/s. */
     it('should give the high quality tier the higher bitrate', async () => {
       const standard = await AudioTranscoder.encode(toneSilenceTone(1), options({ quality: 'standard' }));
       const high = await AudioTranscoder.encode(toneSilenceTone(1), options({ quality: 'high' }));
@@ -297,27 +297,27 @@ describe('AudioTranscoder', () => {
     it('should encode a source below the lower tier at its own bitrate, and the tier without a source', async () => {
       const tier = await AudioTranscoder.encode(toneSilenceTone(1), options());
       /* Not a whole number, as the estimate from a file's size and duration rarely is. */
-      const source = await AudioTranscoder.encode(toneSilenceTone(1), options(), { sourceBitrate: 39999.6 });
+      const source = await AudioTranscoder.encode(toneSilenceTone(1), options(), { sourceBitrate: 34999.6 });
 
       expect(tier).toEqual(expect.objectContaining({
         quality: 'standard',
-        bitrate: 64000,
+        bitrate: 48000,
         bitrates: {
-          source: null, standard: 64000, high: 96000, max: 256000
+          source: null, standard: 48000, high: 64000, max: 256000
         }
       }));
       expect(source).toEqual(expect.objectContaining({
         quality: 'source',
-        bitrate: 32000,
+        bitrate: 28000,
         bitrates: {
-          source: 32000, standard: null, high: null, max: null
+          source: 28000, standard: null, high: null, max: null
         }
       }));
       expect(source.content.length).toBeLessThan(tier.content.length * 0.7);
     });
 
     /* Whether a tier is open depends on the tiers of the channel count encoded: 80 kbit/s of a source
-       is below both stereo tiers, but above the lower mono one. */
+       is below both stereo tiers, but above both mono ones. */
     it('should open the qualities by the channel count it encodes', async () => {
       const stereo = await AudioTranscoder.encode(
         toneSilenceTone(2), options({ channelMode: 'stereo' }), { sourceBitrate: 100000 }
@@ -335,9 +335,9 @@ describe('AudioTranscoder', () => {
       }));
       expect(mono).toEqual(expect.objectContaining({
         quality: 'standard',
-        bitrate: 64000,
+        bitrate: 48000,
         bitrates: {
-          source: null, standard: 64000, high: null, max: null
+          source: null, standard: 48000, high: 64000, max: 80000
         }
       }));
     });

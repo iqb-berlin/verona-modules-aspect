@@ -9,7 +9,12 @@ export interface AudioImportFormat {
   /** A new container format for every encoding: an output may not share one with another. */
   createOutputFormat: () => OutputFormat;
   sampleRate: number;
-  /** Bits per second, by quality tier and channel count. */
+  /**
+   * Bits per second, by quality tier and channel count. The lower tier is the default and has to carry
+   * speech with room to spare without spoiling music left on it; the higher one is where Opus, by
+   * Xiph's recommendations, stops being audibly different from the original for music. Above it lies
+   * only `max`, which advises against itself.
+   */
   bitrates: Record<AudioTier, Record<1 | 2, number>>;
   /**
    * The lowest bitrate of the quality `source`, by channel count. Measured in Chromium, the noise
@@ -63,8 +68,8 @@ export const AUDIO_IMPORT_CONFIG: AudioImportConfig = {
     createOutputFormat: () => new WebMOutputFormat(),
     sampleRate: 48000,
     bitrates: {
-      standard: { 1: 64000, 2: 128000 },
-      high: { 1: 96000, 2: 192000 }
+      standard: { 1: 48000, 2: 96000 },
+      high: { 1: 64000, 2: 128000 }
     },
     minBitrates: { 1: 24000, 2: 48000 },
     maxBitrates: { 1: 256000, 2: 510000 },

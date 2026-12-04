@@ -31,10 +31,10 @@ describe('AudioImportDialogComponent', () => {
     signals.forEach((samples, channel) => audio.copyToChannel(samples, channel));
     return audio;
   };
-  const tone = (seconds: number = 1): Float32Array<ArrayBuffer> => Float32Array
-    .from({ length: seconds * 48000 }, (_, i) => 0.5 * Math.sin(i / 10));
-  /* Two channels that differ, so that stereo is worth keeping. */
-  const decoded = withSignals(2, [tone(10)], 10);
+  const tone = (seconds: number = 1, period: number = 10): Float32Array<ArrayBuffer> => Float32Array
+    .from({ length: seconds * 48000 }, (_, i) => 0.5 * Math.sin(i / period));
+  /* Two channels with a tone of their own each, so that stereo is worth keeping. */
+  const decoded = withSignals(2, [tone(10), tone(10, 11)], 10);
   const defaults: AudioImportOptions = {
     noiseFloor: false, quality: 'standard', channelMode: 'stereo', trim: { start: 0, end: 10 }
   };
@@ -176,7 +176,8 @@ describe('AudioImportDialogComponent', () => {
   ([
     ['one channel', () => withSignals(1, [tone()])],
     ['three channels', () => withSignals(3, [tone()])],
-    ['two channels with the same signal', () => withSignals(2, [tone(), tone()])]
+    ['two channels with the same signal', () => withSignals(2, [tone(), tone()])],
+    ['two channels with a signal on one side only', () => withSignals(2, [tone()])]
   ] as const).forEach(([title, mono]) => {
     it(`should convert to mono, locked, a source of ${title}`, fakeAsync(() => {
       const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));

@@ -41,8 +41,9 @@ export abstract class AudioTranscoder {
    * Whether stereo is worth keeping for this audio. `encode` cannot make stereo of a single channel, nor
    * of a channel count Web Audio has no speaker layout for: those are averaged into mono whatever the
    * options say. And two channels that carry the same signal, as `AudioChannelCount` judges it, would
-   * only cost twice the bitrate for nothing a listener can hear. The import dialog asks this to offer
-   * stereo only where choosing it changes something.
+   * only cost twice the bitrate for nothing a listener can hear; two of which one is silent would reach
+   * only one ear. The import dialog asks this to offer stereo only where choosing it changes something
+   * a listener wants.
    */
   static offersStereo(audio: AudioBuffer): boolean {
     return audio.numberOfChannels >= 2 && AudioTranscoder.hasSpeakerLayout(audio) &&
@@ -85,8 +86,12 @@ export abstract class AudioTranscoder {
       AudioChannelCount.resolve(AudioTranscoder.channelData(trimmed), options.channelMode, monoThresholdDb) :
       1;
     /* Mixed before the noise is added: averaging two channels of noise of their own would leave the
-       noise 3 dB below the level it was made for. */
-    const mixed = await AudioTranscoder.mix(trimmed, channelCount);
+       noise 3 dB below the level it was made for. A signal on one of two channels only is added to the
+       silence beside it rather than averaged with it, which would halve its level. */
+    const mixed = channelCount === 1 &&
+      AudioChannelCount.hasSilentSide(AudioTranscoder.channelData(trimmed), monoThresholdDb) ?
+      AudioTranscoder.fold(trimmed, 1) :
+      await AudioTranscoder.mix(trimmed, channelCount);
     signal?.throwIfAborted();
     const audio = options.noiseFloor ?
       AudioTranscoder.toAudioBuffer(AudioNoiseFloor.apply(
@@ -140,7 +145,7 @@ export abstract class AudioTranscoder {
    */
   private static async mix(decoded: AudioBuffer, channelCount: 1 | 2): Promise<AudioBuffer> {
     if (decoded.numberOfChannels === channelCount) return decoded;
-    if (!AudioTranscoder.hasSpeakerLayout(decoded)) return AudioTranscoder.average(decoded);
+    if (!AudioTranscoder.hasSpeakerLayout(decoded)) return AudioTranscoder.fold(decoded, 1 / decoded.numberOfChannels);
     const context = new OfflineAudioContext({
       numberOfChannels: channelCount, length: decoded.length, sampleRate: decoded.sampleRate
     });
@@ -151,12 +156,15 @@ export abstract class AudioTranscoder {
     return context.startRendering();
   }
 
-  /** All channels averaged into one. */
-  private static average(audio: AudioBuffer): AudioBuffer {
+  /**
+   * All channels added into one, each times `weight`: one over their count averages them, `1` adds them,
+   * see `AudioChannelCount.hasSilentSide`.
+   */
+  private static fold(audio: AudioBuffer, weight: number): AudioBuffer {
     const mono = new AudioBuffer({ numberOfChannels: 1, length: audio.length, sampleRate: audio.sampleRate });
     const target = mono.getChannelData(0);
     AudioTranscoder.channelData(audio).forEach(channel => channel.forEach((sample, i) => {
-      target[i] += sample / audio.numberOfChannels;
+      target[i] += sample * weight;
     }));
     return mono;
   }

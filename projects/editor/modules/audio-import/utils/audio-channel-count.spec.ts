@@ -29,8 +29,36 @@ describe('AudioChannelCount', () => {
     expect(AudioChannelCount.resolve([left, withDifference(left, -10)], 'auto', -40)).toBe(2);
   });
 
-  it('should keep a signal on one side only as stereo', () => {
-    expect(AudioChannelCount.resolve([sine(4800), new Float32Array(4800)], 'auto', -40)).toBe(2);
+  /* Stereo would put it on one ear of someone wearing headphones. */
+  it('should take a signal on one side only for mono, on either side', () => {
+    expect(AudioChannelCount.resolve([sine(4800), new Float32Array(4800)], 'auto', -40)).toBe(1);
+    expect(AudioChannelCount.resolve([new Float32Array(4800), sine(4800)], 'auto', -40)).toBe(1);
+  });
+
+  it('should keep a quiet second channel with a signal of its own as stereo', () => {
+    const quiet = sine(4800, 1).map(sample => sample * 10 ** (-30 / 20));
+
+    expect(AudioChannelCount.resolve([sine(4800), quiet], 'auto', -40)).toBe(2);
+  });
+
+  describe('hasSilentSide', () => {
+    it('should find a silent side on either side', () => {
+      expect(AudioChannelCount.hasSilentSide([sine(4800), new Float32Array(4800)], -40)).toBe(true);
+      expect(AudioChannelCount.hasSilentSide([new Float32Array(4800), sine(4800)], -40)).toBe(true);
+    });
+
+    it('should count a channel far below the other as silent, and one above the threshold as not', () => {
+      const scaled = (levelDb: number): Float32Array => sine(4800, 1).map(sample => sample * 10 ** (levelDb / 20));
+
+      expect(AudioChannelCount.hasSilentSide([sine(4800), scaled(-50)], -40)).toBe(true);
+      expect(AudioChannelCount.hasSilentSide([sine(4800), scaled(-30)], -40)).toBe(false);
+    });
+
+    it('should find none in silence, and none among more than two channels', () => {
+      expect(AudioChannelCount.hasSilentSide([new Float32Array(4800), new Float32Array(4800)], -40)).toBe(false);
+      expect(AudioChannelCount.hasSilentSide([sine(4800), new Float32Array(4800), new Float32Array(4800)], -40))
+        .toBe(false);
+    });
   });
 
   it('should take silence for mono', () => {

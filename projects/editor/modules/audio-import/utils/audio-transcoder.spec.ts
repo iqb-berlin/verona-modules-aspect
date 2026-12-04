@@ -106,10 +106,13 @@ describe('AudioTranscoder', () => {
   });
 
   describe('offersStereo', () => {
-    /* A tone on the first channel and silence on the others, so that the channels differ. */
+    /* A tone of its own on each of the first two channels and silence on the rest, so that the channels
+       differ and neither is silent. */
     const differing = (numberOfChannels: number): AudioBuffer => {
       const audio = new AudioBuffer({ numberOfChannels, length: sampleRate, sampleRate });
-      audio.copyToChannel(Float32Array.from({ length: sampleRate }, (_, i) => 0.5 * Math.sin(i / 10)), 0);
+      Array.from({ length: Math.min(numberOfChannels, 2) }).forEach((_, channel) => audio.copyToChannel(
+        Float32Array.from({ length: sampleRate }, (__, i) => 0.5 * Math.sin(i / (10 + channel))), channel
+      ));
       return audio;
     };
 
@@ -120,6 +123,13 @@ describe('AudioTranscoder', () => {
 
     it('should not offer stereo for two channels that carry the same signal', () => {
       expect(AudioTranscoder.offersStereo(toneSilenceTone(2))).toBe(false);
+    });
+
+    it('should not offer stereo for two channels of which one is silent', () => {
+      const audio = toneSilenceTone(2);
+      audio.getChannelData(1).fill(0);
+
+      expect(AudioTranscoder.offersStereo(audio)).toBe(false);
     });
   });
 
@@ -232,6 +242,40 @@ describe('AudioTranscoder', () => {
 
       expect(encoded.channelCount).toBe(1);
       expect(rmsDb((await decodeDataUrl(encoded.content)).getChannelData(0))).toBeGreaterThan(-30);
+    });
+
+    /* Averaged with the silence beside it, the signal would come out at half its level, 6 dB quieter. */
+    (['auto', 'mono'] as const).forEach(channelMode => {
+      it(`should encode a signal on one of two channels as mono at its own level (${channelMode})`, async () => {
+        const audio = new AudioBuffer({ numberOfChannels: 2, length: sampleRate, sampleRate });
+        const tone = Float32Array.from(
+          { length: sampleRate }, (_, i) => 0.5 * Math.sin((2 * Math.PI * 440 * i) / sampleRate)
+        );
+        audio.copyToChannel(tone, 1);
+
+        const encoded = await AudioTranscoder.encode(audio, options({ noiseFloor: false, channelMode }));
+
+        expect(encoded.channelCount).toBe(1);
+        expect(Math.abs(rmsDb((await decodeDataUrl(encoded.content)).getChannelData(0)) - rmsDb(tone))).toBeLessThan(1);
+      });
+    });
+
+    /* Over ten seconds, half a millisecond of sound leaves the right channel more than 40 dB below the
+       left one, so it counts as silent; taking the left channel alone would lose the sound. */
+    it('should keep a short sound on the silent side of two channels in the mono mix', async () => {
+      const audio = new AudioBuffer({ numberOfChannels: 2, length: 10 * sampleRate, sampleRate });
+      audio.copyToChannel(Float32Array.from({ length: 10 * sampleRate }, (_, i) => 0.5 * Math.sin(i / 10)), 0);
+      audio.copyToChannel(Float32Array.from({ length: 24 }, () => 0.5), 1, 5 * sampleRate);
+      const write = vi.spyOn(
+        AudioTranscoder as unknown as { write: (audio: AudioBuffer) => Promise<ArrayBuffer> }, 'write'
+      );
+
+      await AudioTranscoder.encode(audio, options({ noiseFloor: false }));
+
+      const mono = write.mock.calls[0][0];
+      const at = 5 * sampleRate + 10;
+      expect(mono.numberOfChannels).toBe(1);
+      expect(mono.getChannelData(0)[at]).toBeCloseTo(audio.getChannelData(0)[at] + 0.5, 5);
     });
 
     it('should keep two channels when stereo is forced', async () => {

@@ -1008,7 +1008,7 @@
     "channelsMono": "Mono",
     "channelsToMono": "In Mono umwandeln",
     "channelsStereo": "Stereo",
-    "channelsStereoUnavailable": "Diese Datei lässt sich nur als Mono importieren: Sie hat nur einen Kanal, ihre beiden Kanäle sind gleich, oder sie lassen sich nicht zu Stereo mischen.",
+    "channelsStereoUnavailable": "Diese Datei lässt sich nur als Mono importieren: Sie hat nur einen Kanal, ihre beiden Kanäle sind gleich oder einer ist stumm, oder sie lassen sich nicht zu Stereo mischen.",
     "trim": "Zuschnitt",
     "trimStart": "Anfang",
     "trimEnd": "Ende",

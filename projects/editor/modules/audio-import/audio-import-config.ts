@@ -38,7 +38,11 @@ export interface AudioImportConfig {
   format: AudioImportFormat;
   /** The lead-in in seconds and the level of the noise in dBFS RMS, see `AudioNoiseFloor`. */
   noiseFloor: { leadInSeconds: number; levelDb: number };
-  /** How far below the signal the difference of two channels has to be to count as mono, see `AudioChannelCount`. */
+  /**
+   * How far below the signal a part of it has to be to count as nothing a listener hears: the difference
+   * of two channels, for them to be the same, and the quieter of two, for it to be silent. Either makes
+   * the audio mono, see `AudioChannelCount`.
+   */
   monoThresholdDb: number;
   /** The shortest part of an audio the import dialog lets be kept, in seconds. */
   minTrimSeconds: number;

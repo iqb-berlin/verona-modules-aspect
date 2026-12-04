@@ -18,6 +18,12 @@ describe('MathInputComponent', () => {
     null as unknown as MatButtonToggle, value
   );
 
+  /* For a test that cannot be fakeAsync (§7): MathLive announces a change one turn of the event loop after
+     it, and tick() does not reach that where the field is set up, moved or typed into in the test. */
+  const nextTurn = (): Promise<unknown> => new Promise(resolve => {
+    setTimeout(resolve);
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [MathInputComponent],
@@ -75,9 +81,6 @@ describe('MathInputComponent', () => {
      Not fakeAsync (§7) where the field is set up or moved in the test: MathLive's announcement is then
      scheduled from the fixture's NgZone or from its own mount, which tick() does not reach. */
   describe('given a value from outside (#1734)', () => {
-    const nextTurn = (): Promise<unknown> => new Promise(resolve => {
-      setTimeout(resolve);
-    });
     let typedField: MathfieldElement | undefined;
 
     afterEach(() => {
@@ -428,6 +431,87 @@ describe('MathInputComponent', () => {
       HTMLElement.prototype.focus.call(field);
       await userEvent.keyboard('a$b');
       expect(field.getValue()).toBe('a\\$b');
+    });
+
+    /* MathLive writes a `”` as `''` and reads that back as two `’`; it writes two `’` in a row as `''` too,
+       and a `“` and two `‘` alike as two backticks. */
+    describe('quotation marks (#1770)', () => {
+      it.each([
+        ['a "', 'a"b', "\\text{a''b}", 'a”b'],
+        ['a “', 'a“b', '\\text{a``b}', 'a“b'],
+        ["two '", "a''b", "\\text{a’'b}", 'a’’b'],
+        ['two backticks', 'a``b', '\\text{a‘`b}', 'a‘‘b'],
+        ['German quotation marks', 'a„b“', '\\text{a„b``}', 'a„b“']
+      ])('should keep %s typed once the value is handed in again', async (_, keys, stored, shown) => {
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        await typeText(keys);
+        await nextTurn();
+        expect(emitSpy).toHaveBeenLastCalledWith(stored);
+        component.ngOnChanges({ value: new SimpleChange('1+2', '', false) });
+        component.ngOnChanges({ value: new SimpleChange('', stored, false) });
+        expect(shownText(component.mathFieldElement)).toBe(shown);
+      });
+
+      it("should show '' in text of a value handed in as ” and not emit it", fakeAsync(() => {
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        component.ngOnChanges({ value: new SimpleChange('1+2', "\\text{a''b}", false) });
+        tick();
+        expect(shownText(component.mathFieldElement)).toBe('a”b');
+        expect(emitSpy).not.toHaveBeenCalled();
+      }));
+
+      /* MathLive keeps the value of a field moved in the page as it writes it, with `''` for a `”`. With the
+         mode switch, the field takes the mode of its cursor, and its value goes in once more. */
+      it.each([
+        ['a "', 'a"b', 'a”b'],
+        ["two '", "a''b", 'a’’b']
+      ])('should keep %s typed after the field was moved in the page', async (_, keys, shown) => {
+        await typeText(keys);
+        const field = component.mathFieldElement;
+        const mounted = new Promise(resolve => {
+          field.addEventListener('mount', resolve, { once: true });
+        });
+        field.parentElement?.appendChild(field);
+        await mounted;
+        expect(shownText(field)).toBe(shown);
+      });
+
+      /* The value last written from the field goes in again after a move only where it differs from what
+         MathLive kept in nothing but its quotation marks: the switch converts a selection without an input. */
+      it('should keep a selection converted by the switch after the field was moved in the page', async () => {
+        const field = component.mathFieldElement;
+        component.ngOnChanges({ value: new SimpleChange('1+2', 'ab', false) });
+        await nextTurn();
+        HTMLElement.prototype.focus.call(field);
+        component.enableModeSwitch = true;
+        field.selection = { ranges: [[0, field.lastOffset]] };
+        component.setParseMode(createParseModeChange('text'));
+        await nextTurn();
+        const converted = field.getValue();
+        const mounted = new Promise(resolve => {
+          field.addEventListener('mount', resolve, { once: true });
+        });
+        field.parentElement?.appendChild(field);
+        await mounted;
+        expect(field.getValue()).toBe(converted);
+      });
+
+      it('should keep a ” after a selection was converted by the switch and the field was moved', async () => {
+        const field = component.mathFieldElement;
+        component.ngOnChanges({ value: new SimpleChange('1+2', "\\text{a''b}x", false) });
+        await nextTurn();
+        HTMLElement.prototype.focus.call(field);
+        component.enableModeSwitch = true;
+        field.selection = { ranges: [[field.lastOffset - 1, field.lastOffset]] };
+        component.setParseMode(createParseModeChange('text'));
+        await nextTurn();
+        const mounted = new Promise(resolve => {
+          field.addEventListener('mount', resolve, { once: true });
+        });
+        field.parentElement?.appendChild(field);
+        await mounted;
+        expect(shownText(field)).toBe('a”bx');
+      });
     });
   });
 

@@ -896,6 +896,60 @@ describe('MathInputComponent', () => {
     });
   });
 
+  /* In a read-only field, a selection made by a double click or Ctrl+A was deleted by a dead key, and the
+     deletion went out as the answer (#1774). Not fakeAsync, as for #1772: the listeners run on real timers. */
+  describe('on a dead key over a selection in a read-only field (#1774)', () => {
+    afterEach(async () => {
+      await new Promise(resolve => {
+        requestAnimationFrame(resolve);
+      });
+      component.mathFieldElement.blur();
+      window.mathVirtualKeyboard.hide();
+    });
+
+    const compose = async (data: string): Promise<void> => {
+      const sink = component.mathFieldElement.shadowRoot?.querySelector('[part=keyboard-sink]');
+      ['compositionstart', 'compositionupdate', 'compositionend'].forEach(type => {
+        sink?.dispatchEvent(new CompositionEvent(type, {
+          data: type === 'compositionstart' ? '' : data, bubbles: true, composed: true
+        }));
+      });
+      await nextTurn();
+    };
+
+    // MathLive left x+ and nothing, and both went out
+    it.each([
+      ['234 (by a double click)', [5, 2]],
+      ['all of it (by Ctrl+A)', [0, 5]]
+    ])('should keep the value and emit nothing with %s selected', async (_, range) => {
+      component.ngOnChanges({ readonly: new SimpleChange(false, true, false) });
+      const field = component.mathFieldElement;
+      field.focus();
+      field.setValue('x+234');
+      field.selection = { ranges: [range as [number, number]] };
+      await nextTurn();
+      const emitSpy = vi.spyOn(component.valueChange, 'emit');
+      await compose('^');
+      expect(field.getValue()).toBe('x+234');
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    // A composition that emptied a part (#1772) and never ended must not have the next one end it
+    it('should emit nothing when a composition left unfinished over an emptied part is followed by one', async () => {
+      const field = component.mathFieldElement;
+      field.focus();
+      field.setValue('\\log_{23}\\left(8\\right)');
+      field.selection = { ranges: [[3, 1]] };
+      field.shadowRoot?.querySelector('[part=keyboard-sink]')
+        ?.dispatchEvent(new CompositionEvent('compositionstart', { data: '', bubbles: true, composed: true }));
+      await nextTurn();
+      component.ngOnChanges({ readonly: new SimpleChange(false, true, false) });
+      const emitSpy = vi.spyOn(component.valueChange, 'emit');
+      await compose('');
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('as a multi-line field', () => {
     const createMultilineField = (value: string): MathInputComponent => {
       const multilineFixture = TestBed.createComponent(MathInputComponent);

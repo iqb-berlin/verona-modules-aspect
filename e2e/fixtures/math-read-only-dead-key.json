@@ -1,0 +1,17 @@
+{
+  "type": "aspect-unit-definition",
+  "version": "4.14.0",
+  "pages": [
+    {
+      "sections": [
+        {
+          "elements": [
+            { "type": "math-field", "id": "math-field_read-only", "alias": "math-field_read-only", "value": "x+234", "readOnly": true },
+            { "type": "text-area-math", "id": "text-area-math_read-only", "alias": "text-area-math_read-only", "readOnly": true },
+            { "type": "math-field", "id": "math-field_editable", "alias": "math-field_editable" }
+          ]
+        }
+      ]
+    }
+  ]
+}

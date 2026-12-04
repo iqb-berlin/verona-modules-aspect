@@ -85,4 +85,14 @@ export class MediaSourcePropertiesComponent {
                              this.combinedProperties.type === 'hotspot-image');
     if (compressed) this.updateModel.emit({ property: 'src', value: compressed });
   }
+
+  /**
+   * Sends the audio that is already in the element through the import dialog, without a new upload
+   * (#1784). The file name stays, as it does for a compressed image: the audio still comes from that
+   * file.
+   */
+  async adjustAudio(): Promise<void> {
+    const adjusted = await this.dialogService.adjustEmbeddedAudio(this.combinedProperties.src as string);
+    if (adjusted) this.updateModel.emit({ property: 'src', value: adjusted });
+  }
 }

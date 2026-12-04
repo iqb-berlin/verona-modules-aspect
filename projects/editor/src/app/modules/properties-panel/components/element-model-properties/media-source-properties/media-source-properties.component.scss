@@ -42,7 +42,8 @@
    geometry element names a file but has no `src` -- and a row carrying the margin would leave an
    empty 10px band behind. */
 .media-src-button,
-.compress-image-button {
+.compress-image-button,
+.adjust-audio-button {
   margin-bottom: 10px;
 }
 

@@ -342,6 +342,27 @@ describe('AudioTranscoder', () => {
       }));
     });
 
+    /* An audio imported at Standard measures a little above it, its container included. Read as a file,
+       a fifth comes off and Standard is out of reach; read as the audio in the unit, it keeps Standard
+       (#1784). */
+    it('should keep the tier of an embedded source that it was encoded with', async () => {
+      const asFile = await AudioTranscoder.encode(
+        toneSilenceTone(2), options({ channelMode: 'stereo' }), { sourceBitrate: 99000 }
+      );
+      const embedded = await AudioTranscoder.encode(
+        toneSilenceTone(2), options({ channelMode: 'stereo' }), { sourceBitrate: 99000, embedded: true }
+      );
+
+      expect(asFile).toEqual(expect.objectContaining({ quality: 'source', bitrate: 79200 }));
+      expect(embedded).toEqual(expect.objectContaining({
+        quality: 'standard',
+        bitrate: 96000,
+        bitrates: {
+          source: null, standard: 96000, high: null, max: null
+        }
+      }));
+    });
+
     /* The ceilings are measured in Chromium, which accepts any bitrate but delivers no more than these. */
     it('should encode the maximum at the source, and at the ceiling of the format above it', async () => {
       const high = await AudioTranscoder.encode(toneSilenceTone(1), options({ quality: 'high' }));

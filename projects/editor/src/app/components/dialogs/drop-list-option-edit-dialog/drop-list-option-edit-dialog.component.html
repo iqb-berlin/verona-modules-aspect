@@ -53,6 +53,10 @@
         <button mat-raised-button [disabled]="newLabel.audioSrc === null" (click)="newLabel.audioSrc = null">
           {{ 'removeAudio' | translate }}
         </button>
+        <!--Puts the audio that is already in the option through the import dialog again (#1784).-->
+        <button class="adjust-audio-button" mat-raised-button [disabled]="!newLabel.audioSrc" (click)="adjustAudio()">
+          {{ 'adjustAudio' | translate }}
+        </button>
       </div>
     </fieldset>
   </div>

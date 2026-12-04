@@ -56,4 +56,10 @@ export class DropListOptionEditDialogComponent {
       this.newLabel.audioFileName = audio.name;
     }
   }
+
+  /** Sends the audio that is already in the option through the import dialog (#1784). The file name stays. */
+  async adjustAudio(): Promise<void> {
+    const adjusted = await this.dialogService.adjustEmbeddedAudio(this.newLabel.audioSrc as string);
+    if (adjusted) this.newLabel.audioSrc = adjusted;
+  }
 }

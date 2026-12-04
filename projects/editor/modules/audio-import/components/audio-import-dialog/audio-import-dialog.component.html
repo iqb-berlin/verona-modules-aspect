@@ -1,6 +1,15 @@
-<h2 mat-dialog-title>{{ 'audioImportDialog.title' | translate }}</h2>
+<h2 mat-dialog-title>{{ (data.isEmbedded ? 'audioImportDialog.titleEmbedded' : 'audioImportDialog.title') | translate }}</h2>
 <mat-dialog-content>
   <div class="main-container">
+    <!--What saving costs an audio that is already in the unit: it is replaced and encoded a second time.
+        On the way in there is nothing to lose yet (#1784).-->
+    @if (data.isEmbedded) {
+      <div class="embedded-hint">
+        <mat-icon class="hint-icon">info</mat-icon>
+        <span class="embedded-hint-text">{{ 'audioImportDialog.embeddedHint' | translate }}</span>
+      </div>
+    }
+
     <div class="option-block trim-block">
       <div class="trim-header">
         <label class="option-label trim-label" id="audio-import-trim-label">{{ 'audioImportDialog.trim' | translate }}</label>
@@ -194,10 +203,14 @@
       </div>
     }
     <!--The file's own size is the one a file manager shows; the size in the unit, as base64 in a data
-        URL, is the one the new size compares to.-->
+        URL, is the one the new size compares to. An audio already in the unit has no file beside it.-->
     <div class="original-size">
-      {{ 'audioImportDialog.originalSize' | translate:
-         { file: data.originalSize | bytes, unit: data.originalSize | base64Size | bytes } }}
+      @if (data.isEmbedded) {
+        {{ 'audioImportDialog.originalSizeEmbedded' | translate: { unit: data.originalSize | base64Size | bytes } }}
+      } @else {
+        {{ 'audioImportDialog.originalSize' | translate:
+           { file: data.originalSize | bytes, unit: data.originalSize | base64Size | bytes } }}
+      }
     </div>
   </div>
 </div>

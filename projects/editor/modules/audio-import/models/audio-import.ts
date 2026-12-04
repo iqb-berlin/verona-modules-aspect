@@ -5,13 +5,17 @@
 export type AudioChannelMode = 'auto' | 'mono' | 'stereo';
 
 /**
- * The qualities of the import: two tiers of a fixed bitrate each, set in `AUDIO_IMPORT_CONFIG`, and
- * `original`, which follows the bitrate of the source file, see `AudioBitrate`.
+ * The qualities of the import, from the lowest bitrate to the highest: two tiers of a fixed bitrate
+ * each, set in `AUDIO_IMPORT_CONFIG`, and two that follow the bitrate of the source file -- `source`
+ * below the lower tier, `max` above the higher one, see `AudioBitrate`.
  */
-export type AudioQuality = 'standard' | 'high' | 'original';
+export type AudioQuality = 'source' | 'standard' | 'high' | 'max';
+
+/** The qualities in their order, from the lowest bitrate to the highest. */
+export const AUDIO_QUALITIES: readonly AudioQuality[] = ['source', 'standard', 'high', 'max'];
 
 /** The qualities of a fixed bitrate. */
-export type AudioTier = Exclude<AudioQuality, 'original'>;
+export type AudioTier = 'standard' | 'high';
 
 /** The part of the decoded audio that is kept, in seconds from its beginning. */
 export interface AudioTrimRange {
@@ -38,7 +42,10 @@ export interface AudioImportDialogData {
 
 /** What `AudioTranscoder.encode` needs besides the author's options: facts about the file, and control. */
 export interface AudioEncodeContext {
-  /** The bitrate of the source file in bits per second. Without it there is no quality `original`. */
+  /**
+   * The bitrate of the source file in bits per second. Without it every tier is open, `source` is not
+   * offered and `max` is the ceiling of the format.
+   */
   sourceBitrate?: number;
   /** Stops an encoding nobody waits for any more. */
   signal?: AbortSignal;
@@ -54,10 +61,17 @@ export interface EncodedAudio {
    * that is not gives way, see `AudioBitrate.choose`.
    */
   quality: AudioQuality;
-  /** Which qualities were open for this source at this channel count, so the import dialog can lock the others. */
-  qualities: Record<AudioQuality, boolean>;
+  /**
+   * The bitrate of every quality for this source at this channel count, `null` for one that is not open:
+   * the import dialog locks those, shows `source` only where it is offered, and works out the sizes of
+   * the others from this one.
+   */
+  bitrates: Record<AudioQuality, number | null>;
   /** The bitrate the encoder aimed at, in bits per second -- an average, since it encodes with a variable one. */
   bitrate: number;
-  /** Whether a source tighter than the minimum of the format was raised to it, which the dialog tells the author. */
+  /**
+   * Whether `source` was encoded and the source was so tight that the minimum of the format was taken,
+   * which the dialog tells the author.
+   */
   bitrateAtMinimum: boolean;
 }

@@ -495,6 +495,7 @@ describe('DialogService', () => {
         {
           data: { decoded, originalSize: 1234 },
           width: '500px',
+          maxHeight: '90vh',
           autoFocus: false
         }
       );

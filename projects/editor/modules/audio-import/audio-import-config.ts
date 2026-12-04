@@ -12,21 +12,24 @@ export interface AudioImportFormat {
   /** Bits per second, by quality tier and channel count. */
   bitrates: Record<AudioTier, Record<1 | 2, number>>;
   /**
-   * The lowest bitrate of the quality `original`, by channel count. Measured in Chromium, the noise
+   * The lowest bitrate of the quality `source`, by channel count. Measured in Chromium, the noise
    * floor keeps its level from 16 kbit/s mono and 24 kbit/s stereo on; these leave room for speech.
    */
   minBitrates: Record<1 | 2, number>;
   /**
-   * The highest bitrate of the quality `original`, by channel count, and with it the highest of the
-   * import. A third above the higher tier: a wider source is not offered as `original` at all. Within
-   * what Opus allows (510 kbit/s), but not part of `AudioTranscoder.isSupported`.
+   * The highest bitrate of the format, by channel count, which the quality `max` reaches for a source
+   * wide enough. Opus ends at 510 kbit/s; measured in Chromium, the encoder accepts any bitrate but
+   * delivers no more than 256 kbit/s for one channel and 510 for two. Not part of
+   * `AudioTranscoder.isSupported`: a browser refusing it loses that one quality and not the whole
+   * import.
    */
   maxBitrates: Record<1 | 2, number>;
   /**
-   * How much of the source's bitrate the quality `original` aims at, see `AudioBitrate.original`. Below one so that
-   * the lead-in, the noise floor and the encoder's overshoot still leave the result no larger than the
-   * file it came from. Measured in Chromium: 91-95 % of the original for clips of ten seconds; a clip
-   * of three seconds stays a few percent above, since half a second of lead-in is a sixth of it.
+   * How much of the source's bitrate the qualities `source` and `max` aim at, see
+   * `AudioBitrate.source`. Below one so that the lead-in, the noise floor and the encoder's overshoot
+   * still leave the result no larger than the file it came from. Measured in Chromium: 91-95 % of the
+   * source for clips of ten seconds; a clip of three seconds stays a few percent above, since half a
+   * second of lead-in is a sixth of it.
    */
   sourceBitrateFactor: number;
 }
@@ -60,7 +63,7 @@ export const AUDIO_IMPORT_CONFIG: AudioImportConfig = {
       high: { 1: 96000, 2: 192000 }
     },
     minBitrates: { 1: 24000, 2: 48000 },
-    maxBitrates: { 1: 128000, 2: 256000 },
+    maxBitrates: { 1: 256000, 2: 510000 },
     sourceBitrateFactor: 0.8
   },
   noiseFloor: { leadInSeconds: 0.5, levelDb: -70 },

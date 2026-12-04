@@ -26,8 +26,8 @@ import { AudioBitrate } from 'editor/modules/audio-import/utils/audio-bitrate';
 export abstract class AudioTranscoder {
   /**
    * Whether the browser can encode the target format at all, which not every browser's WebCodecs can.
-   * Asked at the higher tier, which every import can fall back to; the ceiling of `original` is left
-   * out, so that a browser refusing it loses that one quality and not the whole import.
+   * Asked at the higher tier, which every import can fall back to; the ceiling of `max` is left out,
+   * so that a browser refusing it loses that one quality and not the whole import.
    */
   static async isSupported(): Promise<boolean> {
     const { codec, sampleRate, bitrates } = AUDIO_IMPORT_CONFIG.format;
@@ -38,12 +38,15 @@ export abstract class AudioTranscoder {
   }
 
   /**
-   * Whether `encode` can make stereo of this audio at all. It cannot of a single channel, and not of a
-   * channel count Web Audio has no speaker layout for: those are averaged into mono whatever the
-   * options say. The import dialog asks this to offer stereo only where choosing it changes something.
+   * Whether stereo is worth keeping for this audio. `encode` cannot make stereo of a single channel, nor
+   * of a channel count Web Audio has no speaker layout for: those are averaged into mono whatever the
+   * options say. And two channels that carry the same signal, as `AudioChannelCount` judges it, would
+   * only cost twice the bitrate for nothing a listener can hear. The import dialog asks this to offer
+   * stereo only where choosing it changes something.
    */
-  static canEncodeStereo(audio: AudioBuffer): boolean {
-    return audio.numberOfChannels >= 2 && AudioTranscoder.hasSpeakerLayout(audio);
+  static offersStereo(audio: AudioBuffer): boolean {
+    return audio.numberOfChannels >= 2 && AudioTranscoder.hasSpeakerLayout(audio) &&
+      AudioChannelCount.resolve(AudioTranscoder.channelData(audio), 'auto', AUDIO_IMPORT_CONFIG.monoThresholdDb) === 2;
   }
 
   /**
@@ -62,9 +65,10 @@ export abstract class AudioTranscoder {
   /**
    * The decoded audio encoded with the options of the import dialog.
    *
-   * With a `sourceBitrate` there is the quality `original`, and a tier above it is not open; a quality
-   * that is not open gives way to one that is, see `AudioBitrate.choose`. Without one, the tiers are all
-   * there is. Which qualities are open depends on the channel count, so it is decided here, after it.
+   * With a `sourceBitrate` a tier above the source is not open, `source` is offered below the lower
+   * tier, and `max` follows the source; a quality that is not open gives way to one that is, see
+   * `AudioBitrate.choose`. Which qualities are open depends on the channel count, so it is decided here,
+   * after it.
    *
    * `signal` stops an encoding nobody waits for any more, and with it the encoder: the import dialog
    * starts a new one on every change of its options and must not leave the old ones running. An
@@ -89,19 +93,18 @@ export abstract class AudioTranscoder {
         AudioTranscoder.channelData(mixed), mixed.sampleRate, noiseFloor.leadInSeconds, noiseFloor.levelDb
       ), mixed.sampleRate) :
       mixed;
-    const original = sourceBitrate === undefined ? null : AudioBitrate.original(
-      sourceBitrate, format.minBitrates[channelCount], format.maxBitrates[channelCount], format.sourceBitrateFactor
-    );
+    const source = sourceBitrate === undefined ? null :
+      AudioBitrate.source(sourceBitrate, format.minBitrates[channelCount], format.sourceBitrateFactor);
     const {
-      quality, bitrate, atMinimum, available
+      quality, bitrate, atMinimum, bitrates
     } = AudioBitrate.choose(options.quality, {
       standard: format.bitrates.standard[channelCount],
       high: format.bitrates.high[channelCount]
-    }, original);
+    }, format.maxBitrates[channelCount], source);
     const file = await AudioTranscoder.write(audio, bitrate, signal);
     const content = await FileService.readFileAsText(new File([file], 'audio', { type: format.mimeType }), true);
     return {
-      content, channelCount, quality, qualities: available, bitrate, bitrateAtMinimum: atMinimum
+      content, channelCount, quality, bitrates, bitrate, bitrateAtMinimum: atMinimum
     };
   }
 

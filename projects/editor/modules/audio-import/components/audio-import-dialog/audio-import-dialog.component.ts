@@ -8,7 +8,7 @@ import {
 } from 'rxjs';
 import { MessageService } from 'editor/src/app/services/message.service';
 import {
-  AudioImportDialogData, AudioImportOptions, AudioQuality, EncodedAudio
+  AUDIO_QUALITIES, AudioImportDialogData, AudioImportOptions, AudioQuality, EncodedAudio
 } from 'editor/modules/audio-import/models/audio-import';
 import { AudioTranscoder } from 'editor/modules/audio-import/utils/audio-transcoder';
 import { AudioTrim } from 'editor/modules/audio-import/utils/audio-trim';
@@ -44,32 +44,40 @@ export const WAVEFORM_COLUMNS = 200;
   standalone: false
 })
 export class AudioImportDialogComponent implements OnInit, OnDestroy {
+  /**
+   * Whether stereo would change anything for this source. Where it would not -- a single channel, two
+   * that carry the same signal -- the mono checkbox is ticked and locked rather than left to do nothing:
+   * a box whose click changes neither the size nor the channels reads as broken. Worked out once, for
+   * the whole file: the import keeps what the author saw when the box was set.
+   */
+  readonly stereoPossible = AudioTranscoder.offersStereo(this.data.decoded);
+
   options: AudioImportOptions = {
     noiseFloor: false,
     quality: 'standard',
-    channelMode: 'auto',
+    channelMode: this.stereoPossible ? 'stereo' : 'mono',
     trim: { start: 0, end: this.data.decoded.duration }
   };
 
   /**
-   * The quality the toggle shows: the one encoded, which is the chosen one only where that was open, and
-   * the clicked one until its result is there. Held rather than bound as `encoded?.quality`: the toggle
-   * selects what was clicked by itself, so a result whose quality equals the one before would change no
-   * binding and leave the click shown in place of what was encoded.
+   * The quality the slider shows: the one encoded, which is the chosen one only where that was open, and
+   * the chosen one until its result is there. Held rather than bound as `encoded?.quality`: the slider
+   * moves to what was chosen by itself, so a result whose quality equals the one before would change no
+   * binding and leave the choice shown in place of what was encoded.
    */
   shownQuality: AudioQuality = this.options.quality;
+
+  /** Every quality in its order; the quality slider's values are indices into it. */
+  readonly qualities = AUDIO_QUALITIES;
+
+  /** What the quality slider reads out for its value: the quality's name rather than its index. */
+  readonly qualityName = (index: number): string => this.translateService
+    .instant(`audioImportDialog.qualities.${AUDIO_QUALITIES[index]}`);
 
   /** The waveform of the decoded audio, worked out once: the audio does not change while the dialog is open. */
   peaks: number[] = [];
 
   readonly trimStep = AUDIO_IMPORT_CONFIG.trimStepSeconds;
-
-  /**
-   * Whether choosing stereo would change anything. For a source that can only become mono the option
-   * is locked rather than left to do nothing: a button whose click changes neither the size nor the
-   * channels reads as broken.
-   */
-  readonly stereoPossible = AudioTranscoder.canEncodeStereo(this.data.decoded);
 
   /** The bitrate of the picked file, which caps the one it is encoded with; the whole file's, also when trimmed. */
   private readonly sourceBitrate = AudioBitrate.ofFile(this.data.originalSize, this.data.decoded.duration);
@@ -137,6 +145,11 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
   onOptionsChange(): void {
     this.encodePending = true;
     this.encodeRequested.next();
+  }
+
+  onMonoChange(mono: boolean): void {
+    this.options.channelMode = mono ? 'mono' : 'stereo';
+    this.onOptionsChange();
   }
 
   onQualityChange(quality: AudioQuality): void {

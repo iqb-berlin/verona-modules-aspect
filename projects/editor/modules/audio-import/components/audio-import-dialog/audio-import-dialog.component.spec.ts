@@ -3,6 +3,7 @@ import {
   ComponentFixture, TestBed, fakeAsync, flush, tick
 } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'editor/src/app/services/message.service';
@@ -13,6 +14,7 @@ import {
 import { AudioTranscoder } from 'editor/modules/audio-import/utils/audio-transcoder';
 import { AudioWaveform } from 'editor/modules/audio-import/utils/audio-waveform';
 import { AudioWaveformComponent } from '../audio-waveform/audio-waveform.component';
+import { AudioPlayButtonComponent } from '../audio-play-button/audio-play-button.component';
 import { AudioImportDialogComponent, ENCODE_DELAY, WAVEFORM_COLUMNS } from './audio-import-dialog.component';
 
 /* `AudioTranscoder.encode` is replaced throughout: what it produces is its own spec's business. This
@@ -21,9 +23,20 @@ describe('AudioImportDialogComponent', () => {
   let fixture: ComponentFixture<AudioImportDialogComponent>;
   let dialogRef: { close: ReturnType<typeof vi.fn> };
   let messageService: { showError: ReturnType<typeof vi.fn> };
-  const decoded = new AudioBuffer({ numberOfChannels: 2, length: 10 * 48000, sampleRate: 48000 });
+  /** `numberOfChannels` channels of `seconds`, with `signals[channel]` on each and silence on the rest. */
+  const withSignals = (
+    numberOfChannels: number, signals: Float32Array<ArrayBuffer>[], seconds: number = 1
+  ): AudioBuffer => {
+    const audio = new AudioBuffer({ numberOfChannels, length: seconds * 48000, sampleRate: 48000 });
+    signals.forEach((samples, channel) => audio.copyToChannel(samples, channel));
+    return audio;
+  };
+  const tone = (seconds: number = 1): Float32Array<ArrayBuffer> => Float32Array
+    .from({ length: seconds * 48000 }, (_, i) => 0.5 * Math.sin(i / 10));
+  /* Two channels that differ, so that stereo is worth keeping. */
+  const decoded = withSignals(2, [tone(10)], 10);
   const defaults: AudioImportOptions = {
-    noiseFloor: false, quality: 'standard', channelMode: 'auto', trim: { start: 0, end: 10 }
+    noiseFloor: false, quality: 'standard', channelMode: 'stereo', trim: { start: 0, end: 10 }
   };
 
   /** An encoded audio whose data URL is `length` characters long, which is what the dialog shows as its size. */
@@ -31,7 +44,9 @@ describe('AudioImportDialogComponent', () => {
     content: `data:audio/webm;base64,${'A'.repeat(length - 'data:audio/webm;base64,'.length)}`,
     channelCount,
     quality: 'standard',
-    qualities: { standard: true, high: true, original: false },
+    bitrates: {
+      source: null, standard: 64000, high: 96000, max: 112000
+    },
     bitrate: 64000,
     bitrateAtMinimum: false,
     ...more
@@ -92,8 +107,10 @@ describe('AudioImportDialogComponent', () => {
     fixture.detectChanges();
 
     element('.noise-floor-checkbox input')?.click();
-    element('.quality-high button')?.click();
-    element('.channels-mono button')?.click();
+    const quality = element<HTMLInputElement>('.quality-thumb') as HTMLInputElement;
+    quality.value = '2';
+    quality.dispatchEvent(new Event('change'));
+    element('.channels-mono input')?.click();
     tick(ENCODE_DELAY);
 
     expect(encode).toHaveBeenCalledTimes(2);
@@ -106,19 +123,39 @@ describe('AudioImportDialogComponent', () => {
     );
   }));
 
-  it('should show the noise floor hint only while the noise floor is chosen', fakeAsync(() => {
+  it('should explain the noise floor in a tooltip while it is off and in a box while it is on', fakeAsync(() => {
     vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
     createDialog();
-    expect(element('.noise-floor-hint')).toBeNull();
+    const tooltip = (): string | undefined => fixture.debugElement.query(By.css('.noise-floor-info'))
+      ?.injector.get(MatTooltip).message;
+    const box = (): string | undefined => element('.noise-floor-hint-text')?.textContent?.trim();
+    expect(tooltip()).toBe('audioImportDialog.noiseFloorInfo');
+    expect(box()).toBeUndefined();
 
     element('.noise-floor-checkbox input')?.click();
     fixture.detectChanges();
-    expect(element('.noise-floor-hint')).not.toBeNull();
+    expect(tooltip()).toBeUndefined();
+    expect(box()).toBe('audioImportDialog.noiseFloorInfo');
 
     element('.noise-floor-checkbox input')?.click();
     fixture.detectChanges();
-    expect(element('.noise-floor-hint')).toBeNull();
+    expect(tooltip()).toBe('audioImportDialog.noiseFloorInfo');
+    expect(box()).toBeUndefined();
     tick(ENCODE_DELAY);
+  }));
+
+  /* The seam to the player: it plays what the dialog would save. */
+  it('should hand the play button the encoded audio once there is one', fakeAsync(() => {
+    vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
+    createDialog();
+    const player = (): AudioPlayButtonComponent => fixture.debugElement
+      .query(By.directive(AudioPlayButtonComponent)).componentInstance as AudioPlayButtonComponent;
+    expect(player().src).toBeNull();
+
+    tick(ENCODE_DELAY);
+    fixture.detectChanges();
+
+    expect(player().src).toBe(encodedAudio(1000).content);
   }));
 
   /* The decoded audio has two channels either way: what is shown is what the encoding made of them. */
@@ -134,22 +171,44 @@ describe('AudioImportDialogComponent', () => {
       }));
     });
 
-  /* One channel has nothing to become stereo of, and three have no speaker layout to be mixed by. */
-  ([[1, true], [2, false], [3, true]] as const).forEach(([numberOfChannels, locked]) => {
-    it(`should ${locked ? '' : 'not '}lock stereo for a source with ${numberOfChannels} channels`, fakeAsync(() => {
+  /* One channel has nothing to become stereo of, three have no speaker layout to be mixed by, and two
+     that carry the same signal would only double the bitrate. */
+  ([
+    ['one channel', () => withSignals(1, [tone()])],
+    ['three channels', () => withSignals(3, [tone()])],
+    ['two channels with the same signal', () => withSignals(2, [tone(), tone()])]
+  ] as const).forEach(([title, mono]) => {
+    it(`should convert to mono, locked, a source of ${title}`, fakeAsync(() => {
       const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
-      createDialog(new AudioBuffer({ numberOfChannels, length: 48000, sampleRate: 48000 }));
+      createDialog(mono());
       tick(ENCODE_DELAY);
       fixture.detectChanges();
 
-      element('.channels-stereo button')?.click();
+      element('.channels-mono input')?.click();
       tick(ENCODE_DELAY);
 
-      expect(element('.channels-stereo button')?.getAttribute('aria-disabled') === 'true').toBe(locked);
-      expect(fixture.componentInstance.options.channelMode).toBe(locked ? 'auto' : 'stereo');
-      expect(encode).toHaveBeenCalledTimes(locked ? 1 : 2);
+      expect(element<HTMLInputElement>('.channels-mono input')?.checked).toBe(true);
+      expect(element('.channels-mono input')?.getAttribute('aria-disabled')).toBe('true');
+      expect(fixture.componentInstance.options.channelMode).toBe('mono');
+      expect(encode).toHaveBeenCalledTimes(1);
     }));
   });
+
+  it('should keep a stereo source stereo until it is to be converted to mono', fakeAsync(() => {
+    const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000, 2));
+    createDialog();
+    tick(ENCODE_DELAY);
+    fixture.detectChanges();
+    expect(element<HTMLInputElement>('.channels-mono input')?.checked).toBe(false);
+
+    element('.channels-mono input')?.click();
+    tick(ENCODE_DELAY);
+    expect(encode).toHaveBeenLastCalledWith(decoded, { ...defaults, channelMode: 'mono' }, context);
+
+    element('.channels-mono input')?.click();
+    tick(ENCODE_DELAY);
+    expect(encode).toHaveBeenLastCalledWith(decoded, defaults, context);
+  }));
 
   /* The unit stores the audio as base64 in a data URL, a third larger than the file. */
   it('should show the original as a file and in the unit, and the new size in the unit', fakeAsync(() => {
@@ -178,108 +237,151 @@ describe('AudioImportDialogComponent', () => {
   });
 
   describe('quality', () => {
-    /* A single-selection toggle is a radio button to assistive technology. */
-    const checked = (quality: string): boolean => element(`.quality-${quality} button`)
-      ?.getAttribute('aria-checked') === 'true';
-    const locked = (quality: string): boolean => element(`.quality-${quality} button`)
-      ?.getAttribute('aria-disabled') === 'true';
-    /** `ngModel` hands its value to the toggle group a microtask after the change detection that bound it. */
-    const render = (): void => {
-      fixture.detectChanges();
-      tick();
+    const stop = (quality: string): HTMLElement | null => element(`.quality-${quality}`);
+    const locked = (quality: string): boolean | undefined => stop(quality)?.classList.contains('quality-locked');
+    const shown = (): string | undefined => Array.from(element('.quality-selected')?.classList ?? [])
+      .find(name => /^quality-(source|standard|high|max)$/.test(name));
+    const thumb = (): HTMLInputElement | null => element<HTMLInputElement>('.quality-thumb');
+    /** Moves the slider the way the browser reports a let-go thumb, to the quality's index in `qualities`. */
+    const choose = (index: number): void => {
+      const input = thumb() as HTMLInputElement;
+      input.value = String(index);
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new Event('change'));
       fixture.detectChanges();
     };
-    const onlyOriginal = encodedAudio(1000, 1, {
-      quality: 'original', qualities: { standard: false, high: false, original: true }, bitrate: 52000
+    const onlySource = encodedAudio(1000, 1, {
+      quality: 'source',
+      bitrates: {
+        source: 52000, standard: null, high: null, max: null
+      },
+      bitrate: 52000
+    });
+    const withoutMax = (quality: 'standard' | 'high'): EncodedAudio => encodedAudio(1000, 1, {
+      quality,
+      bitrates: {
+        source: null, standard: 64000, high: 96000, max: null
+      }
     });
 
-    it('should lock the original until the first result says whether there is one', fakeAsync(() => {
+    it('should offer every tier and not the source until the first result', fakeAsync(() => {
       vi.spyOn(AudioTranscoder, 'encode').mockReturnValue(deferred().promise);
       createDialog();
-      render();
 
-      expect(locked('original')).toBe(true);
-      expect(locked('standard')).toBe(false);
-      expect(checked('standard')).toBe(true);
+      expect(stop('source')).toBeNull();
+      expect([locked('standard'), locked('high'), locked('max')]).toEqual([false, false, false]);
+      expect([thumb()?.min, thumb()?.max, thumb()?.value]).toEqual(['1', '3', '1']);
+      expect(shown()).toBe('quality-standard');
     }));
 
-    /* "Standard" was asked for and gave way: the toggle shows what was encoded, the choice stays. */
-    it('should show the quality encoded and lock the ones not open', fakeAsync(() => {
-      vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(onlyOriginal);
-      createDialog();
-      tick(ENCODE_DELAY);
-      render();
-
-      expect(checked('original')).toBe(true);
-      expect(checked('standard')).toBe(false);
-      expect([locked('standard'), locked('high'), locked('original')]).toEqual([true, true, false]);
-      expect(fixture.componentInstance.options.quality).toBe('standard');
-    }));
-
-    it('should not encode again on a click on a locked quality', fakeAsync(() => {
-      const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(onlyOriginal);
+    /* "Standard" was asked for and gave way: the scale shows what was encoded, the choice stays. */
+    it('should show the source below the standard once offered, as its only open stop', fakeAsync(() => {
+      vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(onlySource);
       createDialog();
       tick(ENCODE_DELAY);
       fixture.detectChanges();
 
-      element('.quality-high button')?.click();
-      tick(ENCODE_DELAY);
-
+      expect(shown()).toBe('quality-source');
+      expect(element('.quality-source .quality-below-standard')).not.toBeNull();
+      expect([locked('standard'), locked('high'), locked('max')]).toEqual([true, true, true]);
+      /* A range of one value has no track: the stop stands alone, with nothing to move. */
+      expect(thumb()).toBeNull();
+      expect(element('.quality-source .quality-single-stop')?.getAttribute('aria-label'))
+        .toBe('audioImportDialog.qualities.source');
       expect(fixture.componentInstance.options.quality).toBe('standard');
-      expect(encode).toHaveBeenCalledTimes(1);
     }));
 
-    it('should encode the original once it is chosen where it is open', fakeAsync(() => {
-      const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000, 1, {
-        qualities: { standard: true, high: true, original: true }
+    it('should end the slider at the last open quality, leaving the ones above out of its reach', fakeAsync(() => {
+      vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(withoutMax('standard'));
+      createDialog();
+      tick(ENCODE_DELAY);
+      fixture.detectChanges();
+
+      expect([thumb()?.min, thumb()?.max]).toEqual(['1', '2']);
+      expect([locked('standard'), locked('high'), locked('max')]).toEqual([false, false, true]);
+      expect(element('.quality-locked-track')?.getAttribute('aria-label')).toBe('audioImportDialog.qualityAboveSource');
+    }));
+
+    it('should advise against the maximum and encode it once it is chosen', fakeAsync(() => {
+      const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
+      createDialog();
+      tick(ENCODE_DELAY);
+      fixture.detectChanges();
+
+      expect(element('.quality-max .quality-warning')).not.toBeNull();
+      expect(element('.quality-high .quality-warning')).toBeNull();
+      choose(3);
+      tick(ENCODE_DELAY);
+
+      expect(encode).toHaveBeenLastCalledWith(decoded, { ...defaults, quality: 'max' }, context);
+    }));
+
+    /* The slider is a range of numbers; what it reads out has to be the quality, not its index. */
+    it('should read out the name of the quality rather than its index', fakeAsync(() => {
+      vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
+      createDialog();
+      tick(ENCODE_DELAY);
+      fixture.detectChanges();
+
+      choose(2);
+
+      expect(thumb()?.getAttribute('aria-valuetext')).toBe('audioImportDialog.qualities.high');
+    }));
+
+    it('should show the size of every open quality, exact only for the one encoded', fakeAsync(() => {
+      vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(2048, 1, {
+        bitrates: {
+          source: null, standard: 64000, high: 96000, max: null
+        }
       }));
       createDialog();
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation('de', { audioImportDialog: { qualitySizeEstimate: 'ca. {{size}}' } });
+      translate.use('de');
       tick(ENCODE_DELAY);
       fixture.detectChanges();
+      const detail = (quality: string): string => Array.from(
+        fixture.nativeElement.querySelectorAll(`.quality-${quality} .quality-detail`) as NodeListOf<HTMLElement>
+      ).map(line => line.textContent?.trim()).join(' | ');
 
-      element('.quality-original button')?.click();
-      tick(ENCODE_DELAY);
-
-      expect(encode).toHaveBeenLastCalledWith(decoded, { ...defaults, quality: 'original' }, context);
+      expect(detail('standard')).toBe('2 KB');
+      expect(detail('high')).toBe('ca. 3 KB');
+      expect(detail('max')).toBe('');
     }));
 
-    /* The click selects "Standard" in the toggle itself; the result is "Original" again, as before the
-       click, so only a value held apart from the result puts the toggle back on it. */
-    it('should show the quality encoded also when it is the one encoded before the click', fakeAsync(() => {
-      const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000, 1, {
-        quality: 'original', qualities: { standard: true, high: false, original: true }, bitrate: 80000
-      }));
+    /* The thumb stays where it was let go; the result is "Hoch" again, as before, so only a value held
+       apart from the result puts the thumb back on it. */
+    it('should show the quality encoded also when it is the one encoded before the move', fakeAsync(() => {
+      const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000, 1, { quality: 'high' }));
       createDialog();
       tick(ENCODE_DELAY);
-      render();
-
-      encode.mockResolvedValue(onlyOriginal);
-      element('.quality-standard button')?.click();
-      /* What the app does after every click, and what lets the toggle's binding see the click. */
       fixture.detectChanges();
-      element('.channels-stereo button')?.click();
-      tick(ENCODE_DELAY);
-      render();
 
-      expect(checked('original')).toBe(true);
-      expect(checked('standard')).toBe(false);
-      expect(fixture.componentInstance.options.quality).toBe('standard');
+      encode.mockResolvedValue(withoutMax('high'));
+      choose(3);
+      tick(ENCODE_DELAY);
+      fixture.detectChanges();
+
+      expect(thumb()?.value).toBe('2');
+      expect(shown()).toBe('quality-high');
+      expect(fixture.componentInstance.options.quality).toBe('max');
     }));
 
     /* Mono after stereo, say, where the lower tier is open again. */
     it('should show the chosen quality again once it is open again', fakeAsync(() => {
-      const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(onlyOriginal);
+      const encode = vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(onlySource);
       createDialog();
       tick(ENCODE_DELAY);
       fixture.detectChanges();
 
-      encode.mockResolvedValue(encodedAudio(1000, 1, { qualities: { standard: true, high: false, original: true } }));
-      element('.channels-mono button')?.click();
+      encode.mockResolvedValue(withoutMax('standard'));
+      element('.channels-mono input')?.click();
       tick(ENCODE_DELAY);
-      render();
+      fixture.detectChanges();
 
-      expect(checked('standard')).toBe(true);
-      expect(locked('high')).toBe(true);
+      expect(shown()).toBe('quality-standard');
+      expect(thumb()?.value).toBe('1');
+      expect(stop('source')).toBeNull();
     }));
   });
 

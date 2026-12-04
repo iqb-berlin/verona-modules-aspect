@@ -1,27 +1,29 @@
-import { AudioQuality, AudioTier } from 'editor/modules/audio-import/models/audio-import';
+import { AUDIO_QUALITIES, AudioQuality, AudioTier } from 'editor/modules/audio-import/models/audio-import';
 
-/** The bitrate of the quality `original` for one source, see `AudioBitrate.original`. */
-export interface AudioOriginalBitrate {
+/** What a source allows, see `AudioBitrate.source`. */
+export interface AudioSourceBitrate {
   bitrate: number;
   /** Whether the source was so tight that the minimum of the format was taken instead. */
   atMinimum: boolean;
 }
 
-/** Which quality an imported audio is encoded with, at which bitrate, and which qualities were open to choose. */
+/** Which quality an imported audio is encoded with, at which bitrate, and the bitrate of every quality. */
 export interface AudioBitrateChoice {
   quality: AudioQuality;
   bitrate: number;
   atMinimum: boolean;
-  available: Record<AudioQuality, boolean>;
+  /** The bitrate of every quality, `null` for one that is not open. */
+  bitrates: Record<AudioQuality, number | null>;
 }
 
 /**
  * Which bitrate an imported audio is encoded with.
  *
  * Encoding a file that is already compressed more tightly than a tier at that tier's bitrate makes it
- * larger without making it sound better: what the first encoder threw away does not come back. So
- * besides the two tiers there is a quality that follows the file itself, and a tier above it is not
- * offered.
+ * larger without making it sound better: what the first encoder threw away does not come back. So a
+ * tier above the source is not open, and below the lower tier there is a quality that follows the file
+ * itself, `source`. Above the higher tier, `max` follows the file up to the ceiling of the format --
+ * open, but no longer audibly better.
  */
 export abstract class AudioBitrate {
   /**
@@ -33,10 +35,9 @@ export abstract class AudioBitrate {
   }
 
   /**
-   * The bitrate of the quality `original`: the source's bitrate times `sourceFactor`, but no less than
-   * `minimum`; `null` above `maximum`, where the source is wider than the import takes over.
+   * The bitrate the source allows: its own times `sourceFactor`, but no less than `minimum`.
    *
-   * The factor is below one because the import adds to the audio -- the lead-in, the noise floor in
+   * The factor is below one because the import can add to the audio -- the lead-in, the noise floor in
    * every pause -- and the encoder overshoots its average a little: aiming at the source's own bitrate
    * would still leave the result larger than the file it came from. For a clip of a few seconds the
    * lead-in alone outweighs what the factor saves. The minimum is where the noise floor keeps its level
@@ -45,36 +46,41 @@ export abstract class AudioBitrate {
    * Rounded to whole bits per second: the estimate from size and duration rarely is one, and the
    * encoder rejects a bitrate that is not an integer.
    */
-  static original(source: number, minimum: number, maximum: number,
-                  sourceFactor: number): AudioOriginalBitrate | null {
+  static source(source: number, minimum: number, sourceFactor: number): AudioSourceBitrate {
     const wanted = Math.round(source * sourceFactor);
-    if (wanted > maximum) return null;
     return wanted < minimum ? { bitrate: minimum, atMinimum: true } : { bitrate: wanted, atMinimum: false };
   }
 
   /**
    * The quality to encode with for the `requested` one.
    *
-   * A tier is open while the quality `original` is not, or lies above it: a tier at or above the source
-   * would only make the file larger. `original` is open where there is one. A requested quality that is
-   * not open gives way to the nearest one that is -- a tier to `original`, which is then below it, and
-   * `original` to the higher tier.
+   * A tier is open up to the bitrate the source allows, the bound included. `max` takes that bitrate
+   * up to `maximum`, and is open where this lies above the higher tier. `source` is offered only below
+   * the lower tier: between the tiers the lower one is enough, and above it is the source's own. Without
+   * a source every tier is open and `max` is `maximum`.
+   *
+   * A requested quality that is not open gives way to the highest open one below it, and where there is
+   * none to the lowest open one. One is always open: where the lower tier is not, `source` is offered.
    */
-  static choose(requested: AudioQuality, tiers: Record<AudioTier, number>,
-                original: AudioOriginalBitrate | null): AudioBitrateChoice {
-    const available = {
-      standard: original === null || tiers.standard < original.bitrate,
-      high: original === null || tiers.high < original.bitrate,
-      original: original !== null
+  static choose(requested: AudioQuality, tiers: Record<AudioTier, number>, maximum: number,
+                source: AudioSourceBitrate | null): AudioBitrateChoice {
+    const allowed = source?.bitrate ?? Infinity;
+    const tier = (bitrate: number): number | null => (bitrate <= allowed ? bitrate : null);
+    const max = Math.min(allowed, maximum);
+    const bitrates: Record<AudioQuality, number | null> = {
+      source: source !== null && source.bitrate < tiers.standard ? source.bitrate : null,
+      standard: tier(tiers.standard),
+      high: tier(tiers.high),
+      max: max > tiers.high ? max : null
     };
-    if (original !== null && (requested === 'original' || !available[requested])) {
-      return {
-        quality: 'original', bitrate: original.bitrate, atMinimum: original.atMinimum, available
-      };
-    }
-    const tier = requested === 'original' ? 'high' : requested;
+    const open = AUDIO_QUALITIES.filter(quality => bitrates[quality] !== null);
+    const below = open.filter(candidate => AUDIO_QUALITIES.indexOf(candidate) < AUDIO_QUALITIES.indexOf(requested));
+    const quality = bitrates[requested] !== null ? requested : below.pop() ?? open[0];
     return {
-      quality: tier, bitrate: tiers[tier], atMinimum: false, available
+      quality,
+      bitrate: bitrates[quality] as number,
+      atMinimum: quality === 'source' && source !== null && source.atMinimum,
+      bitrates
     };
   }
 }

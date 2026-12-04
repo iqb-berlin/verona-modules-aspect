@@ -105,11 +105,22 @@ describe('AudioTranscoder', () => {
     });
   });
 
-  it('should offer stereo only for a source with two or more channels Web Audio can mix', () => {
-    const withChannels = (numberOfChannels: number) => AudioTranscoder
-      .canEncodeStereo(new AudioBuffer({ numberOfChannels, length: 1, sampleRate }));
+  describe('offersStereo', () => {
+    /* A tone on the first channel and silence on the others, so that the channels differ. */
+    const differing = (numberOfChannels: number): AudioBuffer => {
+      const audio = new AudioBuffer({ numberOfChannels, length: sampleRate, sampleRate });
+      audio.copyToChannel(Float32Array.from({ length: sampleRate }, (_, i) => 0.5 * Math.sin(i / 10)), 0);
+      return audio;
+    };
 
-    expect([1, 2, 3, 4, 5, 6, 8].map(withChannels)).toEqual([false, true, false, true, false, true, false]);
+    it('should offer stereo only for a source with two or more channels Web Audio can mix', () => {
+      expect([1, 2, 3, 4, 5, 6, 8].map(count => AudioTranscoder.offersStereo(differing(count))))
+        .toEqual([false, true, false, true, false, true, false]);
+    });
+
+    it('should not offer stereo for two channels that carry the same signal', () => {
+      expect(AudioTranscoder.offersStereo(toneSilenceTone(2))).toBe(false);
+    });
   });
 
   describe('encode', () => {
@@ -239,18 +250,26 @@ describe('AudioTranscoder', () => {
       expect(high.content.length).toBeGreaterThan(standard.content.length * 1.2);
     });
 
-    it('should encode a tighter source as the original, and keep the tier without a source', async () => {
+    it('should encode a source below the lower tier at its own bitrate, and the tier without a source', async () => {
       const tier = await AudioTranscoder.encode(toneSilenceTone(1), options());
       /* Not a whole number, as the estimate from a file's size and duration rarely is. */
-      const original = await AudioTranscoder.encode(toneSilenceTone(1), options(), { sourceBitrate: 39999.6 });
+      const source = await AudioTranscoder.encode(toneSilenceTone(1), options(), { sourceBitrate: 39999.6 });
 
       expect(tier).toEqual(expect.objectContaining({
-        quality: 'standard', bitrate: 64000, qualities: { standard: true, high: true, original: false }
+        quality: 'standard',
+        bitrate: 64000,
+        bitrates: {
+          source: null, standard: 64000, high: 96000, max: 256000
+        }
       }));
-      expect(original).toEqual(expect.objectContaining({
-        quality: 'original', bitrate: 32000, qualities: { standard: false, high: false, original: true }
+      expect(source).toEqual(expect.objectContaining({
+        quality: 'source',
+        bitrate: 32000,
+        bitrates: {
+          source: 32000, standard: null, high: null, max: null
+        }
       }));
-      expect(original.content.length).toBeLessThan(tier.content.length * 0.7);
+      expect(source.content.length).toBeLessThan(tier.content.length * 0.7);
     });
 
     /* Whether a tier is open depends on the tiers of the channel count encoded: 80 kbit/s of a source
@@ -264,11 +283,38 @@ describe('AudioTranscoder', () => {
       );
 
       expect(stereo).toEqual(expect.objectContaining({
-        quality: 'original', bitrate: 80000, qualities: { standard: false, high: false, original: true }
+        quality: 'source',
+        bitrate: 80000,
+        bitrates: {
+          source: 80000, standard: null, high: null, max: null
+        }
       }));
       expect(mono).toEqual(expect.objectContaining({
-        quality: 'standard', bitrate: 64000, qualities: { standard: true, high: false, original: true }
+        quality: 'standard',
+        bitrate: 64000,
+        bitrates: {
+          source: null, standard: 64000, high: null, max: null
+        }
       }));
+    });
+
+    /* The ceilings are measured in Chromium, which accepts any bitrate but delivers no more than these. */
+    it('should encode the maximum at the source, and at the ceiling of the format above it', async () => {
+      const high = await AudioTranscoder.encode(toneSilenceTone(1), options({ quality: 'high' }));
+      const atSource = await AudioTranscoder.encode(
+        toneSilenceTone(1), options({ quality: 'max' }), { sourceBitrate: 200000 }
+      );
+      const ceilings = await Promise.all(([['mono', 256000], ['stereo', 510000]] as const)
+        .map(async ([channelMode, ceiling]) => [await AudioTranscoder.encode(
+          toneSilenceTone(2), options({ quality: 'max', channelMode }), { sourceBitrate: 2000000 }
+        ), ceiling] as const));
+
+      expect(atSource).toEqual(expect.objectContaining({ quality: 'max', bitrate: 160000 }));
+      expect(atSource.content.length).toBeGreaterThan(high.content.length * 1.2);
+      ceilings.forEach(([encoded, ceiling]) => {
+        expect(encoded).toEqual(expect.objectContaining({ quality: 'max', bitrate: ceiling }));
+      });
+      expect(ceilings[1][0].content.length).toBeGreaterThan(ceilings[0][0].content.length * 1.5);
     });
 
     /* The minimum bitrate is there for the noise floor: below it the codec lowers the noise, and a
@@ -280,7 +326,7 @@ describe('AudioTranscoder', () => {
         );
 
         expect(encoded).toEqual(expect.objectContaining({
-          quality: 'original', bitrate: channelCount === 1 ? 24000 : 48000, bitrateAtMinimum: true
+          quality: 'source', bitrate: channelCount === 1 ? 24000 : 48000, bitrateAtMinimum: true
         }));
         const decoded = await decodeDataUrl(encoded.content);
         Array.from({ length: decoded.numberOfChannels }, (_, c) => decoded.getChannelData(c)).forEach(samples => {

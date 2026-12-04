@@ -1,82 +1,84 @@
-import { AudioBitrate, AudioOriginalBitrate } from './audio-bitrate';
+import { AudioQuality } from 'editor/modules/audio-import/models/audio-import';
+import { AudioBitrate, AudioBitrateChoice, AudioSourceBitrate } from './audio-bitrate';
 
 describe('AudioBitrate', () => {
   it('should work out the average bitrate of a file from its size and duration', () => {
     expect(AudioBitrate.ofFile(240000, 60)).toBe(32000);
   });
 
-  describe('original', () => {
-    const original = (source: number) => AudioBitrate.original(source, 24000, 128000, 0.8);
-
+  describe('source', () => {
     it('should aim below the bitrate of the source', () => {
-      expect(original(40000)).toEqual({ bitrate: 32000, atMinimum: false });
+      expect(AudioBitrate.source(40000, 24000, 0.8)).toEqual({ bitrate: 32000, atMinimum: false });
     });
 
     it('should not go below the minimum, and say that the minimum decided', () => {
-      expect(original(16000)).toEqual({ bitrate: 24000, atMinimum: true });
-    });
-
-    it('should take a source up to the maximum, and none above it', () => {
-      expect(original(160000)).toEqual({ bitrate: 128000, atMinimum: false });
-      expect(original(160001)).toBeNull();
+      expect(AudioBitrate.source(16000, 24000, 0.8)).toEqual({ bitrate: 24000, atMinimum: true });
     });
 
     /* The encoder rejects a bitrate that is not an integer, and an estimate rarely is one. */
     it('should round to whole bits per second', () => {
-      expect(original(39595.48)?.bitrate).toBe(31676);
+      expect(AudioBitrate.source(39595.48, 24000, 0.8).bitrate).toBe(31676);
     });
   });
 
   describe('choose', () => {
     const tiers = { standard: 64000, high: 96000 };
-    const at = (bitrate: number): AudioOriginalBitrate => ({ bitrate, atMinimum: false });
+    const maximum = 256000;
+    const at = (bitrate: number): AudioSourceBitrate => ({ bitrate, atMinimum: false });
+    const choose = (requested: AudioQuality, source: AudioSourceBitrate | null): AudioBitrateChoice => AudioBitrate
+      .choose(requested, tiers, maximum, source);
 
-    /* The table of the import dialog, mono: which qualities a source of 65, 100, 140, 320 kbit/s opens. */
+    /* Mono: what a source allowing 52, 64, 80, 96, 112 and 300 kbit/s, and none at all, offers. */
     ([
-      ['only the original below the lower tier', at(52000), { standard: false, high: false, original: true }],
-      ['the lower tier and the original between the tiers', at(80000),
-        { standard: true, high: false, original: true }],
-      ['all three above the higher tier', at(112000), { standard: true, high: true, original: true }],
-      ['only the tiers without an original', null, { standard: true, high: true, original: false }]
-    ] as const).forEach(([title, original, available]) => {
-      it(`should open ${title}`, () => {
-        expect(AudioBitrate.choose('standard', tiers, original).available).toEqual(available);
+      ['only the source below the lower tier', at(52000), {
+        source: 52000, standard: null, high: null, max: null
+      }],
+      ['the lower tier lying exactly on the source', at(64000), {
+        source: null, standard: 64000, high: null, max: null
+      }],
+      ['only the lower tier between the tiers', at(80000), {
+        source: null, standard: 64000, high: null, max: null
+      }],
+      ['both tiers but no maximum on the higher tier', at(96000), {
+        source: null, standard: 64000, high: 96000, max: null
+      }],
+      ['the maximum at the source above the higher tier', at(112000), {
+        source: null, standard: 64000, high: 96000, max: 112000
+      }],
+      ['the maximum at the ceiling above it', at(300000), {
+        source: null, standard: 64000, high: 96000, max: 256000
+      }],
+      ['every tier and the ceiling without a source', null, {
+        source: null, standard: 64000, high: 96000, max: 256000
+      }]
+    ] as const).forEach(([title, source, bitrates]) => {
+      it(`should offer ${title}`, () => {
+        expect(choose('standard', source).bitrates).toEqual(bitrates);
       });
     });
 
     it('should encode an open quality as requested', () => {
-      expect(AudioBitrate.choose('high', tiers, at(112000))).toEqual(expect.objectContaining({
-        quality: 'high', bitrate: 96000
-      }));
-      expect(AudioBitrate.choose('original', tiers, at(112000))).toEqual(expect.objectContaining({
-        quality: 'original', bitrate: 112000
-      }));
+      expect(choose('high', at(112000))).toEqual(expect.objectContaining({ quality: 'high', bitrate: 96000 }));
+      expect(choose('max', at(112000))).toEqual(expect.objectContaining({ quality: 'max', bitrate: 112000 }));
     });
 
-    it('should not open a tier that lies exactly on the original', () => {
-      expect(AudioBitrate.choose('standard', tiers, at(64000)).available.standard).toBe(false);
+    it('should let a quality that is not open give way to the highest open one below it', () => {
+      expect(choose('high', at(80000))).toEqual(expect.objectContaining({ quality: 'standard', bitrate: 64000 }));
+      expect(choose('max', at(80000))).toEqual(expect.objectContaining({ quality: 'standard', bitrate: 64000 }));
+      expect(choose('standard', at(52000))).toEqual(expect.objectContaining({ quality: 'source', bitrate: 52000 }));
     });
 
-    it('should let a tier above the original give way to the original', () => {
-      expect(AudioBitrate.choose('standard', tiers, at(52000))).toEqual(expect.objectContaining({
-        quality: 'original', bitrate: 52000
-      }));
-      expect(AudioBitrate.choose('high', tiers, at(80000))).toEqual(expect.objectContaining({
-        quality: 'original', bitrate: 80000
-      }));
+    /* Mono after stereo, say: the source allows the lower tier again, and is offered no more. */
+    it('should let the source give way to the lowest open quality where it is not offered', () => {
+      expect(choose('source', at(80000))).toEqual(expect.objectContaining({ quality: 'standard', bitrate: 64000 }));
     });
 
-    it('should let a requested original give way to the higher tier where there is none', () => {
-      expect(AudioBitrate.choose('original', tiers, null)).toEqual(expect.objectContaining({
-        quality: 'high', bitrate: 96000
-      }));
-    });
-
-    it('should carry the minimum through only when the original is encoded', () => {
+    it('should carry the minimum through only when the source is encoded', () => {
       const minimum = { bitrate: 24000, atMinimum: true };
 
-      expect(AudioBitrate.choose('standard', tiers, minimum).atMinimum).toBe(true);
-      expect(AudioBitrate.choose('standard', { standard: 16000, high: 20000 }, minimum).atMinimum).toBe(false);
+      expect(choose('standard', minimum).atMinimum).toBe(true);
+      expect(AudioBitrate.choose('standard', { standard: 16000, high: 20000 }, maximum, minimum).atMinimum)
+        .toBe(false);
     });
   });
 });

@@ -441,6 +441,9 @@ export class DialogService {
       {
         data: { decoded, originalSize: file.size },
         width: '500px',
+        // The preview stands outside the scrolled content: bounded, the dialog shrinks the content to make
+        // room for it, rather than growing past the window and taking the buttons with it.
+        maxHeight: '90vh',
         autoFocus: false
       }
     );

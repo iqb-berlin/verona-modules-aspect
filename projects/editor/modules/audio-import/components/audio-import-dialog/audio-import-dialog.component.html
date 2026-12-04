@@ -1,51 +1,15 @@
 <h2 mat-dialog-title>{{ 'audioImportDialog.title' | translate }}</h2>
 <mat-dialog-content>
   <div class="main-container">
-    <div class="preview-container">
-      <!--The last result stays while the next one is encoded, dimmed rather than removed: taking the
-          player away would move everything below it on every click.-->
-      @if (encoded) {
-        <audio controls class="preview-audio" [class.preview-pending]="encodePending"
-               [src]="encoded.content"></audio>
-      }
-      <mat-progress-bar class="encode-progress" [class.encode-progress-idle]="!encodePending"
-                        mode="indeterminate" [attr.aria-label]="'audioImportDialog.encoding' | translate">
-      </mat-progress-bar>
-      <div class="audio-info">
-        <!--The file's own size is the one a file manager shows; the size in the unit, as base64 in a data
-            URL, is the one the new size compares to.-->
-        <div class="original-size">
-          {{ 'audioImportDialog.originalSize' | translate:
-             { file: data.originalSize | bytes, unit: data.originalSize | base64Size | bytes } }}
-        </div>
-        @if (encoded) {
-          <div class="new-size" [class.preview-pending]="encodePending">
-            {{ 'audioImportDialog.newSize' | translate }}: <strong>{{ encoded.content.length | bytes }}</strong>
-          </div>
-          <!--What the encoding produced, not what was chosen: "Automatisch" decides here, and a source
-              with one channel stays mono even when stereo is chosen.-->
-          <div class="new-channels" [class.preview-pending]="encodePending">
-            {{ 'audioImportDialog.newChannels' | translate }}:
-            <strong>
-              @if (encoded.channelCount === 1) {
-                {{ 'audioImportDialog.channelsMono' | translate }}
-              } @else {
-                {{ 'audioImportDialog.channelsStereo' | translate }}
-              }
-            </strong>
-          </div>
-          <div class="new-bitrate" [class.preview-pending]="encodePending">
-            {{ 'audioImportDialog.bitrate' | translate }}: <strong>{{ encoded.bitrate | kbps }}</strong>
-            @if (encoded.bitrateAtMinimum) {
-              <span class="bitrate-limit">({{ 'audioImportDialog.bitrateMinimum' | translate }})</span>
-            }
-          </div>
-        }
-      </div>
-    </div>
-
     <div class="option-block trim-block">
-      <label class="option-label" id="audio-import-trim-label">{{ 'audioImportDialog.trim' | translate }}</label>
+      <div class="trim-header">
+        <label class="option-label trim-label" id="audio-import-trim-label">{{ 'audioImportDialog.trim' | translate }}</label>
+        <!--Plays the result, which is the kept part with all the options applied. The last result stays
+            while the next one is encoded, dimmed rather than taken away.-->
+        <aspect-audio-play-button class="trim-play" [class.preview-pending]="encodePending"
+                                  [src]="encoded?.content ?? null">
+        </aspect-audio-play-button>
+      </div>
       <!--The waveform follows the thumbs while they are dragged; encoding waits until one is let go.-->
       <aspect-audio-waveform class="trim-waveform" [peaks]="peaks" [duration]="data.decoded.duration"
                              [start]="options.trim.start" [end]="options.trim.end">
@@ -72,73 +36,170 @@
         <mat-checkbox class="noise-floor-checkbox" [(ngModel)]="options.noiseFloor" (ngModelChange)="onOptionsChange()">
           {{ 'audioImportDialog.noiseFloor' | translate }}
         </mat-checkbox>
-        <!--Focusable and labelled, so that the explanation reaches keyboard and screen reader as well;
-            `aria-hidden` set, because MatIcon hides itself from screen readers otherwise.-->
-        <mat-icon class="noise-floor-info" tabindex="0" aria-hidden="false"
-                  [matTooltip]="'audioImportDialog.noiseFloorTooltip' | translate"
-                  [attr.aria-label]="'audioImportDialog.noiseFloorTooltip' | translate">
-          info
-        </mat-icon>
+        <!--One text in two places: a tooltip while the noise is off, a box under the checkbox while it
+            is on -- it warns against what was just turned on, so it stays in view.-->
+        @if (!options.noiseFloor) {
+          <button mat-icon-button type="button" class="info-button noise-floor-info" #noiseFloorInfo="matTooltip"
+                  [matTooltip]="'audioImportDialog.noiseFloorInfo' | translate" matTooltipPosition="above"
+                  [attr.aria-label]="'audioImportDialog.noiseFloorInfoToggle' | translate"
+                  (click)="noiseFloorInfo.show()">
+            <mat-icon class="info-icon">info</mat-icon>
+          </button>
+        }
       </div>
-      <!--Follows the checkbox, not the encoded result, so it appears with the click.-->
       @if (options.noiseFloor) {
         <div class="noise-floor-hint">
-          <mat-icon class="hint-icon">info</mat-icon>
-          <span>{{ 'audioImportDialog.noiseFloorHint' | translate }}</span>
+          <mat-icon class="hint-icon">warning</mat-icon>
+          <span class="noise-floor-hint-text">{{ 'audioImportDialog.noiseFloorInfo' | translate }}</span>
         </div>
       }
     </div>
 
-    <div class="option-block">
-      <label class="option-label" id="audio-import-quality-label">{{ 'audioImportDialog.quality' | translate }}</label>
-      <!--Shows the quality encoded, which is the one chosen only where that was open: a tier above the
-          source gives way to the original. The choice itself stays in the options, and comes back as soon
-          as it is open again.-->
-      <mat-button-toggle-group class="quality-toggle" aria-labelledby="audio-import-quality-label"
-                               [ngModel]="shownQuality" (ngModelChange)="onQualityChange($event)">
-        <mat-button-toggle class="quality-standard" value="standard"
-                           [disabled]="encoded?.qualities?.standard === false" [disabledInteractive]="true"
-                           [matTooltip]="'audioImportDialog.qualityAboveSource' | translate"
-                           [matTooltipDisabled]="encoded?.qualities?.standard !== false">
-          {{ 'audioImportDialog.qualityStandard' | translate }}
-        </mat-button-toggle>
-        <mat-button-toggle class="quality-high" value="high"
-                           [disabled]="encoded?.qualities?.high === false" [disabledInteractive]="true"
-                           [matTooltip]="'audioImportDialog.qualityAboveSource' | translate"
-                           [matTooltipDisabled]="encoded?.qualities?.high !== false">
-          {{ 'audioImportDialog.qualityHigh' | translate }}
-        </mat-button-toggle>
-        <!--Locked until the first result says whether the source has an original to offer.-->
-        <mat-button-toggle class="quality-original" value="original"
-                           [disabled]="!encoded?.qualities?.original" [disabledInteractive]="true"
-                           [matTooltip]="'audioImportDialog.qualityOriginalUnavailable' | translate"
-                           [matTooltipDisabled]="encoded?.qualities?.original !== false">
-          {{ 'audioImportDialog.qualityOriginal' | translate }}
-        </mat-button-toggle>
-      </mat-button-toggle-group>
+    <div class="option-block quality-block">
+      <div class="option-header">
+        <label class="option-label" id="audio-import-quality-label">{{ 'audioImportDialog.quality' | translate }}</label>
+        <button mat-icon-button type="button" class="info-button quality-info" #qualityInfo="matTooltip"
+                [matTooltip]="'audioImportDialog.qualityInfo' | translate" matTooltipPosition="above"
+                [attr.aria-label]="'audioImportDialog.qualityInfoToggle' | translate"
+                (click)="qualityInfo.show()">
+          <mat-icon class="info-icon">info</mat-icon>
+        </button>
+      </div>
+      <!--One column per stop: the track on top, name and size below it. The slider spans only the open
+          stops; the ones above the source are drawn after it, greyed and out of its reach, so neither a
+          drag nor an arrow key can land on them. Every tier is open until the first result says
+          otherwise, and `source` is a stop only once a result offers it. The bitrate of the quality
+          encoded is in the summary below.-->
+      @let stops = encoded | qualityStops;
+      <div class="quality-scale" [style.--stops]="stops.qualities.length" [style.--open]="stops.open">
+        <div class="quality-track">
+          @if (stops.open > 1) {
+            <!--Shows the quality encoded, which is the one chosen only where that was open: one above the
+                source gives way to the highest open one below it. The choice itself stays in the options,
+                and comes back as soon as it is open again. The value is the quality's index in
+                `qualities`, so that it means the same quality whichever stops are shown.-->
+            <mat-slider class="quality-slider" [min]="stops.min" [max]="stops.max" step="1" showTickMarks
+                        [displayWith]="qualityName">
+              <input matSliderThumb class="quality-thumb" aria-labelledby="audio-import-quality-label"
+                     [value]="qualities.indexOf(shownQuality)" (valueChange)="onQualityChange(qualities[$event])">
+            </mat-slider>
+          }
+          @if (stops.open < stops.qualities.length) {
+            <!--Focusable and labelled, so that why the rest is locked reaches keyboard and screen reader too.-->
+            <div class="quality-locked-track" tabindex="0"
+                 [matTooltip]="'audioImportDialog.qualityAboveSource' | translate"
+                 [attr.aria-label]="'audioImportDialog.qualityAboveSource' | translate">
+            </div>
+          }
+        </div>
+        @for (quality of stops.qualities; track quality; let index = $index) {
+          @let locked = index >= stops.open;
+          <!--Laid out by the scale's grid, which places its three parts in the rows of its column.-->
+          <div class="quality-stop" [class]="'quality-' + quality" [class.quality-locked]="locked"
+               [class.quality-selected]="quality === shownQuality" [style.--column]="index + 1">
+            <!--A single open stop has no slider: a range of one value has no track to move along.-->
+            @if (locked) {
+              <span class="quality-locked-dot"></span>
+            } @else if (stops.open === 1) {
+              <span class="quality-single-stop" role="img"
+                    [attr.aria-label]="'audioImportDialog.qualities.' + quality | translate"></span>
+            }
+            <!--A locked quality says why; `max` advises against itself while it is open.-->
+            <div class="quality-heading"
+                 [matTooltip]="(locked ? 'audioImportDialog.qualityAboveSource' :
+                   'audioImportDialog.qualityMaxDiscouraged') | translate"
+                 [matTooltipDisabled]="!locked && quality !== 'max'">
+              <span class="quality-name">
+                {{ 'audioImportDialog.qualities.' + quality | translate }}
+                @if (quality === 'max') {
+                  <mat-icon class="quality-warning">warning</mat-icon>
+                }
+              </span>
+              @if (encoded; as result) {
+                @if (result.bitrates[quality]; as bitrate) {
+                  <!--Exact for the quality encoded, scaled from it for the others.-->
+                  <span class="quality-detail" [class.preview-pending]="encodePending">
+                    @if (quality === result.quality) {
+                      {{ result | qualitySize: bitrate | bytes }}
+                    } @else {
+                      {{ 'audioImportDialog.qualitySizeEstimate' | translate:
+                         { size: (result | qualitySize: bitrate | bytes) } }}
+                    }
+                  </span>
+                }
+              }
+              @if (quality === 'source') {
+                <span class="quality-below-standard">{{ 'audioImportDialog.qualityBelowStandard' | translate }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+      <div class="quality-hint">{{ 'audioImportDialog.qualityHint' | translate }}</div>
     </div>
 
     <div class="option-block">
-      <label class="option-label" id="audio-import-channels-label">{{ 'audioImportDialog.channels' | translate }}</label>
-      <mat-button-toggle-group class="channels-toggle" aria-labelledby="audio-import-channels-label"
-                               [(ngModel)]="options.channelMode" (ngModelChange)="onOptionsChange()">
-        <mat-button-toggle class="channels-auto" value="auto">
-          {{ 'audioImportDialog.channelsAuto' | translate }}
-        </mat-button-toggle>
-        <mat-button-toggle class="channels-mono" value="mono">
-          {{ 'audioImportDialog.channelsMono' | translate }}
-        </mat-button-toggle>
-        <!--Interactive while disabled, so the tooltip that says why can still appear.-->
-        <mat-button-toggle class="channels-stereo" value="stereo"
-                           [disabled]="!stereoPossible" [disabledInteractive]="true"
-                           [matTooltip]="'audioImportDialog.channelsStereoUnavailable' | translate"
-                           [matTooltipDisabled]="stereoPossible">
-          {{ 'audioImportDialog.channelsStereo' | translate }}
-        </mat-button-toggle>
-      </mat-button-toggle-group>
+      <div class="option-header">
+        <label class="option-label">{{ 'audioImportDialog.channels' | translate }}</label>
+        <button mat-icon-button type="button" class="info-button channels-info" #channelsInfo="matTooltip"
+                [matTooltip]="'audioImportDialog.channelsInfo' | translate" matTooltipPosition="above"
+                [attr.aria-label]="'audioImportDialog.channelsInfoToggle' | translate"
+                (click)="channelsInfo.show()">
+          <mat-icon class="info-icon">info</mat-icon>
+        </button>
+      </div>
+      <!--Locked for a source stereo would change nothing for: interactive while disabled, so the tooltip
+          that says why still reaches mouse and keyboard.-->
+      <mat-checkbox class="channels-mono" [ngModel]="options.channelMode === 'mono'" (ngModelChange)="onMonoChange($event)"
+                    [disabled]="!stereoPossible" disabledInteractive
+                    [matTooltip]="'audioImportDialog.channelsStereoUnavailable' | translate"
+                    [matTooltipDisabled]="stereoPossible">
+        {{ 'audioImportDialog.channelsToMono' | translate }}
+      </mat-checkbox>
     </div>
   </div>
 </mat-dialog-content>
+<!--Outside the scrolled content, so the result stays in view beside the options that change it and
+    above the button that saves it.-->
+<div class="summary">
+  <mat-progress-bar class="encode-progress" [class.encode-progress-idle]="!encodePending"
+                    mode="indeterminate" [attr.aria-label]="'audioImportDialog.encoding' | translate">
+  </mat-progress-bar>
+  <div class="audio-info">
+    @if (encoded) {
+      <!--What the encoding produced, not what was chosen: a source with one channel stays mono.-->
+      <div class="new-result" [class.preview-pending]="encodePending">
+        <span class="new-size">
+          {{ 'audioImportDialog.newSize' | translate }}: <strong class="summary-value">{{ encoded.content.length | bytes }}</strong>
+        </span>
+        ·
+        <span class="new-channels">
+          {{ 'audioImportDialog.channels' | translate }}:
+          <strong class="summary-value">
+            @if (encoded.channelCount === 1) {
+              {{ 'audioImportDialog.channelsMono' | translate }}
+            } @else {
+              {{ 'audioImportDialog.channelsStereo' | translate }}
+            }
+          </strong>
+        </span>
+        ·
+        <span class="new-bitrate">
+          <strong class="summary-value">{{ encoded.bitrate | kbps }}</strong>
+          @if (encoded.bitrateAtMinimum) {
+            <span class="bitrate-limit">({{ 'audioImportDialog.bitrateMinimum' | translate }})</span>
+          }
+        </span>
+      </div>
+    }
+    <!--The file's own size is the one a file manager shows; the size in the unit, as base64 in a data
+        URL, is the one the new size compares to.-->
+    <div class="original-size">
+      {{ 'audioImportDialog.originalSize' | translate:
+         { file: data.originalSize | bytes, unit: data.originalSize | base64Size | bytes } }}
+    </div>
+  </div>
+</div>
 <mat-dialog-actions>
   <button mat-button class="save-button" [disabled]="encodePending || !encoded" [mat-dialog-close]="encoded">
     {{ 'save' | translate }}

@@ -419,6 +419,87 @@ describe('Math-field element', { testIsolation: false }, () => {
       cy.clickOutside();
     });
 
+    /* A dead key, such as ^ or ´, starts a composition, and MathLive deleted the selection it starts over with
+       its rules for deletion: a selection that was all of a part took the whole structure with it -- all of
+       the base of log the whole log, the box a key selects after inserting its structure the root, the bars,
+       the log, and the fraction dissolved (#1772). Now the composed character replaces the selection, as a
+       typed one does. The composition is sent as a browser sends a dead key to MathLive's own input element;
+       one called off ends without a character. */
+    it('keeps the structure when a dead key is pressed over all of a part (#1772)', () => {
+      cy.contains('aspect-element-group-selection', 'Standard Formel Feld').find('math-field')
+        .then($mathField => {
+          type Field = HTMLElement & { getValue(): string; setValue(value: string): void; position: number };
+          const field = $mathField[0] as Field;
+          const compose = (data: string) => cy.wrap($mathField).shadow().find('[part=keyboard-sink]').then($sink => {
+            ['compositionstart', 'compositionupdate', 'compositionend'].forEach(type => {
+              $sink[0].dispatchEvent(new CompositionEvent(type, {
+                data: type === 'compositionstart' ? '' : data, bubbles: true, composed: true
+              }));
+            });
+          });
+          const typeKeys = (keys: string) => cy.wrap($mathField).shadow().find('[part=keyboard-sink]')
+            .type(keys, { force: true });
+          const expectValue = (value: string) => cy.wrap($mathField).should($el => {
+            expect(($el[0] as Field).getValue()).to.equal(value);
+          });
+          const openLayer = (name: string) => cy.get(`${VISIBLE_KEYBOARD_LAYER} [data-layer]`).contains(name)
+            .trigger('pointerdown', { button: 0 });
+          // 0 is the start of the field, 1 the start of the base, 3 behind its 3
+          const setLog = () => cy.then(() => {
+            field.setValue('\\log_{23}\\left(8\\right)');
+            field.position = 3;
+          });
+          // The keyboard opens on „123“, with √, |x| and the fraction
+          cy.wrap($mathField).shadow().find('.ML__content').click();
+
+          setLog();
+          typeKeys('{shift}{leftarrow}{leftarrow}');
+          compose('^');
+          expectValue('\\log_{^{}}\\left(8\\right)');
+
+          // Part of the base, which MathLive never widened
+          setLog();
+          typeKeys('{shift}{leftarrow}');
+          compose('^');
+          expectValue('\\log_{2^{}}\\left(8\\right)');
+
+          setLog();
+          typeKeys('{shift}{leftarrow}{leftarrow}');
+          compose('');
+          expectValue('\\log_{\\placeholder{}}\\left(8\\right)');
+
+          const keys: { name: string, matches: (definition: KeycapDefinition) => boolean, composed: string }[] = [
+            { name: 'the root key', matches: definition => definition.latex === '\\sqrt{#0}', composed: '\\sqrt{é}' },
+            {
+              name: 'the |x| key',
+              matches: definition => definition.latex === '\\left\\vert#0\\right\\vert',
+              composed: '\\left\\verté\\right\\vert'
+            },
+            {
+              name: 'the fraction key',
+              matches: definition => definition.insert === '\\frac{#@}{#?}',
+              composed: '\\frac{é}{\\placeholder{}}'
+            }
+          ];
+          keys.forEach(key => {
+            cy.then(() => field.setValue(''));
+            pressKeycap(keycapWith(key.name, key.matches));
+            compose('é');
+            expectValue(key.composed);
+          });
+
+          // Shift + log on „∞π%“ inserts the log with a base, its box selected
+          cy.then(() => field.setValue(''));
+          openLayer('∞π%');
+          pressKeycap(cy.get(`${VISIBLE_KEYBOARD_LAYER} .shift[id]`));
+          pressKeycap(keycapWith('the log key', definition => definition.latex === '\\log'));
+          compose('é');
+          expectValue('\\log_{é}\\left(\\placeholder{}\\right)');
+          openLayer('123');
+        });
+      cy.clickOutside();
+    });
+
     /* With the caret at the start of the base, the Backspace puts it before the log, behind text. MathLive
        sets the mode for a caret it moves, but not while it announces the Backspace, so the field stayed in
        formula mode and the next letter went into the formula (#1768). */

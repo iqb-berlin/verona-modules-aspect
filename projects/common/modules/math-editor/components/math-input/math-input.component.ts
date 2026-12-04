@@ -146,7 +146,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
   private emptyKeyBracketBeforeInput: object | undefined;
 
   /** Whether the composition under way started over a selection that was all of one part, which was emptied
-      for it, see `keepStructureOfComposition`. */
+      for it, see `onCompositionStart`. */
   private partEmptiedByComposition = false;
 
   /** Whether MathLive announced an input since the last composition over an emptied part ended, see
@@ -218,7 +218,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     this.mathFieldElement.addEventListener('selection-change', this.endTextInput);
     // Before MathLive, which listens on its own input element in the shadow root.
     this.mathFieldElement.addEventListener('keydown', this.onMoveKey, { capture: true });
-    this.mathFieldElement.addEventListener('compositionstart', this.keepStructureOfComposition, { capture: true });
+    this.mathFieldElement.addEventListener('compositionstart', this.onCompositionStart, { capture: true });
     // After MathLive, which has put the composed character in by then
     this.mathFieldElement.addEventListener('compositionend', this.endComposition);
     this.mathFieldElement.addEventListener('selection-change', this.keepLine);
@@ -305,15 +305,27 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     if (event instanceof KeyboardEvent && event.key.startsWith('Arrow') && !event.metaKey) this.startMove();
   };
 
-  /** A composition, as a dead key such as ^ or ´ starts one, that starts over a selection which is all of one
-      part of a structure -- a filled base of log, the box of a root -- deletes only the selection, not the
-      whole structure (#1772), see `CompositionOverSelection`. Before MathLive, which deletes the selection on
-      its own input element in the shadow root when the composition starts. */
-  private readonly keepStructureOfComposition = (): void => {
-    this.partEmptiedByComposition = CompositionOverSelection.emptySelectedPart(this.mathFieldElement);
+  /** Before MathLive, which deletes the selection on its own input element in the shadow root when a
+      composition starts, as a dead key such as ^ or ´ starts one.
+      Where the selection may not be changed -- in a read-only field, by MathLive's own rule, which it asks
+      for a key typed but not here -- the selection is given up for the caret: MathLive deleted it, and the
+      deletion went out as the answer (#1774). A selection is made there by a double click or Ctrl+A. The
+      composed character MathLive refuses itself, as it refuses a typed one.
+      Elsewhere, a selection that is all of one part of a structure -- a filled base of log, the box of a
+      root -- is emptied, so that the composition deletes only the selection, not the whole structure (#1772),
+      see `CompositionOverSelection`. */
+  private readonly onCompositionStart = (): void => {
+    const field = this.mathFieldElement;
+    if (!field.isSelectionEditable) {
+      field.selection = { ranges: [[field.position, field.position]] };
+      // Nothing is emptied for this composition, whatever one before it left unfinished
+      this.partEmptiedByComposition = false;
+      return;
+    }
+    this.partEmptiedByComposition = CompositionOverSelection.emptySelectedPart(field);
   };
 
-  /** Once a composition over a part that `keepStructureOfComposition` emptied has ended (#1772), a composition
+  /** Once a composition over a part that `onCompositionStart` emptied has ended (#1772), a composition
       that was called off leaves the part as a deletion would, with its box back. The boxes are counted now:
       since the part was emptied, nothing was deleted. The value goes out with MathLive's input, one turn of
       the event loop later, where MathLive announces one: for a composed character, not for a composed ^,

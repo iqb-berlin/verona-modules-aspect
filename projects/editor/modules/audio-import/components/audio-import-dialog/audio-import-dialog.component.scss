@@ -90,7 +90,10 @@
   color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
 }
 
-.noise-floor-hint {
+/* A box of text beside an icon: the warning under the noise floor, and what adjusting an embedded
+   audio costs. */
+.noise-floor-hint,
+.embedded-hint {
   display: flex;
   align-items: flex-start;
   gap: 8px;

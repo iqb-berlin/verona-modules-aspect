@@ -76,7 +76,7 @@ export abstract class AudioTranscoder {
    * aborted encoding rejects with the signal's reason. A trim range that keeps no sample rejects too.
    */
   static async encode(decoded: AudioBuffer, options: AudioImportOptions,
-                      { sourceBitrate, signal }: AudioEncodeContext = {}): Promise<EncodedAudio> {
+                      { sourceBitrate, embedded, signal }: AudioEncodeContext = {}): Promise<EncodedAudio> {
     const { format, noiseFloor, monoThresholdDb } = AUDIO_IMPORT_CONFIG;
     signal?.throwIfAborted();
     /* Cut first: the lead-in then goes in front of the part that is kept, and nothing that is cut away
@@ -98,8 +98,11 @@ export abstract class AudioTranscoder {
         AudioTranscoder.channelData(mixed), mixed.sampleRate, noiseFloor.leadInSeconds, noiseFloor.levelDb
       ), mixed.sampleRate) :
       mixed;
-    const source = sourceBitrate === undefined ? null :
-      AudioBitrate.source(sourceBitrate, format.minBitrates[channelCount], format.sourceBitrateFactor);
+    const source = sourceBitrate === undefined ? null : AudioBitrate.source(
+      sourceBitrate,
+      format.minBitrates[channelCount],
+      embedded ? format.embeddedSourceBitrateFactor : format.sourceBitrateFactor
+    );
     const {
       quality, bitrate, atMinimum, bitrates
     } = AudioBitrate.choose(options.quality, {

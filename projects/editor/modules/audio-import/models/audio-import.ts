@@ -36,8 +36,13 @@ export interface AudioImportOptions {
 export interface AudioImportDialogData {
   /** The file as the browser decoded it, at the sample rate of the target format. */
   decoded: AudioBuffer;
-  /** Size of the file the author picked, in bytes. */
+  /** Size of the file the author picked, or of the audio already in the unit, in bytes. */
   originalSize: number;
+  /**
+   * Whether the audio is already in the unit rather than picked from disk (#1784). Saving then replaces
+   * it, and the dialog says what that costs.
+   */
+  isEmbedded: boolean;
 }
 
 /** What `AudioTranscoder.encode` needs besides the author's options: facts about the file, and control. */
@@ -47,6 +52,11 @@ export interface AudioEncodeContext {
    * offered and `max` is the ceiling of the format.
    */
   sourceBitrate?: number;
+  /**
+   * Whether the source is an audio already in the unit, as a rule one this import encoded (#1784). Its
+   * own bitrate is then the cap rather than a share of it, see `embeddedSourceBitrateFactor`.
+   */
+  embedded?: boolean;
   /** Stops an encoding nobody waits for any more. */
   signal?: AbortSignal;
 }

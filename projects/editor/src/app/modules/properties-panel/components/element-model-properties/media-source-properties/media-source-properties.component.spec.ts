@@ -26,9 +26,10 @@ describe('MediaSourcePropertiesComponent', () => {
   const fileName = () => fixture.debugElement.query(By.css('.file-name'));
   const sourceButton = () => fixture.debugElement.query(By.css('.media-src-button'));
   const compressButton = () => fixture.debugElement.query(By.css('.compress-image-button'));
+  const adjustButton = () => fixture.debugElement.query(By.css('.adjust-audio-button'));
 
   beforeEach(async () => {
-    dialogService = createSpyObj<DialogService>(['compressEmbeddedImage', 'importAudio']);
+    dialogService = createSpyObj<DialogService>(['compressEmbeddedImage', 'importAudio', 'adjustEmbeddedAudio']);
 
     await TestBed.configureTestingModule({
       declarations: [MediaSourcePropertiesComponent,
@@ -240,6 +241,58 @@ describe('MediaSourcePropertiesComponent', () => {
 
       expect(compressButton()).toBeNull();
     });
+  });
+
+  /* Adjusting the audio that is already in the unit (#1784): one audio at a time, since the dialog shows
+     one, and none for an element that holds no audio yet. */
+  describe('the adjust button', () => {
+    it('should be offered for an audio element with a file', () => {
+      expect(adjustButton()).not.toBeNull();
+    });
+
+    it('should stay away for selected audio elements that hold different files', () => {
+      component.combinedProperties = { type: 'audio', fileName: null, src: null };
+      fixture.detectChanges();
+
+      expect(adjustButton()).toBeNull();
+    });
+
+    it('should stay away while the element holds no audio', () => {
+      component.combinedProperties = { type: 'audio', fileName: '', src: null };
+      fixture.detectChanges();
+
+      expect(adjustButton()).toBeNull();
+    });
+
+    it('should stay away for media that is not audio', () => {
+      component.combinedProperties = { type: 'video', fileName: 'film.mp4', src: 'data:video/mp4;base64,abc' };
+      fixture.detectChanges();
+
+      expect(adjustButton()).toBeNull();
+    });
+  });
+
+  it('should emit the adjusted audio without touching the file name', async () => {
+    const emitted: { property: string; value: unknown }[] = [];
+    component.updateModel.subscribe(update => emitted.push(update));
+    dialogService.adjustEmbeddedAudio.mockResolvedValue('data:audio/webm;base64,neu');
+
+    adjustButton().nativeElement.click();
+    await fixture.whenStable();
+
+    expect(dialogService.adjustEmbeddedAudio).toHaveBeenCalledWith('data:audio/mp3;base64,abc');
+    expect(emitted).toEqual([{ property: 'src', value: 'data:audio/webm;base64,neu' }]);
+  });
+
+  /* `null` is a cancelled dialog or a failure that has been reported: the element keeps its audio. */
+  it('should emit nothing when adjusting the audio writes nothing', async () => {
+    const emitted: { property: string; value: unknown }[] = [];
+    component.updateModel.subscribe(update => emitted.push(update));
+    dialogService.adjustEmbeddedAudio.mockResolvedValue(null);
+
+    await component.adjustAudio();
+
+    expect(emitted).toEqual([]);
   });
 
   it('should emit the compressed image without touching the file name', async () => {

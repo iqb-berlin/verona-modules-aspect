@@ -68,7 +68,9 @@ describe('DropListOptionEditDialogComponent', () => {
 
   beforeEach(async () => {
     value = createValue();
-    dialogService = createSpyObj<DialogService>(['importImage', 'importAudio', 'compressEmbeddedImage']);
+    dialogService = createSpyObj<DialogService>(
+      ['importImage', 'importAudio', 'compressEmbeddedImage', 'adjustEmbeddedAudio']
+    );
     dialogRefMock = { close: vi.fn() };
     idService = createSpyObj<IDService>(['isAliasAvailable']);
     idService.isAliasAvailable.mockReturnValue(true);
@@ -230,5 +232,39 @@ describe('DropListOptionEditDialogComponent', () => {
     await component.compressImage();
 
     expect(component.newLabel.imgSrc).toBe('data:image/png;base64,gross');
+  });
+
+  /* Adjusting the audio that is already in the option: only the result reaches the copy under edit, and
+     the file name stays (#1784). */
+  it('should apply the adjusted audio to the copy and keep its file name', async () => {
+    component.newLabel.audioSrc = 'data:audio/webm;base64,alt';
+    component.newLabel.audioFileName = 'ton.mp3';
+    fixture.detectChanges();
+    dialogService.adjustEmbeddedAudio.mockResolvedValue('data:audio/webm;base64,neu');
+
+    fixture.nativeElement.querySelector('.adjust-audio-button').click();
+    await fixture.whenStable();
+
+    expect(dialogService.adjustEmbeddedAudio).toHaveBeenCalledWith('data:audio/webm;base64,alt');
+    expect(component.newLabel.audioSrc).toBe('data:audio/webm;base64,neu');
+    expect(component.newLabel.audioFileName).toBe('ton.mp3');
+  });
+
+  it('should keep the audio untouched when adjusting it writes nothing', async () => {
+    component.newLabel.audioSrc = 'data:audio/webm;base64,alt';
+    dialogService.adjustEmbeddedAudio.mockResolvedValue(null);
+
+    await component.adjustAudio();
+
+    expect(component.newLabel.audioSrc).toBe('data:audio/webm;base64,alt');
+  });
+
+  it('should offer adjusting only once the option has an audio', () => {
+    expect(fixture.nativeElement.querySelector('.adjust-audio-button').disabled).toBe(true);
+
+    component.newLabel.audioSrc = 'data:audio/webm;base64,alt';
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.adjust-audio-button').disabled).toBe(false);
   });
 });

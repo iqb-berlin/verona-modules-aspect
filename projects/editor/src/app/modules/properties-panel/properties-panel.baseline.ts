@@ -18,6 +18,7 @@ export const PANEL_BASELINE: Record<string, string> = {
 input[text] "propertiesPanel.id" = audio
 text "originalFileName" = unknown
 button "upload_file"
+button "tune"
 button "propertiesPanel.editPlayerOptions"
 checkbox "propertiesPanel.isRelevantForPresentationComplete" = true
 
@@ -86,6 +87,7 @@ button "propertiesPanel.deleteElement"`,
 input[text] "propertiesPanel.id" = audio
 text "originalFileName" = unknown
 button "upload_file"
+button "tune"
 checkbox "propertiesPanel.maxWidthEnabled" = false
 input[number] "propertiesPanel.maxWidth" =  (disabled)
 

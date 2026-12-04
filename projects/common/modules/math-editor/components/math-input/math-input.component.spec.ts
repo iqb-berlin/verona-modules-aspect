@@ -832,6 +832,70 @@ describe('MathInputComponent', () => {
     });
   });
 
+  /* A dead key, such as ^ or ´, starts a composition, and MathLive deleted the selection it starts over with
+     its rules for deletion: all of a part took the whole structure with it (#1772).
+     Not fakeAsync (§7): the composition reaches the listeners the field set up with the fixture, whose zone
+     runs them and MathLive's announcement on real timers, which tick() does not reach. */
+  describe('on a dead key over all of the base of a log (#1772)', () => {
+    const LOG_23 = '\\log_{23}\\left(\\placeholder{}\\right)';
+
+    // MathLive places the window of a composition on the next frame; the field has to be on the page by then
+    afterEach(async () => {
+      await new Promise(resolve => {
+        requestAnimationFrame(resolve);
+      });
+      component.mathFieldElement.blur();
+      window.mathVirtualKeyboard.hide();
+    });
+
+    const selectBase = async (): Promise<void> => {
+      const field = component.mathFieldElement;
+      field.focus();
+      field.setValue('');
+      field.insert(LOG_23);
+      // 0 is the start of the field, 1 the start of the base, 3 behind its 3
+      field.selection = { ranges: [[3, 1]] };
+      await nextTurn();
+    };
+
+    // As a browser sends a dead key to MathLive's own input element; `data` is empty when it is called off
+    const compose = async (data: string): Promise<void> => {
+      const sink = component.mathFieldElement.shadowRoot?.querySelector('[part=keyboard-sink]');
+      ['compositionstart', 'compositionupdate', 'compositionend'].forEach(type => {
+        sink?.dispatchEvent(new CompositionEvent(type, {
+          data: type === 'compositionstart' ? '' : data, bubbles: true, composed: true
+        }));
+      });
+      // MathLive announces the change one turn of the event loop later
+      await nextTurn();
+    };
+
+    /* MathLive left ^{}\left(☐\right). The value goes out once: with MathLive's input for a character, from
+       the field for a ^, which MathLive does not announce */
+    it.each([
+      ['é', '\\log_{é}\\left(\\placeholder{}\\right)'],
+      ['^', '\\log_{^{}}\\left(\\placeholder{}\\right)']
+    ])('should put a composed %s into the base and emit the value once', async (character, expected) => {
+      await selectBase();
+      const emitSpy = vi.spyOn(component.valueChange, 'emit');
+      await compose(character);
+      expect(component.mathFieldElement.getValue()).toBe(expected);
+      expect(emitSpy).toHaveBeenCalledTimes(1);
+      expect(emitSpy).toHaveBeenLastCalledWith(expected);
+    });
+
+    // MathLive announces nothing of a composition called off, and the emptied base was left without its box
+    it('should give the base its box back and emit the value when the composition is called off', async () => {
+      await selectBase();
+      const emitSpy = vi.spyOn(component.valueChange, 'emit');
+      await compose('');
+      const expected = '\\log_{\\placeholder{}}\\left(\\placeholder{}\\right)';
+      expect(component.mathFieldElement.getValue()).toBe(expected);
+      expect(emitSpy).toHaveBeenCalledTimes(1);
+      expect(emitSpy).toHaveBeenLastCalledWith(expected);
+    });
+  });
+
   describe('as a multi-line field', () => {
     const createMultilineField = (value: string): MathInputComponent => {
       const multilineFixture = TestBed.createComponent(MathInputComponent);

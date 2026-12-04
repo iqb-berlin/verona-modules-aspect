@@ -104,4 +104,29 @@ export class MathliveModel {
       .every(method => typeof Reflect.get(mathfield, method) === 'function');
     return hasMethods ? mathfield as MathfieldInternals : undefined;
   }
+
+  /**
+   * The selection of `field`, from its start to its end, if it is all of one part of a structure, such as the
+   * base of a log, the body of a root or the numerator of a fraction -- its box alone included. Not all of the
+   * field, which is no part; nor a line of a multi-line field, whose lines are the cells of the field itself.
+   */
+  static selectedPart(field: MathfieldElement): [number, number] | undefined {
+    if (field.selectionIsCollapsed || field.selection.ranges.length !== 1) return undefined;
+    const model = MathliveModel.of(field);
+    const [anchor, focus] = field.selection.ranges[0];
+    const [start, end] = [Math.min(anchor, focus), Math.max(anchor, focus)];
+    /* A range runs from the atom before its first one to its last one: at the start of a part, that is the
+       part's invisible first atom. MathLive lists the atoms of a fraction or a root before the structure
+       itself, so the atom after the start may be inside the first of them, and an offset inside the last of
+       them may start a range that ends behind it. */
+    const before = model?.at(start);
+    const last = model?.at(end);
+    const structure = before?.parent;
+    // The field itself has no parent; MathLive does not widen to a prompt either
+    if (before?.type !== 'first' || !last || !structure?.parent || structure.type === 'prompt') return undefined;
+    if (last.parent !== structure || last.parentBranch !== before.parentBranch || last.rightSibling) {
+      return undefined;
+    }
+    return [start, end];
+  }
 }

@@ -20,6 +20,7 @@ import { MathKeyboardAdapter } from 'common/modules/math-editor/utils/math-keybo
 import { MathKeyboardLayouts } from 'common/modules/math-editor/utils/math-keyboard-layouts';
 import { EmptyBoxRestorer } from 'common/modules/math-editor/utils/empty-box-restorer';
 import { EmptyKeyBracketRemover } from 'common/modules/math-editor/utils/empty-key-bracket-remover';
+import { CompositionOverSelection } from 'common/modules/math-editor/utils/composition-over-selection';
 import { TextModeLatex } from 'common/modules/math-editor/utils/text-mode-latex';
 import { LogScriptDeletion } from 'common/modules/math-editor/utils/log-script-deletion';
 import { MathliveModel } from 'common/modules/math-editor/utils/mathlive-model';
@@ -144,6 +145,14 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       on `beforeinput`, as `boxesBeforeInput` is. */
   private emptyKeyBracketBeforeInput: object | undefined;
 
+  /** Whether the composition under way started over a selection that was all of one part, which was emptied
+      for it, see `keepStructureOfComposition`. */
+  private partEmptiedByComposition = false;
+
+  /** Whether MathLive announced an input since the last composition over an emptied part ended, see
+      `endComposition`. */
+  private inputSinceComposition = false;
+
   /** Whether a change made in text mode is under way, see `onModeChange`. */
   private textInputUnderway = false;
 
@@ -209,6 +218,9 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     this.mathFieldElement.addEventListener('selection-change', this.endTextInput);
     // Before MathLive, which listens on its own input element in the shadow root.
     this.mathFieldElement.addEventListener('keydown', this.onMoveKey, { capture: true });
+    this.mathFieldElement.addEventListener('compositionstart', this.keepStructureOfComposition, { capture: true });
+    // After MathLive, which has put the composed character in by then
+    this.mathFieldElement.addEventListener('compositionend', this.endComposition);
     this.mathFieldElement.addEventListener('selection-change', this.keepLine);
   }
 
@@ -291,6 +303,33 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
   /** A keydown that something other than a keyboard dispatches may be a plain `Event`, without a key. */
   private readonly onMoveKey = (event: Event): void => {
     if (event instanceof KeyboardEvent && event.key.startsWith('Arrow') && !event.metaKey) this.startMove();
+  };
+
+  /** A composition, as a dead key such as ^ or ´ starts one, that starts over a selection which is all of one
+      part of a structure -- a filled base of log, the box of a root -- deletes only the selection, not the
+      whole structure (#1772), see `CompositionOverSelection`. Before MathLive, which deletes the selection on
+      its own input element in the shadow root when the composition starts. */
+  private readonly keepStructureOfComposition = (): void => {
+    this.partEmptiedByComposition = CompositionOverSelection.emptySelectedPart(this.mathFieldElement);
+  };
+
+  /** Once a composition over a part that `keepStructureOfComposition` emptied has ended (#1772), a composition
+      that was called off leaves the part as a deletion would, with its box back. The boxes are counted now:
+      since the part was emptied, nothing was deleted. The value goes out with MathLive's input, one turn of
+      the event loop later, where MathLive announces one: for a composed character, not for a composed ^,
+      which starts an exponent, nor for a composition called off. Where it announces none, the value goes out
+      from here -- MathLive announced the deletion of the selection, which it no longer makes. */
+  private readonly endComposition = (event: Event): void => {
+    if (!this.partEmptiedByComposition) return;
+    this.partEmptiedByComposition = false;
+    if (!(event instanceof CompositionEvent && event.data)) {
+      EmptyBoxRestorer.restore(this.mathFieldElement, EmptyBoxRestorer.countBoxes(this.mathFieldElement));
+    }
+    this.inputSinceComposition = false;
+    // After MathLive's announcement, which it made wait for the same turn
+    setTimeout(() => {
+      if (!this.inputSinceComposition) this.emitValue();
+    });
   };
 
   /** Each command of the formula keyboard goes to the field that has the focus. */
@@ -689,6 +728,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       removal, as the removal is a deletion of its own and notes again. The input that only announces a value
       set from outside does not go out (#1734), see `emitValue`. */
   onInput(event: Event) {
+    this.inputSinceComposition = true;
     if (MathInputComponent.isDeletion(event)) {
       const emptyKeyBracket = this.emptyKeyBracketBeforeInput;
       if (emptyKeyBracket) {

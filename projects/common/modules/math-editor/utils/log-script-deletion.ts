@@ -19,6 +19,9 @@ import { MathliveModel, ModelAtom } from './mathlive-model';
  * - Alt+Backspace or Alt+Delete whose word is all of the base deletes it, and the base gets its box back
  *   (#1768). It is the same widening, of the word MathLive deletes.
  *
+ * The same widening on a dead key, over all of the base or over its box, is `CompositionOverSelection`'s
+ * (#1772): it is no deletion, and comes for any structure.
+ *
  * The box itself stays as MathLive has it: a Backspace on the box of an empty base, or with the box alone
  * selected, deletes the whole log, as on a freshly inserted one (#1715).
  *
@@ -188,21 +191,14 @@ export class LogScriptDeletion {
    * widens to the whole log -- and not only its box, which takes the log as on a freshly inserted one.
    */
   private static selectedBase(field: MathfieldElement): [number, number] | undefined {
-    if (field.selectionIsCollapsed || field.selection.ranges.length !== 1) return undefined;
+    const range = MathliveModel.selectedPart(field);
     const model = MathliveModel.of(field);
-    const [anchor, focus] = field.selection.ranges[0];
-    const [start, end] = [Math.min(anchor, focus), Math.max(anchor, focus)];
-    /* A range runs from the atom before its first one to its last one. MathLive lists the atoms of a fraction
-       or a root before the structure itself, so the atom after the start may be inside the first of them,
-       and an offset inside the last of them may start a range that ends behind it. */
-    const before = model?.at(start);
-    const last = model?.at(end);
-    if (before?.type !== 'first' || !LogScriptDeletion.isBase(before) || !last) return undefined;
-    if (last.parent !== before.parent || last.parentBranch !== before.parentBranch || last.rightSibling) {
-      return undefined;
-    }
-    if (last.type === 'placeholder' && last.leftSibling === before) return undefined;
-    return [start, end];
+    if (!range || !model) return undefined;
+    const before = model.at(range[0]);
+    const last = model.at(range[1]);
+    if (!before || !LogScriptDeletion.isBase(before)) return undefined;
+    if (last?.type === 'placeholder' && last.leftSibling === before) return undefined;
+    return range;
   }
 
   /** Whether `atom` is in the base of a log, which MathLive calls its subscript. */

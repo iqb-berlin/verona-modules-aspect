@@ -123,6 +123,24 @@ describe('AudioImportDialogComponent', () => {
     );
   }));
 
+  /* The checkbox is the last option: in a dialog that scrolls, the box would open out of sight. */
+  it('should bring the noise floor box into view when it appears, and only then', fakeAsync(() => {
+    vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    createDialog();
+    expect(scroll).not.toHaveBeenCalled();
+
+    element('.noise-floor-checkbox input')?.click();
+    fixture.detectChanges();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll.mock.contexts[0]).toBe(element('.noise-floor-hint'));
+
+    element('.noise-floor-checkbox input')?.click();
+    fixture.detectChanges();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    tick(ENCODE_DELAY);
+  }));
+
   it('should explain the noise floor in a tooltip while it is off and in a box while it is on', fakeAsync(() => {
     vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(1000));
     createDialog();

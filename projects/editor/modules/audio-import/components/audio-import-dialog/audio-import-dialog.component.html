@@ -31,30 +31,6 @@
       <div class="trim-hint">{{ 'audioImportDialog.trimHint' | translate }}</div>
     </div>
 
-    <div class="option-block">
-      <div class="noise-floor-row">
-        <mat-checkbox class="noise-floor-checkbox" [(ngModel)]="options.noiseFloor" (ngModelChange)="onOptionsChange()">
-          {{ 'audioImportDialog.noiseFloor' | translate }}
-        </mat-checkbox>
-        <!--One text in two places: a tooltip while the noise is off, a box under the checkbox while it
-            is on -- it warns against what was just turned on, so it stays in view.-->
-        @if (!options.noiseFloor) {
-          <button mat-icon-button type="button" class="info-button noise-floor-info" #noiseFloorInfo="matTooltip"
-                  [matTooltip]="'audioImportDialog.noiseFloorInfo' | translate" matTooltipPosition="above"
-                  [attr.aria-label]="'audioImportDialog.noiseFloorInfoToggle' | translate"
-                  (click)="noiseFloorInfo.show()">
-            <mat-icon class="info-icon">info</mat-icon>
-          </button>
-        }
-      </div>
-      @if (options.noiseFloor) {
-        <div class="noise-floor-hint">
-          <mat-icon class="hint-icon">warning</mat-icon>
-          <span class="noise-floor-hint-text">{{ 'audioImportDialog.noiseFloorInfo' | translate }}</span>
-        </div>
-      }
-    </div>
-
     <div class="option-block quality-block">
       <div class="option-header">
         <label class="option-label" id="audio-import-quality-label">{{ 'audioImportDialog.quality' | translate }}</label>
@@ -139,8 +115,15 @@
     </div>
 
     <div class="option-block">
-      <div class="option-header">
-        <label class="option-label">{{ 'audioImportDialog.channels' | translate }}</label>
+      <div class="checkbox-row">
+        <!--Locked for a source stereo would change nothing for: interactive while disabled, so the tooltip
+            that says why still reaches mouse and keyboard.-->
+        <mat-checkbox class="channels-mono" [ngModel]="options.channelMode === 'mono'" (ngModelChange)="onMonoChange($event)"
+                      [disabled]="!stereoPossible" disabledInteractive
+                      [matTooltip]="'audioImportDialog.channelsStereoUnavailable' | translate"
+                      [matTooltipDisabled]="stereoPossible">
+          {{ 'audioImportDialog.channelsToMono' | translate }}
+        </mat-checkbox>
         <button mat-icon-button type="button" class="info-button channels-info" #channelsInfo="matTooltip"
                 [matTooltip]="'audioImportDialog.channelsInfo' | translate" matTooltipPosition="above"
                 [attr.aria-label]="'audioImportDialog.channelsInfoToggle' | translate"
@@ -148,14 +131,32 @@
           <mat-icon class="info-icon">info</mat-icon>
         </button>
       </div>
-      <!--Locked for a source stereo would change nothing for: interactive while disabled, so the tooltip
-          that says why still reaches mouse and keyboard.-->
-      <mat-checkbox class="channels-mono" [ngModel]="options.channelMode === 'mono'" (ngModelChange)="onMonoChange($event)"
-                    [disabled]="!stereoPossible" disabledInteractive
-                    [matTooltip]="'audioImportDialog.channelsStereoUnavailable' | translate"
-                    [matTooltipDisabled]="stereoPossible">
-        {{ 'audioImportDialog.channelsToMono' | translate }}
-      </mat-checkbox>
+    </div>
+
+    <div class="option-block">
+      <div class="checkbox-row">
+        <mat-checkbox class="noise-floor-checkbox" [(ngModel)]="options.noiseFloor" (ngModelChange)="onOptionsChange()">
+          {{ 'audioImportDialog.noiseFloor' | translate }}
+        </mat-checkbox>
+        <!--One text in two places: a tooltip while the noise is off, a box under the checkbox while it
+            is on -- it warns against what was just turned on, so it stays in view.-->
+        @if (!options.noiseFloor) {
+          <button mat-icon-button type="button" class="info-button noise-floor-info" #noiseFloorInfo="matTooltip"
+                  [matTooltip]="'audioImportDialog.noiseFloorInfo' | translate" matTooltipPosition="above"
+                  [attr.aria-label]="'audioImportDialog.noiseFloorInfoToggle' | translate"
+                  (click)="noiseFloorInfo.show()">
+            <mat-icon class="info-icon">info</mat-icon>
+          </button>
+        }
+      </div>
+      @if (options.noiseFloor) {
+        <!--Brought into view as it appears: the checkbox is the last option, so in a dialog that scrolls
+            the warning would open below what can be seen.-->
+        <div class="noise-floor-hint" aspectScrollIntoView>
+          <mat-icon class="hint-icon">warning</mat-icon>
+          <span class="noise-floor-hint-text">{{ 'audioImportDialog.noiseFloorInfo' | translate }}</span>
+        </div>
+      }
     </div>
   </div>
 </mat-dialog-content>

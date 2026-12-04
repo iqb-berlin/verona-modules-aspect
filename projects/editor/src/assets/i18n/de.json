@@ -997,7 +997,7 @@
     },
     "qualityBelowStandard": "unter Standard",
     "qualitySizeEstimate": "ca. {{size}}",
-    "qualityHint": "Sprache: Standard reicht. Musik: Hoch. Darüber nicht hörbar.",
+    "qualityHint": "Für Sprache reicht Standard, für Musik ist Hoch die richtige Wahl. Höhere Stufen klingen nicht hörbar besser, sie machen die Datei nur größer.",
     "qualityInfo": "Die Qualität bestimmt die Bitrate: Je höher die Stufe, desto besser der Klang und desto größer die Datei. Stufen über der Qualität der Quelldatei sind gesperrt, weil sie die Datei nur vergrößern würden.",
     "qualityInfoToggle": "Erklärung zur Qualität",
     "qualityMaxDiscouraged": "Nicht empfohlen: nicht hörbar besser als „Hoch“, die Datei wird nur größer.",

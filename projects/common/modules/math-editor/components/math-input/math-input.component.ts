@@ -219,6 +219,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     // Before MathLive, which listens on its own input element in the shadow root.
     this.mathFieldElement.addEventListener('keydown', this.onMoveKey, { capture: true });
     this.mathFieldElement.addEventListener('compositionstart', this.onCompositionStart, { capture: true });
+    this.mathFieldElement.addEventListener('compositionupdate', this.onCompositionUpdate, { capture: true });
     // After MathLive, which has put the composed character in by then
     this.mathFieldElement.addEventListener('compositionend', this.endComposition);
     this.mathFieldElement.addEventListener('selection-change', this.keepLine);
@@ -323,6 +324,15 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
     this.partEmptiedByComposition = CompositionOverSelection.emptySelectedPart(field);
+  };
+
+  /** Before MathLive, which listens on its own input element in the shadow root and draws the character a
+      composition is waiting with -- the ´ of a dead key, the text of an IME -- at the caret, without asking
+      whether the field may be changed (#1777). Where it may not, in a read-only field, the update does not reach
+      MathLive and nothing is drawn. The composed character MathLive refuses itself, as it refuses a typed
+      one. */
+  private readonly onCompositionUpdate = (event: Event): void => {
+    if (!this.mathFieldElement.isSelectionEditable) event.stopPropagation();
   };
 
   /** Once a composition over a part that `onCompositionStart` emptied has ended (#1772), a composition

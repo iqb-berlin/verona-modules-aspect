@@ -950,6 +950,57 @@ describe('MathInputComponent', () => {
     });
   });
 
+  /* MathLive drew the character a composition waits with at the caret of a read-only field: x+234´ while
+     the dead key ´ waited for the next key (#1777). The editable field shows that the drawing is seen.
+     Not fakeAsync, as for #1772: the listeners run on real timers. */
+  describe('while a composition waits in a read-only field (#1777)', () => {
+    /** Without MathLive's input element no event would be sent, and nothing drawn would pass for the fix. */
+    const dispatch = (type: string, data: string): void => {
+      const sink = component.mathFieldElement.shadowRoot?.querySelector('[part=keyboard-sink]');
+      if (!sink) throw new Error('MathLive\'s input element [part=keyboard-sink] not found');
+      sink.dispatchEvent(new CompositionEvent(type, { data, bubbles: true, composed: true }));
+    };
+
+    /** What MathLive has drawn by the next frame. */
+    const drawnComposition = async (): Promise<string | undefined> => {
+      await new Promise(resolve => {
+        requestAnimationFrame(resolve);
+      });
+      return component.mathFieldElement.shadowRoot?.querySelector('.ML__composition')?.textContent ?? undefined;
+    };
+
+    afterEach(async () => {
+      dispatch('compositionend', '');
+      await nextTurn();
+      component.mathFieldElement.blur();
+      window.mathVirtualKeyboard.hide();
+    });
+
+    it.each([
+      ['a dead key', '´'],
+      ['the text of an IME', 'にほ']
+    ])('should draw nothing for %s', async (_, data) => {
+      component.ngOnChanges({ readonly: new SimpleChange(false, true, false) });
+      const field = component.mathFieldElement;
+      field.focus();
+      field.setValue('x+234');
+      await nextTurn();
+      dispatch('compositionstart', '');
+      dispatch('compositionupdate', data);
+      expect(await drawnComposition()).toBeUndefined();
+    });
+
+    it('should draw the waiting character in an editable field', async () => {
+      const field = component.mathFieldElement;
+      field.focus();
+      field.setValue('x+234');
+      await nextTurn();
+      dispatch('compositionstart', '');
+      dispatch('compositionupdate', '´');
+      expect(await drawnComposition()).toBe('´');
+    });
+  });
+
   describe('as a multi-line field', () => {
     const createMultilineField = (value: string): MathInputComponent => {
       const multilineFixture = TestBed.createComponent(MathInputComponent);

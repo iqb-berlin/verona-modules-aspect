@@ -95,11 +95,10 @@ export class TableEditDialogComponent implements OnDestroy {
       (extraProps as ImageProperties).fileName = file.name;
     }
     if (el.elementType === 'audio') {
-      /* `null` is a cancelled import or a failure it has already reported: no cell is added. */
-      const audio = await this.dialogService.importAudio();
-      if (!audio) return;
-      (extraProps as AudioProperties).src = audio.content;
-      (extraProps as AudioProperties).fileName = audio.name;
+      await FileService.loadAudio().then(audio => {
+        (extraProps as AudioProperties).src = audio.content;
+        (extraProps as AudioProperties).fileName = audio.name;
+      });
       (extraProps as AudioProperties).player =
         PropertyGroupGenerators.generatePlayerProps({
           progressBar: false,

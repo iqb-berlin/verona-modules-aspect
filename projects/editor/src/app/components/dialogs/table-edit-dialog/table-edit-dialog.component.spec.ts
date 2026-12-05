@@ -15,7 +15,6 @@ import {
   TableChildOverlay
 } from 'common/components/table-child-overlay/table-child-overlay.component';
 import { DropListElement } from 'common/models/elements/drop-list';
-import { AudioElement } from 'common/models/elements/audio';
 import { UIElementType } from 'common/models/ui-element-interfaces';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
 import { DialogService } from 'editor/src/app/services/dialog.service';
@@ -79,7 +78,7 @@ describe('TableEditDialogComponent', () => {
     ));
     idService.isAliasAvailable.mockReturnValue(true);
     dialogRefMock = { close: vi.fn() };
-    dialogService = createSpyObj<DialogService>(['showImageResizeDialog', 'showLabelEditDialog', 'importAudio']);
+    dialogService = createSpyObj<DialogService>(['showImageResizeDialog', 'showLabelEditDialog']);
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -201,34 +200,6 @@ describe('TableEditDialogComponent', () => {
     expect(newElement.gridRow).toBe(2);
     expect(newElement.gridColumn).toBe(3);
     expect(tableMock.refresh).toHaveBeenCalled();
-  });
-
-  it('should add an audio with the imported file and the reduced player of a table cell', async () => {
-    const tableMock = useTableMockAsViewChild();
-    dialogService.importAudio.mockResolvedValue({ name: 'ton.mp3', content: 'data:audio/webm;base64,abc' });
-
-    await component.addElement({ elementType: 'audio', row: 0, col: 1 });
-
-    const newElement = component.newTable.elements[0] as AudioElement;
-    expect(newElement.src).toBe('data:audio/webm;base64,abc');
-    expect(newElement.fileName).toBe('ton.mp3');
-    expect(newElement.player.progressBar).toBe(false);
-    expect(newElement.player.volumeControl).toBe(false);
-    expect(newElement.gridColumn).toBe(2);
-    expect(tableMock.refresh).toHaveBeenCalled();
-  });
-
-  /* `null` is a cancelled import or a failure it has already reported: no cell, and no IDs taken
-     for one. */
-  it('should add nothing when the audio import hands back nothing', async () => {
-    const tableMock = useTableMockAsViewChild();
-    dialogService.importAudio.mockResolvedValue(null);
-
-    await component.addElement({ elementType: 'audio', row: 0, col: 0 });
-
-    expect(component.newTable.elements).toEqual([]);
-    expect(idService.getAndRegisterNewID).not.toHaveBeenCalled();
-    expect(tableMock.refresh).not.toHaveBeenCalled();
   });
 
   it('should strip position and dimension properties from new elements', async () => {

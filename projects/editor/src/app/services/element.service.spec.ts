@@ -112,7 +112,7 @@ describe('ElementService', () => {
     };
     dialogServiceSpy = createSpyObj<DialogService>([
       'showTextEditDialog', 'showDeleteReferenceDialog', 'showGeogebraAppDefinitionDialog',
-      'showRichTextEditDialog', 'showClozeTextEditDialog', 'importAudio'
+      'showRichTextEditDialog', 'showClozeTextEditDialog'
     ]);
     selectionService = new SelectionService();
     idService = new IDService();
@@ -507,9 +507,9 @@ describe('ElementService', () => {
      went with the element it was about, and the margins a new element brings are held above. */
   it('should not add an element when the file import fails', async () => {
     const section = new EditorSection(undefined, idService);
-    vi.spyOn(FileService, 'loadVideo').mockRejectedValue(new Error('read failed'));
+    vi.spyOn(FileService, 'loadAudio').mockRejectedValue(new Error('read failed'));
 
-    await service.addElementToSection('video', section);
+    await service.addElementToSection('audio', section);
 
     expect(section.elements.length).toBe(0);
     expect(messageServiceSpy.showError).toHaveBeenCalledWith('elementNotAddedFileFailed');
@@ -525,30 +525,6 @@ describe('ElementService', () => {
     dialogServiceSpy.showGeogebraAppDefinitionDialog.mockReturnValue(of(undefined));
 
     await service.addElementToSection('geometry', section);
-
-    expect(section.elements.length).toBe(0);
-    expect(messageServiceSpy.showError).not.toHaveBeenCalled();
-    expect(unitServiceMock.updateUnitDefinition).not.toHaveBeenCalled();
-  });
-
-  it('should add an audio with what the import hands back', async () => {
-    const section = new EditorSection(undefined, idService);
-    dialogServiceSpy.importAudio.mockResolvedValue({ name: 'hoertext.mp3', content: 'data:audio/webm;base64,AAAA' });
-
-    await service.addElementToSection('audio', section);
-
-    const audio = section.elements[0] as UIElement & { src: string; fileName: string };
-    expect(audio.src).toBe('data:audio/webm;base64,AAAA');
-    expect(audio.fileName).toBe('hoertext.mp3');
-  });
-
-  /* `null` from the import is a cancelled dialog or a failure it has already reported itself, so a
-     second message here would say the same thing twice. */
-  it('should add nothing and say nothing when the audio import hands back nothing', async () => {
-    const section = new EditorSection(undefined, idService);
-    dialogServiceSpy.importAudio.mockResolvedValue(null);
-
-    await service.addElementToSection('audio', section);
 
     expect(section.elements.length).toBe(0);
     expect(messageServiceSpy.showError).not.toHaveBeenCalled();

@@ -271,27 +271,11 @@ export function uploadFile(fileName: string) {
     });
 }
 
-/**
- * Uploads an audio file and saves it from the import dialog that every audio upload opens (#1688). The
- * save button is enabled once the first conversion is done, which takes a moment in the browser.
- * Addressed by the dialog's own selector: in the drop list and the assistant, it opens over a dialog
- * that has a save button of its own.
- */
-export function uploadAudio(fileName: string) {
-  uploadFile(fileName);
-  cy.get('aspect-audio-import-dialog .save-button', { timeout: 15000 }).should('not.be.disabled').click();
-  cy.get('aspect-audio-import-dialog').should('not.exist');
-}
-
 export function addMediaElement(type: 'Audio' | 'Video', title: string, filename: string, id: string): void {
   addTextElement(title);
   cy.stubFileInput();
   addElement(type, 'Medium');
-  if (type === 'Audio') {
-    uploadAudio(filename);
-  } else {
-    uploadFile(filename);
-  }
+  uploadFile(filename);
   // Wait for the element to be added to the canvas
   cy.get('aspect-ui-element-properties').should('be.visible');
   setID(id);

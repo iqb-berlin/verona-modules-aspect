@@ -1,4 +1,4 @@
-import { uploadAudio } from '../util';
+import { uploadFile } from '../util';
 import { addList } from '../helpers/droplist-util';
 
 /* A touch on the audio button of a list item: the item must not be dragged, and nothing must report
@@ -22,7 +22,7 @@ describe('Droplist item audio, touched (#1397)', { testIsolation: false }, () =>
 
       cy.stubFileInput();
       cy.get('aspect-drop-list-option-edit-dialog').contains('button', 'Audio laden').click();
-      uploadAudio('bird-sound.mp3');
+      uploadFile('bird-sound.mp3');
       // The dialog previews the item with the very panel the player uses, so the button appears here too
       cy.get('aspect-drop-list-option-edit-dialog .audio-button').should('exist');
       cy.get('aspect-drop-list-option-edit-dialog').contains('button', 'Speichern').click();

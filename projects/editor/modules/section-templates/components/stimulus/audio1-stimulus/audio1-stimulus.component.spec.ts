@@ -7,8 +7,7 @@ import {
 } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
-import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
-import { DialogService } from 'editor/src/app/services/dialog.service';
+import { FileService } from 'common/services/file.service';
 import {
   Audio1StimulusComponent
 } from 'editor/modules/section-templates/components/stimulus/audio1-stimulus/audio1-stimulus.component';
@@ -40,19 +39,15 @@ class MockWizardAudioComponent {
 describe('Audio1StimulusComponent', () => {
   let component: Audio1StimulusComponent;
   let fixture: ComponentFixture<Audio1StimulusComponent>;
-  let dialogService: SpyObj<DialogService>;
 
   beforeEach(async () => {
-    dialogService = createSpyObj<DialogService>(['importAudio']);
-
     await TestBed.configureTestingModule({
       declarations: [
         Audio1StimulusComponent,
         MockRichTextEditorComponent,
         MockWizardAudioComponent
       ],
-      imports: [TranslateModule.forRoot()],
-      providers: [{ provide: DialogService, useValue: dialogService }]
+      imports: [TranslateModule.forRoot()]
     }).compileComponents();
 
     fixture = TestBed.createComponent(Audio1StimulusComponent);
@@ -68,7 +63,7 @@ describe('Audio1StimulusComponent', () => {
   });
 
   it('should set audio source and emit validity after loading a file', fakeAsync(() => {
-    dialogService.importAudio.mockResolvedValue({ name: 'audio.mp3', content: 'audio-content' });
+    vi.spyOn(FileService, 'loadAudio').mockResolvedValue({ name: 'audio.mp3', content: 'audio-content' });
     const emitSpy = vi.spyOn(component.validityChange, 'emit');
 
     component.changeMediaSrc();
@@ -77,19 +72,6 @@ describe('Audio1StimulusComponent', () => {
     expect(component.options.src1).toBe('audio-content');
     expect(component.options.fileName1).toBe('audio.mp3');
     expect(emitSpy).toHaveBeenCalledWith(true);
-  }));
-
-  /* `null` is a cancelled import or a failure it has already reported: the step stays incomplete. */
-  it('should keep the audio source empty and the step invalid when the import hands back nothing', fakeAsync(() => {
-    dialogService.importAudio.mockResolvedValue(null);
-    const emitSpy = vi.spyOn(component.validityChange, 'emit');
-
-    component.changeMediaSrc();
-    flushMicrotasks();
-
-    expect(component.options.src1).toBeUndefined();
-    expect(component.options.fileName1).toBeUndefined();
-    expect(emitSpy).not.toHaveBeenCalled();
   }));
 
   it('should load a new audio file when the audio row requests it', () => {

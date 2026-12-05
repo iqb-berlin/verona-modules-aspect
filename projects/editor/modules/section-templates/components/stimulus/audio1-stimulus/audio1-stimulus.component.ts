@@ -1,6 +1,6 @@
 import { Audio1StimulusOptions } from 'editor/modules/section-templates/models/stimulus-interfaces';
 import { Component, EventEmitter, Output } from '@angular/core';
-import { DialogService } from 'editor/src/app/services/dialog.service';
+import { FileService } from 'common/services/file.service';
 
 @Component({
   standalone: false,
@@ -18,13 +18,11 @@ export class Audio1StimulusComponent {
     text: ''
   };
 
-  constructor(private dialogService: DialogService) { }
-
-  async changeMediaSrc(): Promise<void> {
-    const file = await this.dialogService.importAudio();
-    if (!file) return;
-    this.options.src1 = file.content;
-    this.options.fileName1 = file.name;
-    this.validityChange.emit(true);
+  async changeMediaSrc() {
+    await FileService.loadAudio().then(file => {
+      this.options.src1 = file.content;
+      this.options.fileName1 = file.name;
+      this.validityChange.emit(true);
+    });
   }
 }

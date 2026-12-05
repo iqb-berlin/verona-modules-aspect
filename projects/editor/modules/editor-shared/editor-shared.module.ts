@@ -15,13 +15,12 @@ import { SizeInputPanelComponent } from './components/size-input-panel/size-inpu
 import { NumberFieldModule } from './directives/number-field.module';
 import { IsCompressibleImagePipe } from './pipes/is-compressible-image.pipe';
 import { ColorPickerValuePipe } from './pipes/color-picker-value.pipe';
-import { BytesPipe } from './pipes/bytes.pipe';
 
 /**
  * Leaf controls of the editor that more than one feature area needs.
  *
- * Each of them is used by more than one feature area, so none can be declared by one of those
- * without making it a dependency of the others — the number field directive sat in the properties
+ * All of them are used by the properties panel and from outside it, so none can be declared by
+ * one of those without making it a dependency of the other — the number field directive sat in the
  * panel's folder while two dialogs outside it pulled the module in. Add something here only when a
  * second place actually needs it — this is not a dumping ground for shared-looking things.
  *
@@ -35,8 +34,7 @@ import { BytesPipe } from './pipes/bytes.pipe';
     OptionListPanelComponent,
     SizeInputPanelComponent,
     IsCompressibleImagePipe,
-    ColorPickerValuePipe,
-    BytesPipe
+    ColorPickerValuePipe
   ],
   imports: [
     CommonModule,
@@ -57,7 +55,6 @@ import { BytesPipe } from './pipes/bytes.pipe';
     SizeInputPanelComponent,
     IsCompressibleImagePipe,
     ColorPickerValuePipe,
-    BytesPipe,
     NumberFieldModule
   ]
 })

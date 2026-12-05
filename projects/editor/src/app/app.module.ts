@@ -30,6 +30,7 @@ import { MathEditorModule } from 'common/modules/math-editor/math-editor.module'
 import { RichTextEditorModule } from 'editor/modules/rich-text-editor/rich-text-editor.module';
 import { SectionTemplatesModule } from 'editor/modules/section-templates/section-templates.module';
 import { EditorSharedModule } from 'editor/modules/editor-shared/editor-shared.module';
+import { AudioImportModule } from 'editor/modules/audio-import/audio-import.module';
 import {
   PropertiesPanelModule
 } from 'editor/src/app/modules/properties-panel/properties-panel.module';
@@ -103,7 +104,6 @@ import { PageMenu } from 'editor/src/app/components/page-menu/page-menu.componen
 import {
   ImageResizeDialogComponent
 } from 'editor/src/app/components/dialogs/image-resize-dialog/image-resize-dialog.component';
-import { BytesPipe } from 'editor/src/app/pipes/bytes.pipe';
 import { SupportsQualityPipe } from 'editor/src/app/pipes/supports-quality.pipe';
 import { MoveSectionUpAllowedPipe } from 'editor/src/app/pipes/move-section-up-allowed.pipe';
 import { VisibilityRuleKindPipe } from 'editor/src/app/pipes/visibility-rule-kind.pipe';
@@ -189,7 +189,6 @@ export const myCustomTooltipDefaults: MatTooltipDefaultOptions = {
     TooltipPropertiesDialogComponent,
     GetValidAudioVideoAliasAndIDsPipe,
     ImageResizeDialogComponent,
-    BytesPipe,
     SupportsQualityPipe,
     MoveSectionUpAllowedPipe,
     VisibilityRuleKindPipe,
@@ -241,6 +240,7 @@ export const myCustomTooltipDefaults: MatTooltipDefaultOptions = {
     RichTextEditorModule,
     SectionTemplatesModule,
     EditorSharedModule,
+    AudioImportModule,
     PropertiesPanelModule,
     CdkConnectedOverlay,
     CdkOverlayOrigin,

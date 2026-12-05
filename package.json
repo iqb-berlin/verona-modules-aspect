@@ -85,6 +85,7 @@
     "fflate": "^0.8.3",
     "katex": "^0.16.11",
     "mathlive": "0.111.3",
+    "mediabunny": "1.66.0",
     "ngx-tiptap": "^14.0.1",
     "ngx-translate-testing": "^7.0.0",
     "rxjs": "^7.8.1",
@@ -129,6 +130,7 @@
     },
     "eslint-plugin-sonarjs": {
       "minimatch": "^11.0.4"
-    }
+    },
+    "@types/dom-webcodecs": "0.1.19"
   }
 }

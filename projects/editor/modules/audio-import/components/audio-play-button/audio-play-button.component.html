@@ -1,0 +1,11 @@
+<!--Bound as an attribute, so that no audio leaves the element without a source instead of one named "null".-->
+<audio #audio class="play-audio" preload="metadata" [attr.src]="src"
+       (play)="playing = true" (pause)="playing = false"
+       (timeupdate)="currentTime = audio.currentTime" (loadedmetadata)="duration = audio.duration"></audio>
+<button type="button" class="play-button" [disabled]="!src" (click)="toggle()"
+        [attr.aria-label]="(playing ? 'audioImportDialog.pause' : 'audioImportDialog.play') | translate">
+  <span class="play-circle">
+    <mat-icon class="play-icon">{{ playing ? 'pause' : 'play_arrow' }}</mat-icon>
+  </span>
+</button>
+<span class="play-time">{{ currentTime | trimTime }} / {{ duration | trimTime }}</span>

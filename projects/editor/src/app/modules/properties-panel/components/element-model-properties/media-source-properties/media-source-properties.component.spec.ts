@@ -28,7 +28,7 @@ describe('MediaSourcePropertiesComponent', () => {
   const compressButton = () => fixture.debugElement.query(By.css('.compress-image-button'));
 
   beforeEach(async () => {
-    dialogService = createSpyObj<DialogService>(['compressEmbeddedImage']);
+    dialogService = createSpyObj<DialogService>(['compressEmbeddedImage', 'importAudio']);
 
     await TestBed.configureTestingModule({
       declarations: [MediaSourcePropertiesComponent,
@@ -90,15 +90,25 @@ describe('MediaSourcePropertiesComponent', () => {
   it('should emit both the source and the file name when the media is replaced', async () => {
     const emitted: { property: string; value: unknown }[] = [];
     component.updateModel.subscribe(update => emitted.push(update));
-    vi.spyOn(FileService, 'loadAudio')
-      .mockResolvedValue({ name: 'neu.mp3', content: 'data:audio/mp3;base64,def' });
+    dialogService.importAudio.mockResolvedValue({ name: 'neu.mp3', content: 'data:audio/webm;base64,def' });
 
     await component.changeMediaSrc('audio');
 
     expect(emitted).toEqual([
-      { property: 'src', value: 'data:audio/mp3;base64,def' },
+      { property: 'src', value: 'data:audio/webm;base64,def' },
       { property: 'fileName', value: 'neu.mp3' }
     ]);
+  });
+
+  /* Emitting anyway would clear the source of every selected element (#1152). */
+  it('should emit nothing when the audio import hands back nothing', async () => {
+    const emitted: { property: string; value: unknown }[] = [];
+    component.updateModel.subscribe(update => emitted.push(update));
+    dialogService.importAudio.mockResolvedValue(null);
+
+    await component.changeMediaSrc('audio');
+
+    expect(emitted).toEqual([]);
   });
 
   /* Replacing the file leaves the hotspots at their old coordinates just as compressing would, so

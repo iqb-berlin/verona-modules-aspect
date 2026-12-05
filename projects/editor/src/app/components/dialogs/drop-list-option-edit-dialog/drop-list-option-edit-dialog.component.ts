@@ -1,6 +1,5 @@
 import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { FileService } from 'common/services/file.service';
 import { DragNDropValueObject } from 'common/models/label-interfaces';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 import { VariableAlias } from 'common/utils/variable-alias';
@@ -50,9 +49,11 @@ export class DropListOptionEditDialogComponent {
     if (compressed) this.newLabel.imgSrc = compressed;
   }
 
-  async loadAudio() {
-    const audio = await FileService.loadAudio();
-    this.newLabel.audioSrc = audio.content;
-    this.newLabel.audioFileName = audio.name;
+  async loadAudio(): Promise<void> {
+    const audio = await this.dialogService.importAudio();
+    if (audio) {
+      this.newLabel.audioSrc = audio.content;
+      this.newLabel.audioFileName = audio.name;
+    }
   }
 }

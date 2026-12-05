@@ -1,0 +1,283 @@
+/* Colours come from the Material theme, which sets its component tokens on `html`: secondary text in
+   the dialog's supporting-text colour, the summary as a faint tint of the dialog's text over its
+   background -- the way Material builds its state layers, so it holds in a dark theme as well. The
+   noise floor's box keeps its beige and amber: the theme has no colour for a notice. */
+.main-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.option-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.option-label {
+  font-size: 0.9em;
+}
+
+.trim-block,
+.quality-block {
+  align-items: stretch;
+}
+
+/* The result of an earlier setting: still there, visibly not the answer to the options. */
+.preview-pending {
+  opacity: 0.45;
+}
+
+/* The label on the left, the player of the result on the right. */
+.trim-header {
+  display: flex;
+  align-items: center;
+}
+
+.trim-label {
+  flex-grow: 1;
+}
+
+/* The slider's track runs between the centres of its thumbs, 8px inside the slider's own edges:
+   the waveform is inset by as much, so a thumb stands exactly over the point it cuts at. */
+.trim-waveform {
+  margin: 0 8px;
+}
+
+.trim-slider {
+  margin-top: -12px;
+}
+
+.trim-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -8px;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
+}
+
+.trim-length {
+  font-weight: 500;
+}
+
+.trim-hint,
+.quality-hint {
+  font-size: 0.8em;
+  line-height: 1.45;
+  color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
+}
+
+/* A label, or a checkbox, with the button that explains it. */
+.option-header,
+.checkbox-row {
+  display: flex;
+  align-items: center;
+}
+
+/* Material's icon button, 48px; the negative margin keeps it from making the line it stands in any
+   taller. */
+.info-button {
+  margin: -14px 0;
+}
+
+.info-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
+}
+
+.noise-floor-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background-color: #fff8e1; /* Material Amber 50 */
+  color: #6d4c41;            /* Material Brown 600 */
+  font-size: 0.85em;
+  line-height: 1.4;
+}
+
+.hint-icon {
+  flex: none;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--aspect-warning-color);
+}
+
+/* The quality scale: one column per stop, the track on top and name and size below it. A stop's own
+   element takes no box, so its parts are placed by this grid, in its column. */
+.quality-scale {
+  display: grid;
+  grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
+  grid-template-rows: 44px auto;
+}
+
+.quality-track {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  position: relative;
+}
+
+/* From the centre of the first stop to the centre of the last open one. The slider's thumb stops 3px
+   inside its own edges, so it reaches 3px further on either side; its default margin and minimum width
+   would shift it off the stops. Its 48px are centred on the 44px row. */
+.quality-slider {
+  position: absolute;
+  top: -2px;
+  left: calc(100% / var(--stops) / 2 - 3px);
+  width: calc(100% * (var(--open) - 1) / var(--stops) + 6px);
+  min-width: 0;
+  margin: 0;
+}
+
+/* From the last open stop to the last one: the whole height of the track takes the tooltip, the line
+   itself is drawn in the middle. */
+.quality-locked-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% * (var(--open) - 0.5) / var(--stops));
+  right: calc(100% / var(--stops) / 2);
+  color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
+  opacity: 0.5;
+  cursor: not-allowed;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - 1px);
+    left: 0;
+    right: 0;
+    border-top: 2px dashed currentColor;
+  }
+}
+
+.quality-stop {
+  display: contents;
+}
+
+.quality-heading,
+.quality-locked-dot,
+.quality-single-stop {
+  grid-column: var(--column);
+}
+
+.quality-heading {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.quality-locked-dot,
+.quality-single-stop {
+  grid-row: 1;
+  justify-self: center;
+  align-self: center;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.quality-locked-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
+  opacity: 0.5;
+}
+
+/* Where only one stop is open, it stands as the slider's thumb would. */
+.quality-single-stop {
+  width: 20px;
+  height: 20px;
+  background-color: var(--mat-slider-handle-color, #3f51b5);
+}
+
+.quality-locked .quality-heading {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.quality-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9em;
+  color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
+}
+
+.quality-warning {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+  color: var(--aspect-warning-color);
+}
+
+.quality-detail {
+  font-size: 0.75em;
+  font-variant-numeric: tabular-nums;
+  color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
+}
+
+.quality-selected .quality-name,
+.quality-selected .quality-detail {
+  font-weight: 700;
+  color: var(--mat-dialog-subhead-color, rgba(0, 0, 0, 0.87));
+}
+
+.quality-below-standard {
+  font-size: 0.75em;
+  color: var(--aspect-warning-color);
+}
+
+/* Between the scrolled content and the actions, where the dialog's column never shrinks it: inset like
+   the content, so that it lines up with the options above. */
+.summary {
+  flex-shrink: 0;
+  margin: 12px 24px 0;
+  padding: 0 12px 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--mat-dialog-subhead-color, rgba(0, 0, 0, 0.87)) 4%,
+                             var(--mat-dialog-container-color, white));
+}
+
+/* Along the top edge of the summary; hidden rather than removed when idle, so the summary keeps its
+   height between two encodings. */
+.encode-progress {
+  margin: 0 -12px 6px;
+}
+
+.encode-progress-idle {
+  visibility: hidden;
+}
+
+.audio-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 0.85em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
+}
+
+.summary-value {
+  color: var(--mat-dialog-subhead-color, rgba(0, 0, 0, 0.87));
+}
+
+.original-size {
+  font-size: 0.9em;
+}
+
+/* Beside the bitrate it explains; Angular drops the whitespace between the two elements. */
+.bitrate-limit {
+  margin-left: 4px;
+}

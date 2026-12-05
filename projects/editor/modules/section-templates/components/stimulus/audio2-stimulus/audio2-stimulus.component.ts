@@ -1,6 +1,6 @@
 import { Audio2StimulusOptions } from 'editor/modules/section-templates/models/stimulus-interfaces';
 import { Component, EventEmitter, Output } from '@angular/core';
-import { FileService } from 'common/services/file.service';
+import { DialogService } from 'editor/src/app/services/dialog.service';
 
 @Component({
   standalone: false,
@@ -29,12 +29,14 @@ export class Audio2StimulusComponent {
       'Hier steht eventuell ein Hinweis.</span></p>'
   };
 
-  async changeMediaSrc(src: 'src1' | 'src2') {
-    await FileService.loadAudio().then(file => {
-      this.options[src] = file.content;
-      this.options[src === 'src1' ? 'fileName1' : 'fileName2'] = file.name;
-      this.checkValidity();
-    });
+  constructor(private dialogService: DialogService) { }
+
+  async changeMediaSrc(src: 'src1' | 'src2'): Promise<void> {
+    const file = await this.dialogService.importAudio();
+    if (!file) return;
+    this.options[src] = file.content;
+    this.options[src === 'src1' ? 'fileName1' : 'fileName2'] = file.name;
+    this.checkValidity();
   }
 
   checkValidity(): void {

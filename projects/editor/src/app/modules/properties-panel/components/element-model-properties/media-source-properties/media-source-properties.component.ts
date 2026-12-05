@@ -56,7 +56,7 @@ export class MediaSourcePropertiesComponent {
         break;
       }
       case 'audio':
-        media = await FileService.loadAudio();
+        media = await this.dialogService.importAudio() ?? media;
         break;
       case 'video':
         media = await FileService.loadVideo();

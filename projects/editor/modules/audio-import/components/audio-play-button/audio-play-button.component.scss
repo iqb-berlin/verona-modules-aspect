@@ -1,0 +1,51 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.play-audio {
+  display: none;
+}
+
+/* A target of 44px around a circle of 32: the circle is what is seen, the target what is hit. */
+.play-button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.38;
+  }
+}
+
+/* The colours of the slider's thumb below it, from the Material theme. */
+.play-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--mat-slider-handle-color, #3f51b5);
+  color: white;
+}
+
+.play-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.play-time {
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
+}

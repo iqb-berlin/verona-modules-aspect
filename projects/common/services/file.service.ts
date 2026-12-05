@@ -193,11 +193,6 @@ export class FileService {
   }
 
   /** DEPRECATED: Use static upload-inputs instead! */
-  static loadAudio(): Promise<FileInformation> {
-    return FileService.loadFile(['audio/*'], true);
-  }
-
-  /** DEPRECATED: Use static upload-inputs instead! */
   static loadVideo(): Promise<FileInformation> {
     return FileService.loadFile(['video/*'], true);
   }

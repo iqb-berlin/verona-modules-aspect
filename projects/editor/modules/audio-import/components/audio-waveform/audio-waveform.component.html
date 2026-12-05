@@ -1,0 +1,12 @@
+<svg class="waveform" [attr.viewBox]="'0 0 ' + peaks.length + ' 100'" preserveAspectRatio="none" aria-hidden="true">
+  <!--A bar is never thinner than one unit, so silence still shows as a line.-->
+  @for (peak of peaks; track $index) {
+    <rect class="waveform-bar" [attr.x]="$index + 0.15" width="0.7"
+          [attr.y]="49.5 - peak * 48" [attr.height]="1 + peak * 96"></rect>
+  }
+  <rect class="waveform-cut waveform-cut-start" x="0" y="0" height="100"
+        [attr.width]="start | waveformColumn: duration : peaks.length"></rect>
+  <rect class="waveform-cut waveform-cut-end" y="0" height="100"
+        [attr.x]="end | waveformColumn: duration : peaks.length"
+        [attr.width]="duration - end | waveformColumn: duration : peaks.length"></rect>
+</svg>

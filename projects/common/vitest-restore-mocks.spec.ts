@@ -1,8 +1,9 @@
 /**
- * Guards `projects/vitest-restore-mocks.setup.ts`: a spy set in one test is gone in the next (#1684).
- * The second test relies on running after the first, which is the order Vitest runs a file in.
+ * Guards `restoreMocks` in `projects/vitest-runner.config.ts`: a spy set in one test is gone in the
+ * next (#1684), with and without `--coverage` (#1780). The second test relies on running after the
+ * first, which is the order Vitest runs a file in.
  */
-describe('vitest restore-mocks setup (#1684)', () => {
+describe('vitest restoreMocks (#1684, #1780)', () => {
   const clock = { now: (): number => 1 };
 
   it('lets a test replace a method with a spy', () => {

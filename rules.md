@@ -499,7 +499,7 @@ Rationale:
 
 # Workflow Rules
 
-Branches, releases, the pipeline and the board columns are described in the README under *How work
+Branches, releases, the checks and the board columns are described in the README under *How work
 flows through this repository*. Read it before creating a branch, opening a pull request or moving a
 card on the board. The sections below begin with the two steps before any of that, the plan and the
 review, then repeat the two points most easily got wrong and add what the README leaves open.
@@ -529,7 +529,7 @@ it, moves no card.
 
 Rationale:
 - a misunderstanding caught in a plan costs one message; caught in review it costs a pull request
-  and a pipeline run
+  and a CI run
 - a session does not know what earlier sessions decided or rejected. Without a plan, the first time a
   person sees what it is about to do is the finished pull request
 
@@ -547,7 +547,7 @@ Finish the change and verify it (tests, lint, typecheck), but do not commit it y
 Rationale:
 - a review before the pull request can still turn the change around — a regression, or a fix that
   compiles, passes every suite and does nothing. After the pull request every such round costs a
-  pipeline run
+  CI run
 
 ## 20) Commit messages and pull requests
 
@@ -573,8 +573,8 @@ Pull requests:
 Rationale:
 - a commit message is read in `git log` and `git blame`, months later, by someone asking why the
   code is the way it is; every further paragraph makes that answer harder to find
-- every extra topic lengthens the review, and every further round costs a pipeline run of about half
-  an hour
+- every extra topic lengthens the review, and every further round costs a CI run of about a quarter
+  of an hour
 
 ## 21) Tickets and board 13
 

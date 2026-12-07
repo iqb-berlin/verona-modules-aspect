@@ -7,9 +7,10 @@ import { defineConfig } from 'vitest/config';
  * `restoreMocks` restores every spy before each test (#1684, #1780). The builder runs the spec files
  * of a project with `isolate: false`, in one browser context, so a `vi.spyOn` on a static method or
  * on `window` that one spec leaves in place would otherwise reach every spec after it: a later
- * `vi.spyOn` on the same method gets that spy back, with its calls (#1679). The restore runs after
- * `beforeAll`, so a spy set there is gone before the first test: set spies in `beforeEach` or in the
- * test itself.
+ * `vi.spyOn` on the same method gets that spy back, with its calls (#1679). The restore runs before
+ * each test and at no other time. A spy set in `beforeAll` is gone before the first test, and one set
+ * by the last test of a spec file is still in place in that file's `afterAll` and in the next spec
+ * file, up to its first test: set spies in `beforeEach` or in the test itself.
  *
  * This used to be an `afterEach` in a file under `setupFiles`. With `--coverage`, @angular/build
  * 21.2 runs such a file for the first spec file only (angular/angular-cli#34137, fixed in 22.2.0),

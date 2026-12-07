@@ -97,7 +97,7 @@ describe('Geometry element', { testIsolation: false }, () => {
      * shorter than that on a busy machine, and the tests then checked the previous page's element (#1789). */
     const goToGeometryPage = (pageIndex: number, alias: string) => {
       cy.goToPlayerPage(pageIndex);
-      cy.getElementByAlias(alias).find('aspect-geometry', { timeout: 10000 }).should('be.visible');
+      cy.get(`[data-element-alias="${alias}"] aspect-geometry`, { timeout: 10000 }).should('be.visible');
       cy.get('aspect-geometry:visible').should('have.length', 1);
       waitForVisibleGeometry();
     };

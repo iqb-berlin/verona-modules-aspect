@@ -90,7 +90,11 @@ jobs:
 
   # With coverage, as the Documentation workflow runs them after the merge: a failure that shows only
   # with coverage then stops the pull request instead of quietly costing the coverage report later
-  # (#1780). `test:coverage` leaves out the tests of the scripts, which `npm test` runs first.
+  # (#1780). There is no second run without coverage: what differs between the two for the tests is
+  # the setup files, which with coverage run for the first spec file only
+  # (angular/angular-cli#34137). The one left, `vitest-proxy-zone.setup.ts`, wraps the global `it`
+  # and `test`, and they stay wrapped for every later spec file. `test:coverage` leaves out the tests
+  # of the scripts, which `npm test` runs first.
   test-unit:
     if: github.event_name != 'push' || github.ref_name != 'develop'
     runs-on: ubuntu-latest

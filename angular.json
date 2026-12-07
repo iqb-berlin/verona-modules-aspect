@@ -140,9 +140,9 @@
             "browsers": [
               "ChromiumHeadless"
             ],
+            "runnerConfig": "projects/vitest-runner.config.ts",
             "setupFiles": [
-              "projects/vitest-proxy-zone.setup.ts",
-              "projects/vitest-restore-mocks.setup.ts"
+              "projects/vitest-proxy-zone.setup.ts"
             ],
             "providersFile": "projects/editor/src/vitest-providers.ts",
             "coverage": false,
@@ -332,9 +332,9 @@
             "browsers": [
               "ChromiumHeadless"
             ],
+            "runnerConfig": "projects/vitest-runner.config.ts",
             "setupFiles": [
-              "projects/vitest-proxy-zone.setup.ts",
-              "projects/vitest-restore-mocks.setup.ts"
+              "projects/vitest-proxy-zone.setup.ts"
             ],
             "providersFile": "projects/player/src/vitest-providers.ts",
             "coverage": false,
@@ -415,9 +415,9 @@
             "browsers": [
               "ChromiumHeadless"
             ],
+            "runnerConfig": "projects/vitest-runner.config.ts",
             "setupFiles": [
-              "projects/vitest-proxy-zone.setup.ts",
-              "projects/vitest-restore-mocks.setup.ts"
+              "projects/vitest-proxy-zone.setup.ts"
             ],
             "coverage": false,
             "coverageReporters": [
@@ -457,9 +457,9 @@
             "browsers": [
               "ChromiumHeadless"
             ],
+            "runnerConfig": "projects/vitest-runner.config.ts",
             "setupFiles": [
-              "projects/vitest-proxy-zone.setup.ts",
-              "projects/vitest-restore-mocks.setup.ts"
+              "projects/vitest-proxy-zone.setup.ts"
             ],
             "coverage": false,
             "coverageReporters": [
@@ -506,9 +506,9 @@
             "browsers": [
               "ChromiumHeadless"
             ],
+            "runnerConfig": "projects/vitest-runner.config.ts",
             "setupFiles": [
-              "projects/vitest-proxy-zone.setup.ts",
-              "projects/vitest-restore-mocks.setup.ts"
+              "projects/vitest-proxy-zone.setup.ts"
             ],
             "coverage": false,
             "coverageReporters": [

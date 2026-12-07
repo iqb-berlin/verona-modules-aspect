@@ -1,0 +1,187 @@
+# Checks every pull request, and what is pushed to `develop` and `master` (#1781).
+#
+# Until #1781 these checks were a pipeline on the GitLab of the HU, fed by a mirror of this
+# repository. The mirror stalled time and again (six and a half hours on 2 December 2026), pull
+# requests from forks got no pipeline at all, and the jobs of every project there waited for one
+# shared runner: from push to result a pull request took 36 minutes in the median, one in ten over an
+# hour. Here every job gets a machine of its own as soon as the commit is pushed, at no cost for a
+# public repository.
+#
+# Which jobs run when:
+#
+#   pull request     all of them, side by side - the gate
+#   develop          the module build only
+#   master           all of them
+#   tag              none; the files of a release are built by release-files.yml
+#   branch, no PR    none
+#
+# A branch without a pull request gets no run because a push to it would start one beside the run
+# of its pull request, for the same commit.
+#
+# Lint and the tests are left out on `develop`. Branch protection requires a pull request to be up to
+# date before it is merged, so the merge commit carries the tree its pull request has just passed;
+# running the suites again tests nothing new and adds a run of the flakiest jobs. After the merge the
+# Documentation workflow runs both suites once more, for the coverage report.
+#
+# Branch protection requires one check, `CI passed`, the last job below, rather than every job by
+# name: the jobs can then be split or renamed without touching the rule.
+#
+# Node comes from `.nvmrc`, which names a patch version on purpose: every Node 24 patch brings another
+# npm, and two npm builds do not accept each other's lock file, so a floating version would turn these
+# checks red on a day nobody committed anything (#1448; the README says more under Requirements). A
+# Node bump is one commit: `.nvmrc`, `engines` in package.json, and the lock file rewritten with the
+# npm the new version ships.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+
+# A new commit on a pull request cancels the run of the commit before it. A push to `develop` or
+# `master` gets a group of its own and always runs to the end: release-files.yml waits for the run on
+# the tagged commit, and a group shared by pushes would cancel a run that is still pending.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # `npm run lint` first checks that every migration step is registered in MigrationManager
+  # (scripts/check-migrations-registered.js), then runs ESLint over everything eslint.config.mjs does
+  # not ignore. No --max-warnings: the repository lints clean of errors, and the warnings that remain
+  # are meant to stay visible without failing the check (#1320, #1324).
+  lint:
+    if: github.event_name != 'push' || github.ref_name != 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # The Cypress binary is a download of several hundred megabytes this job has no use for.
+      CYPRESS_INSTALL_BINARY: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  # Builds both modules the way a release does, through scripts/build.sh and its checks of the
+  # metadata. Before #1363 no check took that path, and a change that broke it passed green and showed
+  # up only at release time (#1208, #1211). On `develop` it is the one job, kept for what reaches
+  # `develop` without a pull request.
+  build-modules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CYPRESS_INSTALL_BINARY: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build-editor
+      - run: npm run build-player
+
+  # With coverage, as the Documentation workflow runs them after the merge: a failure that shows only
+  # with coverage then stops the pull request instead of quietly costing the coverage report later
+  # (#1780). There is no second run without coverage: what differs between the two for the tests is
+  # the setup files, which with coverage run for the first spec file only
+  # (angular/angular-cli#34137). The one left, `vitest-proxy-zone.setup.ts`, wraps the global `it`
+  # and `test`, and they stay wrapped for every later spec file. `test:coverage` leaves out the tests
+  # of the scripts, which `npm test` runs first.
+  test-unit:
+    if: github.event_name != 'push' || github.ref_name != 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CYPRESS_INSTALL_BINARY: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Vitest's browser mode runs the tests in Playwright's Chromium.
+      - run: npx playwright install chromium
+      - run: npm run test:scripts
+      - run: npm run test:coverage
+
+  # The two suites on two machines, side by side; one failing does not cancel the other, so
+  # "Re-run failed jobs" repeats only the suite that failed.
+  test-e2e:
+    name: test-e2e-${{ matrix.suite }}
+    if: github.event_name != 'push' || github.ref_name != 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [simple, complex]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # With the Cypress binary this time, which its install script downloads (README, Requirements).
+      - run: npm ci
+      # The e2e pair, not the local one: Cypress carries the addresses of 4201 and 4202 in its
+      # commands, and only these two scripts serve there (#1423). The server output goes to the
+      # artifact below: without it a dev server that dies or stops answering leaves no trace, and the
+      # run only shows Cypress' ESOCKETTIMEDOUT. The servers keep running into the next step.
+      - name: Start the editor and the player
+        run: |
+          nohup npm run start-editor-e2e > editor.log 2>&1 &
+          nohup npm run start-player-e2e > player.log 2>&1 &
+          ./scripts/wait-for-dev-server.sh http://localhost:4201 Editor
+          ./scripts/wait-for-dev-server.sh http://localhost:4202 Player
+      # A failing test gets a second attempt; the log marks the first one with "(Attempt 1 of 2)" above
+      # the test. GitLab repeated the whole job instead, 20 minutes and more for one test that wavered.
+      # Set here and not in cypress.config.ts, so that a local run still shows every failure.
+      - run: npm run e2e-headless-${{ matrix.suite }} -- --config retries=1
+      # `overwrite`, because "Re-run failed jobs" uploads under the same name into the same run. An upload
+      # that fails must not turn the suite red: on GitLab one did, after all 453 specs had passed.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        continue-on-error: true
+        with:
+          name: e2e-${{ matrix.suite }}
+          overwrite: true
+          path: |
+            editor.log
+            player.log
+            e2e/downloads/
+            e2e/videos/
+            e2e/screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # The check branch protection requires. It runs whatever happened to the jobs above and fails if
+  # one of them failed or was cancelled; skipped, as lint and the tests are on `develop`, is fine. Not
+  # `!cancelled()`: a skipped required check counts as passed, so a run cancelled by hand would let
+  # its commit through untested.
+  passed:
+    name: CI passed
+    if: always()
+    needs: [lint, build-modules, test-unit, test-e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the result of every job
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "::error::A job ended as $result"; exit 1 ;;
+            esac
+          done

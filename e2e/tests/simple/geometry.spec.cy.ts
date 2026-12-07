@@ -33,15 +33,15 @@ describe('Geometry element', { testIsolation: false }, () => {
     it('creates a geometry element with toolbar hidden (Page 3)', () => {
       addNewPage();
       addGeometryElement('Geometrie ohne Toolbar', 'kurven2.ggb', 'geo_toolbar_hidden');
-      setCheckbox('Werkzeugleiste anzeigen');
+      setCheckbox('Werkzeugleiste anzeigen', false);
     });
 
     it('creates a geometry element with custom buttons (Page 4)', () => {
       addNewPage();
       addGeometryElement('Geometrie mit Custom Einstellungen', 'kurven2.ggb', 'geo_custom_settings');
-      setCheckbox('Zoom-Knöpfe anzeigen');
-      setCheckbox('Vollbild-Knopf anzeigen');
-      setCheckbox('Bewegen und Zoom erlauben');
+      setCheckbox('Zoom-Knöpfe anzeigen', true);
+      setCheckbox('Vollbild-Knopf anzeigen', true);
+      setCheckbox('Bewegen und Zoom erlauben', true);
     });
 
     it('creates a geometry element with the input bar shown (Page 5)', () => {
@@ -115,6 +115,13 @@ describe('Geometry element', { testIsolation: false }, () => {
       visibleAppletParams().its('detachKeyboard').should('equal', false);
     });
 
+    // The other way round from pages 3 and 4, so that each setting is checked in both of its values.
+    it('hands the default toolbar, buttons and zoom settings to GeoGebra (Page 1)', () => {
+      visibleAppletParams().should('include', {
+        showToolBar: true, showZoomButtons: false, showFullscreenButton: false, enableShiftDragZoom: false
+      });
+    });
+
     it('renders a geometry element without a reset button (Page 2)', () => {
       goToGeometryPage(2, 'geo_no_reset');
       cy.get('aspect-geometry:visible').first().then($el => {
@@ -122,14 +129,16 @@ describe('Geometry element', { testIsolation: false }, () => {
       });
     });
 
-    it('renders a geometry element and verify it has toolbar hidden (Page 3)', () => {
+    it('hands the hidden toolbar to GeoGebra (Page 3)', () => {
       goToGeometryPage(3, 'geo_toolbar_hidden');
-      cy.get('aspect-geometry:visible').first().should('be.visible');
+      visibleAppletParams().its('showToolBar').should('equal', false);
     });
 
-    it('renders a geometry element with custom buttons (Page 4)', () => {
+    it('hands the zoom and fullscreen buttons and shift-drag zoom to GeoGebra (Page 4)', () => {
       goToGeometryPage(4, 'geo_custom_settings');
-      cy.get('aspect-geometry:visible').first().should('be.visible');
+      visibleAppletParams().should('include', {
+        showZoomButtons: true, showFullscreenButton: true, enableShiftDragZoom: true
+      });
     });
 
     it('hands the input bar setting to GeoGebra (Page 5)', () => {

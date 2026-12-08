@@ -861,6 +861,22 @@ describe('MathInputComponent', () => {
         expect(component.mathFieldElement.getValue()).toBe('\\ln^{\\placeholder{}}');
       }));
 
+      /* The caret goes to the end of the base, here into the empty base, as typed with `_`. No character was
+         deleted, so the base gets no box: with it, the next Backspace took the whole log (#1715) */
+      it('should leave an empty base of log without its box when its empty exponent goes', fakeAsync(() => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue('\\log_{}^{}+7');
+        // 0 is the start of the field, 1 the start of the empty base, 2 in the empty exponent
+        field.position = 2;
+        tick();
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        expect(backspace()).toBe('\\log_{}+7');
+        expect(emitSpy).toHaveBeenLastCalledWith('\\log_{}+7');
+        field.insert('5');
+        expect(field.getValue()).toBe('\\log_5+7');
+      }));
+
       // The exponent of x is an atom of its own, which MathLive takes out with the caret behind the x
       it('should leave an empty exponent of x to MathLive', fakeAsync(() => {
         typeIntoExponent('x^{\\placeholder{}}+7', '2');

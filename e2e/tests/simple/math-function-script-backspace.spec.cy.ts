@@ -205,6 +205,31 @@ describe('Math field and formula area, Backspace in the exponent of a function (
         typeAndReport('\\log5');
       });
 
+      /* The caret goes to the end of the base, which is empty here: it got a box there, and the next Backspace
+         took the whole log */
+      it('takes the empty exponent of a log out and leaves its empty base without a box', () => {
+        pressKeyFor('\\log');
+        typeKeys(id, '_{rightarrow}^');
+        expectValue(id, '\\log_{}^{}');
+        pressBackspace();
+        expectValue(id, '\\log_{}');
+        typeAndReport('\\log_5');
+      });
+
+      it('takes the empty exponent and then the empty base of a log out with a physical Backspace', () => {
+        mathFieldOf(id).then($field => {
+          const field = $field[0] as Field;
+          field.setValue('\\log_{}^{}+7');
+          // 0 is the start of the field, 1 the start of the empty base, 2 in the empty exponent
+          field.position = 2;
+        });
+        typeKeys(id, '{backspace}');
+        expectValue(id, '\\log_{}+7');
+        typeKeys(id, '{backspace}');
+        expectValue(id, '\\log+7');
+        typeAndReport('\\log5+7');
+      });
+
       // MathLive's own, which put the caret right: the exponent of x is no part of a function
       it('keeps deleting the exponent of x as before', () => {
         typeKeys(id, 'x^2');

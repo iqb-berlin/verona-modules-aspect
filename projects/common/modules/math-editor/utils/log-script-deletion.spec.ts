@@ -74,9 +74,9 @@ describe('LogScriptDeletion (#1757)', () => {
   });
 
   /* A Backspace that is not after a character of the base goes ahead as MathLive does it: on the box, which
-     takes the log as with a freshly inserted one; at the start of the base, see `leaveBaseAtStart` (#1768);
-     after a root or a fraction, which it goes into; in the argument;
-     with something selected; in an exponent of log or ln, which MathLive deletes with the log, as before. */
+     takes the log as with a freshly inserted one; at the start of the base, see `leaveScriptAtStart` (#1768);
+     after a root or a fraction, which it goes into; in the argument; with something selected; in the
+     exponent of sin, which MathLive's rule for log does not reach. */
   it.each([
     ['on the box in the base', () => insertAndType(LOG_WITH_BASE)],
     ['at the start of the base', () => {
@@ -102,14 +102,35 @@ describe('LogScriptDeletion (#1757)', () => {
       insertAndType('\\frac{1}{\\placeholder{}}', '2');
       field.executeCommand('moveToNextChar');
     }],
-    ['in the exponent of a log', () => insertAndType('\\log_5^{\\placeholder{}}', '2')],
-    ['in the exponent of ln', () => insertAndType('\\ln^{\\placeholder{}}', '2')],
+    ['in the exponent of sin', () => insertAndType('\\sin^{\\placeholder{}}', '2')],
     ['in a root', () => insertAndType('\\sqrt{\\placeholder{}}', '2')]
   ])('should leave the Backspace %s to MathLive', (_, setUp) => {
     setUp();
     const value = field.getValue();
     expect(LogScriptDeletion.deleteCharacterTakingLog(field)).toBe(false);
     expect(field.getValue()).toBe(value);
+  });
+
+  // MathLive took the whole function with any character of its exponent
+  describe('in the exponent of log and ln (#1782)', () => {
+    it.each([
+      ['ln', '\\ln'],
+      ['a log', '\\log'],
+      ['a log with a base', '\\log_4']
+    ])('should delete only the character before the caret in the exponent of %s', (_, functionLatex) => {
+      insertAndType(`${functionLatex}^{\\placeholder{}}`, '2', '3');
+      deleteTakingLog();
+      expect(field.getValue()).toBe(`${functionLatex}^2`);
+      field.insert('5');
+      expect(field.getValue()).toBe(`${functionLatex}^{25}`);
+    });
+
+    // The empty exponent goes with the next Backspace, see EmptyScriptDeletion
+    it('should leave ln with an empty exponent when the last character goes', () => {
+      insertAndType('\\ln^{\\placeholder{}}', '2');
+      deleteTakingLog();
+      expect(field.getValue()).toBe('\\ln^{}');
+    });
   });
 
   describe('at the start of a filled base (#1768)', () => {
@@ -123,7 +144,7 @@ describe('LogScriptDeletion (#1757)', () => {
       field.executeCommand('moveToPreviousChar');
       field.executeCommand('moveToPreviousChar');
       const value = field.getValue();
-      expect(LogScriptDeletion.leaveBaseAtStart(field)).toBe(true);
+      expect(LogScriptDeletion.leaveScriptAtStart(field)).toBe(true);
       expect(field.getValue()).toBe(value);
       field.insert('5');
       expect(field.getValue()).toBe(`${before}5\\log_{23}\\left(\\placeholder{}\\right)`);
@@ -159,7 +180,45 @@ describe('LogScriptDeletion (#1757)', () => {
     ])('should leave the Backspace %s to the other rules', (_, setUp) => {
       setUp();
       const position = field.position;
-      expect(LogScriptDeletion.leaveBaseAtStart(field)).toBe(false);
+      expect(LogScriptDeletion.leaveScriptAtStart(field)).toBe(false);
+      expect(field.position).toBe(position);
+    });
+  });
+
+  // MathLive took the whole function with its exponent
+  describe('at the start of a filled exponent (#1782)', () => {
+    it.each([
+      ['before ln', '', '\\ln', '5\\ln^{23}'],
+      ['before ln behind other content', '3+', '\\ln', '3+5\\ln^{23}'],
+      ['before a log', '', '\\log', '5\\log^{23}'],
+      // Where MathLive puts it from the exponent of a function with a subscript, as \sin_a^2
+      ['at the end of the base of a log', '', '\\log_4', '\\log_{45}^{23}']
+    ])('should leave the function as it is and put the caret %s', (_, before, functionLatex, expected) => {
+      field.insert(before);
+      insertAndType(`${functionLatex}^{\\placeholder{}}`, '2', '3');
+      field.executeCommand('moveToPreviousChar');
+      field.executeCommand('moveToPreviousChar');
+      const value = field.getValue();
+      expect(LogScriptDeletion.leaveScriptAtStart(field)).toBe(true);
+      expect(field.getValue()).toBe(value);
+      field.insert('5');
+      expect(field.getValue()).toBe(expected);
+    });
+
+    // An empty exponent is EmptyScriptDeletion's; the exponent of sin is MathLive's, which keeps the function
+    it.each([
+      ['in an empty exponent', () => {
+        insertAndType('\\ln^{\\placeholder{}}', '2');
+        deleteTakingLog();
+      }],
+      ['at the start of the exponent of sin', () => {
+        insertAndType('\\sin^{\\placeholder{}}', '2');
+        field.executeCommand('moveToPreviousChar');
+      }]
+    ])('should leave the Backspace %s to the other rules', (_, setUp) => {
+      setUp();
+      const position = field.position;
+      expect(LogScriptDeletion.leaveScriptAtStart(field)).toBe(false);
       expect(field.position).toBe(position);
     });
   });

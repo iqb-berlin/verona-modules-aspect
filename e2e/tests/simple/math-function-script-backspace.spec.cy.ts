@@ -1,0 +1,221 @@
+import unit from '../../fixtures/math-function-script-backspace.json';
+import { keycapWith, pressKeycap, VISIBLE_KEYBOARD_LAYER } from '../util';
+
+const FIELD = 'math-field_answer';
+const AREA = 'text-area-math_answer';
+
+/** The Formelbereich is resumed with an empty formula between two empty texts, which the keys then fill. */
+const AREA_VALUE = JSON.stringify([
+  { type: 'text', value: '' }, { type: 'math', value: '' }, { type: 'text', value: '' }
+]);
+
+type Field = HTMLElement & { getValue(): string; setValue(value: string): void; position: number };
+
+/** What the player last reported to the host as the formula of the element: of the Formelbereich its formula. */
+function collectReportedFormula(id: string): { formula: string | null } {
+  const reported: { formula: string | null } = { formula: null };
+  cy.window().then(win => {
+    const collect = ({ source, data }: MessageEvent): void => {
+      const elementCodes = data?.unitState?.dataParts?.elementCodes;
+      if (source !== win || data?.type !== 'vopStateChangedNotification' || !elementCodes) return;
+      const code = (JSON.parse(elementCodes) as { id: string; value: string }[]).find(entry => entry.id === id);
+      if (!code) return;
+      reported.formula = id === AREA ?
+        (JSON.parse(code.value) as { type: string; value: string }[])
+          .find(segment => segment.type === 'math')?.value ?? null :
+        code.value;
+    };
+    win.parent.addEventListener('message', collect);
+    win.addEventListener('pagehide', () => win.parent.removeEventListener('message', collect));
+  });
+  return reported;
+}
+
+/** The math field of the element, as MathLive renders it: of the Formelbereich its formula. */
+const mathFieldOf = (id: string) => cy.get(`[data-element-id="${id}"] math-field`).first();
+
+const typeKeys = (id: string, keys: string) => mathFieldOf(id).shadow().find('[part=keyboard-sink]')
+  .type(keys, { force: true });
+
+const expectValue = (id: string, value: string) => mathFieldOf(id).should($field => {
+  expect(($field[0] as Field).getValue()).to.equal(value);
+});
+
+const showLayer = (label: string) => cy.get(`${VISIBLE_KEYBOARD_LAYER} [data-layer]`).contains(label)
+  .trigger('pointerdown', { button: 0 });
+
+const pressShift = () => pressKeycap(cy.get(`${VISIBLE_KEYBOARD_LAYER} .shift[id]`));
+
+const pressKeyFor = (latex: string) => pressKeycap(
+  keycapWith(`the key for ${latex}`, definition => definition.latex === latex)
+);
+
+const pressBackspace = () => pressKeycap(
+  keycapWith('the backspace key', ({ command }) => String(command).includes('deleteBackward'))
+);
+
+/* Backspace in the exponent of ln or log took the whole function with it, and at the start of a filled
+   exponent as well. Once the exponent of sin, cos, tan or the limit of lim was deleted, the caret went before
+   the function: a 5 typed next stood in front of it (#1782). */
+describe('Math field and formula area, Backspace in the exponent of a function (#1782)', () => {
+  let reported: { formula: string | null };
+
+  [
+    { name: 'Formelfeld', id: FIELD },
+    { name: 'Formelbereich', id: AREA }
+  ].forEach(({ name, id }) => {
+    context(name, () => {
+      beforeEach('opens a player with the formula area resumed, and collects the reports', () => {
+        cy.openPlayer();
+        reported = collectReportedFormula(id);
+        cy.sendStartCommand({
+          unitDefinition: JSON.stringify(unit),
+          unitState: {
+            dataParts: { elementCodes: JSON.stringify([{ id: AREA, status: 'VALUE_CHANGED', value: AREA_VALUE }]) }
+          }
+        });
+        mathFieldOf(id).shadow().find('.ML__content').click();
+        showLayer('∞π%');
+      });
+
+      const typeAndReport = (value: string): void => {
+        typeKeys(id, '5');
+        expectValue(id, value);
+        cy.clickOutside();
+        cy.wrap(reported).its('formula').should('equal', value);
+      };
+
+      it('deletes the exponent of ln character by character with the Backspace key, and then the exponent', () => {
+        pressKeyFor('\\ln');
+        typeKeys(id, '^23');
+        expectValue(id, '\\ln^{23}');
+        pressBackspace();
+        expectValue(id, '\\ln^2');
+        pressBackspace();
+        expectValue(id, '\\ln^{}');
+        pressBackspace();
+        expectValue(id, '\\ln');
+        typeAndReport('\\ln5');
+      });
+
+      it('deletes the exponent of log character by character with a physical Backspace, and then the exponent', () => {
+        pressKeyFor('\\log');
+        typeKeys(id, '^23');
+        expectValue(id, '\\log^{23}');
+        typeKeys(id, '{backspace}');
+        expectValue(id, '\\log^2');
+        typeKeys(id, '{backspace}{backspace}');
+        expectValue(id, '\\log');
+        typeAndReport('\\log5');
+      });
+
+      it('puts the caret before ln on Backspace at the start of its filled exponent', () => {
+        pressKeyFor('\\ln');
+        typeKeys(id, '^23{leftarrow}{leftarrow}');
+        pressBackspace();
+        expectValue(id, '\\ln^{23}');
+        typeAndReport('5\\ln^{23}');
+      });
+
+      it('puts the caret at the end of the base of a log on Backspace at the start of its filled exponent', () => {
+        mathFieldOf(id).then($field => {
+          const field = $field[0] as Field;
+          field.setValue('\\log_{4}^{23}\\left(8\\right)');
+          // 0 is the start of the field, 1 the start of the base, 2 behind the 4, 3 the start of the exponent
+          field.position = 3;
+        });
+        typeKeys(id, '{backspace}');
+        expectValue(id, '\\log_{4}^{23}\\left(8\\right)');
+        typeAndReport('\\log_{45}^{23}\\left(8\\right)');
+      });
+
+      it('takes the empty exponent of sin⁻¹ out and leaves the caret behind sin', () => {
+        // The key is found by its own definition; Shift makes it insert sin⁻¹
+        pressShift();
+        pressKeyFor('\\sin');
+        expectValue(id, '\\sin^{-1}');
+        // The first Backspace goes into the exponent, the next two delete its characters
+        pressBackspace();
+        pressBackspace();
+        pressBackspace();
+        expectValue(id, '\\sin^{}');
+        pressBackspace();
+        expectValue(id, '\\sin');
+        typeAndReport('\\sin5');
+      });
+
+      // The caret went before the last character of the field, here before the 7
+      it('takes the empty exponent of sin out and leaves the caret behind sin, with more behind it', () => {
+        mathFieldOf(id).then($field => {
+          const field = $field[0] as Field;
+          field.setValue('\\sin^{2}+7');
+          // 0 is the start of the field, 1 the start of the exponent, 2 behind the 2
+          field.position = 2;
+        });
+        typeKeys(id, '{backspace}');
+        expectValue(id, '\\sin^{}+7');
+        typeKeys(id, '{backspace}');
+        expectValue(id, '\\sin+7');
+        typeAndReport('\\sin5+7');
+      });
+
+      // With the other script left, the caret goes before the deleted one, not over the other
+      it('takes the empty exponent of a log with base out and leaves the caret at the end of the base', () => {
+        mathFieldOf(id).then($field => {
+          const field = $field[0] as Field;
+          field.setValue('\\log_{4}^{}\\left(8\\right)');
+          // 0 is the start of the field, 1 the start of the base, 2 behind the 4, 3 in the empty exponent
+          field.position = 3;
+        });
+        typeKeys(id, '{backspace}');
+        expectValue(id, '\\log_4\\left(8\\right)');
+        typeAndReport('\\log_{45}\\left(8\\right)');
+      });
+
+      it('takes the empty index of sin out and leaves the caret before sin and its exponent', () => {
+        mathFieldOf(id).then($field => {
+          const field = $field[0] as Field;
+          field.setValue('\\sin_{}^{2}+7');
+          // 0 is the start of the field, 1 in the empty index
+          field.position = 1;
+        });
+        typeKeys(id, '{backspace}');
+        expectValue(id, '\\sin^2+7');
+        typeAndReport('5\\sin^2+7');
+      });
+
+      it('takes the empty limit of lim out and leaves the caret behind lim', () => {
+        pressKeyFor('\\lim_{#?}');
+        typeKeys(id, 'x');
+        expectValue(id, '\\lim_{x}');
+        typeKeys(id, '{backspace}');
+        expectValue(id, '\\lim_{}');
+        typeKeys(id, '{backspace}');
+        expectValue(id, '\\lim');
+        typeAndReport('\\lim5');
+      });
+
+      // A base typed with _ has no box, which would take the log with it as on a freshly inserted one (#1715)
+      it('takes an empty base of log out that has no box, and keeps the log', () => {
+        pressKeyFor('\\log');
+        typeKeys(id, '_');
+        expectValue(id, '\\log_{}');
+        typeKeys(id, '{backspace}');
+        expectValue(id, '\\log');
+        typeAndReport('\\log5');
+      });
+
+      // MathLive's own, which put the caret right: the exponent of x is no part of a function
+      it('keeps deleting the exponent of x as before', () => {
+        typeKeys(id, 'x^2');
+        expectValue(id, 'x^2');
+        // As after sin⁻¹, the first Backspace goes into the exponent, the next deletes the 2
+        typeKeys(id, '{backspace}{backspace}');
+        expectValue(id, 'x^{}');
+        typeKeys(id, '{backspace}');
+        expectValue(id, 'x');
+        typeAndReport('x5');
+      });
+    });
+  });
+});

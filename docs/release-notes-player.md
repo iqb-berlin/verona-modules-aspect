@@ -40,6 +40,8 @@ Player
 - **Formelfeld**
   - Im Modus Text bleibt das Feld im Modus Text, auch nach einem Zeichen der Formeltastatur wie α, nach dem Punkt der Buchstabentastatur und wenn alles gelöscht wird. Bisher sprang es nach α und nach dem Punkt auf Formel, und weitere Buchstaben wurden zu Variablen ([#1692](https://github.com/iqb-berlin/verona-modules-aspect/issues/1692))
   - Ein Formelfeld mit Vorbelegung wird im Blättermodus „concat-scroll“ nicht mehr als bearbeitet gemeldet (`VALUE_CHANGED`), solange nichts eingegeben wurde, sondern als angezeigt ([#1734](https://github.com/iqb-berlin/verona-modules-aspect/issues/1734))
+- **Klappliste**
+  - Eine schreibgeschützte Klappliste lässt sich weder mit der Maus öffnen noch mit der Tastatur ändern, auch im Lückentext. Bisher ließ sie sich mit der Maus öffnen und ein anderer Eintrag wählen, Pfeiltasten wechselten die Auswahl, und die Änderung wurde als Antwort gemeldet ([#1799](https://github.com/iqb-berlin/verona-modules-aspect/issues/1799))
 - **Kontrollkästchen**
   - Ein schreibgeschütztes Kontrollkästchen lässt sich weder mit der Maus noch mit der Leertaste ändern, auch im Lückentext. Bisher blieb das Kästchen nach einem Klick oder der Leertaste zwar leer, als Antwort wurde aber `true` gemeldet ([#1798](https://github.com/iqb-berlin/verona-modules-aspect/issues/1798))
 - **Lückentext**

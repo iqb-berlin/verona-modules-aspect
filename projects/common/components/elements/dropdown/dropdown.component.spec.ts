@@ -1,9 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
-import { MatSelectModule } from '@angular/material/select';
+import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { userEvent } from 'vitest/browser';
 import { DropdownElement, DropdownProperties } from 'common/models/elements/dropdown';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
+import { ReadOnlyGuardDirective } from 'common/directives/read-only-guard.directive';
 import { DropdownComponent } from './dropdown.component';
 
 describe('DropdownComponent', () => {
@@ -12,7 +15,7 @@ describe('DropdownComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DropdownComponent, SafeResourceHTMLPipe],
+      declarations: [DropdownComponent, SafeResourceHTMLPipe, ReadOnlyGuardDirective],
       imports: [
         ReactiveFormsModule,
         MatSelectModule,
@@ -135,6 +138,34 @@ describe('DropdownComponent', () => {
       expect(window.getComputedStyle(arrow).width).toBe('20px');
       expect(window.getComputedStyle(arrow).height).toBe('10px');
       expect(window.getComputedStyle(drawing).width).toBe('48px');
+    });
+  });
+
+  /* Opening and the arrow keys of the closed select were never locked, and the class that was to lock
+     the options went onto elements Material renders into an overlay outside the component, where the
+     rule never reached them: a click opened the list, an arrow key changed the choice (#1799). Only
+     real input takes these paths. */
+  describe('read-only (#1799)', () => {
+    const select = (): MatSelect => fixture.debugElement.query(By.directive(MatSelect)).componentInstance;
+
+    beforeEach(() => {
+      component.elementModel.readOnly = true;
+      component.elementFormControl.setValue(0);
+      fixture.detectChanges();
+    });
+
+    it('should stay closed on a click', async () => {
+      await userEvent.click(fixture.nativeElement.querySelector('.mat-mdc-select-trigger'));
+
+      expect(select().panelOpen).toBe(false);
+    });
+
+    it('should keep the answer on an arrow key', async () => {
+      fixture.nativeElement.querySelector('mat-select').focus();
+
+      await userEvent.keyboard('{ArrowDown}');
+
+      expect(component.elementFormControl.value).toBe(0);
     });
   });
 

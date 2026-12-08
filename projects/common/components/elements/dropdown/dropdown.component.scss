@@ -10,10 +10,6 @@
     margin: 0 !important;
   }
 
-  .read-only {
-    pointer-events: none;
-  }
-
   ::ng-deep {
     /* The colour goes on the wrapper Material generates, which the template cannot address -- hence
        the variable. It used to be read inside the `.cloze-child` block below, so a dropdown standing

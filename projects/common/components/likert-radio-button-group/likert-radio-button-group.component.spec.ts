@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
 import { Component, Input } from '@angular/core';
+import { userEvent } from 'vitest/browser';
 import {
   LikertRowElement, LikertRowProperties
 } from 'common/models/elements/likert-row';
@@ -9,6 +10,7 @@ import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interf
 import {
   FirstLineAlignedControlDirective
 } from 'common/directives/first-line-aligned-control.directive';
+import { ReadOnlyGuardDirective } from 'common/directives/read-only-guard.directive';
 import { LikertRadioButtonGroupComponent } from './likert-radio-button-group.component';
 
 @Component({
@@ -29,7 +31,8 @@ describe('LikertRadioButtonGroupComponent', () => {
       declarations: [
         LikertRadioButtonGroupComponent,
         MockTextImagePanelComponent,
-        FirstLineAlignedControlDirective
+        FirstLineAlignedControlDirective,
+        ReadOnlyGuardDirective
       ],
       imports: [
         ReactiveFormsModule,
@@ -85,6 +88,20 @@ describe('LikertRadioButtonGroupComponent', () => {
     fixture.detectChanges();
     const radioButton: HTMLElement = fixture.nativeElement.querySelector('mat-radio-button');
     expect(radioButton.style.pointerEvents).toBe('none');
+  });
+
+  /* The browser moves the checked option on an arrow key by itself, so only a real key press takes the
+     path of #1797; a dispatched event does not. */
+  it('should keep the answer when an arrow key is pressed while read-only (#1797)', async () => {
+    component.elementModel.readOnly = true;
+    fixture.detectChanges();
+    component.elementFormControl.setValue(0);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('input[type="radio"]').focus();
+
+    await userEvent.keyboard('{ArrowDown}');
+
+    expect(component.elementFormControl.value).toBe(0);
   });
 
   it('should update the form control via setElementValue', () => {

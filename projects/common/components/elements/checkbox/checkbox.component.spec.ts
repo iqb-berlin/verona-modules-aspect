@@ -7,12 +7,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import {
   Component, Input, Pipe, PipeTransform
 } from '@angular/core';
+import { userEvent } from 'vitest/browser';
 import { CheckboxElement, CheckboxProperties } from 'common/models/elements/checkbox';
 import { InputElement } from 'common/models/elements/element';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import {
   FirstLineAlignedControlDirective
 } from 'common/directives/first-line-aligned-control.directive';
+import { ReadOnlyGuardDirective } from 'common/directives/read-only-guard.directive';
 import { CheckboxComponent } from './checkbox.component';
 
 @Component({
@@ -41,7 +43,8 @@ describe('CheckboxComponent', () => {
         FirstLineAlignedControlDirective,
         MockClozeChildErrorMessageComponent,
         MockErrorTransformPipe,
-        SafeResourceHTMLPipe
+        SafeResourceHTMLPipe,
+        ReadOnlyGuardDirective
       ],
       imports: [
         ReactiveFormsModule,
@@ -134,6 +137,31 @@ describe('CheckboxComponent', () => {
     expect(component.elementFormControl.touched).toBe(true);
     svgCheckbox.click();
     expect(component.elementFormControl.value).toBe(false);
+  });
+
+  /* Material ticks the box in a click handler on its input, before the click reaches `mat-checkbox`, and
+     Space makes the browser click the input as well: the box stayed empty on the screen while the answer
+     turned true (#1798). Only real input takes these paths. */
+  describe('read-only (#1798)', () => {
+    beforeEach(() => {
+      component.elementModel.readOnly = true;
+      component.elementModel.label = 'Check me';
+      fixture.detectChanges();
+    });
+
+    it('should keep the answer on a click on the label', async () => {
+      await userEvent.click(fixture.nativeElement.querySelector('.mdc-label'));
+
+      expect(component.elementFormControl.value).toBe(false);
+    });
+
+    it('should keep the answer on Space', async () => {
+      fixture.nativeElement.querySelector('input[type="checkbox"]').focus();
+
+      await userEvent.keyboard(' ');
+
+      expect(component.elementFormControl.value).toBe(false);
+    });
   });
 
   it('should apply the strike class when crossOutChecked is set and the box is checked', () => {

@@ -110,6 +110,7 @@ import {
 import { MarkListPipe } from './pipes/mark-list.pipe';
 import { ClozeLinePartsPipe } from './pipes/cloze-line-parts.pipe';
 import { IsDisabledDirective } from './directives/is-disabled.directive';
+import { ReadOnlyGuardDirective } from './directives/read-only-guard.directive';
 import { GeometryComponent } from './components/elements/geometry/geometry.component';
 import { MathAtanPipe } from './pipes/math-atan.pipe';
 import { MathDegreesPipe } from './pipes/math-degrees.pipe';
@@ -180,6 +181,7 @@ import { FirstLineAlignedControlDirective } from './directives/first-line-aligne
     MarkListPipe,
     ClozeLinePartsPipe,
     IsDisabledDirective,
+    ReadOnlyGuardDirective,
     GeometryComponent,
     MathAtanPipe,
     MathDegreesPipe,

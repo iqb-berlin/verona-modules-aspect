@@ -24,6 +24,7 @@ import { CompositionOverSelection } from 'common/modules/math-editor/utils/compo
 import { TextModeLatex } from 'common/modules/math-editor/utils/text-mode-latex';
 import { LogScriptDeletion } from 'common/modules/math-editor/utils/log-script-deletion';
 import { EmptyScriptDeletion } from 'common/modules/math-editor/utils/empty-script-deletion';
+import { SelectedScriptDeletion } from 'common/modules/math-editor/utils/selected-script-deletion';
 import { MathliveModel } from 'common/modules/math-editor/utils/mathlive-model';
 
 @Component({
@@ -691,26 +692,33 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     this.keepFunctionOfScript(event);
   }
 
-  /** A deletion in the base of a log, which MathLive would turn into deleting the whole log, is cancelled
-      and replaced right away (`LogScriptDeletion`): a Backspace at the start of a filled base only puts the
-      caret before the log (#1768); a base that is all selected, or all of it the word of Alt+Backspace or
-      Alt+Delete, gets its box back instead (#1768); and a Backspace after a character of the base deletes
-      that character alone (#1757). The two Backspaces do the same in the exponent of log and of ln (#1782).
+  /** A deletion in a script of a function, which MathLive would turn into deleting the whole function, is
+      cancelled and replaced right away. A script that is all selected, or all of it the word of Alt+Backspace
+      or Alt+Delete, is left empty, and the base of a log gets its box back (`SelectedScriptDeletion`, #1768,
+      #1795). In the base of a log, an exponent of log or ln and an index of ln (`LogScriptDeletion`): a
+      Backspace at the start of the filled script only moves the caret out of it (#1768, #1782, #1795), and
+      one after a character deletes that character alone (#1757, #1782, #1795).
       A Backspace in an empty exponent of a function, or in the empty limit of lim or of an integral, takes
       the script out and leaves the caret behind the function (`EmptyScriptDeletion`, #1782, #1794), where
       MathLive put the caret elsewhere, or took ln and log whole; an empty base of log the caret is then left
       in gets no box, which the next Backspace would take with the log (#1715). A caret only moved changes no
-      value. A cut of all of the base goes ahead, as it has to make its copy, once the box of the base is in
-      behind the selection (#1768); MathLive then announces it as any deletion. */
+      value. A cut of all of a script goes ahead, as it has to make its copy, once a box is in behind the
+      selection (#1768, #1795); MathLive then announces it as any deletion. Out of a script other than the
+      base of a log, the box comes out again as soon as MathLive has cut and recorded the cut: in a microtask,
+      before any other key reaches the field, which would type over the box. */
   private keepFunctionOfScript(event: Event): void {
     const field = this.mathFieldElement;
     if (MathInputComponent.isCut(event)) {
-      LogScriptDeletion.keepBaseOfCut(field);
+      if (SelectedScriptDeletion.keepScriptOfCut(field)) {
+        queueMicrotask(() => SelectedScriptDeletion.removeBoxOfCut(field));
+      }
       return;
     }
     const word = MathInputComponent.wordDeletion(event);
     if (word) {
-      if (LogScriptDeletion.deleteWordTakingBase(field, word === 'backward')) this.endReplacedDeletion(event);
+      if (SelectedScriptDeletion.deleteWordTakingScript(field, word === 'backward')) {
+        this.endReplacedDeletion(event);
+      }
       return;
     }
     const backward = MathInputComponent.isBackwardDeletion(event);
@@ -725,14 +733,14 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       event.preventDefault();
       return;
     }
-    if (LogScriptDeletion.deleteSelectedBase(field) ||
+    if (SelectedScriptDeletion.deleteSelectedScript(field) ||
       (backward && LogScriptDeletion.deleteCharacterTakingLog(field))) this.endReplacedDeletion(event);
   }
 
   /** Cancels the deletion MathLive is announcing, which was replaced by a deletion of its own: of characters,
-      or of a selection that gets a box. MathLive announces nothing of a deletion made while it announces
-      another, so what `onInput` does after a deletion is done here: the base gets its box back if it was
-      emptied, and the value goes out. The boxes were counted for the cancelled deletion. */
+      or of a selection. MathLive announces nothing of a deletion made while it announces another, so what
+      `onInput` does after a deletion is done here: the base gets its box back if it was emptied, and the
+      value goes out. The boxes were counted for the cancelled deletion. */
   private endReplacedDeletion(event: Event): void {
     event.preventDefault();
     EmptyBoxRestorer.restore(this.mathFieldElement, this.boxesBeforeInput);

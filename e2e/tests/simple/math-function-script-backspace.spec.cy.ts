@@ -66,7 +66,7 @@ const pressBackspace = () => pressKeycap(
 /* Backspace in the exponent of ln or log took the whole function with it, and at the start of a filled
    exponent as well. Once the exponent of sin, cos, tan or the limit of lim was deleted, the caret went before
    the function: a 5 typed next stood in front of it (#1782). The same went for the last limit of an integral
-   (#1794). */
+   (#1794). A selected exponent and the index of ln took the function with them (#1795). */
 describe('Math field and formula area, Backspace in the exponent of a function (#1782)', () => {
   let reported: { formula: string | null };
 
@@ -308,6 +308,151 @@ describe('Math field and formula area, Backspace in the exponent of a function (
           typeKeys(id, '{backspace}');
           expectValue(id, '\\int^{b}x\\,\\mathrm{d}x+7');
           typeAndReport('5\\int^{b}x\\,\\mathrm{d}x+7');
+        });
+      });
+
+      /* A selection that was all of the exponent of a function, the index of ln, the limit of lim or the only
+         limit of an integral took the whole function with it, on Backspace, Delete, a cut, and on Alt+Backspace
+         or Alt+Delete whose word was all of it. A Backspace in the index of ln took the whole ln. */
+      context('selected script, and the index of ln (#1795)', () => {
+        const selectBack = (characters: number) => typeKeys(id, `{shift}${'{leftarrow}'.repeat(characters)}`);
+
+        it('leaves the selected exponent of ln empty on the Backspace key', () => {
+          pressKeyFor('\\ln');
+          typeKeys(id, '^23');
+          selectBack(2);
+          pressBackspace();
+          expectValue(id, '\\ln^{}');
+          typeAndReport('\\ln^5');
+        });
+
+        it('leaves the selected exponent of ln empty on Delete, and takes it out with the next Backspace', () => {
+          pressKeyFor('\\ln');
+          typeKeys(id, '^23');
+          selectBack(2);
+          typeKeys(id, '{del}');
+          expectValue(id, '\\ln^{}');
+          typeKeys(id, '{backspace}');
+          expectValue(id, '\\ln');
+          typeAndReport('\\ln5');
+        });
+
+        it('leaves the exponent of ln empty that is all cut, and hands its characters on', () => {
+          pressKeyFor('\\ln');
+          typeKeys(id, '^23');
+          selectBack(2);
+          // A cut as Ctrl+X or the menu hands it to MathLive, which copies into the event
+          mathFieldOf(id).shadow().find('[part=keyboard-sink]').then($sink => {
+            const cut = new ClipboardEvent('cut', { clipboardData: new DataTransfer(), bubbles: true, composed: true });
+            $sink[0].dispatchEvent(cut);
+            expect(cut.clipboardData?.getData('application/x-latex')).to.equal('23');
+          });
+          expectValue(id, '\\ln^{}');
+          typeAndReport('\\ln^5');
+        });
+
+        // MathLive had recorded the cut with the box that kept it from widening, which undo brought back
+        it('brings back the emptied exponent of ln without a box on undo after a cut and a key', () => {
+          pressKeyFor('\\ln');
+          typeKeys(id, '^23');
+          selectBack(2);
+          mathFieldOf(id).shadow().find('[part=keyboard-sink]').then($sink => {
+            $sink[0].dispatchEvent(new ClipboardEvent('cut', {
+              clipboardData: new DataTransfer(), bubbles: true, composed: true
+            }));
+          });
+          typeKeys(id, '5');
+          expectValue(id, '\\ln^5');
+          typeKeys(id, '{ctrl}z');
+          expectValue(id, '\\ln^{}');
+          typeKeys(id, '{ctrl}z');
+          expectValue(id, '\\ln^{23}');
+          typeKeys(id, '{rightarrow}');
+          typeAndReport('\\ln^{235}');
+        });
+
+        it('leaves the exponent of ln empty on Alt+Backspace behind it', () => {
+          pressKeyFor('\\ln');
+          typeKeys(id, '^23{alt}{backspace}');
+          expectValue(id, '\\ln^{}');
+          typeAndReport('\\ln^5');
+        });
+
+        it('leaves the exponent of ln empty on Alt+Delete before it', () => {
+          pressKeyFor('\\ln');
+          typeKeys(id, '^23{leftarrow}{leftarrow}{alt}{del}');
+          expectValue(id, '\\ln^{}');
+          typeAndReport('\\ln^5');
+        });
+
+        it('leaves the selected exponent of sin empty', () => {
+          pressKeyFor('\\sin');
+          typeKeys(id, '^23');
+          selectBack(2);
+          pressBackspace();
+          expectValue(id, '\\sin^{}');
+          typeAndReport('\\sin^5');
+        });
+
+        it('leaves the selected exponent of log empty', () => {
+          pressKeyFor('\\log');
+          typeKeys(id, '^23');
+          selectBack(2);
+          typeKeys(id, '{backspace}');
+          expectValue(id, '\\log^{}');
+          typeAndReport('\\log^5');
+        });
+
+        it('leaves the selected limit of lim empty', () => {
+          pressKeyFor('\\lim_{#?}');
+          typeKeys(id, 'x');
+          selectBack(1);
+          pressBackspace();
+          expectValue(id, '\\lim_{}');
+          typeAndReport('\\lim_5');
+        });
+
+        it('leaves the selected only limit of an integral empty', () => {
+          mathFieldOf(id).then($field => {
+            const field = $field[0] as Field;
+            field.setValue('\\int^{b}x\\,\\mathrm{d}x+7');
+            // 0 is the start of the field, 1 the start of the upper limit, 2 behind the b
+            field.position = 2;
+          });
+          selectBack(1);
+          pressBackspace();
+          expectValue(id, '\\int^{}x\\,\\mathrm{d}x+7');
+          typeAndReport('\\int^5x\\,\\mathrm{d}x+7');
+        });
+
+        it('leaves the selected index of ln empty', () => {
+          pressKeyFor('\\ln');
+          typeKeys(id, '_23');
+          selectBack(2);
+          pressBackspace();
+          expectValue(id, '\\ln_{}');
+          typeAndReport('\\ln_5');
+        });
+
+        it('deletes the index of ln character by character, and then the index', () => {
+          pressKeyFor('\\ln');
+          typeKeys(id, '_23');
+          expectValue(id, '\\ln_{23}');
+          pressBackspace();
+          expectValue(id, '\\ln_2');
+          typeKeys(id, '{backspace}');
+          expectValue(id, '\\ln_{}');
+          pressBackspace();
+          expectValue(id, '\\ln');
+          typeAndReport('\\ln5');
+        });
+
+        it('puts the caret before ln on Backspace at the start of its filled index', () => {
+          pressKeyFor('\\ln');
+          typeKeys(id, '_23{leftarrow}{leftarrow}');
+          pressBackspace();
+          expectValue(id, '\\ln_{23}');
+          typeAndReport('5\\ln_{23}');
         });
       });
 

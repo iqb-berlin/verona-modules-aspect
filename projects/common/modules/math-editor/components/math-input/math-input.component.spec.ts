@@ -888,6 +888,121 @@ describe('MathInputComponent', () => {
       }));
     });
 
+    describe('in another script of a function (#1795)', () => {
+      const setUp = (value: string, caret: number): MathfieldElement => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue(value);
+        field.position = caret;
+        tick();
+        return field;
+      };
+
+      type Command = 'deleteBackward' | 'deleteForward' | 'deletePreviousWord' | 'undo';
+      const run = (command: Command): string => {
+        component.mathFieldElement.executeCommand(command);
+        tick();
+        return component.mathFieldElement.getValue();
+      };
+
+      /* MathLive widened a selection that is all of the exponent to the whole ln. The exponent is left empty,
+         as after deleting its characters one by one; one undo brings the characters back, and no step of the
+         deletion's own is left between them. */
+      const deletions = ['deleteBackward', 'deleteForward'] as const;
+      it.each(deletions)('should leave a selected exponent of ln empty on %s', command => {
+        fakeAsync(() => {
+          const field = setUp('', 0);
+          field.insert('\\ln^{\\placeholder{}}', { selectionMode: 'placeholder' });
+          field.insert('2');
+          field.insert('3');
+          tick();
+          // 0 is the start of the field, 1 the start of the exponent, 3 behind the 3
+          field.selection = { ranges: [[3, 1]] };
+          const emitSpy = vi.spyOn(component.valueChange, 'emit');
+          expect(run(command)).toBe('\\ln^{}');
+          expect(emitSpy).toHaveBeenLastCalledWith('\\ln^{}');
+          expect(run('undo')).toBe('\\ln^{23}');
+          expect(run('undo')).toBe('\\ln^{\\placeholder{}}');
+        })();
+      });
+
+      it('should leave the exponent of sin empty on Alt+Backspace behind it', fakeAsync(() => {
+        setUp('\\sin^{23}+7', 3);
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        expect(run('deletePreviousWord')).toBe('\\sin^{}+7');
+        expect(emitSpy).toHaveBeenLastCalledWith('\\sin^{}+7');
+      }));
+
+      /* A cut widened the same way. It goes ahead, copying the characters, and the box that kept it from
+         widening comes out again: the exponent has none from its key. MathLive announces a cut from its own
+         listener, which tick() does not reach. */
+      it('should leave an exponent that is all cut empty', async () => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue('\\ln^{23}');
+        // 0 is the start of the field, 1 the start of the exponent, 3 behind the 3
+        field.selection = { ranges: [[3, 1]] };
+        await nextTurn();
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        // As a cut by the keyboard or the menu reaches MathLive; its copy goes into the event
+        const cut = new ClipboardEvent('cut', { clipboardData: new DataTransfer(), bubbles: true, composed: true });
+        field.shadowRoot?.querySelector('.ML__keyboard-sink')?.dispatchEvent(cut);
+        await nextTurn();
+        expect(field.getValue()).toBe('\\ln^{}');
+        expect(cut.clipboardData?.getData('application/x-latex')).toBe('23');
+        expect(emitSpy).toHaveBeenLastCalledWith('\\ln^{}');
+        field.executeCommand(['typedText', '5']);
+        expect(field.getValue()).toBe('\\ln^5');
+        const history = async (command: 'undo' | 'redo'): Promise<string> => {
+          field.executeCommand(command);
+          await nextTurn();
+          return field.getValue();
+        };
+        // MathLive had recorded the cut with the box in it, which undo brought back (#1795)
+        expect(await history('undo')).toBe('\\ln^{}');
+        expect(await history('undo')).toBe('\\ln^{23}');
+        expect(field.getValue(field.selection)).toBe('23');
+        expect(await history('redo')).toBe('\\ln^{}');
+        expect(await history('redo')).toBe('\\ln^5');
+      });
+
+      /* A key that comes before MathLive announces the cut, a turn of the event loop later, typed over the box
+         while the cut's step for undo still held it */
+      it('should take the box out of a cut exponent before the next key', async () => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue('\\ln^{23}');
+        field.selection = { ranges: [[3, 1]] };
+        await nextTurn();
+        const cut = new ClipboardEvent('cut', { clipboardData: new DataTransfer(), bubbles: true, composed: true });
+        field.shadowRoot?.querySelector('.ML__keyboard-sink')?.dispatchEvent(cut);
+        // A key is a task of its own: what the cut queued as a microtask comes before it
+        await Promise.resolve();
+        expect(field.getValue()).toBe('\\ln^{}');
+        field.executeCommand(['typedText', '5']);
+        await nextTurn();
+        field.executeCommand('undo');
+        await nextTurn();
+        expect(field.getValue()).toBe('\\ln^{}');
+      });
+
+      // MathLive took the whole ln with any character of its index, and at the start of a filled index
+      it('should delete the index of ln character by character and keep the ln', fakeAsync(() => {
+        setUp('\\ln_{23}', 3);
+        expect([run('deleteBackward'), run('deleteBackward'), run('deleteBackward')])
+          .toEqual(['\\ln_2', '\\ln_{}', '\\ln']);
+        component.mathFieldElement.insert('5');
+        expect(component.mathFieldElement.getValue()).toBe('\\ln5');
+      }));
+
+      it('should put the caret before ln on a Backspace at the start of its filled index', fakeAsync(() => {
+        setUp('\\ln_{23}', 1);
+        expect(run('deleteBackward')).toBe('\\ln_{23}');
+        component.mathFieldElement.insert('5');
+        expect(component.mathFieldElement.getValue()).toBe('5\\ln_{23}');
+      }));
+    });
+
     it('should ask for the box on a deletion only', () => {
       const restoreSpy = vi.spyOn(EmptyBoxRestorer, 'restore');
       component.onInput(new InputEvent('input', { inputType: 'insertText', data: '2' }));

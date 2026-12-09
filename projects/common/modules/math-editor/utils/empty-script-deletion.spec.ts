@@ -68,6 +68,24 @@ describe('EmptyScriptDeletion (#1782)', () => {
     expect(field.getValue()).toBe(typed);
   });
 
+  /* The integral is no function in MathLive's model, but goes wrong in the same way: once its last limit was
+     deleted, the caret went before the last atom of the field (#1794). With the other limit left, the caret
+     goes where MathLive's Backspace put it */
+  it.each([
+    ['last limit of an integral, the lower one', '\\int_{}+7', 1, '\\int+7', '\\int5+7'],
+    ['last limit of an integral, the upper one', '\\int^{}+7', 1, '\\int+7', '\\int5+7'],
+    ['upper limit of an integral, to the end of the lower one', '\\int_{a}^{}+7', 3, '\\int_{a}+7',
+      '\\int_{a5}+7'],
+    ['lower limit of an integral, before the integral', '\\int_{}^{b}+7', 1, '\\int^{b}+7', '5\\int^{b}+7']
+  ])('should take out the empty %s (#1794)', (_, value, position, emptied, typed) => {
+    field.setValue(value);
+    field.position = position;
+    expect(EmptyScriptDeletion.removeEmptyScript(field)).toBe(true);
+    expect(field.getValue()).toBe(emptied);
+    field.insert('5');
+    expect(field.getValue()).toBe(typed);
+  });
+
   /* A box is deleted as the box of any part; a filled exponent and one of x are MathLive's, which keeps the
      function and puts the caret right */
   it.each([

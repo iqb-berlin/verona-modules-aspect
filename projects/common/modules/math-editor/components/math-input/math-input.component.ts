@@ -696,12 +696,12 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       caret before the log (#1768); a base that is all selected, or all of it the word of Alt+Backspace or
       Alt+Delete, gets its box back instead (#1768); and a Backspace after a character of the base deletes
       that character alone (#1757). The two Backspaces do the same in the exponent of log and of ln (#1782).
-      A Backspace in an empty exponent of a function, or in the empty limit of lim, takes the script out and
-      leaves the caret behind the function (`EmptyScriptDeletion`, #1782), where MathLive put the caret
-      elsewhere, or took ln and log whole; an empty base of log the caret is then left in gets no box, which
-      the next Backspace would take with the log (#1715). A caret only moved changes no value. A cut of all of
-      the base goes ahead, as it has to make its copy, once the box of the base is in behind the selection
-      (#1768); MathLive then announces it as any deletion. */
+      A Backspace in an empty exponent of a function, or in the empty limit of lim or of an integral, takes
+      the script out and leaves the caret behind the function (`EmptyScriptDeletion`, #1782, #1794), where
+      MathLive put the caret elsewhere, or took ln and log whole; an empty base of log the caret is then left
+      in gets no box, which the next Backspace would take with the log (#1715). A caret only moved changes no
+      value. A cut of all of the base goes ahead, as it has to make its copy, once the box of the base is in
+      behind the selection (#1768); MathLive then announces it as any deletion. */
   private keepFunctionOfScript(event: Event): void {
     const field = this.mathFieldElement;
     if (MathInputComponent.isCut(event)) {

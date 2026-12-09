@@ -23,6 +23,7 @@ import { EmptyKeyBracketRemover } from 'common/modules/math-editor/utils/empty-k
 import { CompositionOverSelection } from 'common/modules/math-editor/utils/composition-over-selection';
 import { TextModeLatex } from 'common/modules/math-editor/utils/text-mode-latex';
 import { LogScriptDeletion } from 'common/modules/math-editor/utils/log-script-deletion';
+import { EmptyScriptDeletion } from 'common/modules/math-editor/utils/empty-script-deletion';
 import { MathliveModel } from 'common/modules/math-editor/utils/mathlive-model';
 
 @Component({
@@ -137,8 +138,8 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
 
   /** How many boxes the field held before the change under way, see `onInput`. MathLive announces a change
       before it makes it (`beforeinput`) and after it only one turn of the event loop later (`input`). A
-      deletion in the base of a log may be replaced within its `beforeinput`, and `keepLogOfBase` reads the
-      count right then; it has to be taken before. */
+      deletion in a script of a function, such as the base of a log or an exponent, may be replaced within its
+      `beforeinput`, and `keepFunctionOfScript` reads the count right then; it has to be taken before. */
   private boxesBeforeInput = 0;
 
   /** The empty bracket of a key, such as |x|, that the deletion under way started in, see `onInput`. Taken
@@ -660,8 +661,9 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       MathLive would add the line all the same. The line is told by coming right after the line break:
       announced on its own, it looks like an empty value set from outside. MathLive's shortcuts that add a
       line without a line break are taken out in `onMount` (`ROW_COMMANDS`).
-      A deletion that would take a log with its base is handled here, see `keepLogOfBase` for which ones are
-      cancelled and replaced, with their value going out from here, and which go ahead. */
+      A deletion that would take a function with its base or exponent, or put the caret elsewhere, is handled
+      here, see `keepFunctionOfScript` for which ones are cancelled and replaced, with their value going out
+      from here, and which go ahead. */
   onBeforeInput(event: Event) {
     if (this.insertDollar(event)) return;
     const newRow = this.lineBreakUnderway && MathInputComponent.isNewRow(event);
@@ -686,17 +688,21 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     if (this.textInputUnderway) {
       this.ngZone.runOutsideAngular(() => setTimeout(this.endTextInput));
     }
-    this.keepLogOfBase(event);
+    this.keepFunctionOfScript(event);
   }
 
   /** A deletion in the base of a log, which MathLive would turn into deleting the whole log, is cancelled
       and replaced right away (`LogScriptDeletion`): a Backspace at the start of a filled base only puts the
       caret before the log (#1768); a base that is all selected, or all of it the word of Alt+Backspace or
       Alt+Delete, gets its box back instead (#1768); and a Backspace after a character of the base deletes
-      that character alone (#1757). A caret only moved changes no value. A cut of all of the base goes ahead,
-      as it has to make its copy, once the box of the base is in behind the selection (#1768); MathLive then
-      announces it as any deletion. */
-  private keepLogOfBase(event: Event): void {
+      that character alone (#1757). The two Backspaces do the same in the exponent of log and of ln (#1782).
+      A Backspace in an empty exponent of a function, or in the empty limit of lim, takes the script out and
+      leaves the caret behind the function (`EmptyScriptDeletion`, #1782), where MathLive put the caret
+      elsewhere, or took ln and log whole; an empty base of log the caret is then left in gets no box, which
+      the next Backspace would take with the log (#1715). A caret only moved changes no value. A cut of all of
+      the base goes ahead, as it has to make its copy, once the box of the base is in behind the selection
+      (#1768); MathLive then announces it as any deletion. */
+  private keepFunctionOfScript(event: Event): void {
     const field = this.mathFieldElement;
     if (MathInputComponent.isCut(event)) {
       LogScriptDeletion.keepBaseOfCut(field);
@@ -709,7 +715,13 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     }
     const backward = MathInputComponent.isBackwardDeletion(event);
     if (!backward && !MathInputComponent.isForwardDeletion(event)) return;
-    if (backward && LogScriptDeletion.leaveBaseAtStart(field)) {
+    if (backward && EmptyScriptDeletion.removeEmptyScript(field)) {
+      // Only an empty part went, no character: a base the caret is left in stays without a box
+      event.preventDefault();
+      this.emitValue();
+      return;
+    }
+    if (backward && LogScriptDeletion.leaveScriptAtStart(field)) {
       event.preventDefault();
       return;
     }
@@ -717,10 +729,10 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       (backward && LogScriptDeletion.deleteCharacterTakingLog(field))) this.endReplacedDeletion(event);
   }
 
-  /** Cancels the deletion MathLive is announcing, which was replaced. MathLive announces nothing of a
-      deletion made while it announces another, so what `onInput` does after a deletion is done here: the
-      base gets its box back if it was emptied, and the value goes out. The boxes were counted for the
-      cancelled deletion. */
+  /** Cancels the deletion MathLive is announcing, which was replaced by a deletion of its own: of characters,
+      or of a selection that gets a box. MathLive announces nothing of a deletion made while it announces
+      another, so what `onInput` does after a deletion is done here: the base gets its box back if it was
+      emptied, and the value goes out. The boxes were counted for the cancelled deletion. */
   private endReplacedDeletion(event: Event): void {
     event.preventDefault();
     EmptyBoxRestorer.restore(this.mathFieldElement, this.boxesBeforeInput);

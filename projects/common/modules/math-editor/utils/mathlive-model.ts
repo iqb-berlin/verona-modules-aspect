@@ -12,8 +12,10 @@ export interface ModelAtom {
   rightDelim?: string;
   leftSibling?: ModelAtom;
   rightSibling?: ModelAtom;
-  /** The base of a log, if it has one. */
-  subscript?: unknown;
+  /** The atoms of the subscript, such as the base of a log, if the atom has one: its invisible first atom first. */
+  subscript?: ModelAtom[];
+  /** The atoms of the superscript, such as an exponent, as `subscript`. */
+  superscript?: ModelAtom[];
   parent?: ModelAtom;
   /** Which branch of its parent the atom is in, e.g. `body` or `above`. */
   parentBranch?: unknown;

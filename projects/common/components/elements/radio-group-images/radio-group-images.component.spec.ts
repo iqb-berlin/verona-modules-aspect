@@ -6,11 +6,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import {
   Component, Input, Pipe, PipeTransform
 } from '@angular/core';
+import { userEvent } from 'vitest/browser';
 import {
   RadioButtonGroupComplexElement, RadioButtonGroupComplexProperties
 } from 'common/models/elements/radio-button-group-complex';
 import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interfaces';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
+import { ReadOnlyGuardDirective } from 'common/directives/read-only-guard.directive';
 import { RadioGroupImagesComponent } from './radio-group-images.component';
 
 @Component({
@@ -45,7 +47,8 @@ describe('RadioGroupImagesComponent', () => {
         RadioGroupImagesComponent,
         MockTextImagePanelComponent,
         MockErrorTransformPipe,
-        SafeResourceHTMLPipe
+        SafeResourceHTMLPipe,
+        ReadOnlyGuardDirective
       ],
       imports: [
         ReactiveFormsModule,
@@ -94,6 +97,20 @@ describe('RadioGroupImagesComponent', () => {
     const radioInputs = fixture.nativeElement.querySelectorAll('input[type="radio"]');
     radioInputs[2].click();
     expect(component.elementFormControl.value).toBe(2);
+  });
+
+  /* The browser moves the checked option on an arrow key by itself, so only a real key press takes the
+     path of #1797; a dispatched event does not. */
+  it('should keep the answer when an arrow key is pressed while read-only (#1797)', async () => {
+    component.elementModel.readOnly = true;
+    fixture.detectChanges();
+    component.elementFormControl.setValue(0);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('input[type="radio"]').focus();
+
+    await userEvent.keyboard('{ArrowDown}');
+
+    expect(component.elementFormControl.value).toBe(0);
   });
 
   describe('startsWithText', () => {

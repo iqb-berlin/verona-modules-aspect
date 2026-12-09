@@ -15,20 +15,24 @@
                    [style.flex-direction]="elementModel.alignment === 'column' ? 'column' : 'row'"
                    [formControl]="elementFormControl"
                    [value]="elementModel.value"
+                   [readOnlyGuard]="elementModel.readOnly"
+                   readOnlyGuardControl="radio"
                    [style.margin-top.px]="elementModel.label !== '' ? 10 : 0">
-    <mat-radio-button *ngFor="let option of elementModel.options; let i = index"
-                      [firstLineAlignedControl]="elementModel.verticalButtonAlignment !== 'center'"
-                      [class.centered-control]="elementModel.verticalButtonAlignment === 'center'"
-                      [ngClass]="{ 'strike' : elementModel.strikeOtherOptions &&
-                                              elementFormControl.value !== null &&
-                                              elementFormControl.value !== i }"
-                      [value]="i"
-                      [style.pointer-events]="elementModel.readOnly ? 'none' : 'unset'">
-      <div class="radio-button-label" [innerHTML]="option.text | safeResourceHTML"></div>
-    </mat-radio-button>
-    <mat-error *ngIf="elementFormControl.errors && elementFormControl.touched"
-               class="error-message">
-      {{elementFormControl.errors | errorTransform: elementModel}}
-    </mat-error>
+    @for (option of elementModel.options; track $index; let i = $index) {
+      <mat-radio-button [firstLineAlignedControl]="elementModel.verticalButtonAlignment !== 'center'"
+                        [class.centered-control]="elementModel.verticalButtonAlignment === 'center'"
+                        [ngClass]="{ 'strike' : elementModel.strikeOtherOptions &&
+                                                elementFormControl.value !== null &&
+                                                elementFormControl.value !== i }"
+                        [value]="i"
+                        [style.pointer-events]="elementModel.readOnly ? 'none' : 'unset'">
+        <div class="radio-button-label" [innerHTML]="option.text | safeResourceHTML"></div>
+      </mat-radio-button>
+    }
+    @if (elementFormControl.errors && elementFormControl.touched) {
+      <mat-error class="error-message">
+        {{elementFormControl.errors | errorTransform: elementModel}}
+      </mat-error>
+    }
   </mat-radio-group>
 </div>

@@ -4,6 +4,7 @@ import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angu
 import { MatRadioModule } from '@angular/material/radio';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { Pipe, PipeTransform } from '@angular/core';
+import { userEvent } from 'vitest/browser';
 import {
   RadioButtonGroupElement, RadioButtonGroupProperties
 } from 'common/models/elements/radio-button-group';
@@ -11,6 +12,7 @@ import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import {
   FirstLineAlignedControlDirective
 } from 'common/directives/first-line-aligned-control.directive';
+import { ReadOnlyGuardDirective } from 'common/directives/read-only-guard.directive';
 import { RadioButtonGroupComponent } from './radio-button-group.component';
 
 @Pipe({ name: 'errorTransform', standalone: false })
@@ -27,6 +29,7 @@ describe('RadioButtonGroupComponent', () => {
       declarations: [
         RadioButtonGroupComponent,
         FirstLineAlignedControlDirective,
+        ReadOnlyGuardDirective,
         SafeResourceHTMLPipe,
         MockErrorTransformPipe
       ],
@@ -87,6 +90,20 @@ describe('RadioButtonGroupComponent', () => {
     fixture.detectChanges();
     const radioButton = fixture.nativeElement.querySelector('mat-radio-button');
     expect(radioButton.style.pointerEvents).toBe('none');
+  });
+
+  /* The browser moves the checked option on an arrow key by itself, so only a real key press takes the
+     path of #1797; a dispatched event does not. */
+  it('should keep the answer when an arrow key is pressed while read-only (#1797)', async () => {
+    component.elementModel.readOnly = true;
+    fixture.detectChanges();
+    component.elementFormControl.setValue(0);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('input[type="radio"]').focus();
+
+    await userEvent.keyboard('{ArrowDown}');
+
+    expect(component.elementFormControl.value).toBe(0);
   });
 
   /* #960: which of the two alignments a task chose has to reach the option -- the class for the

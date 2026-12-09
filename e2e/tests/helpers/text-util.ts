@@ -4,7 +4,16 @@ import {
 
 export function addText(numParagraphs: number, numSentences: number, numColumns: number,
                         modus: string, settings?: Record<string, boolean>, id?: string) {
-  addTextElement(generateRandomText(numParagraphs, numSentences));
+  addTextWith(generateRandomText(numParagraphs, numSentences), numColumns, modus, settings, id);
+}
+
+/**
+ * Like `addText`, with a given text instead of a random one. A test that selects by pixel position
+ * needs it: a random text can be too short to reach the position, and a retry plays the same text (#1793).
+ */
+export function addTextWith(text: string, numColumns: number,
+                            modus: string, settings?: Record<string, boolean>, id?: string) {
+  addTextElement(text);
 
   // Optional element ID
   if (id !== undefined) {

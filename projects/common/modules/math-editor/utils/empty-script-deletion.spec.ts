@@ -1,0 +1,98 @@
+import { MathfieldElement } from 'mathlive';
+import { EmptyScriptDeletion } from './empty-script-deletion';
+
+/* MathLive builds its model when the field joins the page. Asked here outside a Backspace, the class
+   deletes as it does inside one. Undo after the deletion, which belongs to the Backspace it replaces, is
+   tested where the Backspace is cancelled, in `MathInputComponent`. */
+describe('EmptyScriptDeletion (#1782)', () => {
+  let field: MathfieldElement;
+
+  beforeEach(() => {
+    field = new MathfieldElement();
+    document.body.appendChild(field);
+  });
+
+  afterEach(() => {
+    field.remove();
+  });
+
+  /** `structure` with its box filled by a 2, which is then deleted as Delete does, leaving the caret in the
+      emptied part: MathLive's Backspace would take ln and log whole. */
+  const emptyScriptOf = (structure: string): void => {
+    field.insert(structure, { selectionMode: 'placeholder' });
+    field.insert('2');
+    field.executeCommand('moveToPreviousChar');
+    field.executeCommand('deleteForward');
+  };
+
+  /* MathLive put the caret before the last atom of the field, here the 7, for every function; for ln and
+     log it took the whole function */
+  it.each([
+    ['exponent of sin', '\\sin^{\\placeholder{}}', '\\sin'],
+    ['exponent of ln', '\\ln^{\\placeholder{}}', '\\ln'],
+    ['exponent of log', '\\log^{\\placeholder{}}', '\\log'],
+    ['limit of lim', '\\lim_{\\placeholder{}}', '\\lim']
+  ])('should take out the empty %s and leave the caret behind the function', (_, structure, functionLatex) => {
+    emptyScriptOf(`${structure}+7`);
+    expect(EmptyScriptDeletion.removeEmptyScript(field)).toBe(true);
+    expect(field.getValue()).toBe(`${functionLatex}+7`);
+    field.insert('5');
+    expect(field.getValue()).toBe(`${functionLatex}5+7`);
+  });
+
+  // Typed with _ or stored so: without its box, the base is no box MathLive deletes with the log (#1715)
+  it('should take out a base of log that is empty without its box, and keep the log', () => {
+    field.setValue('\\log_{}\\left(8\\right)');
+    // 0 is the start of the field, 1 the start of the empty base
+    field.position = 1;
+    expect(EmptyScriptDeletion.removeEmptyScript(field)).toBe(true);
+    expect(field.getValue()).toBe('\\log\\left(8\\right)');
+  });
+
+  /* With the other script left, the caret goes where MathLive's Backspace puts it for sin: from an exponent to
+     the end of the index or base, from an index or base before the function. Delete would put it behind the
+     function, over the other script */
+  it.each([
+    ['exponent of a log, to the end of its base', '\\log_{a}^{}+7', 3, '\\log_{a}+7', '\\log_{a5}+7'],
+    ['exponent of sin, to the end of its index', '\\sin_{a}^{}+7', 3, '\\sin_{a}+7', '\\sin_{a5}+7'],
+    ['base of a log without its box, before the log', '\\log_{}^{23}\\left(8\\right)', 1,
+      '\\log^{23}\\left(8\\right)', '5\\log^{23}\\left(8\\right)'],
+    ['index of sin, before sin', '\\sin_{}^{2}+7', 1, '\\sin^2+7', '5\\sin^2+7']
+  ])('should take out the empty %s', (_, value, position, emptied, typed) => {
+    field.setValue(value);
+    // 0 is the start of the field, 1 the start of the index or base, the exponent follows it
+    field.position = position;
+    expect(EmptyScriptDeletion.removeEmptyScript(field)).toBe(true);
+    expect(field.getValue()).toBe(emptied);
+    field.insert('5');
+    expect(field.getValue()).toBe(typed);
+  });
+
+  /* A box is deleted as the box of any part; a filled exponent and one of x are MathLive's, which keeps the
+     function and puts the caret right */
+  it.each([
+    ['on the box of an exponent', () => field.insert('\\sin^{\\placeholder{}}', { selectionMode: 'placeholder' })],
+    ['at the start of a filled exponent', () => {
+      field.insert('\\sin^{\\placeholder{}}', { selectionMode: 'placeholder' });
+      field.insert('2');
+      field.executeCommand('moveToPreviousChar');
+    }],
+    ['in the empty exponent of x', () => emptyScriptOf('x^{\\placeholder{}}')],
+    ['in an empty numerator', () => emptyScriptOf('\\frac{\\placeholder{}}{3}')],
+    ['behind the function', () => {
+      emptyScriptOf('\\sin^{\\placeholder{}}');
+      field.executeCommand('moveToNextChar');
+    }],
+    ['with something selected', () => {
+      emptyScriptOf('\\sin^{\\placeholder{}}+7');
+      field.executeCommand('extendSelectionForward');
+    }]
+  ])('should leave the Backspace %s to MathLive', (_, setUp) => {
+    setUp();
+    const value = field.getValue();
+    const position = field.position;
+    expect(EmptyScriptDeletion.removeEmptyScript(field)).toBe(false);
+    expect(field.getValue()).toBe(value);
+    expect(field.position).toBe(position);
+  });
+});

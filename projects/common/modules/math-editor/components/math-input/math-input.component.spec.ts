@@ -48,6 +48,28 @@ describe('MathInputComponent', () => {
     expect(component.mathFieldElement.getValue()).toBe('1+2');
   });
 
+  // MathLive draws a link only with an http or https address, and otherwise 🚫 for the whole field.
+  it('should show the text of a link without an http(s) address and keep its value (#1811)', async () => {
+    const linkFixture = TestBed.createComponent(MathInputComponent);
+    linkFixture.componentInstance.value = '\\href{www.iqb.de}{Link}';
+    const field = linkFixture.componentInstance.mathFieldElement;
+    const shownAfterBuild = async (build: () => void): Promise<string | null | undefined> => {
+      const mounted = new Promise(resolve => {
+        field.addEventListener('mount', resolve, { once: true });
+      });
+      build();
+      await mounted;
+      await new Promise(resolve => {
+        requestAnimationFrame(resolve);
+      });
+      return field.shadowRoot?.querySelector('.ML__latex')?.textContent;
+    };
+    expect(await shownAfterBuild(() => linkFixture.detectChanges())).toBe('Link');
+    expect(field.getValue()).toBe('\\href{www.iqb.de}{Link}');
+    // A move in the page builds the field anew, and MathLive keeps no macros across it.
+    expect(await shownAfterBuild(() => field.parentElement?.appendChild(field))).toBe('Link');
+  });
+
   it('should update the math field value on input changes', () => {
     component.ngOnChanges({
       value: new SimpleChange('1+2', 'x^2', false)

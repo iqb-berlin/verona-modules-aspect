@@ -13,7 +13,7 @@ import {
   SimpleChanges,
   ViewChild
 } from '@angular/core';
-import { MathfieldElement, ParseMode } from 'mathlive';
+import { MacroDefinition, MathfieldElement, ParseMode } from 'mathlive';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { MathKeyboardPreset } from 'common/models/input-element-interfaces';
 import { MathKeyboardAdapter } from 'common/modules/math-editor/utils/math-keyboard-adapter';
@@ -116,6 +116,17 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       among them. They add it directly, without the line break that `onBeforeInput` lets through only in text
       mode, and are taken out of the field's shortcuts (#1696). */
   private static readonly ROW_COMMANDS: readonly string[] = ['addRowAfter', 'addRowBefore'];
+
+  /** The macro that stands in for MathLive's `\href`: the field shows the text of a link and nothing else, and
+      writes the link back as it came (`expand: false`). MathLive draws a link only with an http or https
+      address, and otherwise 🚫 in place of the whole field, as for `\href{www.iqb.de}{Link}`, which the editor
+      took up to 3.1.2 and showed as "Link" (#1811). The text is one block (`captureSelection`): an edit inside
+      it would leave the link written as it came. A link with an http(s) address opens no page on a click
+      either, as nothing in the player is to lead out of it. A screen reader announces the link as "href",
+      without its text: MathLive reads out the content only of its own macros. */
+  private static readonly HREF_MACRO: MacroDefinition = {
+    args: 2, def: '#2', captureSelection: true, expand: false
+  };
 
   mathFieldElement: MathfieldElement = new MathfieldElement({
     mathVirtualKeyboardPolicy: 'manual'
@@ -403,7 +414,8 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       switched off then, its input shortcuts are replaced and the keyboard shortcuts of `ROW_COMMANDS` are
       taken out, as all three exist only while the field is on the page and setting them before throws;
       MathLive keeps none of them across a move, and takes the input shortcuts as a constructor option only
-      with a warning. A field built anew comes from what
+      with a warning. `HREF_MACRO` joins MathLive's own macros, which can be read only on the page and are
+      not kept across a move either. A field built anew comes from what
       MathLive kept of the old one, which is the value as text, and the text of one line has no
       `\displaylines`: a multi-line field gets it back, or Enter starts no new line. Read back by MathLive,
       the text also lost every `!` typed in text mode, with the LaTeX unchanged (`TextModeLatex`, #1762), so
@@ -421,6 +433,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     this.mathFieldElement.inlineShortcuts = MathInputComponent.INLINE_SHORTCUTS;
     this.mathFieldElement.keybindings = this.mathFieldElement.keybindings.filter(keybinding => (
       typeof keybinding.command !== 'string' || !MathInputComponent.ROW_COMMANDS.includes(keybinding.command)));
+    this.mathFieldElement.macros = { ...this.mathFieldElement.macros, href: MathInputComponent.HREF_MACRO };
     if (this.mountedBefore) {
       const kept = this.fieldValue();
       const written = this.valueWritten;

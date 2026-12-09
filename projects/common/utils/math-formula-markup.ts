@@ -29,10 +29,25 @@ export abstract class MathFormulaMarkup {
   /** A selection mark, as `TextMarkingUtils` writes it into the text a reader has marked. */
   private static readonly MARKING_TAG = 'aspect-marked';
 
-  /** The markup MathLive lays out for a piece of LaTeX, to be rendered with the KaTeX web fonts the
-      applications embed. */
+  /**
+   * The markup MathLive lays out for a piece of LaTeX, to be rendered with the KaTeX web fonts the
+   * applications embed.
+   *
+   * LaTeX MathLive refuses comes back as itself, as text. MathLive throws rather than lay out some
+   * input -- a `\href` whose address is not http(s), which editor 3.1.2 and older accepted (#1806) -- and
+   * the exception would take the whole text the formula stands in with it.
+   */
   static fromLatex(latex: string): string {
-    return convertLatexToMarkup(latex);
+    try {
+      return convertLatexToMarkup(latex);
+    } catch {
+      return MathFormulaMarkup.escape(latex);
+    }
+  }
+
+  private static escape(text: string): string {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   private static readonly LATEX_PATTERN = /\bformula="([^"]*)"/i;

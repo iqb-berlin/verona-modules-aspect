@@ -60,6 +60,12 @@ describe('SafeResourceHTMLPipe', () => {
       expect(dom.textContent).toContain('Text');
     });
 
+    it('should show the rest of the text when MathLive refuses a formula (#1806)', () => {
+      const dom = asDom(storedText('formula="\\href{www.iqb.de}{Link}"', ''));
+
+      expect(dom.textContent).toBe('Text \\href{www.iqb.de}{Link}');
+    });
+
     it('should keep the stored markup of a formula node without LaTeX', () => {
       const dom = asDom(storedText('formulahtml="x"', STORED_MATHML));
 

@@ -24,6 +24,11 @@ describe('MathFormulaPipe', () => {
     expect(result).not.toContain('<math');
   });
 
+  it('should show the LaTeX of a formula MathLive refuses rather than throw (#1806)', () => {
+    expect(rendered({ attrs: { formula: '\\href{www.iqb.de}{Link}', formulaHTML: '' } }))
+      .toBe('\\href{www.iqb.de}{Link}');
+  });
+
   it('should fall back to the stored markup when the node carries no LaTeX', () => {
     expect(rendered({ attrs: { formula: '', formulaHTML: '<b>gespeichert</b>' } }))
       .toBe('<b>gespeichert</b>');

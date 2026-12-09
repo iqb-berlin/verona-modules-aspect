@@ -1,4 +1,5 @@
 import { MathfieldElement } from 'mathlive';
+import { EmptyScriptDeletion } from './empty-script-deletion';
 import { MathliveModel, ModelAtom } from './mathlive-model';
 
 /**
@@ -21,8 +22,10 @@ import { MathliveModel, ModelAtom } from './mathlive-model';
  *   other script the caller takes it again once MathLive has cut (`removeBoxOfCut`).
  *
  * The box of a script stays as MathLive has it: a deletion with the box alone selected deletes the whole
- * function, as on a freshly inserted log or lim (#1715). The same widening on a dead key is
- * `CompositionOverSelection`'s (#1772): it is no deletion, and comes for any structure.
+ * function, as on a freshly inserted log or lim (#1715); the box of the base of a log that has an exponent
+ * with content goes alone (`EmptyScriptDeletion`, #1800), also as the word of Alt+Backspace or Alt+Delete.
+ * The same widening on a dead key is `CompositionOverSelection`'s (#1772): it is no deletion, and comes for
+ * any structure.
  *
  * As for a character deleted alone (`LogScriptDeletion`), the deletion MathLive announces has already taken
  * the step for undo; the selection is deleted without one of its own, and what MathLive does once the
@@ -79,7 +82,10 @@ export class SelectedScriptDeletion {
     if (!atom || !SelectedScriptDeletion.isInScript(atom)) return false;
     const position = field.position;
     field.executeCommand(backward ? 'extendToPreviousWord' : 'extendToNextWord');
-    if (SelectedScriptDeletion.deleteSelectedScript(field)) return true;
+    // The word may be the box of a base whose log has an exponent with content, which goes alone (#1800)
+    if (SelectedScriptDeletion.deleteSelectedScript(field) || EmptyScriptDeletion.removeBoxedBase(field, backward)) {
+      return true;
+    }
     field.position = position;
     return false;
   }

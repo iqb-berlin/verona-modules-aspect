@@ -114,3 +114,98 @@ describe('EmptyScriptDeletion (#1782)', () => {
     expect(field.position).toBe(position);
   });
 });
+
+/* The base of a log from its key is a box. MathLive deletes it with the whole log, as on a freshly inserted
+   one (#1715); with an exponent that has content, only the base goes, and the caret before the log (#1800). */
+describe('EmptyScriptDeletion, box of the base of a log (#1800)', () => {
+  let field: MathfieldElement;
+
+  beforeEach(() => {
+    field = new MathfieldElement();
+    document.body.appendChild(field);
+  });
+
+  afterEach(() => {
+    field.remove();
+  });
+
+  // 0 is the start of the field, 1 the start of the base, 2 behind its box
+  const behindBox = (value: string): void => {
+    field.setValue(value);
+    field.position = 2;
+  };
+
+  const boxSelected = (value: string): void => {
+    field.setValue(value);
+    field.selection = { ranges: [[1, 2]] };
+  };
+
+  it.each([
+    ['Backspace behind the box', behindBox, true],
+    ['Backspace with the box selected', boxSelected, true],
+    ['Delete with the box selected', boxSelected, false],
+    ['Delete before the box', (value: string) => {
+      field.setValue(value);
+      field.position = 1;
+    }, false]
+  ])('should take the base out of a log with a filled exponent on %s', (_, setUp, backward) => {
+    setUp('\\log_{\\placeholder{}}^{23}\\left(8\\right)');
+    expect(EmptyScriptDeletion.removeBoxedBase(field, backward)).toBe(true);
+    expect(field.getValue()).toBe('\\log^{23}\\left(8\\right)');
+    field.insert('5');
+    expect(field.getValue()).toBe('5\\log^{23}\\left(8\\right)');
+  });
+
+  it.each([
+    ['without an exponent', '\\log_{\\placeholder{}}\\left(8\\right)', behindBox, true],
+    ['with an empty exponent', '\\log_{\\placeholder{}}^{}\\left(8\\right)', behindBox, true],
+    ['with a box as its exponent', '\\log_{\\placeholder{}}^{\\placeholder{}}\\left(8\\right)', behindBox, true],
+    ['with the base filled', '\\log_{2}^{23}\\left(8\\right)', behindBox, true],
+    ['on Delete behind the box', '\\log_{\\placeholder{}}^{23}\\left(8\\right)', behindBox, false],
+    ['on Backspace before the box', '\\log_{\\placeholder{}}^{23}\\left(8\\right)', (value: string) => {
+      field.setValue(value);
+      field.position = 1;
+    }, true],
+    ['with the box of an exponent selected', '\\log_{2}^{\\placeholder{}}\\left(8\\right)', (value: string) => {
+      field.setValue(value);
+      field.selection = { ranges: [[3, 4]] };
+    }, true]
+  ])('should leave the deletion to MathLive %s', (_, value, setUp, backward) => {
+    setUp(value);
+    const selection = field.selection;
+    expect(EmptyScriptDeletion.removeBoxedBase(field, backward)).toBe(false);
+    expect(field.getValue()).toBe(value);
+    expect(field.selection).toEqual(selection);
+  });
+
+  // A cut goes ahead, to make its copy: it leaves the base empty without its box, which is then taken out
+  it.each([
+    ['the box selected', '\\log_{\\placeholder{}}^{23}\\left(8\\right)', 1, true],
+    ['a caret behind the box', '\\log_{\\placeholder{}}^{23}\\left(8\\right)', 2, false],
+    ['the box of a log without an exponent', '\\log_{\\placeholder{}}\\left(8\\right)', 1, false]
+  ])('should tell a cut with %s', (_, value, start, selected) => {
+    field.setValue(value);
+    field.selection = { ranges: [[start, 2]] };
+    expect(EmptyScriptDeletion.boxOfBaseIsSelected(field)).toBe(selected);
+  });
+
+  it('should take out the base a cut left empty, and leave the caret before the log', () => {
+    field.setValue('\\log_{}^{23}\\left(8\\right)');
+    // 1 the start of the empty base
+    field.position = 1;
+    EmptyScriptDeletion.removeBaseLeftByCut(field);
+    expect(field.getValue()).toBe('\\log^{23}\\left(8\\right)');
+    field.insert('5');
+    expect(field.getValue()).toBe('5\\log^{23}\\left(8\\right)');
+  });
+
+  it.each([
+    ['with an empty exponent', '\\log_{}^{}\\left(8\\right)', 1],
+    ['with the caret elsewhere', '\\log_{}^{23}\\left(8\\right)', 0]
+  ])('should leave a cut log alone %s', (_, value, caret) => {
+    field.setValue(value);
+    field.position = caret;
+    EmptyScriptDeletion.removeBaseLeftByCut(field);
+    expect(field.getValue()).toBe(value);
+  });
+});

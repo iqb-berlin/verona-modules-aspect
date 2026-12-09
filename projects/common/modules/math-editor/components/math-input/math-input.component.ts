@@ -714,7 +714,10 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       A Backspace in an empty exponent of a function, or in the empty limit of lim or of an integral, takes
       the script out and leaves the caret behind the function (`EmptyScriptDeletion`, #1782, #1794), where
       MathLive put the caret elsewhere, or took ln and log whole; an empty base of log the caret is then left
-      in gets no box, which the next Backspace would take with the log (#1715). A caret only moved changes no
+      in gets no box, which the next Backspace would take with the log (#1715). So does a base that is only
+      its box, if the log has an exponent with content: on a Backspace behind the box, a Delete before it, a
+      Backspace or Delete with it selected, Alt+Backspace or Alt+Delete whose word it is, and a cut of it,
+      once MathLive has cut; the log stays, the caret goes before it (#1800). A caret only moved changes no
       value. A cut of all of a script goes ahead, as it has to make its copy, once a box is in behind the
       selection (#1768, #1795); MathLive then announces it as any deletion. Out of a script other than the
       base of a log, the box comes out again as soon as MathLive has cut and recorded the cut: in a microtask,
@@ -724,6 +727,8 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     if (MathInputComponent.isCut(event)) {
       if (SelectedScriptDeletion.keepScriptOfCut(field)) {
         queueMicrotask(() => SelectedScriptDeletion.removeBoxOfCut(field));
+      } else if (EmptyScriptDeletion.boxOfBaseIsSelected(field)) {
+        queueMicrotask(() => EmptyScriptDeletion.removeBaseLeftByCut(field));
       }
       return;
     }
@@ -736,7 +741,8 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     }
     const backward = MathInputComponent.isBackwardDeletion(event);
     if (!backward && !MathInputComponent.isForwardDeletion(event)) return;
-    if (backward && EmptyScriptDeletion.removeEmptyScript(field)) {
+    if (EmptyScriptDeletion.removeBoxedBase(field, backward) ||
+      (backward && EmptyScriptDeletion.removeEmptyScript(field))) {
       // Only an empty part went, no character: a base the caret is left in stays without a box
       event.preventDefault();
       this.emitValue();

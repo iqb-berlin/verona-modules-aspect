@@ -456,6 +456,198 @@ describe('Math field and formula area, Backspace in the exponent of a function (
         });
       });
 
+      /* The box of the base of a log from its key went with the whole log and its exponent on Backspace,
+         leaving only the bracket; with the box selected, the base was left empty. With content in the
+         exponent, only the base goes now, and the caret before the log (#1800). */
+      context('box of the log base with an exponent (#1800)', () => {
+        const LOG_WITH_BASE = '\\log_{\\placeholder{}}\\left(\\placeholder{}\\right)';
+        const LOG_WITH_EXPONENT = '\\log_{\\placeholder{}}^{23}\\left(\\placeholder{}\\right)';
+
+        /** Shift+log, then 23 typed into an exponent: the steps of the ticket. The caret is then behind the 3. */
+        const insertLogWithExponent = (): void => {
+          pressShift();
+          pressKeyFor('\\log');
+          expectValue(id, LOG_WITH_BASE);
+          typeKeys(id, '{rightarrow}^23');
+          expectValue(id, LOG_WITH_EXPONENT);
+        };
+
+        it('takes out only the base on the Backspace key behind its box', () => {
+          insertLogWithExponent();
+          typeKeys(id, '{leftarrow}{leftarrow}');
+          // At the start of the filled exponent the caret goes behind the box (#1782)
+          pressBackspace();
+          expectValue(id, LOG_WITH_EXPONENT);
+          pressBackspace();
+          expectValue(id, '\\log^{23}\\left(\\placeholder{}\\right)');
+          typeAndReport('5\\log^{23}\\left(\\placeholder{}\\right)');
+        });
+
+        it('takes out only the selected box of the base on a physical Backspace', () => {
+          insertLogWithExponent();
+          typeKeys(id, '{leftarrow}{leftarrow}{leftarrow}');
+          // Arriving at the box from the right selects it
+          typeKeys(id, '{backspace}');
+          expectValue(id, '\\log^{23}\\left(\\placeholder{}\\right)');
+          typeAndReport('5\\log^{23}\\left(\\placeholder{}\\right)');
+        });
+
+        it('takes out only the selected box of the base on Delete', () => {
+          insertLogWithExponent();
+          typeKeys(id, '{leftarrow}{leftarrow}{leftarrow}{del}');
+          expectValue(id, '\\log^{23}\\left(\\placeholder{}\\right)');
+          typeAndReport('5\\log^{23}\\left(\\placeholder{}\\right)');
+        });
+
+        it('takes out only the base on Alt+Backspace behind its box', () => {
+          insertLogWithExponent();
+          typeKeys(id, '{leftarrow}{leftarrow}');
+          // At the start of the filled exponent the caret goes behind the box (#1782)
+          pressBackspace();
+          typeKeys(id, '{alt}{backspace}');
+          expectValue(id, '\\log^{23}\\left(\\placeholder{}\\right)');
+          typeAndReport('5\\log^{23}\\left(\\placeholder{}\\right)');
+        });
+
+        it('takes out only the base on Delete and on Alt+Delete before its box', () => {
+          ['{del}', '{alt}{del}'].forEach(keys => {
+            mathFieldOf(id).then($field => {
+              const field = $field[0] as Field;
+              field.setValue('\\log_{\\placeholder{}}^{23}\\left(8\\right)');
+              // 0 is the start of the field, 1 the start of the base, before its box
+              field.position = 1;
+            });
+            typeKeys(id, keys);
+            expectValue(id, '\\log^{23}\\left(8\\right)');
+          });
+          typeAndReport('5\\log^{23}\\left(8\\right)');
+        });
+
+        it('takes out only the base once its selected box is cut', () => {
+          insertLogWithExponent();
+          typeKeys(id, '{leftarrow}{leftarrow}{leftarrow}');
+          // A cut as Ctrl+X or the menu hands it to MathLive, which copies into the event
+          mathFieldOf(id).shadow().find('[part=keyboard-sink]').then($sink => {
+            const cut = new ClipboardEvent('cut', { clipboardData: new DataTransfer(), bubbles: true, composed: true });
+            $sink[0].dispatchEvent(cut);
+          });
+          expectValue(id, '\\log^{23}\\left(\\placeholder{}\\right)');
+          typeAndReport('5\\log^{23}\\left(\\placeholder{}\\right)');
+        });
+
+        // The deletion that took the base out is one step for undo, which brings the box back
+        it('brings the box back with one undo, after a Backspace and after a cut', () => {
+          insertLogWithExponent();
+          typeKeys(id, '{leftarrow}{leftarrow}');
+          pressBackspace();
+          pressBackspace();
+          expectValue(id, '\\log^{23}\\left(\\placeholder{}\\right)');
+          typeKeys(id, '{ctrl}z');
+          expectValue(id, LOG_WITH_EXPONENT);
+          typeKeys(id, '{leftarrow}');
+          mathFieldOf(id).shadow().find('[part=keyboard-sink]').then($sink => {
+            $sink[0].dispatchEvent(new ClipboardEvent('cut', {
+              clipboardData: new DataTransfer(), bubbles: true, composed: true
+            }));
+          });
+          expectValue(id, '\\log^{23}\\left(\\placeholder{}\\right)');
+          typeKeys(id, '{ctrl}z');
+          expectValue(id, LOG_WITH_EXPONENT);
+          cy.clickOutside();
+          cy.wrap(reported).its('formula').should('equal', LOG_WITH_EXPONENT);
+        });
+
+        // Emptied, the bracket of the key gets its box back, and no single bracket stays (#1715)
+        it('keeps the bracket of the key once the base is gone', () => {
+          mathFieldOf(id).then($field => {
+            const field = $field[0] as Field;
+            field.setValue('\\log_{\\placeholder{}}^{23}\\left(8\\right)');
+            // 0 is the start of the field, 1 the start of the base, 2 behind its box
+            field.position = 2;
+          });
+          pressBackspace();
+          expectValue(id, '\\log^{23}\\left(8\\right)');
+          typeKeys(id, '{end}{leftarrow}');
+          pressBackspace();
+          expectValue(id, '\\log^{23}\\left(\\placeholder{}\\right)');
+          pressBackspace();
+          expectValue(id, '\\log^{23}');
+          typeAndReport('\\log^{23}5');
+        });
+
+        /* Base and exponent deleted, the bracket is still the key's: emptied, it gets its box back, and the next
+           Backspace takes it whole; no single bracket is left */
+        it('keeps the bracket of the key once base and exponent are gone', () => {
+          insertLogWithExponent();
+          typeKeys(id, '{leftarrow}{leftarrow}');
+          pressBackspace();
+          pressBackspace();
+          expectValue(id, '\\log^{23}\\left(\\placeholder{}\\right)');
+          mathFieldOf(id).then($field => {
+            const field = $field[0] as Field;
+            field.setValue('\\log^{23}\\left(8\\right)');
+            // 0 is the start of the field, 1 the start of the exponent, 3 behind the 3
+            field.position = 3;
+          });
+          // 3, 2, the empty exponent
+          for (let i = 0; i < 3; i++) pressBackspace();
+          expectValue(id, '\\log\\left(8\\right)');
+          mathFieldOf(id).then($field => {
+            // 0 is the start of the field, 1 behind the log, 2 the start of the bracket's content, 3 behind the 8
+            ($field[0] as Field).position = 3;
+          });
+          pressBackspace();
+          expectValue(id, '\\log\\left(\\placeholder{}\\right)');
+          pressBackspace();
+          expectValue(id, '\\log');
+          typeAndReport('\\log5');
+        });
+
+        // With content, Backspace at the start of the bracket takes only its left side, as MathLive does
+        it('takes only the left side of the bracket with content, and the rest once it is empty', () => {
+          mathFieldOf(id).then($field => {
+            const field = $field[0] as Field;
+            field.setValue('\\log\\left(8\\right)');
+            // 0 is the start of the field, 1 behind the log, 2 the start of the bracket's content
+            field.position = 2;
+          });
+          pressBackspace();
+          expectValue(id, '\\log\\left.8\\right)');
+          typeKeys(id, '{del}');
+          expectValue(id, '\\log\\left.\\right)');
+          pressBackspace();
+          expectValue(id, '\\log');
+          typeAndReport('\\log5');
+        });
+
+        /* A bracket right after log counts as the key's, also one typed after the plain log key: it cannot be
+           told from the key's bracket once base and exponent are gone */
+        it('treats a bracket typed after the plain log key as the key\'s', () => {
+          pressKeyFor('\\log');
+          typeKeys(id, '(8)');
+          expectValue(id, '\\log\\left(8\\right)');
+          // Back behind the 8, which empties the bracket
+          typeKeys(id, '{leftarrow}{backspace}');
+          expectValue(id, '\\log\\left(\\placeholder{}\\right)');
+          typeKeys(id, '{backspace}');
+          expectValue(id, '\\log');
+          typeAndReport('\\log5');
+        });
+
+        /* The exponent deleted first: the log is as freshly inserted, and goes whole, its bracket left as on a
+           freshly inserted one (#1715) */
+        it('deletes the whole log on Backspace at the box once the exponent is gone', () => {
+          insertLogWithExponent();
+          // 3, 2, the empty exponent; the caret is then behind the box
+          for (let i = 0; i < 3; i++) pressBackspace();
+          expectValue(id, LOG_WITH_BASE);
+          pressBackspace();
+          expectValue(id, '\\left(\\placeholder{}\\right)');
+          cy.clickOutside();
+          cy.wrap(reported).its('formula').should('equal', '\\left(\\placeholder{}\\right)');
+        });
+      });
+
       // MathLive's own, which put the caret right: the exponent of x is no part of a function
       it('keeps deleting the exponent of x as before', () => {
         typeKeys(id, 'x^2');

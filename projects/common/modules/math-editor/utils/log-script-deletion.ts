@@ -21,7 +21,8 @@ import { MathliveModel, ModelAtom } from './mathlive-model';
  * (`SelectedScriptDeletion`, #1768, #1795).
  *
  * The box itself stays as MathLive has it: a Backspace on the box of an empty base deletes the whole log, as
- * on a freshly inserted one (#1715). A base that is empty without a box, as typed with `_` or stored so, is
+ * on a freshly inserted one (#1715) -- unless the log has an exponent with content, where only the base goes
+ * (`EmptyScriptDeletion`, #1800). A base that is empty without a box, as typed with `_` or stored so, is
  * taken out of the log like an empty exponent (`EmptyScriptDeletion`).
  *
  * Backspace after a character of the base (#1757), of an exponent (#1782) or of an index (#1795):

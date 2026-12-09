@@ -50,13 +50,23 @@ const pressKeyFor = (latex: string) => pressKeycap(
   keycapWith(`the key for ${latex}`, definition => definition.latex === latex)
 );
 
+/** The key of the integral, with its two limits, the integrand and dx. */
+const INTEGRAL = '\\int^{{#?}}_{#?}\\!#?\\,\\mathrm{d}x';
+
+/** Tab moves to the next box of the formula; `type` has no Tab, so its keydown is sent as MathLive reads it. */
+const pressTab = (id: string) => mathFieldOf(id).shadow().find('[part=keyboard-sink]')
+  .trigger('keydown', {
+    key: 'Tab', code: 'Tab', keyCode: 9, force: true
+  });
+
 const pressBackspace = () => pressKeycap(
   keycapWith('the backspace key', ({ command }) => String(command).includes('deleteBackward'))
 );
 
 /* Backspace in the exponent of ln or log took the whole function with it, and at the start of a filled
    exponent as well. Once the exponent of sin, cos, tan or the limit of lim was deleted, the caret went before
-   the function: a 5 typed next stood in front of it (#1782). */
+   the function: a 5 typed next stood in front of it (#1782). The same went for the last limit of an integral
+   (#1794). */
 describe('Math field and formula area, Backspace in the exponent of a function (#1782)', () => {
   let reported: { formula: string | null };
 
@@ -228,6 +238,77 @@ describe('Math field and formula area, Backspace in the exponent of a function (
         typeKeys(id, '{backspace}');
         expectValue(id, '\\log+7');
         typeAndReport('\\log5+7');
+      });
+
+      /* Once the last limit of an integral was deleted, the caret went before the last character of the field:
+         between d and x, or before the 7 */
+      context('limits of an integral (#1794)', () => {
+        it('takes the last empty limit of an integral out and leaves the caret behind the integral sign', () => {
+          pressKeyFor(INTEGRAL);
+          typeKeys(id, 'a');
+          pressTab(id);
+          typeKeys(id, 'b');
+          pressTab(id);
+          typeKeys(id, 'x');
+          expectValue(id, '\\int_{a}^{b}\\!x\\,\\mathrm{d}x');
+          // x, the negative space \!, into the upper limit, b, the upper limit, a, the lower limit
+          for (let i = 0; i < 7; i++) pressBackspace();
+          expectValue(id, '\\int\\,\\mathrm{d}x');
+          typeAndReport('\\int5\\,\\mathrm{d}x');
+        });
+
+        it('takes the last empty limit of an integral out with a physical Backspace, with more behind it', () => {
+          mathFieldOf(id).then($field => {
+            const field = $field[0] as Field;
+            field.setValue('\\int_{a}^{b}\\!x\\,\\mathrm{d}x+7');
+            // 0 is the start of the field, 7 behind the x
+            field.position = 7;
+          });
+          typeKeys(id, '{backspace}'.repeat(6));
+          expectValue(id, '\\int_{}\\,\\mathrm{d}x+7');
+          typeKeys(id, '{backspace}');
+          expectValue(id, '\\int\\,\\mathrm{d}x+7');
+          typeAndReport('\\int5\\,\\mathrm{d}x+7');
+        });
+
+        it('takes the last empty limit out when it is the upper one, the lower one deleted first', () => {
+          mathFieldOf(id).then($field => {
+            const field = $field[0] as Field;
+            field.setValue('\\int^{b}x\\,\\mathrm{d}x+7');
+            // 0 is the start of the field, 1 the start of the upper limit, 2 behind the b
+            field.position = 2;
+          });
+          pressBackspace();
+          expectValue(id, '\\int^{}x\\,\\mathrm{d}x+7');
+          pressBackspace();
+          expectValue(id, '\\int x\\,\\mathrm{d}x+7');
+          typeAndReport('\\int5x\\,\\mathrm{d}x+7');
+        });
+
+        // With the other limit left, the caret stays where MathLive put it
+        it('takes the empty upper limit of an integral out and leaves the caret at the end of the lower one', () => {
+          mathFieldOf(id).then($field => {
+            const field = $field[0] as Field;
+            field.setValue('\\int_{a}^{}x\\,\\mathrm{d}x+7');
+            // 0 is the start of the field, 1 the start of the lower limit, 2 behind the a, 3 in the upper limit
+            field.position = 3;
+          });
+          typeKeys(id, '{backspace}');
+          expectValue(id, '\\int_{a}x\\,\\mathrm{d}x+7');
+          typeAndReport('\\int_{a5}x\\,\\mathrm{d}x+7');
+        });
+
+        it('takes the empty lower limit of an integral out and leaves the caret before the integral', () => {
+          mathFieldOf(id).then($field => {
+            const field = $field[0] as Field;
+            field.setValue('\\int_{}^{b}x\\,\\mathrm{d}x+7');
+            // 0 is the start of the field, 1 in the empty lower limit
+            field.position = 1;
+          });
+          typeKeys(id, '{backspace}');
+          expectValue(id, '\\int^{b}x\\,\\mathrm{d}x+7');
+          typeAndReport('5\\int^{b}x\\,\\mathrm{d}x+7');
+        });
       });
 
       // MathLive's own, which put the caret right: the exponent of x is no part of a function

@@ -56,12 +56,10 @@ export abstract class MathFormulaMarkup {
    * Rebuilds the markup of every formula in a stored rich text, and changes NOTHING else -- not one
    * character outside a formula node.
    *
-   * That is a requirement, not tidiness. A reader's selection marks are stored as character offsets
-   * into the rendered text and restored into the stored one
-   * (`ElementModelElementCodeMappingService.markingBase`), and anchors are matched as strings, which is
-   * why `modifyAnchors` inserts an empty `class` attribute. Parsing the text into a document and
-   * serialising it back would renormalise quoting and entities across the whole text and shift every
-   * offset behind the change, so the formula content is spliced in place instead.
+   * What is displayed is serialised again afterwards (`StoredHtml.forDisplay`, #1805), and a reader's
+   * selection marks are character offsets into that serialisation
+   * (`ElementModelElementCodeMappingService.markingBase`). So the splice is not what keeps the offsets
+   * in place; it keeps this function to its one job.
    *
    * A text without a formula is returned by identity. A formula node without LaTeX keeps what it
    * stored -- there is nothing better to show it from.

@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { SecurityContext } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { DropListElement } from 'common/models/elements/drop-list';
 import { TextElement } from 'common/models/elements/text';
 import { MathFormulaMarkup } from 'common/utils/math-formula-markup';
+import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import { TextMarkingUtils } from 'player/src/app/classes/text-marking-utils';
 import { AudioElement } from 'common/models/elements/audio';
 import { ImageElement } from 'common/models/elements/image';
@@ -687,6 +690,19 @@ describe('ElementModelElementCodeMappingService', () => {
       expect(base).toContain('ML__latex');
       expect(base).not.toContain('<math>');
       expect(MathFormulaMarkup.refreshInStoredHtml(base)).toBe(base);
+    });
+
+    /* The display filters the text (#1805), so the base has to be filtered alike: a mark behind
+       anything the filter takes out would otherwise be restored that many characters too far on. */
+    it('should leave out what the display filters out (#1805)', () => {
+      const elementModel = textWithFormula();
+      elementModel.text = `<p>Vor <img src="x" onerror="window.__hit=1"> ${OLD_FORM} nach</p>`;
+      const sanitizer = TestBed.inject(DomSanitizer);
+      const display = new SafeResourceHTMLPipe(sanitizer).transform(elementModel.text);
+      const holder = document.createElement('div');
+      holder.innerHTML = sanitizer.sanitize(SecurityContext.HTML, display) ?? '';
+
+      expect(ElementModelElementCodeMappingService.markingBase(elementModel)).toBe(holder.innerHTML);
     });
 
     /* The mark has to land on the word again, not inside the formula. The tag itself is rebuilt in a

@@ -35,6 +35,11 @@ describe('MathFormulaPipe', () => {
     expect(rendered({ attrs: { formulaHTML: '<b>gespeichert</b>' } })).toBe('<b>gespeichert</b>');
   });
 
+  it('should not hand a handler in the stored markup on to the page (#1805)', () => {
+    expect(rendered({ attrs: { formulaHTML: '<img src="x" onerror="window.__hit=1">' } }))
+      .toBe('<img src="x">');
+  });
+
   it('should render nothing for a node with neither', () => {
     expect(rendered({ attrs: {} })).toBe('');
     expect(rendered({})).toBe('');

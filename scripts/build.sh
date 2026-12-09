@@ -66,5 +66,14 @@ assert_metadata "\"model\": \"aspect-unit-definition@${MODEL_RANGE}\"" model
 # Create final file by merging intermediate files into index.html
 node scripts/distpacker.js dist/$1 iqb-$1-aspect-$2.html
 
+# MathLive's lookup of its own script address writes two errors to the console in the srcdoc iframe
+# of Studio and the test center (#1807). The loader in webpack.mathlive.config.js removes the call,
+# and the build then drops the lookup with its error text. If the text is back, the loader did not
+# run, for instance because the build no longer goes through webpack.
+if grep -Fq "Can't use relative paths to specify assets location" "dist/$1/iqb-$1-aspect-$2.html"; then
+  echo "ERROR: MathLive still looks up its script address on load; see webpack.mathlive.config.js" >&2
+  exit 1
+fi
+
 # Copy final file to dist root
 mv dist/$1/iqb-$1-aspect-$2.html dist/

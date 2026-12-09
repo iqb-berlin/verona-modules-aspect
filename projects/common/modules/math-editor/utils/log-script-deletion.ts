@@ -2,9 +2,9 @@ import { MathfieldElement } from 'mathlive';
 import { MathliveModel, ModelAtom } from './mathlive-model';
 
 /**
- * Keeps a log whose base is being deleted from: MathLive deletes the whole `\log` with its base in five
- * cases, and leaves the bracket with the argument behind. Each is replaced here by what MathLive does in the
- * numerator of a fraction.
+ * Keeps a log whose base, or a log or ln whose exponent, is being deleted from. MathLive deletes the whole
+ * `\log` with its base in five cases, and leaves the bracket with the argument behind. Each is replaced here
+ * by what MathLive does in the numerator of a fraction.
  *
  * - A Backspace after a character of the base deletes only that character (#1757), see below.
  * - A Backspace at the start of a filled base deletes nothing, and the caret goes before the log (#1768).
@@ -19,13 +19,21 @@ import { MathliveModel, ModelAtom } from './mathlive-model';
  * - Alt+Backspace or Alt+Delete whose word is all of the base deletes it, and the base gets its box back
  *   (#1768). It is the same widening, of the word MathLive deletes.
  *
+ * The first two hold for the exponent of log and of ln as well, which the same rule of MathLive takes with
+ * the whole function (#1782): a Backspace after a character of the exponent deletes only that character,
+ * and one at the start of a filled exponent puts the caret where MathLive puts it at the start of the
+ * exponent of sin -- at the end of the base of a log that has one, before the function otherwise. Once the
+ * exponent is empty, the next Backspace takes it out of the function (`EmptyScriptDeletion`). The other three
+ * cases stay with the base: a selection that is all of the exponent still takes the function with it.
+ *
  * The same widening on a dead key, over all of the base or over its box, is `CompositionOverSelection`'s
  * (#1772): it is no deletion, and comes for any structure.
  *
  * The box itself stays as MathLive has it: a Backspace on the box of an empty base, or with the box alone
- * selected, deletes the whole log, as on a freshly inserted one (#1715).
+ * selected, deletes the whole log, as on a freshly inserted one (#1715). A base that is empty without a box,
+ * as typed with `_` or stored so, is taken out of the log like an empty exponent (`EmptyScriptDeletion`).
  *
- * Backspace after a character of the base (#1757):
+ * Backspace after a character of the base (#1757), or of the exponent (#1782):
  *
  * MathLive deletes the whole `\log` on a Backspace in its base, however many characters are in it:
  * `\log_{23}\left(☐\right)`, Backspace, leaves `\left(☐\right)`. The rule only exists for Backspace; Delete
@@ -54,9 +62,7 @@ import { MathliveModel, ModelAtom } from './mathlive-model';
  * would apply from the other side, taking the root sign. Not the box: MathLive deletes the whole log on a
  * Backspace on the box in its base, as it deletes a root on a Backspace on the box that is all of it -- the
  * box of a freshly inserted log, or one put back. Not a selection either: MathLive's rule is about a
- * Backspace with nothing selected; a selected base is `deleteSelectedBase`'s (#1768). Not an exponent of
- * log, nor a part of ln: MathLive's rule covers them as well, but an exponent emptied character by character
- * would then be deleted with the whole log on the next Backspace; they stay as MathLive has them.
+ * Backspace with nothing selected; a selected base is `deleteSelectedBase`'s (#1768).
  */
 export class LogScriptDeletion {
   /**
@@ -69,7 +75,7 @@ export class LogScriptDeletion {
 
   /**
    * Deletes the character before the caret alone if the Backspace MathLive is announcing for `field` would
-   * take the whole log with it. Whether it did: then the caller cancels the Backspace.
+   * take the whole log or ln with it. Whether it did: then the caller cancels the Backspace.
    */
   static deleteCharacterTakingLog(field: MathfieldElement): boolean {
     if (!field.selectionIsCollapsed) return false;
@@ -77,7 +83,7 @@ export class LogScriptDeletion {
     // The atom before the caret, which Backspace deletes
     const atom = model?.at(model.position);
     if (!model || !atom?.leftSibling || ['first', 'placeholder'].includes(atom.type ?? '') ||
-      LogScriptDeletion.OWN_RULES.has(atom.type ?? '') || !LogScriptDeletion.isBase(atom)) return false;
+      LogScriptDeletion.OWN_RULES.has(atom.type ?? '') || !LogScriptDeletion.isScript(atom)) return false;
     const before = model.offsetOf(atom.leftSibling);
     const internals = MathliveModel.internalsOf(field);
     internals?.stopRecording();
@@ -97,22 +103,25 @@ export class LogScriptDeletion {
   }
 
   /**
-   * Puts the caret before the log if the Backspace MathLive is announcing for `field` is at the start of a
-   * filled base, where it would take the whole log. Whether it did: then the caller cancels the Backspace.
-   * Nothing is deleted, as at the start of a filled numerator; the caret goes where MathLive's rule for log
-   * would put it after deleting. MathLive does not look at the selection after a caret moved while it
-   * announces the Backspace, so the mode is set for the caret here: behind text, the field goes into text.
+   * Moves the caret out of the part if the Backspace MathLive is announcing for `field` is at the start of a
+   * filled base, or of a filled exponent of log or ln, where it would take the whole function. Whether it
+   * did: then the caller cancels the Backspace. Nothing is deleted, as at the start of a filled numerator.
+   * The caret goes to the atom before the part in MathLive's order, which lists a subscript before a
+   * superscript and both before the function: before the function from its base, where MathLive's rule for
+   * log would put it after deleting (#1768), and from an exponent too, unless the log has a base, whose end it
+   * is then -- where MathLive puts it from the exponent of sin (#1782). MathLive does not look at the
+   * selection after a caret moved while it announces the Backspace, so the mode is set for the caret here:
+   * behind text, the field goes into text.
    */
-  static leaveBaseAtStart(field: MathfieldElement): boolean {
+  static leaveScriptAtStart(field: MathfieldElement): boolean {
     if (!field.selectionIsCollapsed) return false;
     const model = MathliveModel.of(field);
     // At the start of a part, the atom before the caret is the part's invisible first atom
     const atom = model?.at(model.position);
-    const log = atom?.parent;
-    if (!model || atom?.type !== 'first' || !LogScriptDeletion.isBase(atom) || !log?.leftSibling) return false;
+    if (!model || atom?.type !== 'first' || !LogScriptDeletion.isScript(atom)) return false;
     const next = atom.rightSibling;
     if (!next || next.type === 'placeholder') return false;
-    field.position = model.offsetOf(log.leftSibling);
+    field.position = model.offsetOf(atom) - 1;
     MathliveModel.internalsOf(field)?.onSelectionDidChange();
     return true;
   }
@@ -204,5 +213,11 @@ export class LogScriptDeletion {
   /** Whether `atom` is in the base of a log, which MathLive calls its subscript. */
   private static isBase(atom: ModelAtom): boolean {
     return atom.parent?.command === '\\log' && atom.parentBranch === 'subscript';
+  }
+
+  /** Whether `atom` is in the base of a log or in the exponent of a log or of ln (#1782). */
+  private static isScript(atom: ModelAtom): boolean {
+    return LogScriptDeletion.isBase(atom) ||
+      (['\\log', '\\ln'].includes(atom.parent?.command ?? '') && atom.parentBranch === 'superscript');
   }
 }

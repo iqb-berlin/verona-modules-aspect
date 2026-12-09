@@ -6,6 +6,7 @@ import { MathfieldElement, Selector } from 'mathlive';
 import { MatButtonToggle, MatButtonToggleChange, MatButtonToggleModule } from '@angular/material/button-toggle';
 import { userEvent } from 'vitest/browser';
 import { EmptyBoxRestorer } from 'common/modules/math-editor/utils/empty-box-restorer';
+import { EmptyScriptDeletion } from 'common/modules/math-editor/utils/empty-script-deletion';
 import { ENTER_KEY } from 'common/modules/math-editor/configs/formula-keyboard-presets.config';
 import { MathFieldRowsHeightPipe } from 'common/pipes/math-field-rows-height.pipe';
 import { MathInputComponent } from './math-input.component';
@@ -805,6 +806,85 @@ describe('MathInputComponent', () => {
         field.executeCommand(['typedText', '3']);
         tick();
         expect(field.getValue()).toBe('\\log_3\\left(\\placeholder{}\\right)');
+      }));
+    });
+
+    describe('in the exponent of a function (#1782)', () => {
+      const typeIntoExponent = (structure: string, ...characters: string[]): void => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue('');
+        field.insert(structure, { selectionMode: 'placeholder' });
+        characters.forEach(character => field.insert(character));
+        tick();
+      };
+
+      const backspace = (): string => {
+        component.mathFieldElement.executeCommand('deleteBackward');
+        tick();
+        return component.mathFieldElement.getValue();
+      };
+
+      /* MathLive took the whole ln with any character of its exponent, and with the exponent once it was
+         empty */
+      it('should delete the exponent of ln character by character and keep the ln', fakeAsync(() => {
+        typeIntoExponent('\\ln^{\\placeholder{}}', '2', '3');
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        expect([backspace(), backspace(), backspace()]).toEqual(['\\ln^2', '\\ln^{}', '\\ln']);
+        expect(emitSpy).toHaveBeenLastCalledWith('\\ln');
+        component.mathFieldElement.insert('5');
+        expect(component.mathFieldElement.getValue()).toBe('\\ln5');
+      }));
+
+      // The caret went before the last atom of the field once the empty exponent was taken out
+      it('should leave the caret behind sin when its empty exponent goes', fakeAsync(() => {
+        typeIntoExponent('\\sin^{\\placeholder{}}+7', '2');
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        expect([backspace(), backspace()]).toEqual(['\\sin^{}+7', '\\sin+7']);
+        expect(emitSpy).toHaveBeenLastCalledWith('\\sin+7');
+        component.mathFieldElement.insert('5');
+        expect(component.mathFieldElement.getValue()).toBe('\\sin5+7');
+      }));
+
+      /* MathLive undoes Backspaces in a row with one undo, as in the exponent of sin. The cancelled Backspaces
+         took the steps; a step of a deletion's own needed undos of its own. */
+      it('should bring the exponent of ln back with one undo, as of sin', fakeAsync(() => {
+        typeIntoExponent('\\ln^{\\placeholder{}}', '2', '3');
+        backspace();
+        backspace();
+        backspace();
+        component.mathFieldElement.executeCommand('undo');
+        tick();
+        expect(component.mathFieldElement.getValue()).toBe('\\ln^{23}');
+        component.mathFieldElement.executeCommand('undo');
+        tick();
+        expect(component.mathFieldElement.getValue()).toBe('\\ln^{\\placeholder{}}');
+      }));
+
+      /* The caret goes to the end of the base, here into the empty base, as typed with `_`. No character was
+         deleted, so the base gets no box: with it, the next Backspace took the whole log (#1715) */
+      it('should leave an empty base of log without its box when its empty exponent goes', fakeAsync(() => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue('\\log_{}^{}+7');
+        // 0 is the start of the field, 1 the start of the empty base, 2 in the empty exponent
+        field.position = 2;
+        tick();
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        expect(backspace()).toBe('\\log_{}+7');
+        expect(emitSpy).toHaveBeenLastCalledWith('\\log_{}+7');
+        field.insert('5');
+        expect(field.getValue()).toBe('\\log_5+7');
+      }));
+
+      // The exponent of x is an atom of its own, which MathLive takes out with the caret behind the x
+      it('should leave an empty exponent of x to MathLive', fakeAsync(() => {
+        typeIntoExponent('x^{\\placeholder{}}+7', '2');
+        const removeSpy = vi.spyOn(EmptyScriptDeletion, 'removeEmptyScript');
+        expect([backspace(), backspace()]).toEqual(['x^{}+7', 'x+7']);
+        expect(removeSpy).toHaveLastReturnedWith(false);
+        component.mathFieldElement.insert('5');
+        expect(component.mathFieldElement.getValue()).toBe('x5+7');
       }));
     });
 

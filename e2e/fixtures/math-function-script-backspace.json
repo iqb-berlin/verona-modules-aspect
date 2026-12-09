@@ -1,0 +1,16 @@
+{
+  "type": "aspect-unit-definition",
+  "version": "4.14.0",
+  "pages": [
+    {
+      "sections": [
+        {
+          "elements": [
+            { "type": "math-field", "id": "math-field_answer", "alias": "math-field_answer" },
+            { "type": "text-area-math", "id": "text-area-math_answer", "alias": "text-area-math_answer" }
+          ]
+        }
+      ]
+    }
+  ]
+}

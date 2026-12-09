@@ -75,5 +75,8 @@ if grep -Fq "Can't use relative paths to specify assets location" "dist/$1/iqb-$
   exit 1
 fi
 
+# A font face declared twice is embedded twice, and nothing on screen shows it (#1808).
+node scripts/check-font-faces.js "dist/$1/iqb-$1-aspect-$2.html"
+
 # Copy final file to dist root
 mv dist/$1/iqb-$1-aspect-$2.html dist/

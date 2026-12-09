@@ -179,7 +179,8 @@ coverage of that run, `npm run e2e-coverage` does all of it against the instrume
 The version comes from `config.editor_version` / `config.player_version` in `package.json`.
 `scripts/build.sh` also writes the supported unit definition range into the module metadata,
 from `config.unit_definition_min_version` to `config.unit_definition_version`, and fails the
-build if either substitution did not land.
+build if either substitution did not land. It also fails if the packed file declares a font face
+twice (`scripts/check-font-faces.js`), since each declaration embeds its file once more.
 
 ### Documentation and coverage
 

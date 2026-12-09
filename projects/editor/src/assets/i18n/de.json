@@ -76,6 +76,7 @@
   "loadAudio": "Audio laden",
   "changeAudio": "Audio ändern",
   "adjustAudio": "Audio anpassen",
+  "adjustAudioUnavailable": "Dieses Audio liegt schon im Format des Imports vor. Zum Anpassen die Originaldatei neu laden",
   "removeAudio": "Audio entfernen",
   "above": "oberhalb",
   "below": "unterhalb",
@@ -982,7 +983,7 @@
   "audioImportDialog": {
     "title": "Audio importieren",
     "titleEmbedded": "Audio anpassen",
-    "embeddedHint": "Dieses Audio steckt schon in der Aufgabe und wird beim Speichern ersetzt. Es wird dabei neu kodiert und verliert noch einmal etwas an Qualität. Abgeschnittenes lässt sich danach nur mit der Originaldatei zurückholen. Grundrauschen und Vorlauf aus einem früheren Import können schon enthalten sein.",
+    "embeddedHint": "Dieses Audio steckt schon in der Aufgabe und wird beim Speichern ersetzt. Abgeschnittenes lässt sich danach nur mit der Originaldatei zurückholen.",
     "originalSize": "Original: Datei {{file}} · in der Aufgabe {{unit}}",
     "originalSizeEmbedded": "Bisher in der Aufgabe: {{unit}}",
     "newSize": "Größe in der Aufgabe",

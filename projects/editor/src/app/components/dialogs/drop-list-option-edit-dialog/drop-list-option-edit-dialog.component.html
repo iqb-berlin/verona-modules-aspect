@@ -53,8 +53,14 @@
         <button mat-raised-button [disabled]="newLabel.audioSrc === null" (click)="newLabel.audioSrc = null">
           {{ 'removeAudio' | translate }}
         </button>
-        <!--Puts the audio that is already in the option through the import dialog again (#1784).-->
-        <button class="adjust-audio-button" mat-raised-button [disabled]="!newLabel.audioSrc" (click)="adjustAudio()">
+        <!--Puts the audio that is already in the option through the import dialog again (#1784), unless
+            it is already in the format of the import. The tooltip says why, so it waits for the mouse
+            on a disabled button too; `adjustEmbeddedAudio` refuses the click that this lets through.-->
+        <button class="adjust-audio-button" mat-raised-button disabledInteractive
+                [disabled]="!(newLabel.audioSrc | isAdjustableAudio)"
+                [matTooltip]="newLabel.audioSrc && !(newLabel.audioSrc | isAdjustableAudio) ?
+                               ('adjustAudioUnavailable' | translate) : ''"
+                (click)="adjustAudio()">
           {{ 'adjustAudio' | translate }}
         </button>
       </div>

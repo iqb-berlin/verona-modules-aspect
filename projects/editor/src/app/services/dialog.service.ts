@@ -435,11 +435,11 @@ export class DialogService {
    *
    * The counterpart to `importAudio`, as `compressEmbeddedImage` is to `importImage`: the same dialog and
    * the same ways out, only without the file picker in front. The bytes in the unit stand in for the
-   * file, and their own bitrate is the cap -- not the share of it a file gets, see
-   * `embeddedSourceBitrateFactor`. An audio stored before #1688 in its original format is read like a
-   * file of that format.
+   * file. Only for an audio that is not yet in the format of the import, see `AudioTranscoder.isAdjustable`:
+   * one stored before #1688 in its original format, read like a file of that format.
    */
   async adjustEmbeddedAudio(dataUrl: string): Promise<string | null> {
+    if (!AudioTranscoder.isAdjustable(dataUrl)) return null;
     return this.openAudioImportDialog(this.isAudioEncodingSupported(), async () => DataUrl.bytes(dataUrl), true);
   }
 

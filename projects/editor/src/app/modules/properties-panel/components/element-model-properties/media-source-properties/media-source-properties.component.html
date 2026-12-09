@@ -70,11 +70,18 @@
 
   <!--Puts the audio that is already in the unit through the import dialog again, without having the
       file at hand (#1784). Only for one audio: `src` is null when the selected elements hold different
-      ones, and the dialog can show only one.-->
+      ones, and the dialog can show only one.
+
+      Disabled, with the tooltip saying why, for an audio that is already in the format of the import:
+      as for the compress button above, so that the button does not come and go between elements, and
+      `adjustEmbeddedAudio` refuses the click that `disabledInteractive` still lets through.-->
   @if (combinedProperties.type === 'audio' && combinedProperties.src) {
     <button class="adjust-audio-button"
-            mat-fab color="primary"
-            [matTooltip]="'adjustAudio' | translate" [matTooltipPosition]="'right'"
+            mat-fab color="primary" disabledInteractive
+            [disabled]="!(combinedProperties.src | isAdjustableAudio)"
+            [matTooltip]="((combinedProperties.src | isAdjustableAudio) ?
+                            'adjustAudio' : 'adjustAudioUnavailable') | translate"
+            [matTooltipPosition]="'right'"
             (click)="adjustAudio()">
       <mat-icon>tune</mat-icon>
     </button>

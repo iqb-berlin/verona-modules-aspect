@@ -14,6 +14,7 @@ import {
 import {
   IsCompressibleImagePipe
 } from 'editor/modules/editor-shared/pipes/is-compressible-image.pipe';
+import { IsAdjustableAudioPipe } from 'editor/modules/audio-import/pipes/is-adjustable-audio.pipe';
 import {
   MediaSourcePropertiesComponent
 } from './media-source-properties.component';
@@ -33,7 +34,7 @@ describe('MediaSourcePropertiesComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [MediaSourcePropertiesComponent,
-        IsCompressibleImagePipe, MergedMarkerComponent],
+        IsCompressibleImagePipe, IsAdjustableAudioPipe, MergedMarkerComponent],
       imports: [
         MatButtonModule,
         MatIconModule,
@@ -244,10 +245,20 @@ describe('MediaSourcePropertiesComponent', () => {
   });
 
   /* Adjusting the audio that is already in the unit (#1784): one audio at a time, since the dialog shows
-     one, and none for an element that holds no audio yet. */
+     one, none for an element that holds no audio yet, and disabled for one that is already in the
+     format of the import. */
   describe('the adjust button', () => {
     it('should be offered for an audio element with a file', () => {
       expect(adjustButton()).not.toBeNull();
+      expect(adjustButton().nativeElement.getAttribute('aria-disabled')).not.toBe('true');
+    });
+
+    it('should be disabled, saying why, for an audio already in the format of the import', () => {
+      component.combinedProperties = { type: 'audio', fileName: 'ton.mp3', src: 'data:audio/webm;base64,abc' };
+      fixture.detectChanges();
+
+      expect(adjustButton().nativeElement.getAttribute('aria-disabled')).toBe('true');
+      expect(adjustButton().injector.get(MatTooltip).message).toBe('adjustAudioUnavailable');
     });
 
     it('should stay away for selected audio elements that hold different files', () => {

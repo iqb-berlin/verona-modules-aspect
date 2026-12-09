@@ -117,9 +117,7 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
           const abort = new AbortController();
           const options = { ...this.options, trim: { ...this.options.trim } };
           return from(AudioTranscoder.encode(
-            this.data.decoded,
-            options,
-            { sourceBitrate: this.sourceBitrate, embedded: this.data.isEmbedded, signal: abort.signal }
+            this.data.decoded, options, { sourceBitrate: this.sourceBitrate, signal: abort.signal }
           ))
             .pipe(
               catchError(() => {

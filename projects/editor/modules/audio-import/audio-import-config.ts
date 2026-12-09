@@ -37,13 +37,6 @@ export interface AudioImportFormat {
    * second of lead-in is a sixth of it.
    */
   sourceBitrateFactor: number;
-  /**
-   * The same for an audio that is already in the unit (#1784). One, because the share above would
-   * take a fifth off every time an audio is adjusted: one imported at Standard would no longer reach
-   * Standard, and lose a fifth more with each further adjustment. The price is the encoder's
-   * overshoot, which can leave the new file a few percent larger than the one it replaces.
-   */
-  embeddedSourceBitrateFactor: number;
 }
 
 export interface AudioImportConfig {
@@ -80,8 +73,7 @@ export const AUDIO_IMPORT_CONFIG: AudioImportConfig = {
     },
     minBitrates: { 1: 24000, 2: 48000 },
     maxBitrates: { 1: 256000, 2: 510000 },
-    sourceBitrateFactor: 0.8,
-    embeddedSourceBitrateFactor: 1
+    sourceBitrateFactor: 0.8
   },
   noiseFloor: { leadInSeconds: 0.5, levelDb: -70 },
   monoThresholdDb: -40,

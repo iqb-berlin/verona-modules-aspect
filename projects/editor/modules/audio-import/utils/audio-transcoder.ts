@@ -38,6 +38,18 @@ export abstract class AudioTranscoder {
   }
 
   /**
+   * Whether an audio that is already in the unit can be put through the import dialog again: a base64
+   * data URL whose type is not the target format (#1784). An audio in the target format came out of this
+   * import, as a rule, and encoding it again would only lose quality -- and add a second noise floor and
+   * lead-in where the first import gave it one. The type is all that is asked, so a WebM from elsewhere
+   * counts as converted too.
+   */
+  static isAdjustable(dataUrl: string | null | undefined): boolean {
+    const type = dataUrl?.match(/^data:([^;,]+)[^,]*;base64,/)?.[1];
+    return type !== undefined && type.toLowerCase() !== AUDIO_IMPORT_CONFIG.format.mimeType;
+  }
+
+  /**
    * Whether stereo is worth keeping for this audio. `encode` cannot make stereo of a single channel, nor
    * of a channel count Web Audio has no speaker layout for: those are averaged into mono whatever the
    * options say. And two channels that carry the same signal, as `AudioChannelCount` judges it, would
@@ -76,7 +88,7 @@ export abstract class AudioTranscoder {
    * aborted encoding rejects with the signal's reason. A trim range that keeps no sample rejects too.
    */
   static async encode(decoded: AudioBuffer, options: AudioImportOptions,
-                      { sourceBitrate, embedded, signal }: AudioEncodeContext = {}): Promise<EncodedAudio> {
+                      { sourceBitrate, signal }: AudioEncodeContext = {}): Promise<EncodedAudio> {
     const { format, noiseFloor, monoThresholdDb } = AUDIO_IMPORT_CONFIG;
     signal?.throwIfAborted();
     /* Cut first: the lead-in then goes in front of the part that is kept, and nothing that is cut away
@@ -98,11 +110,8 @@ export abstract class AudioTranscoder {
         AudioTranscoder.channelData(mixed), mixed.sampleRate, noiseFloor.leadInSeconds, noiseFloor.levelDb
       ), mixed.sampleRate) :
       mixed;
-    const source = sourceBitrate === undefined ? null : AudioBitrate.source(
-      sourceBitrate,
-      format.minBitrates[channelCount],
-      embedded ? format.embeddedSourceBitrateFactor : format.sourceBitrateFactor
-    );
+    const source = sourceBitrate === undefined ? null :
+      AudioBitrate.source(sourceBitrate, format.minBitrates[channelCount], format.sourceBitrateFactor);
     const {
       quality, bitrate, atMinimum, bitrates
     } = AudioBitrate.choose(options.quality, {

@@ -52,7 +52,7 @@ describe('AudioImportDialogComponent', () => {
     ...more
   });
   /** 100000 bytes over the ten seconds of `decoded`. */
-  const context = { sourceBitrate: 80000, embedded: false, signal: expect.any(AbortSignal) };
+  const context = { sourceBitrate: 80000, signal: expect.any(AbortSignal) };
 
   /** A promise the test settles by hand, to decide in which order encodings finish. */
   const deferred = () => {
@@ -245,8 +245,7 @@ describe('AudioImportDialogComponent', () => {
     expect(element('.embedded-hint')).toBeNull();
   }));
 
-  /* An audio already in the unit has no file beside it, and saving replaces it with a second encoding
-     (#1784). */
+  /* An audio already in the unit has no file beside it, and saving replaces it (#1784). */
   it('should say that an embedded audio is replaced, and show only its size in the unit', fakeAsync(() => {
     vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(2048));
     createDialog(decoded, true);
@@ -256,7 +255,7 @@ describe('AudioImportDialogComponent', () => {
     tick(ENCODE_DELAY);
     fixture.detectChanges();
 
-    expect(AudioTranscoder.encode).toHaveBeenCalledWith(decoded, defaults, { ...context, embedded: true });
+    expect(AudioTranscoder.encode).toHaveBeenCalledWith(decoded, defaults, context);
     expect(element('h2')?.textContent?.trim()).toBe('audioImportDialog.titleEmbedded');
     expect(element('.embedded-hint')?.textContent).toContain('audioImportDialog.embeddedHint');
     expect(element('.original-size')?.textContent?.trim()).toBe('unit 130.21 KB');

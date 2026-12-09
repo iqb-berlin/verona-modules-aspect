@@ -23,6 +23,7 @@ import {
 import {
   IsCompressibleImagePipe
 } from 'editor/modules/editor-shared/pipes/is-compressible-image.pipe';
+import { IsAdjustableAudioPipe } from 'editor/modules/audio-import/pipes/is-adjustable-audio.pipe';
 
 @Component({
   selector: 'aspect-rich-text-editor',
@@ -79,6 +80,7 @@ describe('DropListOptionEditDialogComponent', () => {
       declarations: [
         DropListOptionEditDialogComponent,
         IsCompressibleImagePipe,
+        IsAdjustableAudioPipe,
         MockRichTextEditorComponent,
         MockTextImagePanelComponent
       ],
@@ -237,7 +239,7 @@ describe('DropListOptionEditDialogComponent', () => {
   /* Adjusting the audio that is already in the option: only the result reaches the copy under edit, and
      the file name stays (#1784). */
   it('should apply the adjusted audio to the copy and keep its file name', async () => {
-    component.newLabel.audioSrc = 'data:audio/webm;base64,alt';
+    component.newLabel.audioSrc = 'data:audio/mpeg;base64,alt';
     component.newLabel.audioFileName = 'ton.mp3';
     fixture.detectChanges();
     dialogService.adjustEmbeddedAudio.mockResolvedValue('data:audio/webm;base64,neu');
@@ -245,26 +247,32 @@ describe('DropListOptionEditDialogComponent', () => {
     fixture.nativeElement.querySelector('.adjust-audio-button').click();
     await fixture.whenStable();
 
-    expect(dialogService.adjustEmbeddedAudio).toHaveBeenCalledWith('data:audio/webm;base64,alt');
+    expect(dialogService.adjustEmbeddedAudio).toHaveBeenCalledWith('data:audio/mpeg;base64,alt');
     expect(component.newLabel.audioSrc).toBe('data:audio/webm;base64,neu');
     expect(component.newLabel.audioFileName).toBe('ton.mp3');
   });
 
   it('should keep the audio untouched when adjusting it writes nothing', async () => {
-    component.newLabel.audioSrc = 'data:audio/webm;base64,alt';
+    component.newLabel.audioSrc = 'data:audio/mpeg;base64,alt';
     dialogService.adjustEmbeddedAudio.mockResolvedValue(null);
 
     await component.adjustAudio();
 
-    expect(component.newLabel.audioSrc).toBe('data:audio/webm;base64,alt');
+    expect(component.newLabel.audioSrc).toBe('data:audio/mpeg;base64,alt');
   });
 
-  it('should offer adjusting only once the option has an audio', () => {
-    expect(fixture.nativeElement.querySelector('.adjust-audio-button').disabled).toBe(true);
+  /* Disabled the `disabledInteractive` way, so that its tooltip can say why: aria-disabled, not the
+     native attribute. */
+  it('should offer adjusting only for an audio that is not yet in the format of the import', () => {
+    const disabled = () => fixture.nativeElement.querySelector('.adjust-audio-button').getAttribute('aria-disabled');
+    expect(disabled()).toBe('true');
+
+    component.newLabel.audioSrc = 'data:audio/mpeg;base64,alt';
+    fixture.detectChanges();
+    expect(disabled()).not.toBe('true');
 
     component.newLabel.audioSrc = 'data:audio/webm;base64,alt';
     fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('.adjust-audio-button').disabled).toBe(false);
+    expect(disabled()).toBe('true');
   });
 });

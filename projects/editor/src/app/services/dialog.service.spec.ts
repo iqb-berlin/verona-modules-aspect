@@ -524,8 +524,9 @@ describe('DialogService', () => {
   /* The way in for an audio that is already in the unit: the same dialog as the upload, without the file
      picker in front of it (#1784). */
   describe('adjustEmbeddedAudio', () => {
-    /* Six bytes, so the size handed to the dialog is the payload's, not the length of the data URL. */
-    const embedded = `data:audio/webm;base64,${btoa('abcdef')}`;
+    /* Six bytes, so the size handed to the dialog is the payload's, not the length of the data URL. An
+       MP3, as audios were stored before #1688: those are what can be adjusted. */
+    const embedded = `data:audio/mpeg;base64,${btoa('abcdef')}`;
     const decoded = new AudioBuffer({ numberOfChannels: 1, length: 480, sampleRate: 48000 });
     let decode: MockInstance<typeof AudioTranscoder.decode>;
 
@@ -558,7 +559,7 @@ describe('DialogService', () => {
     /* `atob` throws for a payload that is not base64, the decoder for bytes that are no audio: both
        leave the property as it is and say why, rather than raising the unexpected-error dialog. */
     it('should report a payload that is not base64 without opening the dialog', async () => {
-      const result = await service.adjustEmbeddedAudio('data:audio/webm;base64,%%%');
+      const result = await service.adjustEmbeddedAudio('data:audio/mpeg;base64,%%%');
 
       expect(result).toBeNull();
       expect(messageService.showError).toHaveBeenCalledWith('audioImportDecodeFailed');
@@ -574,6 +575,17 @@ describe('DialogService', () => {
       expect(result).toBeNull();
       expect(messageService.showError).toHaveBeenCalledWith('audioImportDecodeFailed');
       expect(dialogMock.open).not.toHaveBeenCalled();
+    });
+
+    /* What the import wrote would only be encoded a second time. The button is disabled for it, but
+       `disabledInteractive` still lets its click through. */
+    it('should refuse an audio already in the format of the import without opening the dialog', async () => {
+      const result = await service.adjustEmbeddedAudio(`data:audio/webm;base64,${btoa('abcdef')}`);
+
+      expect(result).toBeNull();
+      expect(decode).not.toHaveBeenCalled();
+      expect(dialogMock.open).not.toHaveBeenCalled();
+      expect(messageService.showError).not.toHaveBeenCalled();
     });
 
     it('should refuse a browser that cannot encode without decoding', async () => {

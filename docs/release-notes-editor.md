@@ -5,7 +5,7 @@ Editor
 - **Audio**
   - Audios werden beim Laden in ein einheitliches Format umgewandelt, das alle unterstützten Browser mit korrekter Dauer abspielen. Ein Dialog davor bietet Anhören, Zuschneiden, Qualität, Mono und ein optionales Grundrauschen ([#1688](https://github.com/iqb-berlin/verona-modules-aspect/issues/1688))
   - Kann der Browser nicht umwandeln, wird kein Audio geladen ([#1688](https://github.com/iqb-berlin/verona-modules-aspect/issues/1688))
-  - Ein Audio in der Aufgabe lässt sich mit „Audio anpassen“ erneut durch den Dialog schicken, im Eigenschaftenbereich und bei Optionen der Ablegeliste ([#1784](https://github.com/iqb-berlin/verona-modules-aspect/issues/1784))
+  - Ein Audio in der Aufgabe, das noch nicht im neuen Format vorliegt, lässt sich mit „Audio anpassen“ durch den Dialog schicken, im Eigenschaftenbereich (auch in Tabellenzellen) und bei Optionen der Ablegeliste ([#1784](https://github.com/iqb-berlin/verona-modules-aspect/issues/1784))
 - **Bedingungen zur Sichtbarkeit**
   - Neue Bedingungen ohne Wert: „ist beantwortet“, „ist nicht beantwortet“, „wurde bearbeitet“ und „wurde nicht bearbeitet“. Eine neue Bedingung beginnt mit „ist beantwortet“ ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
   - Ein ?-Knopf im Dialog öffnet eine Hilfe: was bei jedem Element verglichen wird, welche Vergleiche es gibt, Beispiele und was ODER, UND und die Verzögerung bewirken. Unter jeder Bedingung steht in einer Zeile, womit verglichen wird ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))

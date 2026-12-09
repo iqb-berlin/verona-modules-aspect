@@ -105,6 +105,30 @@ describe('AudioTranscoder', () => {
     });
   });
 
+  /* Only what the import did not write can go through it again (#1784). */
+  describe('isAdjustable', () => {
+    it('should accept an audio stored in another format', () => {
+      ['audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/mp4'].forEach(type => {
+        expect(AudioTranscoder.isAdjustable(`data:${type};base64,AAAA`)).toBe(true);
+      });
+    });
+
+    it('should refuse an audio already in the format of the import, whatever the parameters or the case', () => {
+      expect(AudioTranscoder.isAdjustable('data:audio/webm;base64,AAAA')).toBe(false);
+      expect(AudioTranscoder.isAdjustable('data:audio/webm;codecs=opus;base64,AAAA')).toBe(false);
+      expect(AudioTranscoder.isAdjustable('data:Audio/WebM;base64,AAAA')).toBe(false);
+    });
+
+    /* `adjustEmbeddedAudio` reads the bytes of a base64 data URL, and nothing else carries them. */
+    it('should refuse what holds no audio as a base64 data URL', () => {
+      expect(AudioTranscoder.isAdjustable(null)).toBe(false);
+      expect(AudioTranscoder.isAdjustable(undefined)).toBe(false);
+      expect(AudioTranscoder.isAdjustable('')).toBe(false);
+      expect(AudioTranscoder.isAdjustable('data:audio/mpeg,AAAA')).toBe(false);
+      expect(AudioTranscoder.isAdjustable('https://example.org/ton.mp3')).toBe(false);
+    });
+  });
+
   describe('offersStereo', () => {
     /* A tone of its own on each of the first two channels and silence on the rest, so that the channels
        differ and neither is silent. */
@@ -338,27 +362,6 @@ describe('AudioTranscoder', () => {
         bitrate: 48000,
         bitrates: {
           source: null, standard: 48000, high: 64000, max: 80000
-        }
-      }));
-    });
-
-    /* An audio imported at Standard measures a little above it, its container included. Read as a file,
-       a fifth comes off and Standard is out of reach; read as the audio in the unit, it keeps Standard
-       (#1784). */
-    it('should keep the tier of an embedded source that it was encoded with', async () => {
-      const asFile = await AudioTranscoder.encode(
-        toneSilenceTone(2), options({ channelMode: 'stereo' }), { sourceBitrate: 99000 }
-      );
-      const embedded = await AudioTranscoder.encode(
-        toneSilenceTone(2), options({ channelMode: 'stereo' }), { sourceBitrate: 99000, embedded: true }
-      );
-
-      expect(asFile).toEqual(expect.objectContaining({ quality: 'source', bitrate: 79200 }));
-      expect(embedded).toEqual(expect.objectContaining({
-        quality: 'standard',
-        bitrate: 96000,
-        bitrates: {
-          source: null, standard: 96000, high: null, max: null
         }
       }));
     });

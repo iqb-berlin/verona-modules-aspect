@@ -52,11 +52,6 @@ export interface AudioEncodeContext {
    * offered and `max` is the ceiling of the format.
    */
   sourceBitrate?: number;
-  /**
-   * Whether the source is an audio already in the unit, as a rule one this import encoded (#1784). Its
-   * own bitrate is then the cap rather than a share of it, see `embeddedSourceBitrateFactor`.
-   */
-  embedded?: boolean;
   /** Stops an encoding nobody waits for any more. */
   signal?: AbortSignal;
 }

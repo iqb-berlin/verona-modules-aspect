@@ -31,7 +31,7 @@
     "serve-editor-coverage": "ng run editor:serve-coverage",
     "serve-player-coverage": "ng run player:serve-coverage",
     "test:editor-modules": "ng test editorModules --watch=false",
-    "test:scripts": "node --test scripts/migration-steps.test.js"
+    "test:scripts": "node --test scripts/migration-steps.test.js scripts/check-font-faces.test.js"
   },
   "private": true,
   "engines": {

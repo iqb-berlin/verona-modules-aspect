@@ -50,6 +50,8 @@ Allgemein
   - Eine Formel, die MathLive nicht darstellen kann, erscheint als ihr LaTeX-Text, und der übrige Text bleibt sichtbar. Das betrifft `\href` mit einer Adresse ohne http:// oder https://, etwa `\href{www.iqb.de}{Link}`, wie sie der Editor bis 3.1.2 angenommen hat; dort erschien „Link“. Seit dem Wechsel auf MathLive 0.111.3 blieb bisher der ganze Text leer, und im Editor öffnete das Übernehmen einer solchen Formel den Dialog „Unerwarteter Fehler“ ([#1806](https://github.com/iqb-berlin/verona-modules-aspect/issues/1806))
 - **Text**
   - Eine freie Markierung hinter einer Formel oder über eine Formel hinweg erscheint beim Wiedereinstieg wieder an ihrer Stelle. Bisher landete sie an einer falschen Stelle oder fehlte, wenn die Aufgabe das Markup der Formel mit unmaskierten spitzen Klammern gespeichert hatte, wie manche älteren Aufgaben ([#1805](https://github.com/iqb-berlin/verona-modules-aspect/issues/1805))
+- **Player und Editor**
+  - Player und Editor sind je 0,35 MB kleiner, mit gzip komprimiert je 0,27 MB; so komprimiert liefert das Testcenter den Player aus. Bisher waren die 20 Schriften, mit denen Formeln gesetzt werden, zweimal enthalten. Formeln sehen aus wie bisher ([#1808](https://github.com/iqb-berlin/verona-modules-aspect/issues/1808))
 
 ## editor/3.1.2+player/3.1.2
 ### Änderungen

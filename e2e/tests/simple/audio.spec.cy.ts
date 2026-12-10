@@ -92,6 +92,26 @@ describe('Audio element', { testIsolation: false }, () => {
         .should('exist');
     });
 
+    // The audio lasts 1.54 s. Counted in steps of 0.6 s its dot stopped at 78 % (#1831); after its last run
+    // it rests at the end with nothing left to play (#1835).
+    it('moves the progress bar to the end and keeps it there after the last run (Page 1)', () => {
+      cy.get('aspect-audio').first()
+        .find('aspect-media-player-control-bar button.control-button')
+        .first()
+        .click({ force: true });
+      cy.get('aspect-audio').first()
+        .find('aspect-media-player-control-bar button.control-button')
+        .first({ timeout: 15000 })
+        .should('be.disabled');
+
+      cy.get('aspect-audio').first()
+        .find('mat-slider.duration input')
+        .should($input => expect($input.val()).to.equal($input.attr('max')));
+      cy.get('aspect-audio').first()
+        .find('aspect-media-player-control-bar .time')
+        .should($time => expect($time.text().trim()).to.equal('00:00'));
+    });
+
     // ── Page 2 tests ──────────────────────────────────────────────────────
     it('starts to play and checks that the audio can pause (Page 2)', () => {
       cy.goToPlayerPage(2);

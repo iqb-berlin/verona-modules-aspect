@@ -83,6 +83,25 @@ describe('Video element', { testIsolation: false }, () => {
         .find('mat-icon').contains('volume_up')
         .should('exist');
     });
+
+    // A video is not emptied after its run as an audio is; its dot jumped back to the start (#1835).
+    it('moves the progress bar to the end and keeps it there after the last run (Page 1)', () => {
+      cy.get('aspect-video').first()
+        .find('aspect-media-player-control-bar button.control-button')
+        .first()
+        .click({ force: true });
+      cy.get('aspect-video').first()
+        .find('aspect-media-player-control-bar button.control-button')
+        .first({ timeout: 20000 })
+        .should('be.disabled');
+
+      cy.get('aspect-video').first()
+        .find('mat-slider.duration input')
+        .should($input => expect($input.val()).to.equal($input.attr('max')));
+      cy.get('aspect-video').first()
+        .find('aspect-media-player-control-bar .time')
+        .should($time => expect($time.text().trim()).to.equal('00:00'));
+    });
   });
 
   context('player with a video that does not load', () => {

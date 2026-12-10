@@ -1,6 +1,7 @@
 import {
   ComponentFixture, TestBed, fakeAsync, tick, flush
 } from '@angular/core/testing';
+import { EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -264,6 +265,67 @@ describe('MediaPlayerControlBarComponent', () => {
     expect(emitSpy).toHaveBeenCalledExactlyOnceWith(null);
     flush();
   }));
+
+  interface RestSetup {
+    type: 'audio' | 'video';
+    loop?: boolean;
+    maxRuns?: number;
+    restored?: boolean;
+  }
+  const AT_END = { progress: 100, time: '00:00' };
+  const AT_START = { progress: 0, time: '-00:05' };
+
+  /**
+   * Each way to a resting medium ran through code of its own, and they disagreed: the end only for an
+   * audio without loop just played, the start for the others (#1835).
+   */
+  function itShowsAtRest(media: string, setup: RestSetup, shown: typeof AT_END): void {
+    const {
+      type, loop = false, maxRuns = 1, restored = false
+    } = setup;
+    it(`should show ${media} at its ${shown === AT_END ? 'end' : 'start'} (#1835)`, fakeAsync(() => {
+      component.type = type;
+      component.mediaSrc = type === 'audio' ? 'test.mp3' : '';
+      component.videoClicked = new EventEmitter<MouseEvent>();
+      component.savedPlaybackTime = restored ? 1 : 0;
+      component.playerProperties.loop = loop;
+      component.playerProperties.maxRuns = maxRuns;
+      component.ngOnInit();
+      tick();
+      // As in the player, the bar is drawn before the medium reports its length.
+      fixture.detectChanges();
+      tick();
+      reportLength(5);
+      if (!restored) {
+        reportPosition(5);
+        player.dispatchEvent(new Event('ended'));
+      }
+      tick();
+      // An audio without loop has its source taken away once it rests; the element then reports position 0.
+      if (type === 'audio' && !loop) {
+        reportPosition(0);
+      }
+      fixture.detectChanges();
+      tick();
+
+      // The bar is read as the value it is bound to: after some orders of events, ngModel hands that value
+      // to the slider only once the test body is over. The end-to-end tests read the drawn bar.
+      expect({
+        progress: component.progress,
+        time: fixture.nativeElement.querySelector('.time').textContent.trim()
+      }).toEqual(shown);
+      flush();
+    }));
+  }
+
+  itShowsAtRest('an audio after its last run', { type: 'audio' }, AT_END);
+  itShowsAtRest('a looping audio after its last run', { type: 'audio', loop: true }, AT_END);
+  itShowsAtRest('a video after its last run', { type: 'video' }, AT_END);
+  itShowsAtRest('an audio restored after its last run', { type: 'audio', restored: true }, AT_END);
+  itShowsAtRest('a video restored after its last run', { type: 'video', restored: true }, AT_END);
+  itShowsAtRest('an audio with a run left', { type: 'audio', maxRuns: 2 }, AT_START);
+  itShowsAtRest('a video with a run left', { type: 'video', maxRuns: 2 }, AT_START);
+  itShowsAtRest('an audio restored with a run left', { type: 'audio', maxRuns: 2, restored: true }, AT_START);
 
   it('should report the stop itself when it is destroyed while playing', () => {
     const emitSpy = vi.spyOn(component.mediaPlayStatusChanged, 'emit');

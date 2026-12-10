@@ -157,6 +157,19 @@ describe('SelectedScriptDeletion', () => {
       expect(field.getValue()).toBe(LOG_FRACTION);
     });
 
+    /* The word is the box of a base whose log has an exponent with content: MathLive left the base empty
+       without its box; it goes, and the log with its exponent stays (#1800) */
+    it.each([
+      ['Alt+Backspace behind the box', 2, true],
+      ['Alt+Delete before the box', 1, false]
+    ])('should take out the box of a base with an exponent on %s (#1800)', (_, caret, backward) => {
+      setLog('\\log_{\\placeholder{}}^{23}\\left(8\\right)', caret);
+      expect(SelectedScriptDeletion.deleteWordTakingScript(field, backward)).toBe(true);
+      expect(field.getValue()).toBe('\\log^{23}\\left(8\\right)');
+      field.insert('5');
+      expect(field.getValue()).toBe('5\\log^{23}\\left(8\\right)');
+    });
+
     it('should leave Alt+Backspace behind a fraction ending the base to MathLive', () => {
       setLog(LOG_FRACTION, 6);
       expect(SelectedScriptDeletion.deleteWordTakingScript(field, true)).toBe(false);

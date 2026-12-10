@@ -47,6 +47,22 @@ describe('MediaPlayerControlBarComponent', () => {
     component.isLoaded = new BehaviorSubject<boolean>(false);
   });
 
+  /** Lets the media element report a length, as a loaded medium does once its metadata are in. */
+  function reportLength(seconds: number): void {
+    Object.defineProperty(player, 'duration', { value: seconds, configurable: true });
+    player.dispatchEvent(new Event('durationchange'));
+  }
+
+  /** Lets the media element report a playing position. */
+  function reportPosition(seconds: number): void {
+    Object.defineProperty(player, 'currentTime', { value: seconds, writable: true, configurable: true });
+    player.dispatchEvent(new Event('timeupdate'));
+  }
+
+  function progressBarInput(): HTMLInputElement {
+    return fixture.nativeElement.querySelector('mat-slider.duration input');
+  }
+
   // Tests that depend on the delayed init() call ngOnInit directly:
   // its setTimeout is otherwise scheduled through the fixture's NgZone,
   // which is outside the test ProxyZone — fakeAsync/tick cannot flush it.
@@ -84,10 +100,31 @@ describe('MediaPlayerControlBarComponent', () => {
     expect(component.volume).toBe(0.8);
   }));
 
-  it('should store the current time locally while not playing', () => {
-    component.setCurrentTime(2);
-    expect(component.playerCurrentTime).toBe(120);
-  });
+  it('should store the position chosen on the progress bar locally while not playing', fakeAsync(() => {
+    component.ngOnInit();
+    tick();
+    reportLength(8);
+
+    component.setProgress(50);
+
+    expect(component.playerCurrentTime).toBe(4);
+    flush();
+  }));
+
+  // In minutes with steps of 0.01 the bar of a 5-second medium stopped at 0.08 of 0.0833 (#1831).
+  it('should move the progress bar of a short medium to its end (#1831)', fakeAsync(() => {
+    component.ngOnInit();
+    tick();
+    reportLength(5);
+    fixture.detectChanges();
+
+    reportPosition(5);
+    fixture.detectChanges();
+    tick();
+
+    expect(progressBarInput().value).toBe(progressBarInput().max);
+    flush();
+  }));
 
   it('should call play on the player element', fakeAsync(() => {
     fixture.detectChanges();

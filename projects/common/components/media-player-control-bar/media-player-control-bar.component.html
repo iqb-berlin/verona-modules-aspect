@@ -51,17 +51,17 @@
       {{ runCounter === playerProperties.maxRuns ? runCounter : runCounter + 1 }} / {{ playerProperties.maxRuns }}
     </div>
   </ng-container>
-  <ng-container *ngIf="playerProperties.progressBar">
+  @if (playerProperties.progressBar) {
     <mat-slider class="duration"
                 min="0"
-                step="0.01"
-                [max]="duration"
+                max="100"
+                step="0.1"
                 [disabled]="disabled || !playerProperties.interactiveProgressbar || !active || !dependencyDissolved">
       <input matSliderThumb
-             [ngModel]="currentTime"
-             (ngModelChange)="setCurrentTime($event)"/>
+             [ngModel]="progress"
+             (ngModelChange)="setProgress($event)"/>
     </mat-slider>
-  </ng-container>
+  }
   <ng-container *ngIf="playerProperties.showRestTime">
     <div *ngIf="!restTimeMode"
          class="time mat-typography"

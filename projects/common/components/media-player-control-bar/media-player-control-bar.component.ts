@@ -40,6 +40,12 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
   playerCurrentTime: number = 0;
   currentTime: number = 0;
   currentRestTime: number = 0;
+  /**
+   * Where the progress bar stands, in percent of the media's length. The bar counts in percent rather than
+   * in time so that its end is one of its steps whatever the length: counted in minutes with steps of 0.01,
+   * that is 0.6 s, a 5-second audio could not get past 96 % (#1831).
+   */
+  progress: number = 0;
   started: boolean = false;
   playing: boolean = false;
   pausing: boolean = false;
@@ -112,7 +118,7 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
       this.setPlaybackTime(this.runCounter + 1);
       this.sendPlaybackTimeChanged(this.playbackTime);
       this.playerCurrentTime = 0;
-      this.currentTime = 0;
+      this.showPosition(0);
       if (!this.checkDisabledState(this.runCounter + 1)) {
         this.runCounter += 1;
         if (this.playerProperties.loop) {
@@ -154,11 +160,12 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
     this.player.volume = this.volume;
   }
 
-  setCurrentTime(currenTime: number) {
+  setProgress(progress: number): void {
+    const seconds = (progress / 100) * this.playerDuration;
     if (this.playing) {
-      this.player.currentTime = currenTime * 60;
+      this.player.currentTime = seconds;
     } else {
-      this.playerCurrentTime = currenTime * 60;
+      this.playerCurrentTime = seconds;
     }
   }
 
@@ -197,9 +204,15 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
       this.duration = this.playerDuration / 60;
     }
     this.playerCurrentTime = this.player.currentTime;
-    this.currentTime = this.playerCurrentTime ? this.playerCurrentTime / 60 : this.getPlayerCurrentTime() / 60;
+    this.showPosition(this.playerCurrentTime || this.getPlayerCurrentTime());
     this.currentRestTime = this.playerDuration && this.playerDuration > this.playerCurrentTime ?
       (this.playerDuration - this.player.currentTime) / 60 : 0;
+  }
+
+  /** Shows the media at the given second, in the time display and on the progress bar. */
+  private showPosition(seconds: number): void {
+    this.currentTime = seconds / 60;
+    this.progress = this.playerDuration ? (seconds / this.playerDuration) * 100 : 0;
   }
 
   private initHint(): void {

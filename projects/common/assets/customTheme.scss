@@ -50,6 +50,11 @@ math-field {
   // (common-styles.css), together with the fonts the family takes some characters from. Formulas keep their
   // own font.
   --text-font-family: 'NunitoSans', sans-serif;
+  // MathLive tints text-mode text while the field has the focus; text stays on the field's own background (#1829).
+  // It reads the tint from `--highlight-text` on a light device and from `--text-highlight-background-color` on a
+  // dark one.
+  --highlight-text: transparent;
+  --text-highlight-background-color: transparent;
   &:hover {
     border-color: $aspect-element-border-hover-color
   };

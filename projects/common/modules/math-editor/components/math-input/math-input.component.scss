@@ -38,6 +38,12 @@ mat-button-toggle-group {
   max-width: 100%;
   box-sizing: border-box;
 }
+/* The focus ring lies outside the field, where the mode switch above it ends. The switch is positioned, and
+   Firefox paints it over the ring of a field that is not: its white button hid the top of the ring (#1825). */
+:host ::ng-deep math-field:focus-within {
+  position: relative;
+  z-index: 1;
+}
 
 :host ::ng-deep  math-field::part(virtual-keyboard-toggle) {
   display: none;

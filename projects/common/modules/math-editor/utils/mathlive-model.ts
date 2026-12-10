@@ -46,6 +46,10 @@ export interface MathfieldInternals {
   startRecording(): void;
   /** What MathLive does after the selection changed, such as setting the mode for the caret. */
   onSelectionDidChange(): void;
+  /** Takes the last step off the undo history. Optional: only `SelectedScriptDeletion` needs it (#1795). */
+  popUndoStack?(): void;
+  /** Records the field as it is as a step for undo, joined with the last one if `op` names the same kind. */
+  snapshot?(op?: string): void;
 }
 
 /**

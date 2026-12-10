@@ -30,7 +30,8 @@ describe('KeyBrackets (#1715)', () => {
     ['a bar typed on a keyboard', '\\left|2\\right|', false],
     ['the bracket of exp()', '\\exp\\left(2\\right)', true],
     ['the bracket of log with a base', '\\log_3\\left(2\\right)', true],
-    ['a bracket typed after a plain log', '\\log\\left(2\\right)', false],
+    // Left so once base and exponent are deleted, and typed so after a plain log: the same value (#1800)
+    ['the bracket of log without base or exponent', '\\log\\left(2\\right)', true],
     ['a bracket typed after other letters', 'exp\\left(2\\right)', false]
   ])('should tell %s', (_, value, isKeys) => {
     const bracket = lastBracket(value);

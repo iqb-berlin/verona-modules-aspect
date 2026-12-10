@@ -121,14 +121,23 @@ describe('EmptyBoxRestorer (#760)', () => {
      leaves a single closing bracket, which stays. */
   it.each([
     ['a bracket', '', '(x)', '\\left(\\right)'],
-    ['a bar', '', '|x|', '\\left|\\right|'],
-    ['a bracket after a log without a base', '\\log', '(x)', '\\log\\left(\\right)']
+    ['a bar', '', '|x|', '\\left|\\right|']
   ])('should leave %s typed on a keyboard without a box (#1715)', (_, before, typed, emptied) => {
     if (before) field.insert(before);
     [...typed].forEach(character => field.executeCommand(['typedText', character, { simulateKeystroke: true }]));
     field.executeCommand('moveToPreviousChar');
     deleteBackward();
     expect(field.getValue()).toBe(emptied);
+  });
+
+  /* A bracket right after log counts as the key's, also typed after a plain log: once base and exponent are
+     deleted, the bracket of the key cannot be told from it (#1800) */
+  it('should give a bracket typed after a plain log its box back (#1800)', () => {
+    field.insert('\\log');
+    [...'(x)'].forEach(character => field.executeCommand(['typedText', character, { simulateKeystroke: true }]));
+    field.executeCommand('moveToPreviousChar');
+    deleteBackward();
+    expect(field.getValue()).toBe('\\log\\left(\\placeholder{}\\right)');
   });
 
   /* Backspace after |x| takes its right bar first. Emptied, a half bracket gets no box; MathLive deletes it on

@@ -3,7 +3,7 @@ import { KeyBrackets } from './key-brackets';
 import { MathliveModel, Model, ModelAtom } from './mathlive-model';
 
 /**
- * Deletes an empty bracket of the formula keyboard -- |x|, the bracket of exp() and of log with a base -- on
+ * Deletes an empty bracket of the formula keyboard -- |x|, the bracket of exp() and of log (#1800) -- on
  * a deletion inside it, so that no single bar or bracket is left that cannot be deleted (#1715).
  *
  * MathLive takes a `\left…\right` bracket one side per deletion. Inside an empty bracket, Backspace takes the

@@ -309,11 +309,25 @@ export function requireAttr(value: string | undefined): string {
   return value;
 }
 
+/**
+ * Selects the paragraph `$p` in a text editor, as a drag across it would. It waits for the next animation
+ * frame first: a toolbar button that hands the focus back to the editor, such as a list, does so in a frame
+ * of tiptap's, and ProseMirror then writes the selection it still holds into the page. A selection made
+ * before that frame was overwritten by the previous one (#1813). Frames run in the order they were asked
+ * for, so the one asked for here, once the commands before it have run, comes after the editor's.
+ */
 export function selectParagraphElement($p: JQuery<HTMLElement>): void {
-  const el = $p[0];
-  const doc = el.ownerDocument;
-  const win = doc.defaultView;
+  const win = $p[0].ownerDocument.defaultView;
   if (!win) throw new Error('Das Element gehört zu keinem Fenster');
+  cy.wrap(null, { log: false })
+    .then(() => new Cypress.Promise<void>(resolve => {
+      win.requestAnimationFrame(() => resolve());
+    }))
+    .then(() => selectParagraphNow($p[0], win));
+}
+
+function selectParagraphNow(el: HTMLElement, win: Window): void {
+  const doc = el.ownerDocument;
   const rect = el.getBoundingClientRect();
 
   const startX = rect.left + 1;

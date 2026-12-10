@@ -1,5 +1,6 @@
 @use '../../../node_modules/@angular/material/index' as mat;
 @import './mathlive-fonts.css';
+// Declares the KaTeX fonts of every formula and lays out a formula outside a math field, as in a text.
 @import 'mathlive/static.css';
 
 // Apply font style to all Material components

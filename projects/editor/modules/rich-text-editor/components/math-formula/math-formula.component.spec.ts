@@ -62,6 +62,17 @@ describe('MathFormulaNodeviewComponent', () => {
     }));
   }));
 
+  it('should take a formula MathLive refuses and store its LaTeX as the markup (#1806)', fakeAsync(() => {
+    expect(() => component.updateFormula('\\href{www.iqb.de}{Link}')).not.toThrow();
+    expect(component.editMode).toBe(false);
+
+    tick();
+    expect(updateAttributes).toHaveBeenCalledWith({
+      formula: '\\href{www.iqb.de}{Link}',
+      formulaHTML: '\\href{www.iqb.de}{Link}'
+    });
+  }));
+
   it('should handle empty formula', () => {
     component.updateFormula('');
     expect(component.formula).toBe('');

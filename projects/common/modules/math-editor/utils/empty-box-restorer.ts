@@ -4,7 +4,7 @@ import { MathliveModel, ModelAtom } from './mathlive-model';
 
 /**
  * Puts the box back into a structure whose content was deleted: a root or fraction (#760), an overline,
- * underline or vector arrow, |x| and the bracket of exp() and of log with a base (#1715), and the base of a
+ * underline or vector arrow, |x| and the bracket of exp() and of log (#1715, #1800), and the base of a
  * log (#1757).
  *
  * A key of the formula keyboard inserts such a structure with a box for each of its parts

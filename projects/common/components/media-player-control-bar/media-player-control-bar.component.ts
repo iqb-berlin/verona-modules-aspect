@@ -35,6 +35,7 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
   @Output() hintDelayInitialized = new EventEmitter<string>();
   @Output() mediaDurationNotAvailable = new EventEmitter<void>();
 
+  /* All times in seconds. `duration`, `currentTime` and `currentRestTime` are what the time display shows. */
   duration: number = 0;
   playerDuration: number = 0;
   playerCurrentTime: number = 0;
@@ -201,17 +202,17 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
     // sometimes medias change their duration
     if ((playerDuration !== Infinity) && playerDuration && playerDuration > this.playerDuration) {
       this.playerDuration = playerDuration;
-      this.duration = this.playerDuration / 60;
+      this.duration = this.playerDuration;
     }
     this.playerCurrentTime = this.player.currentTime;
     this.showPosition(this.playerCurrentTime || this.getPlayerCurrentTime());
     this.currentRestTime = this.playerDuration && this.playerDuration > this.playerCurrentTime ?
-      (this.playerDuration - this.player.currentTime) / 60 : 0;
+      this.playerDuration - this.player.currentTime : 0;
   }
 
   /** Shows the media at the given second, in the time display and on the progress bar. */
   private showPosition(seconds: number): void {
-    this.currentTime = seconds / 60;
+    this.currentTime = seconds;
     this.progress = this.playerDuration ? (seconds / this.playerDuration) * 100 : 0;
   }
 
@@ -281,10 +282,10 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
       const playerDuration = this.player.duration;
       if ((playerDuration !== Infinity) && playerDuration) {
         this.playerDuration = playerDuration;
-        this.duration = this.playerDuration / 60;
+        this.duration = this.playerDuration;
         this.playerCurrentTime = this.getPlayerCurrentTime();
         this.player.currentTime = this.playerCurrentTime;
-        this.currentRestTime = (this.playerDuration - this.playerCurrentTime) / 60;
+        this.currentRestTime = this.playerDuration - this.playerCurrentTime;
         this.checkDisabledState(this.runCounter);
         this.checkValidState(this.runCounter);
         this.sendPlaybackTime();

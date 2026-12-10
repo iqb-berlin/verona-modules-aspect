@@ -126,6 +126,17 @@ describe('MediaPlayerControlBarComponent', () => {
     flush();
   }));
 
+  // Handed on as a fraction of minutes, 61 s came out of the time format as 01:00 (#1834).
+  it('should show the full remaining time of a medium of whole seconds over a minute (#1834)', fakeAsync(() => {
+    component.ngOnInit();
+    tick();
+    reportLength(61);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.time').textContent.trim()).toBe('-01:01');
+    flush();
+  }));
+
   it('should call play on the player element', fakeAsync(() => {
     fixture.detectChanges();
     tick();

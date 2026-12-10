@@ -15,16 +15,22 @@ describe('MediaPlayerTimeFormatPipe', () => {
     expect(pipe.transform()).toBe('00:00');
   });
 
-  it('should format fractional minutes as seconds', () => {
-    expect(pipe.transform(1.5)).toBe('01:30');
-    expect(pipe.transform(0.25)).toBe('00:15');
+  it('should format seconds as minutes and seconds', () => {
+    expect(pipe.transform(90)).toBe('01:30');
+    expect(pipe.transform(15)).toBe('00:15');
   });
 
   it('should pad minutes and seconds with leading zeros', () => {
-    expect(pipe.transform(9.05)).toBe('09:03');
+    expect(pipe.transform(543)).toBe('09:03');
   });
 
-  it('should format values above ten minutes', () => {
-    expect(pipe.transform(12.999)).toBe('12:59');
+  it('should drop the fraction of a second', () => {
+    expect(pipe.transform(779.94)).toBe('12:59');
+  });
+
+  it('should show whole-second lengths over a minute in full (#1834)', () => {
+    expect(pipe.transform(61)).toBe('01:01');
+    expect(pipe.transform(121)).toBe('02:01');
+    expect(pipe.transform(3599)).toBe('59:59');
   });
 });

@@ -23,7 +23,8 @@ describe('Audio element', { testIsolation: false }, () => {
     // ── Page 2: audio with pause control enabled ──────────────────────────
     it('creates an audio element with pause control enabled (Page 2)', () => {
       addNewPage();
-      addMediaElement('Audio', 'Audio mit Pause', 'bird-sound.mp3', 'audio_pause');
+      // 6 s long: the player tests pause it before its end.
+      addMediaElement('Audio', 'Audio mit Pause', 'Example.ogg', 'audio_pause');
       editElementConfigDialog();
       setDialogCheckbox('Pausieren erlauben', true);
       clickButtonDialog('Speichern');
@@ -113,38 +114,43 @@ describe('Audio element', { testIsolation: false }, () => {
     });
 
     // ── Page 2 tests ──────────────────────────────────────────────────────
+    // The pages stay in the DOM once shown, with the audio of page 1 first: from here on the audio of the
+    // page is the visible one.
     it('starts to play and checks that the audio can pause (Page 2)', () => {
       cy.goToPlayerPage(2);
-      cy.get('aspect-audio').first()
+      // Wait for tab animation/switching
+      cy.wait(500);
+      cy.get('aspect-audio:visible')
         .find('aspect-media-player-control-bar button.control-button')
         .first()
         .click({ force: true });
+
+      cy.get('aspect-audio:visible')
+        .find('mat-icon').contains('pause')
+        .click({ force: true });
+      cy.get('aspect-audio:visible')
+        .find('aspect-media-player-control-bar button.control-button')
+        .first()
+        .should('not.have.class', 'active-control')
+        .and('not.be.disabled');
     });
 
     it('plays the audio until it finishes (Page 2)', () => {
       // Play again after pausing
-      cy.get('aspect-audio').first()
+      cy.get('aspect-audio:visible')
         .find('aspect-media-player-control-bar button.control-button')
         .first()
         .click({ force: true });
 
-      // Wait until playback ends. The play button should no longer be active.
-      cy.get('aspect-audio').first()
+      // With default maxRuns=1 the play button is disabled once the run is over.
+      cy.get('aspect-audio:visible')
         .find('aspect-media-player-control-bar button.control-button')
-        .first()
-        .should('not.have.class', 'active-control', { timeout: 15000 });
-    });
-
-    it('checks that it can not play the again (Page 2)', () => {
-      // With default maxRuns=1, after finishing it should be disabled
-      cy.get('aspect-audio').first()
-        .find('aspect-media-player-control-bar button.control-button')
-        .first()
+        .first({ timeout: 15000 })
         .should('be.disabled');
     });
 
     it('checks that that pause button is unavailable (Page 2)', () => {
-      cy.get('aspect-audio').first()
+      cy.get('aspect-audio:visible')
         .find('mat-icon').contains('pause')
         .should('not.exist');
     });
@@ -155,29 +161,32 @@ describe('Audio element', { testIsolation: false }, () => {
       // Wait for tab animation/switching
       cy.wait(500);
 
-      cy.get('aspect-audio').first()
+      cy.get('aspect-audio:visible')
+        .find('aspect-media-player-control-bar button.control-button')
+        .first()
+        .click({ force: true });
+      cy.get('aspect-audio:visible')
+        .find('aspect-media-player-control-bar button.control-button')
+        .first()
+        .should('have.class', 'active-control');
+
+      // Wait for the first run to finish
+      cy.get('aspect-audio:visible')
+        .find('aspect-media-player-control-bar button.control-button')
+        .first({ timeout: 15000 })
+        .should('not.have.class', 'active-control')
+        .and('not.be.disabled');
+    });
+
+    it('plays the audio a second time and then not again (Page 3)', () => {
+      cy.get('aspect-audio:visible')
         .find('aspect-media-player-control-bar button.control-button')
         .first()
         .click({ force: true });
 
-      // Wait for the first run to finish
-      cy.get('aspect-audio').first()
+      cy.get('aspect-audio:visible')
         .find('aspect-media-player-control-bar button.control-button')
-        .first()
-        .should('not.have.class', 'active-control', { timeout: 15000 });
-    });
-
-    it('checks that the audio can not be play again (Page 3)', () => {
-      // Wait for the second run to finish
-      cy.get('aspect-audio').first()
-        .find('aspect-media-player-control-bar button.control-button')
-        .first()
-        .should('not.have.class', 'active-control', { timeout: 15000 });
-
-      // The play button should now be disabled
-      cy.get('aspect-audio').first()
-        .find('aspect-media-player-control-bar button.control-button')
-        .first()
+        .first({ timeout: 15000 })
         .should('be.disabled');
     });
 
@@ -202,6 +211,32 @@ describe('Audio element', { testIsolation: false }, () => {
         .find('mat-icon')
         .contains('volume_off')
         .should('not.exist');
+    });
+
+    // The next unit takes this one down, and its state goes to the host a last time. The audio of page 3 then
+    // reported one run less than it had played, and back in the unit it could be played a third time (#1835).
+    it('keeps both runs of the audio of page 3 when the next unit starts', () => {
+      const reports: { sessionId?: string; runs?: unknown }[] = [];
+      cy.window().then(win => {
+        const collect = ({ source, data }: MessageEvent): void => {
+          const elementCodes = data?.unitState?.dataParts?.elementCodes;
+          if (source !== win || data?.type !== 'vopStateChangedNotification' || !elementCodes) return;
+          const codes: { id: string, value: unknown }[] = JSON.parse(elementCodes);
+          reports.push({ sessionId: data.sessionId, runs: codes.find(code => code.id === 'audio_runs')?.value });
+        };
+        win.parent.addEventListener('message', collect);
+        win.addEventListener('pagehide', () => win.parent.removeEventListener('message', collect));
+      });
+
+      cy.fixture('../downloads/audio.json').then(unit => {
+        cy.sendStartCommand({ unitDefinition: JSON.stringify(unit), sessionId: 'next-unit' });
+      });
+
+      cy.wrap(reports).should(allReports => {
+        const unitLeft = allReports.filter(report => report.sessionId !== 'next-unit');
+        expect(unitLeft, 'state of the unit left').to.have.length.greaterThan(0);
+        expect(unitLeft[unitLeft.length - 1].runs).to.equal(2);
+      });
     });
   });
 });

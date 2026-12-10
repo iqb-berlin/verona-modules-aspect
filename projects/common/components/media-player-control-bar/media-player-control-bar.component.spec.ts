@@ -327,6 +327,70 @@ describe('MediaPlayerControlBarComponent', () => {
   itShowsAtRest('a video with a run left', { type: 'video', maxRuns: 2 }, AT_START);
   itShowsAtRest('an audio restored with a run left', { type: 'audio', maxRuns: 2, restored: true }, AT_START);
 
+  /** Plays one run of a 5-second medium to its end, as the media element reports it. */
+  function playRun(): void {
+    reportPosition(5);
+    player.dispatchEvent(new Event('ended'));
+    tick();
+  }
+
+  /** Collects every playing time the control bar reports from now on. */
+  function reportsFromNow(): unknown[] {
+    const reports: unknown[] = [];
+    component.elementValueChanged.subscribe(({ value }) => reports.push(value));
+    return reports;
+  }
+
+  // After its last run the control bar counts one run less than it has reported, and it reported that count
+  // again when the unit was left: back in the unit, an audio allowed twice could be played a third time (#1835).
+  it('should report no fewer runs than played when it is destroyed after the last of them (#1835)', fakeAsync(() => {
+    component.playerProperties.maxRuns = 2;
+    component.ngOnInit();
+    tick();
+    reportLength(5);
+    playRun();
+    const reports = reportsFromNow();
+    playRun();
+
+    fixture.destroy();
+
+    expect([...new Set(reports)]).toEqual([2]);
+    flush();
+  }));
+
+  // An audio without loop has its source emptied after a run, and the element then reports position 0. Let
+  // through by the throttle, that report counted the runs before the last one only (#1835).
+  it('should report no fewer runs than played when the emptied audio reports position 0 (#1835)', fakeAsync(() => {
+    component.playerProperties.maxRuns = 2;
+    component.ngOnInit();
+    tick();
+    reportLength(5);
+    playRun();
+    const reports = reportsFromNow();
+    playRun();
+    tick(5000);
+
+    reportPosition(0);
+
+    expect([...new Set(reports)]).toEqual([2]);
+    flush();
+  }));
+
+  // Left before its length was known, a restored medium reported `1 + 0 / 0`, which reached the host as null
+  // and gave every run back (#1835).
+  it('should report nothing when it is destroyed before its length is known (#1835)', fakeAsync(() => {
+    component.playerProperties.maxRuns = 2;
+    component.savedPlaybackTime = 1;
+    component.ngOnInit();
+    tick();
+    const reports = reportsFromNow();
+
+    fixture.destroy();
+
+    expect(reports).toEqual([]);
+    flush();
+  }));
+
   it('should report the stop itself when it is destroyed while playing', () => {
     const emitSpy = vi.spyOn(component.mediaPlayStatusChanged, 'emit');
     component.playing = true;

@@ -266,7 +266,17 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
     }, delay);
   }
 
+  /**
+   * Reports how far the media has been played: the finished runs plus the part of the current one.
+   * Nothing is reported while the controls are locked. Before the length is known, the stored playing time
+   * is all there is, and `runCounter + 0 / 0` would go out as `null`. After the last allowed run `onended`
+   * has reported every run, while `runCounter` does not count the last one: a report then, as when the unit
+   * is left (`ngOnDestroy`), would grant one run more on return (#1835).
+   */
   private sendPlaybackTime() {
+    if (this.disabled) {
+      return;
+    }
     if (this.playerCurrentTime > 0 || this.runCounter > 0) {
       this.setPlaybackTime(this.runCounter + this.playerCurrentTime / this.playerDuration);
       this.sendPlaybackTimeChanged(this.playbackTime);

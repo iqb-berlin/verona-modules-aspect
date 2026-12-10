@@ -233,6 +233,8 @@ describe('Audio element', { testIsolation: false }, () => {
       });
 
       cy.wrap(reports).should(allReports => {
+        // The unit left reports while it is taken down, before the next unit reports for the first time.
+        expect(allReports.some(report => report.sessionId === 'next-unit'), 'state of the next unit').to.equal(true);
         const unitLeft = allReports.filter(report => report.sessionId !== 'next-unit');
         expect(unitLeft, 'state of the unit left').to.have.length.greaterThan(0);
         expect(unitLeft[unitLeft.length - 1].runs).to.equal(2);

@@ -35,11 +35,18 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
   @Output() hintDelayInitialized = new EventEmitter<string>();
   @Output() mediaDurationNotAvailable = new EventEmitter<void>();
 
+  /* All times in seconds. `duration`, `currentTime` and `currentRestTime` are what the time display shows. */
   duration: number = 0;
   playerDuration: number = 0;
   playerCurrentTime: number = 0;
   currentTime: number = 0;
   currentRestTime: number = 0;
+  /**
+   * Where the progress bar stands, in percent of the media's length. The bar counts in percent rather than
+   * in time so that its end is one of its steps whatever the length: counted in minutes with steps of 0.01,
+   * that is 0.6 s, a 5-second audio could not get past 96 % (#1831).
+   */
+  progress: number = 0;
   started: boolean = false;
   playing: boolean = false;
   pausing: boolean = false;
@@ -112,13 +119,14 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
       this.setPlaybackTime(this.runCounter + 1);
       this.sendPlaybackTimeChanged(this.playbackTime);
       this.playerCurrentTime = 0;
-      this.currentTime = 0;
-      if (!this.checkDisabledState(this.runCounter + 1)) {
+      const runsLeft = !this.checkDisabledState(this.runCounter + 1);
+      if (runsLeft) {
         this.runCounter += 1;
-        if (this.playerProperties.loop) {
-          this._play();
-          return;
-        }
+      }
+      this.showPosition(this.positionAtRest());
+      if (runsLeft && this.playerProperties.loop) {
+        this._play();
+        return;
       }
       this.setStopped();
     };
@@ -154,11 +162,14 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
     this.player.volume = this.volume;
   }
 
-  setCurrentTime(currenTime: number) {
+  setProgress(progress: number): void {
+    const seconds = (progress / 100) * this.playerDuration;
     if (this.playing) {
-      this.player.currentTime = currenTime * 60;
+      this.player.currentTime = seconds;
     } else {
-      this.playerCurrentTime = currenTime * 60;
+      this.playerCurrentTime = seconds;
+      // A medium at rest sends no `timeupdate` that would show the new position.
+      this.showPosition(seconds);
     }
   }
 
@@ -194,12 +205,28 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
     // sometimes medias change their duration
     if ((playerDuration !== Infinity) && playerDuration && playerDuration > this.playerDuration) {
       this.playerDuration = playerDuration;
-      this.duration = this.playerDuration / 60;
+      this.duration = this.playerDuration;
     }
     this.playerCurrentTime = this.player.currentTime;
-    this.currentTime = this.playerCurrentTime ? this.playerCurrentTime / 60 : this.getPlayerCurrentTime() / 60;
-    this.currentRestTime = this.playerDuration && this.playerDuration > this.playerCurrentTime ?
-      (this.playerDuration - this.player.currentTime) / 60 : 0;
+    this.showPosition(this.playerCurrentTime || this.positionAtRest());
+  }
+
+  /** Shows the media at the given second, in the time display and on the progress bar. */
+  private showPosition(seconds: number): void {
+    this.currentTime = seconds;
+    this.currentRestTime = Math.max(this.playerDuration - seconds, 0);
+    this.progress = this.playerDuration ? (seconds / this.playerDuration) * 100 : 0;
+  }
+
+  /**
+   * Where the media is shown while it has no position of its own: after its runs or emptied between them.
+   * Once the last run is over that is its end, otherwise the position the playing time stored — the
+   * start of the next run, or where a restored run stopped. Before, it depended on the way there: the
+   * end only for an audio without loop that had just been played, the start for a video, a loop and a
+   * restored unit (#1835).
+   */
+  private positionAtRest(): number {
+    return this.disabled ? this.playerDuration : this.getPlayerCurrentTime();
   }
 
   private initHint(): void {
@@ -241,7 +268,17 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
     }, delay);
   }
 
+  /**
+   * Reports how far the media has been played: the finished runs plus the part of the current one.
+   * Nothing is reported while the controls are locked. Before the length is known, the stored playing time
+   * is all there is, and `runCounter + 0 / 0` would go out as `null`. After the last allowed run `onended`
+   * has reported every run, while `runCounter` does not count the last one: a report then, as when the unit
+   * is left (`ngOnDestroy`), would grant one run more on return (#1835).
+   */
   private sendPlaybackTime() {
+    if (this.disabled) {
+      return;
+    }
     if (this.playerCurrentTime > 0 || this.runCounter > 0) {
       this.setPlaybackTime(this.runCounter + this.playerCurrentTime / this.playerDuration);
       this.sendPlaybackTimeChanged(this.playbackTime);
@@ -268,11 +305,11 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
       const playerDuration = this.player.duration;
       if ((playerDuration !== Infinity) && playerDuration) {
         this.playerDuration = playerDuration;
-        this.duration = this.playerDuration / 60;
+        this.duration = this.playerDuration;
         this.playerCurrentTime = this.getPlayerCurrentTime();
         this.player.currentTime = this.playerCurrentTime;
-        this.currentRestTime = (this.playerDuration - this.playerCurrentTime) / 60;
         this.checkDisabledState(this.runCounter);
+        this.showPosition(this.playerCurrentTime || this.positionAtRest());
         this.checkValidState(this.runCounter);
         this.sendPlaybackTime();
         this.clearDurationErrorTimeOut();

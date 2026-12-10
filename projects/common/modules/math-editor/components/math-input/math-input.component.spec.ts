@@ -1393,6 +1393,18 @@ describe('MathInputComponent', () => {
       expect(lineCount(field, '.ML__mathit')).toBe(1);
     });
 
+    /* MathLive follows the cursor sideways but hid the overflow: the end of the formula was out of the mouse's
+       reach. The scroll bar itself cannot be measured here, as this browser's scroll bars take no room. */
+    it('should let a formula that is too long for one line be scrolled to (#1827)', async () => {
+      const multiline = createMultilineField(longFormula);
+      multiline.elementRef.nativeElement.style.cssText = 'display: block; width: 200px';
+      const field = multiline.mathFieldElement;
+      await rendered(field, '.ML__mathit');
+      const content = field.shadowRoot?.querySelector('[part=content]') as HTMLElement;
+      expect(content.scrollWidth).toBeGreaterThan(content.clientWidth);
+      expect(getComputedStyle(content).overflowX).toBe('auto');
+    });
+
     it('should wrap text at the edge of the field beside a formula that is too long for one line', async () => {
       const multiline = createMultilineField(`\\text{Ein Satz }${longFormula}\\text{ und noch ein langer Satz danach}`);
       multiline.elementRef.nativeElement.style.cssText = 'display: block; width: 200px';

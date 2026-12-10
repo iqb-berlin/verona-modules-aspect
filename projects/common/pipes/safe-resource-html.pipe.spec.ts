@@ -23,6 +23,12 @@ describe('SafeResourceHTMLPipe', () => {
     expect(sanitizer.sanitize(SecurityContext.HTML, result)).toBe('<b>fett</b>');
   });
 
+  it('should not hand a stored handler on to the page (#1805)', () => {
+    const result = pipe.transform('<p>Text <img src="x" onerror="window.__hit=1"></p>');
+
+    expect(sanitizer.sanitize(SecurityContext.HTML, result)).toBe('<p>Text <img src="x"></p>');
+  });
+
   /* Formulas are rebuilt from their LaTeX here, because the markup a unit stores is only as good as
      the renderer that wrote it: units written before editor 2.12.4 carry KaTeX's MathML, which
      Chromium and WebKit typeset wrongly -- an overline over the first character only (#1105). */
@@ -60,6 +66,12 @@ describe('SafeResourceHTMLPipe', () => {
       expect(dom.textContent).toContain('Text');
     });
 
+    it('should show the rest of the text when MathLive refuses a formula (#1806)', () => {
+      const dom = asDom(storedText('formula="\\href{www.iqb.de}{Link}"', ''));
+
+      expect(dom.textContent).toBe('Text \\href{www.iqb.de}{Link}');
+    });
+
     it('should keep the stored markup of a formula node without LaTeX', () => {
       const dom = asDom(storedText('formulahtml="x"', STORED_MATHML));
 
@@ -83,7 +95,7 @@ describe('SafeResourceHTMLPipe', () => {
       expect(outside(result)).toBe(outside(text));
     });
 
-    it('should hand a text without a formula through unchanged, by identity', () => {
+    it('should hand a text without a formula through unchanged', () => {
       const text = '<p style="text-align: left">Text <strong>fett</strong> &amp; mehr</p>';
       const bypassSpy = vi.spyOn(sanitizer, 'bypassSecurityTrustHtml');
 

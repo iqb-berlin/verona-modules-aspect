@@ -1,5 +1,6 @@
 import { Mark, mergeAttributes } from '@tiptap/core';
 import { TooltipPosition } from 'common/models/ui-element-interfaces';
+import { TOOLTIP_HANDLERS } from 'common/models/tooltip-handlers';
 
 export interface TooltipExtensionOptions {
   HTMLAttributes: {
@@ -58,14 +59,7 @@ export const Tooltip = Mark.create<TooltipExtensionOptions>({
   addOptions() {
     return {
       HTMLAttributes: {
-        onpointerdown: 'this.dispatchEvent(new CustomEvent("pointerDownTooltip",' +
-                       '{bubbles: true, detail: {tooltipText: this.getAttribute("data-tooltip-text"),' +
-                       'tooltipPosition: this.getAttribute("data-tooltip-position")}}))',
-        onpointerenter: 'this.dispatchEvent(new CustomEvent("pointerEnterTooltip",' +
-                        '{bubbles: true, detail: {tooltipText: this.getAttribute("data-tooltip-text"),' +
-                        'tooltipPosition: this.getAttribute("data-tooltip-position")}}))',
-        onpointerleave: 'this.dispatchEvent(new CustomEvent("pointerLeaveTooltip", {bubbles: true, detail: {}}))',
-        onmouseleave: 'this.dispatchEvent(new CustomEvent("mouseLeaveTooltip", {bubbles: true, detail: {}}))',
+        ...TOOLTIP_HANDLERS,
         style: 'cursor: pointer;'
       }
     };

@@ -48,6 +48,28 @@ describe('MathInputComponent', () => {
     expect(component.mathFieldElement.getValue()).toBe('1+2');
   });
 
+  // MathLive draws a link only with an http or https address, and otherwise 🚫 for the whole field.
+  it('should show the text of a link without an http(s) address and keep its value (#1811)', async () => {
+    const linkFixture = TestBed.createComponent(MathInputComponent);
+    linkFixture.componentInstance.value = '\\href{www.iqb.de}{Link}';
+    const field = linkFixture.componentInstance.mathFieldElement;
+    const shownAfterBuild = async (build: () => void): Promise<string | null | undefined> => {
+      const mounted = new Promise(resolve => {
+        field.addEventListener('mount', resolve, { once: true });
+      });
+      build();
+      await mounted;
+      await new Promise(resolve => {
+        requestAnimationFrame(resolve);
+      });
+      return field.shadowRoot?.querySelector('.ML__latex')?.textContent;
+    };
+    expect(await shownAfterBuild(() => linkFixture.detectChanges())).toBe('Link');
+    expect(field.getValue()).toBe('\\href{www.iqb.de}{Link}');
+    // A move in the page builds the field anew, and MathLive keeps no macros across it.
+    expect(await shownAfterBuild(() => field.parentElement?.appendChild(field))).toBe('Link');
+  });
+
   it('should update the math field value on input changes', () => {
     component.ngOnChanges({
       value: new SimpleChange('1+2', 'x^2', false)
@@ -888,6 +910,121 @@ describe('MathInputComponent', () => {
       }));
     });
 
+    describe('in another script of a function (#1795)', () => {
+      const setUp = (value: string, caret: number): MathfieldElement => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue(value);
+        field.position = caret;
+        tick();
+        return field;
+      };
+
+      type Command = 'deleteBackward' | 'deleteForward' | 'deletePreviousWord' | 'undo';
+      const run = (command: Command): string => {
+        component.mathFieldElement.executeCommand(command);
+        tick();
+        return component.mathFieldElement.getValue();
+      };
+
+      /* MathLive widened a selection that is all of the exponent to the whole ln. The exponent is left empty,
+         as after deleting its characters one by one; one undo brings the characters back, and no step of the
+         deletion's own is left between them. */
+      const deletions = ['deleteBackward', 'deleteForward'] as const;
+      it.each(deletions)('should leave a selected exponent of ln empty on %s', command => {
+        fakeAsync(() => {
+          const field = setUp('', 0);
+          field.insert('\\ln^{\\placeholder{}}', { selectionMode: 'placeholder' });
+          field.insert('2');
+          field.insert('3');
+          tick();
+          // 0 is the start of the field, 1 the start of the exponent, 3 behind the 3
+          field.selection = { ranges: [[3, 1]] };
+          const emitSpy = vi.spyOn(component.valueChange, 'emit');
+          expect(run(command)).toBe('\\ln^{}');
+          expect(emitSpy).toHaveBeenLastCalledWith('\\ln^{}');
+          expect(run('undo')).toBe('\\ln^{23}');
+          expect(run('undo')).toBe('\\ln^{\\placeholder{}}');
+        })();
+      });
+
+      it('should leave the exponent of sin empty on Alt+Backspace behind it', fakeAsync(() => {
+        setUp('\\sin^{23}+7', 3);
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        expect(run('deletePreviousWord')).toBe('\\sin^{}+7');
+        expect(emitSpy).toHaveBeenLastCalledWith('\\sin^{}+7');
+      }));
+
+      /* A cut widened the same way. It goes ahead, copying the characters, and the box that kept it from
+         widening comes out again: the exponent has none from its key. MathLive announces a cut from its own
+         listener, which tick() does not reach. */
+      it('should leave an exponent that is all cut empty', async () => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue('\\ln^{23}');
+        // 0 is the start of the field, 1 the start of the exponent, 3 behind the 3
+        field.selection = { ranges: [[3, 1]] };
+        await nextTurn();
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        // As a cut by the keyboard or the menu reaches MathLive; its copy goes into the event
+        const cut = new ClipboardEvent('cut', { clipboardData: new DataTransfer(), bubbles: true, composed: true });
+        field.shadowRoot?.querySelector('.ML__keyboard-sink')?.dispatchEvent(cut);
+        await nextTurn();
+        expect(field.getValue()).toBe('\\ln^{}');
+        expect(cut.clipboardData?.getData('application/x-latex')).toBe('23');
+        expect(emitSpy).toHaveBeenLastCalledWith('\\ln^{}');
+        field.executeCommand(['typedText', '5']);
+        expect(field.getValue()).toBe('\\ln^5');
+        const history = async (command: 'undo' | 'redo'): Promise<string> => {
+          field.executeCommand(command);
+          await nextTurn();
+          return field.getValue();
+        };
+        // MathLive had recorded the cut with the box in it, which undo brought back (#1795)
+        expect(await history('undo')).toBe('\\ln^{}');
+        expect(await history('undo')).toBe('\\ln^{23}');
+        expect(field.getValue(field.selection)).toBe('23');
+        expect(await history('redo')).toBe('\\ln^{}');
+        expect(await history('redo')).toBe('\\ln^5');
+      });
+
+      /* A key that comes before MathLive announces the cut, a turn of the event loop later, typed over the box
+         while the cut's step for undo still held it */
+      it('should take the box out of a cut exponent before the next key', async () => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue('\\ln^{23}');
+        field.selection = { ranges: [[3, 1]] };
+        await nextTurn();
+        const cut = new ClipboardEvent('cut', { clipboardData: new DataTransfer(), bubbles: true, composed: true });
+        field.shadowRoot?.querySelector('.ML__keyboard-sink')?.dispatchEvent(cut);
+        // A key is a task of its own: what the cut queued as a microtask comes before it
+        await Promise.resolve();
+        expect(field.getValue()).toBe('\\ln^{}');
+        field.executeCommand(['typedText', '5']);
+        await nextTurn();
+        field.executeCommand('undo');
+        await nextTurn();
+        expect(field.getValue()).toBe('\\ln^{}');
+      });
+
+      // MathLive took the whole ln with any character of its index, and at the start of a filled index
+      it('should delete the index of ln character by character and keep the ln', fakeAsync(() => {
+        setUp('\\ln_{23}', 3);
+        expect([run('deleteBackward'), run('deleteBackward'), run('deleteBackward')])
+          .toEqual(['\\ln_2', '\\ln_{}', '\\ln']);
+        component.mathFieldElement.insert('5');
+        expect(component.mathFieldElement.getValue()).toBe('\\ln5');
+      }));
+
+      it('should put the caret before ln on a Backspace at the start of its filled index', fakeAsync(() => {
+        setUp('\\ln_{23}', 1);
+        expect(run('deleteBackward')).toBe('\\ln_{23}');
+        component.mathFieldElement.insert('5');
+        expect(component.mathFieldElement.getValue()).toBe('5\\ln_{23}');
+      }));
+    });
+
     it('should ask for the box on a deletion only', () => {
       const restoreSpy = vi.spyOn(EmptyBoxRestorer, 'restore');
       component.onInput(new InputEvent('input', { inputType: 'insertText', data: '2' }));
@@ -909,6 +1046,120 @@ describe('MathInputComponent', () => {
       component.onInput(new InputEvent('input', { data: 'deleted' }));
       component.onInput(new InputEvent('input', { data: 'deleteItem' }));
       expect(restoreSpy).not.toHaveBeenCalled();
+    });
+
+    /* The base of a log from its key is a box, which MathLive deletes with the whole log; with an exponent
+       that has content, only the base goes and the caret before the log (#1800) */
+    describe('on the box of the base of a log with an exponent (#1800)', () => {
+      const withLog = (value: string): MathfieldElement => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue(value);
+        tick();
+        return field;
+      };
+
+      const deletion = (command: 'deleteBackward' | 'deleteForward' | 'deletePreviousWord'): string => {
+        component.mathFieldElement.executeCommand(command);
+        tick();
+        return component.mathFieldElement.getValue();
+      };
+
+      it.each([
+        // 0 is the start of the field, 1 the start of the base, 2 behind its box
+        ['a Backspace behind the box', 'deleteBackward', 2],
+        ['a Backspace with the box selected', 'deleteBackward', 1],
+        ['a Delete with the box selected', 'deleteForward', 1]
+      ] as const)('should take out only the base on %s, and emit the value', (_, command, start) => {
+        fakeAsync(() => {
+          const field = withLog('\\log_{\\placeholder{}}^{23}\\left(8\\right)');
+          field.selection = { ranges: [[start, 2]] };
+          const emitSpy = vi.spyOn(component.valueChange, 'emit');
+          expect(deletion(command)).toBe('\\log^{23}\\left(8\\right)');
+          expect(emitSpy).toHaveBeenLastCalledWith('\\log^{23}\\left(8\\right)');
+          field.insert('5');
+          expect(field.getValue()).toBe('5\\log^{23}\\left(8\\right)');
+        })();
+      });
+
+      // The cancelled Backspace took the step for undo
+      it('should bring the box back with one undo', fakeAsync(() => {
+        const field = withLog('\\log_{\\placeholder{}}^{23}\\left(8\\right)');
+        field.position = 2;
+        deletion('deleteBackward');
+        field.executeCommand('undo');
+        tick();
+        expect(field.getValue()).toBe('\\log_{\\placeholder{}}^{23}\\left(8\\right)');
+      }));
+
+      // Its bracket is still the key's: emptied, it gets its box back, and goes whole (#1715)
+      it('should keep the bracket of the key once the base is gone', fakeAsync(() => {
+        const field = withLog('\\log_{\\placeholder{}}^{23}\\left(8\\right)');
+        field.position = 2;
+        deletion('deleteBackward');
+        field.position = field.lastOffset - 1;
+        expect(deletion('deleteBackward')).toBe('\\log^{23}\\left(\\placeholder{}\\right)');
+      }));
+
+      /* Base and exponent deleted, the bracket is still the key's: emptied, it gets its box back, and goes
+         whole; with content, Backspace at its start takes only the left side, as MathLive does */
+      it('should keep the bracket of the key once base and exponent are gone', fakeAsync(() => {
+        const field = withLog('\\log\\left(8\\right)');
+        field.position = field.lastOffset - 1;
+        expect([deletion('deleteBackward'), deletion('deleteBackward')])
+          .toEqual(['\\log\\left(\\placeholder{}\\right)', '\\log']);
+        field.setValue('\\log\\left(8\\right)');
+        // 0 is the start of the field, 1 behind the log, 2 the start of the bracket's content
+        field.position = 2;
+        expect(deletion('deleteBackward')).toBe('\\log\\left.8\\right)');
+      }));
+
+      it.each([
+        ['a Delete before the box', 'deleteForward', 1],
+        ['an Alt+Backspace behind the box', 'deletePreviousWord', 2]
+      ] as const)('should take out only the base on %s, and emit the value', (_, command, caret) => {
+        fakeAsync(() => {
+          const field = withLog('\\log_{\\placeholder{}}^{23}\\left(8\\right)');
+          field.position = caret;
+          const emitSpy = vi.spyOn(component.valueChange, 'emit');
+          expect(deletion(command)).toBe('\\log^{23}\\left(8\\right)');
+          expect(emitSpy).toHaveBeenLastCalledWith('\\log^{23}\\left(8\\right)');
+          field.executeCommand('undo');
+          tick();
+          expect(field.getValue()).toBe('\\log_{\\placeholder{}}^{23}\\left(8\\right)');
+        })();
+      });
+
+      /* A cut of the box goes ahead, to make its copy, and the base it left empty comes out before the next
+         key; undo brings the box back in one step. MathLive announces a cut from its own listener, which
+         tick() does not reach. */
+      it('should take out the base once its box is cut', async () => {
+        const field = component.mathFieldElement;
+        field.focus();
+        field.setValue('\\log_{\\placeholder{}}^{23}\\left(8\\right)');
+        field.selection = { ranges: [[1, 2]] };
+        await nextTurn();
+        const emitSpy = vi.spyOn(component.valueChange, 'emit');
+        const cut = new ClipboardEvent('cut', { clipboardData: new DataTransfer(), bubbles: true, composed: true });
+        field.shadowRoot?.querySelector('.ML__keyboard-sink')?.dispatchEvent(cut);
+        // A key is a task of its own: what the cut queued as a microtask comes before it
+        await Promise.resolve();
+        expect(field.getValue()).toBe('\\log^{23}\\left(8\\right)');
+        await nextTurn();
+        expect(emitSpy).toHaveBeenLastCalledWith('\\log^{23}\\left(8\\right)');
+        field.executeCommand('undo');
+        await nextTurn();
+        expect(field.getValue()).toBe('\\log_{\\placeholder{}}^{23}\\left(8\\right)');
+      });
+
+      // Without content in the exponent, the log is as freshly inserted, and goes whole (#1715)
+      it('should leave the box of a log without an exponent to MathLive', fakeAsync(() => {
+        const field = withLog('\\log_{\\placeholder{}}\\left(8\\right)');
+        field.position = 2;
+        const removeSpy = vi.spyOn(EmptyScriptDeletion, 'removeBoxedBase');
+        expect(deletion('deleteBackward')).not.toContain('\\log');
+        expect(removeSpy).toHaveLastReturnedWith(false);
+      }));
     });
   });
 

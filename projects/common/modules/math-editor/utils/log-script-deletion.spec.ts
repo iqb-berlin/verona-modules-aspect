@@ -133,6 +133,34 @@ describe('LogScriptDeletion (#1757)', () => {
     });
   });
 
+  // MathLive took the whole ln with any character of its index, and at the start of a filled index
+  describe('in the index of ln (#1795)', () => {
+    it('should delete only the character before the caret in the index of ln', () => {
+      insertAndType('\\ln_{\\placeholder{}}', '2', '3');
+      deleteTakingLog();
+      expect(field.getValue()).toBe('\\ln_2');
+      field.insert('5');
+      expect(field.getValue()).toBe('\\ln_{25}');
+    });
+
+    // The empty index goes with the next Backspace, see EmptyScriptDeletion
+    it('should leave ln with an empty index when the last character goes', () => {
+      insertAndType('\\ln_{\\placeholder{}}', '2');
+      deleteTakingLog();
+      expect(field.getValue()).toBe('\\ln_{}');
+    });
+
+    it('should leave ln as it is and put the caret before it from the start of its filled index', () => {
+      field.setValue('\\ln_{23}');
+      // 0 is the start of the field, 1 the start of the index
+      field.position = 1;
+      expect(LogScriptDeletion.leaveScriptAtStart(field)).toBe(true);
+      expect(field.getValue()).toBe('\\ln_{23}');
+      field.insert('5');
+      expect(field.getValue()).toBe('5\\ln_{23}');
+    });
+  });
+
   describe('at the start of a filled base (#1768)', () => {
     // MathLive took the whole log with its base, leaving the bracket
     it.each([
@@ -150,7 +178,7 @@ describe('LogScriptDeletion (#1757)', () => {
       expect(field.getValue()).toBe(`${before}5\\log_{23}\\left(\\placeholder{}\\right)`);
     });
 
-    // As with a freshly inserted log; with something selected, see deleteSelectedBase
+    // As with a freshly inserted log; with something selected, see SelectedScriptDeletion
     it.each([
       ['on the box of the base', () => insertAndType(LOG_WITH_BASE)],
       ['before the box of the base', () => {
@@ -220,170 +248,6 @@ describe('LogScriptDeletion (#1757)', () => {
       const position = field.position;
       expect(LogScriptDeletion.leaveScriptAtStart(field)).toBe(false);
       expect(field.position).toBe(position);
-    });
-  });
-
-  describe('with all of the base selected (#1768)', () => {
-    const selectBase = (...characters: string[]): void => {
-      insertAndType(LOG_WITH_BASE, ...characters);
-      field.executeCommand('moveToNextPlaceholder');
-      field.insert('8');
-      // 0 is the start of the field, 1 the start of the base, then one offset for each character
-      field.selection = { ranges: [[1 + characters.length, 1]] };
-    };
-
-    // MathLive widened the selection to the whole log, leaving the bracket
-    it.each([['2'], ['2', '3']])('should give the base its box back instead of %s', (...characters) => {
-      selectBase(...characters);
-      expect(LogScriptDeletion.deleteSelectedBase(field)).toBe(true);
-      expect(field.getValue()).toBe('\\log_{\\placeholder{}}\\left(8\\right)');
-      // Selected, as the box of a freshly inserted log
-      expect(field.getValue(field.selection)).toBe('\\placeholder{}');
-      field.insert('5');
-      expect(field.getValue()).toBe('\\log_5\\left(8\\right)');
-    });
-
-    it('should take an exponent in the base with the selection', () => {
-      insertAndType(LOG_WITH_BASE, 'x');
-      field.insert('#@^2');
-      // From behind the exponent, the end of the base, back to its start: 1 is behind the start of the field
-      field.selection = { ranges: [[field.position, 1]] };
-      expect(LogScriptDeletion.deleteSelectedBase(field)).toBe(true);
-      expect(field.getValue()).toBe('\\log_{\\placeholder{}}\\left(\\placeholder{}\\right)');
-    });
-
-    // The cut goes ahead; the box behind the selection keeps MathLive from widening it to the whole log
-    it('should put the box in behind a selection to be cut', () => {
-      selectBase('2', '3');
-      expect(LogScriptDeletion.keepBaseOfCut(field)).toBe(true);
-      expect(field.getValue()).toBe('\\log_{23\\placeholder{}}\\left(8\\right)');
-      expect(field.getValue(field.selection)).toBe('23');
-    });
-
-    it('should put the box in behind a fraction that is all of the base, to be cut', () => {
-      field.setValue('\\log_{\\frac{1}{2}}\\left(8\\right)');
-      // 1 the start of the base, 6 behind the fraction
-      field.selection = { ranges: [[6, 1]] };
-      expect(LogScriptDeletion.keepBaseOfCut(field)).toBe(true);
-      expect(field.getValue()).toBe('\\log_{\\frac{1}{2}\\placeholder{}}\\left(8\\right)');
-      expect(field.getValue(field.selection)).toBe('\\frac{1}{2}');
-    });
-
-    it('should leave a cut of part of the base to MathLive', () => {
-      selectBase('2', '3');
-      field.selection = { ranges: [[3, 2]] };
-      expect(LogScriptDeletion.keepBaseOfCut(field)).toBe(false);
-      expect(field.getValue()).toBe('\\log_{23}\\left(8\\right)');
-    });
-
-    /* Part of the base, which MathLive deletes alone; the box alone, which takes the log as with a freshly
-       inserted one; more than the base; nothing selected */
-    it.each([
-      ['the end of the base', () => {
-        selectBase('2', '3');
-        field.selection = { ranges: [[3, 2]] };
-      }],
-      ['the start of the base', () => {
-        selectBase('2', '3');
-        field.selection = { ranges: [[2, 1]] };
-      }],
-      ['the base and the argument', () => {
-        selectBase('2');
-        field.selection = { ranges: [[field.lastOffset, 1]] };
-      }],
-      ['the box of the base', () => insertAndType(LOG_WITH_BASE)],
-      ['the base and what comes before', () => {
-        field.insert('3');
-        insertAndType(LOG_WITH_BASE, '2');
-        field.selection = { ranges: [[0, 3]] };
-      }],
-      ['the whole log', () => {
-        selectBase('2');
-        field.executeCommand('selectAll');
-      }],
-      ['nothing', () => insertAndType(LOG_WITH_BASE, '2')],
-      ['all of a numerator', () => {
-        insertAndType('\\frac{\\placeholder{}}{\\placeholder{}}', '2');
-        field.selection = { ranges: [[2, 1]] };
-      }]
-    ])('should leave a deletion with %s selected to MathLive', (_, setUp) => {
-      setUp();
-      const value = field.getValue();
-      expect(LogScriptDeletion.deleteSelectedBase(field)).toBe(false);
-      expect(field.getValue()).toBe(value);
-    });
-  });
-
-  describe('with a word that is all of the base (#1768)', () => {
-    const LOG_23 = '\\log_{23}\\left(8\\right)';
-
-    const setLog = (value: string, caret: number): void => {
-      field.setValue(value);
-      field.position = caret;
-    };
-
-    // MathLive widened the word, as a selection, to the whole log
-    it.each([
-      ['Alt+Backspace behind it', 3, true],
-      ['Alt+Delete before it', 1, false]
-    ])('should give the base its box back on %s', (_, caret, backward) => {
-      // 0 is the start of the field, 1 the start of the base, 2 and 3 behind its characters
-      setLog(LOG_23, caret);
-      expect(LogScriptDeletion.deleteWordTakingBase(field, backward)).toBe(true);
-      expect(field.getValue()).toBe('\\log_{\\placeholder{}}\\left(8\\right)');
-      expect(field.getValue(field.selection)).toBe('\\placeholder{}');
-    });
-
-    /* Offsets of a base with a fraction: 1 the start of the base, 2 and 4 the starts of numerator and
-       denominator, 3 behind the 1, 5 behind the 2, 6 behind the fraction. MathLive lists the atoms of a
-       structure before the structure itself. */
-    const LOG_FRACTION = '\\log_{\\frac{1}{2}}\\left(8\\right)';
-
-    // MathLive widened a selection that is all of a base beginning with a structure (#1768)
-    it.each([
-      ['a fraction', LOG_FRACTION, 6],
-      ['a root', '\\log_{\\sqrt{2}}\\left(8\\right)', 4]
-    ])('should give a base that is %s, all selected, its box back', (_, value, end) => {
-      field.setValue(value);
-      field.selection = { ranges: [[end, 1]] };
-      expect(LogScriptDeletion.deleteSelectedBase(field)).toBe(true);
-      expect(field.getValue()).toBe('\\log_{\\placeholder{}}\\left(8\\right)');
-    });
-
-    // The range MathLive gives here starts in the denominator; a box went into it
-    it('should leave a selection that starts inside a fraction of the base to MathLive', () => {
-      field.setValue(LOG_FRACTION);
-      field.selection = { ranges: [[5, 6]] };
-      expect(LogScriptDeletion.deleteSelectedBase(field)).toBe(false);
-      expect(field.getValue()).toBe(LOG_FRACTION);
-    });
-
-    it('should leave Alt+Backspace behind a fraction ending the base to MathLive', () => {
-      setLog(LOG_FRACTION, 6);
-      expect(LogScriptDeletion.deleteWordTakingBase(field, true)).toBe(false);
-      expect(field.getValue()).toBe(LOG_FRACTION);
-    });
-
-    // MathLive deletes these words as it would, and finds the caret where it was
-    it.each([
-      ['part of the base', '\\log_{23}\\left(8\\right)', 2, true],
-      ['the end of a base with a sign', '\\log_{x+23}\\left(8\\right)', 5, true],
-      ['a word in the argument', '\\log_{2}\\left(83\\right)', 5, true],
-      ['a word before the log', '23\\log_{4}\\left(8\\right)', 2, true]
-    ])('should leave a word that is %s to MathLive', (_, value, caret, backward) => {
-      setLog(value, caret);
-      expect(LogScriptDeletion.deleteWordTakingBase(field, backward)).toBe(false);
-      expect(field.getValue()).toBe(value);
-      expect(field.selectionIsCollapsed).toBe(true);
-      expect(field.position).toBe(caret);
-    });
-
-    it('should leave a word deletion with something selected to MathLive', () => {
-      setLog(LOG_23, 3);
-      field.selection = { ranges: [[3, 1]] };
-      expect(LogScriptDeletion.deleteWordTakingBase(field, true)).toBe(false);
-      expect(field.getValue()).toBe(LOG_23);
-      expect(field.getValue(field.selection)).toBe('23');
     });
   });
 });

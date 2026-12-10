@@ -13,7 +13,7 @@ import {
   SimpleChanges,
   ViewChild
 } from '@angular/core';
-import { MathfieldElement, ParseMode } from 'mathlive';
+import { MacroDefinition, MathfieldElement, ParseMode } from 'mathlive';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { MathKeyboardPreset } from 'common/models/input-element-interfaces';
 import { MathKeyboardAdapter } from 'common/modules/math-editor/utils/math-keyboard-adapter';
@@ -24,6 +24,7 @@ import { CompositionOverSelection } from 'common/modules/math-editor/utils/compo
 import { TextModeLatex } from 'common/modules/math-editor/utils/text-mode-latex';
 import { LogScriptDeletion } from 'common/modules/math-editor/utils/log-script-deletion';
 import { EmptyScriptDeletion } from 'common/modules/math-editor/utils/empty-script-deletion';
+import { SelectedScriptDeletion } from 'common/modules/math-editor/utils/selected-script-deletion';
 import { MathliveModel } from 'common/modules/math-editor/utils/mathlive-model';
 
 @Component({
@@ -115,6 +116,17 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       among them. They add it directly, without the line break that `onBeforeInput` lets through only in text
       mode, and are taken out of the field's shortcuts (#1696). */
   private static readonly ROW_COMMANDS: readonly string[] = ['addRowAfter', 'addRowBefore'];
+
+  /** The macro that stands in for MathLive's `\href`: the field shows the text of a link and nothing else, and
+      writes the link back as it came (`expand: false`). MathLive draws a link only with an http or https
+      address, and otherwise 🚫 in place of the whole field, as for `\href{www.iqb.de}{Link}`, which the editor
+      took up to 3.1.2 and showed as "Link" (#1811). The text is one block (`captureSelection`): an edit inside
+      it would leave the link written as it came. A link with an http(s) address opens no page on a click
+      either, as nothing in the player is to lead out of it. A screen reader announces the link as "href",
+      without its text: MathLive reads out the content only of its own macros. */
+  private static readonly HREF_MACRO: MacroDefinition = {
+    args: 2, def: '#2', captureSelection: true, expand: false
+  };
 
   mathFieldElement: MathfieldElement = new MathfieldElement({
     mathVirtualKeyboardPolicy: 'manual'
@@ -402,7 +414,8 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       switched off then, its input shortcuts are replaced and the keyboard shortcuts of `ROW_COMMANDS` are
       taken out, as all three exist only while the field is on the page and setting them before throws;
       MathLive keeps none of them across a move, and takes the input shortcuts as a constructor option only
-      with a warning. A field built anew comes from what
+      with a warning. `HREF_MACRO` joins MathLive's own macros, which can be read only on the page and are
+      not kept across a move either. A field built anew comes from what
       MathLive kept of the old one, which is the value as text, and the text of one line has no
       `\displaylines`: a multi-line field gets it back, or Enter starts no new line. Read back by MathLive,
       the text also lost every `!` typed in text mode, with the LaTeX unchanged (`TextModeLatex`, #1762), so
@@ -420,6 +433,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     this.mathFieldElement.inlineShortcuts = MathInputComponent.INLINE_SHORTCUTS;
     this.mathFieldElement.keybindings = this.mathFieldElement.keybindings.filter(keybinding => (
       typeof keybinding.command !== 'string' || !MathInputComponent.ROW_COMMANDS.includes(keybinding.command)));
+    this.mathFieldElement.macros = { ...this.mathFieldElement.macros, href: MathInputComponent.HREF_MACRO };
     if (this.mountedBefore) {
       const kept = this.fieldValue();
       const written = this.valueWritten;
@@ -691,31 +705,44 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     this.keepFunctionOfScript(event);
   }
 
-  /** A deletion in the base of a log, which MathLive would turn into deleting the whole log, is cancelled
-      and replaced right away (`LogScriptDeletion`): a Backspace at the start of a filled base only puts the
-      caret before the log (#1768); a base that is all selected, or all of it the word of Alt+Backspace or
-      Alt+Delete, gets its box back instead (#1768); and a Backspace after a character of the base deletes
-      that character alone (#1757). The two Backspaces do the same in the exponent of log and of ln (#1782).
-      A Backspace in an empty exponent of a function, or in the empty limit of lim, takes the script out and
-      leaves the caret behind the function (`EmptyScriptDeletion`, #1782), where MathLive put the caret
-      elsewhere, or took ln and log whole; an empty base of log the caret is then left in gets no box, which
-      the next Backspace would take with the log (#1715). A caret only moved changes no value. A cut of all of
-      the base goes ahead, as it has to make its copy, once the box of the base is in behind the selection
-      (#1768); MathLive then announces it as any deletion. */
+  /** A deletion in a script of a function, which MathLive would turn into deleting the whole function, is
+      cancelled and replaced right away. A script that is all selected, or all of it the word of Alt+Backspace
+      or Alt+Delete, is left empty, and the base of a log gets its box back (`SelectedScriptDeletion`, #1768,
+      #1795). In the base of a log, an exponent of log or ln and an index of ln (`LogScriptDeletion`): a
+      Backspace at the start of the filled script only moves the caret out of it (#1768, #1782, #1795), and
+      one after a character deletes that character alone (#1757, #1782, #1795).
+      A Backspace in an empty exponent of a function, or in the empty limit of lim or of an integral, takes
+      the script out and leaves the caret behind the function (`EmptyScriptDeletion`, #1782, #1794), where
+      MathLive put the caret elsewhere, or took ln and log whole; an empty base of log the caret is then left
+      in gets no box, which the next Backspace would take with the log (#1715). So does a base that is only
+      its box, if the log has an exponent with content: on a Backspace behind the box, a Delete before it, a
+      Backspace or Delete with it selected, Alt+Backspace or Alt+Delete whose word it is, and a cut of it,
+      once MathLive has cut; the log stays, the caret goes before it (#1800). A caret only moved changes no
+      value. A cut of all of a script goes ahead, as it has to make its copy, once a box is in behind the
+      selection (#1768, #1795); MathLive then announces it as any deletion. Out of a script other than the
+      base of a log, the box comes out again as soon as MathLive has cut and recorded the cut: in a microtask,
+      before any other key reaches the field, which would type over the box. */
   private keepFunctionOfScript(event: Event): void {
     const field = this.mathFieldElement;
     if (MathInputComponent.isCut(event)) {
-      LogScriptDeletion.keepBaseOfCut(field);
+      if (SelectedScriptDeletion.keepScriptOfCut(field)) {
+        queueMicrotask(() => SelectedScriptDeletion.removeBoxOfCut(field));
+      } else if (EmptyScriptDeletion.boxOfBaseIsSelected(field)) {
+        queueMicrotask(() => EmptyScriptDeletion.removeBaseLeftByCut(field));
+      }
       return;
     }
     const word = MathInputComponent.wordDeletion(event);
     if (word) {
-      if (LogScriptDeletion.deleteWordTakingBase(field, word === 'backward')) this.endReplacedDeletion(event);
+      if (SelectedScriptDeletion.deleteWordTakingScript(field, word === 'backward')) {
+        this.endReplacedDeletion(event);
+      }
       return;
     }
     const backward = MathInputComponent.isBackwardDeletion(event);
     if (!backward && !MathInputComponent.isForwardDeletion(event)) return;
-    if (backward && EmptyScriptDeletion.removeEmptyScript(field)) {
+    if (EmptyScriptDeletion.removeBoxedBase(field, backward) ||
+      (backward && EmptyScriptDeletion.removeEmptyScript(field))) {
       // Only an empty part went, no character: a base the caret is left in stays without a box
       event.preventDefault();
       this.emitValue();
@@ -725,14 +752,14 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       event.preventDefault();
       return;
     }
-    if (LogScriptDeletion.deleteSelectedBase(field) ||
+    if (SelectedScriptDeletion.deleteSelectedScript(field) ||
       (backward && LogScriptDeletion.deleteCharacterTakingLog(field))) this.endReplacedDeletion(event);
   }
 
   /** Cancels the deletion MathLive is announcing, which was replaced by a deletion of its own: of characters,
-      or of a selection that gets a box. MathLive announces nothing of a deletion made while it announces
-      another, so what `onInput` does after a deletion is done here: the base gets its box back if it was
-      emptied, and the value goes out. The boxes were counted for the cancelled deletion. */
+      or of a selection. MathLive announces nothing of a deletion made while it announces another, so what
+      `onInput` does after a deletion is done here: the base gets its box back if it was emptied, and the
+      value goes out. The boxes were counted for the cancelled deletion. */
   private endReplacedDeletion(event: Event): void {
     event.preventDefault();
     EmptyBoxRestorer.restore(this.mathFieldElement, this.boxesBeforeInput);

@@ -44,7 +44,7 @@ export class MathKeyboardAdapter {
     MathKeyboardAdapter.discardKeyboardProxy(window);
     // The player runs in an iFrame, and the keyboard has to live in that iFrame, not in the top window.
     initVirtualKeyboardInCurrentBrowsingContext();
-    // The packed player has no sound files and brings its own fonts (mathlive-fonts.css).
+    // The packed player has no sound files and brings its fonts along (declared in mathlive/static.css).
     MathfieldElement.soundsDirectory = null;
     MathfieldElement.fontsDirectory = null;
     /* Without sound files MathLive still vibrates on every key press on devices that can. The setting of

@@ -96,8 +96,8 @@ export default [
     }
   },
   {
-    // The one JavaScript file linted here; webpack loads it as CommonJS under Node.
-    files: ['webpack.coverage.config.js'],
+    // The JavaScript files linted here; webpack loads them as CommonJS under Node.
+    files: ['webpack.*.config.js'],
     languageOptions: {
       sourceType: 'commonjs',
       globals: globals.node

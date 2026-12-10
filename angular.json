@@ -15,8 +15,11 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular-builders/custom-webpack:browser",
           "options": {
+            "customWebpackConfig": {
+              "path": "./webpack.mathlive.config.js"
+            },
             "outputPath": "dist/editor",
             "index": "projects/editor/src/index.html",
             "main": "projects/editor/src/main.ts",
@@ -218,8 +221,11 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular-builders/custom-webpack:browser",
           "options": {
+            "customWebpackConfig": {
+              "path": "./webpack.mathlive.config.js"
+            },
             "outputPath": "dist/player",
             "index": "projects/player/src/index.html",
             "main": "projects/player/src/main.ts",
@@ -249,7 +255,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2.6mb",
+                  "maximumWarning": "2.7mb",
                   "maximumError": "3mb"
                 },
                 {

@@ -112,6 +112,20 @@ describe('MediaPlayerControlBarComponent', () => {
     flush();
   }));
 
+  // A medium at rest sends no `timeupdate`: the dot followed the drag, the time display stayed behind (#1831).
+  it('should show the position chosen on the progress bar while not playing (#1831)', fakeAsync(() => {
+    component.ngOnInit();
+    tick();
+    reportLength(8);
+    fixture.detectChanges();
+
+    component.setProgress(50);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.time').textContent.trim()).toBe('-00:04');
+    flush();
+  }));
+
   // In minutes with steps of 0.01 the bar of a 5-second medium stopped at 0.08 of 0.0833 (#1831).
   it('should move the progress bar of a short medium to its end (#1831)', fakeAsync(() => {
     component.ngOnInit();

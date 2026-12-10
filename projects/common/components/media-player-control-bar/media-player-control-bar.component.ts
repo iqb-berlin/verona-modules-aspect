@@ -168,6 +168,8 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
       this.player.currentTime = seconds;
     } else {
       this.playerCurrentTime = seconds;
+      // A medium at rest sends no `timeupdate` that would show the new position.
+      this.showPosition(seconds);
     }
   }
 

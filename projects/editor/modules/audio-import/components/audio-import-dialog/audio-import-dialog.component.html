@@ -206,12 +206,22 @@
         URL, is the one the new size compares to. An audio already in the unit has no file beside it.-->
     <div class="original-size">
       @if (data.isEmbedded) {
-        {{ 'audioImportDialog.originalSizeEmbedded' | translate: { unit: data.originalSize | base64Size | bytes } }}
+        {{ 'audioImportDialog.originalSizeEmbedded' | translate:
+           { unit: data.originalSize | base64Size | bytes, bitrate: sourceBitrate | kbps } }}
       } @else {
         {{ 'audioImportDialog.originalSize' | translate:
-           { file: data.originalSize | bytes, unit: data.originalSize | base64Size | bytes } }}
+           { file: data.originalSize | bytes, unit: data.originalSize | base64Size | bytes,
+             bitrate: sourceBitrate | kbps } }}
       }
     </div>
+    <!--A weak source is encoded at the minimum bitrate of the format, which can lie above its own, and
+        a short one gains the container's overhead per packet and the lead-in in relation to little audio.
+        Both apply only to audio that takes little room, which is what the hint tells the author.-->
+    @if (encoded && encoded.content.length > (data.originalSize | base64Size)) {
+      <div class="size-increase-hint" [class.preview-pending]="encodePending">
+        {{ 'audioImportDialog.sizeIncreaseHint' | translate }}
+      </div>
+    }
   </div>
 </div>
 <mat-dialog-actions>

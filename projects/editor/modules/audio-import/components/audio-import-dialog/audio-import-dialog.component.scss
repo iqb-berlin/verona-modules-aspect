@@ -280,6 +280,12 @@
   font-size: 0.9em;
 }
 
+.size-increase-hint {
+  margin-top: 4px;
+  font-size: 0.9em;
+  font-style: italic;
+}
+
 /* Beside the bitrate it explains; Angular drops the whitespace between the two elements. */
 .bitrate-limit {
   margin-left: 4px;

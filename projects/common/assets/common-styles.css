@@ -183,6 +183,19 @@ blockquote > p:empty:last-child:after {
   right: 3px;
 }
 
+/* `theme="light"` around the keyboard keeps it light on a device in dark mode (#1824). MathLive's rule for
+   dark mode also sets three of its public settings on the keyboard itself, and its light theme reads them
+   instead of its own values: the action and shift keys lost their borders, and hover stayed dark grey.
+   `initial` takes them back, so the light theme's own values apply. The light theme draws the keys white,
+   where MathLive without a theme draws them #f0f0f0; that grey is kept. The selector is MathLive's own for
+   its light theme and outweighs the rule for dark mode. */
+[theme='light'] .ML__keyboard {
+  --keycap-background: #f0f0f0;
+  --keycap-secondary-border: initial;
+  --keycap-secondary-border-bottom: initial;
+  --keyboard-toolbar-background-hover: initial;
+}
+
 /* A keyboard up to 768px wide, as on an iPad upright, has keys of 69px width and 42px height: there
    even the 12px hints touched sin, cos, tan and log. The container is MathLive's `.MLK__plate`, which
    its own breakpoints for the key sizes ask as well. */

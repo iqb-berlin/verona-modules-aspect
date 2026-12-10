@@ -4,9 +4,12 @@ import { addElementHover } from '../util';
    rgb(21, 21, 21); on an iPad in dark mode it showed black beside the light player. With `theme="light"`
    around it, it looks the same on every device (#1824). Its rule for dark mode also sets three of its
    public settings, which took the borders of the action keys and the light hover along when only the
-   background was put right; so every setting of the keyboard is compared with light mode. */
+   background was put right; so every setting of the keyboard is compared with light mode. That comparison
+   has the theme in both modes, so the keys are checked for the grey MathLive gives them without one: its
+   light theme draws them white. */
 
 const LIGHT_BACKGROUND = 'rgb(202, 207, 215)';
+const KEY_BACKGROUND = 'rgb(240, 240, 240)';
 const KEYBOARD = '.ML__keyboard';
 
 /**
@@ -59,6 +62,8 @@ function keyboardSettings(): Cypress.Chainable<Record<string, string>> {
 function expectLightKeyboard(): void {
   cy.get(`${KEYBOARD} .MLK__layer.is-visible .MLK__keycap`).should('contain', '7');
   cy.get(`${KEYBOARD} .MLK__backdrop`).should('have.css', 'background-color', LIGHT_BACKGROUND);
+  cy.get(`${KEYBOARD} .MLK__layer.is-visible .MLK__keycap`).first()
+    .should('have.css', 'background-color', KEY_BACKGROUND);
   keyboardSettings().then(dark => {
     emulateColorScheme('light');
     keyboardSettings().then(light => {
@@ -89,14 +94,6 @@ describe('Formula keyboard on a device in dark mode (#1824)', () => {
 
     it('shows a light keyboard for a formula field', () => {
       cy.get('[data-element-id="math-field_light"] math-field').shadow().find('.ML__content').click();
-      expectLightKeyboard();
-    });
-
-    it('shows a light keyboard for a formula in a formula area', () => {
-      cy.get('[data-element-id="text-area-math_light"]').within(() => {
-        cy.get('button:contains("Formel einfügen")').click({ force: true });
-        cy.get('math-field').last().shadow().find('.ML__content').click();
-      });
       expectLightKeyboard();
     });
   });

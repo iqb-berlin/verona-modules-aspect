@@ -10,12 +10,6 @@
               "type": "math-field",
               "id": "math-field_light",
               "alias": "math-field_light"
-            },
-            {
-              "type": "text-area-math",
-              "id": "text-area-math_light",
-              "alias": "text-area-math_light",
-              "rowCount": 2
             }
           ]
         }

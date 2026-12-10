@@ -56,6 +56,13 @@ export class MathFieldElement extends InputElement implements MathFieldPropertie
     }
   }
 
+  /** Without the switch the field is always in formula mode, where no line starts: Mehrzeilig goes off with it,
+      rather than staying on unseen behind the disabled checkbox (#1826). */
+  setProperty(property: string, value: unknown): void {
+    super.setProperty(property, value);
+    if (property === 'enableModeSwitch' && !value) this.multiline = false;
+  }
+
   getVariableInfos(): VariableInfo[] {
     return [{
       id: this.id,

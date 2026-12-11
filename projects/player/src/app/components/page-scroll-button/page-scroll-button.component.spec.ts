@@ -175,11 +175,12 @@ describe('PageScrollButtonComponent', () => {
 
   /* These tests wait in real time: tick() did not drive the interval that the button's event
      listener starts (measured), so under fakeAsync they would pass with the interval leaking.
-     Each first checks that pressing did scroll, so a silent interval cannot make them pass. */
+     Each test that expects scrolling to stop first checks that pressing did scroll, so a silent
+     interval cannot make it pass. */
   describe('pressed with pointers', () => {
     const wait = (ms: number): Promise<void> => new Promise(resolve => { setTimeout(resolve, ms); });
 
-    const press = (type: 'pointerdown' | 'pointerup', pointerId: number): void => {
+    const press = (type: 'pointerdown' | 'pointerup' | 'pointerleave', pointerId: number): void => {
       fixture.nativeElement.querySelector('.scroll-button')
         .dispatchEvent(new PointerEvent(type, { pointerId, pointerType: 'touch' }));
     };
@@ -209,6 +210,32 @@ describe('PageScrollButtonComponent', () => {
       await wait(20);
       expect(scrollTo).toHaveBeenCalled();
       fixture.destroy();
+      scrollTo.mockClear();
+
+      await wait(50);
+
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+
+    /* pointerout bubbles: the mouse moving off the icon onto the button's edge sends one up to
+       the button while it is still held. */
+    it('should keep scrolling while the mouse moves from the icon onto the button (#1844)', async () => {
+      const icon: HTMLElement = fixture.nativeElement.querySelector('.scroll-button mat-icon');
+      icon.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, pointerType: 'mouse', bubbles: true }));
+      icon.dispatchEvent(new PointerEvent('pointerout', { pointerId: 1, pointerType: 'mouse', bubbles: true }));
+      scrollTo.mockClear();
+
+      await wait(20);
+
+      expect(scrollTo).toHaveBeenCalled();
+      press('pointerup', 1);
+    });
+
+    it('should stop scrolling when the pointer leaves the button (#1844)', async () => {
+      press('pointerdown', 1);
+      await wait(20);
+      expect(scrollTo).toHaveBeenCalled();
+      press('pointerleave', 1);
       scrollTo.mockClear();
 
       await wait(50);

@@ -62,6 +62,7 @@ Player
 - **Scrollpfeil**
   - Hält man am Tablet den Pfeil zum Weiterscrollen gedrückt, markiert er sich nicht mehr ([#1841](https://github.com/iqb-berlin/verona-modules-aspect/issues/1841))
   - Hat man den Pfeil am Tablet mit zwei Fingern gedrückt, scrollt die Seite nach dem Loslassen nicht mehr von selbst weiter ([#1843](https://github.com/iqb-berlin/verona-modules-aspect/issues/1843))
+  - Hält man den Pfeil mit der Maus gedrückt, scrollt die Seite weiter, auch wenn der Zeiger dabei vom Pfeil an den Rand des Knopfs rutscht ([#1844](https://github.com/iqb-berlin/verona-modules-aspect/issues/1844))
 
 ## 3.1.2
 ### Fehlerbehebungen

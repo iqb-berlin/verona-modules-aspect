@@ -89,6 +89,28 @@ export class PageScrollButtonComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** On a tablet, holding the button long starts a text selection although Material sets
+     user-select: none (WebKit lets a selection begin in such an element). Preventing the touch's
+     default stops that and the context menu; scrolling follows the pointer events, which still
+     arrive (#1841). It also stops the mousedown that would move the focus to the button, so that is
+     done here: a text field loses the focus as on a mouse click, which closes its keyboard. */
+  // eslint-disable-next-line class-methods-use-this
+  holdTouch(event: TouchEvent): void {
+    event.preventDefault();
+    (event.currentTarget as HTMLElement).focus({ preventScroll: true });
+  }
+
+  /** Stops scrolling once the pointer is off the button. A finger stays with the element it pressed
+     until it is lifted, so sliding off sends no pointerleave; and as its touch is prevented, the
+     browser no longer takes it over to pan the page, which used to cancel it (#1841). */
+  stopScrollingOutside(event: PointerEvent): void {
+    const button = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    if (event.clientX < button.left || event.clientX > button.right ||
+        event.clientY < button.top || event.clientY > button.bottom) {
+      this.toggleScrolling(false);
+    }
+  }
+
   private scrollDown(): void {
     const nextScrollTop = this.elementRef.nativeElement.scrollTop + 2;
     if (this.isSnapMode) {

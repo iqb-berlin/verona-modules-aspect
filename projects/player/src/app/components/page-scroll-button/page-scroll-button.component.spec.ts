@@ -118,140 +118,182 @@ describe('PageScrollButtonComponent', () => {
     expect(component.isBlocked).toBe(false);
   }));
 
+  interface FakeIntervals {
+    /** The intervals started and not cleared since. */
+    running: Set<number>;
+    /** Runs one step of every running interval. */
+    step: () => void;
+  }
+
+  /** For the tests that start scrolling: replaces both timer functions. setInterval hands out ids
+     of its own and clearInterval takes those back without passing them on: the spec files share
+     one browser context, so a made-up id reaching the real clearInterval -- also from ngOnDestroy,
+     when the fixture is torn down -- would stop whichever timer of another spec has it. */
+  const fakeIntervals = (): FakeIntervals => {
+    const callbacks = new Map<number, () => void>();
+    const running = new Set<number>();
+    const realClearInterval = window.clearInterval.bind(window);
+    vi.spyOn(window, 'setInterval').mockImplementation(((callback: () => void): number => {
+      const id = 4711 + callbacks.size;
+      callbacks.set(id, callback);
+      running.add(id);
+      return id;
+    }) as never);
+    vi.spyOn(window, 'clearInterval').mockImplementation((id: number | undefined): void => {
+      if (id !== undefined && callbacks.has(id)) {
+        running.delete(id);
+      } else {
+        realClearInterval(id);
+      }
+    });
+    return { running, step: () => running.forEach(id => callbacks.get(id)?.()) };
+  };
+
   it('should scroll down repeatedly while scrolling is switched on', () => {
-    const setInterval = vi.spyOn(window, 'setInterval').mockReturnValue(4711 as never);
+    const intervals = fakeIntervals();
 
     component.toggleScrolling(true);
 
-    expect(setInterval).toHaveBeenCalled();
-    expect(component.scrollIntervalId).toBe(4711);
-    setInterval.mockRestore();
+    expect(intervals.running.size).toBe(1);
   });
 
   it('should scroll the host element down step by step', () => {
-    const setInterval = vi.spyOn(window, 'setInterval')
-      .mockImplementation(((handler: TimerHandler): number => {
-        (handler as () => void)();
-        return 4711;
-      }) as never);
+    const intervals = fakeIntervals();
     component.isSnapMode = false;
-
     component.toggleScrolling(true);
 
+    intervals.step();
+
     expect(scrollTo).toHaveBeenCalledWith(0, 2);
-    setInterval.mockRestore();
   });
 
   it('should not scroll while it is blocked', () => {
-    const setInterval = vi.spyOn(window, 'setInterval');
+    const intervals = fakeIntervals();
     component.isBlocked = true;
 
     component.toggleScrolling(true);
 
-    expect(setInterval).not.toHaveBeenCalled();
-    setInterval.mockRestore();
+    expect(intervals.running.size).toBe(0);
   });
 
   it('should stop scrolling when scrolling is switched off', () => {
-    vi.spyOn(window, 'setInterval').mockReturnValue(4711 as never);
-    const clearInterval = vi.spyOn(window, 'clearInterval');
+    const intervals = fakeIntervals();
     component.toggleScrolling(true);
 
     component.toggleScrolling(false);
 
-    expect(clearInterval).toHaveBeenCalledWith(4711);
-    vi.restoreAllMocks();
-  });
-
-  it('should keep a long press from selecting text on a tablet (#1841)', () => {
-    component.isVisible.next(true);
-    fixture.detectChanges();
-    const touchStart = new Event('touchstart', { cancelable: true });
-
-    fixture.nativeElement.querySelector('.scroll-button').dispatchEvent(touchStart);
-
-    expect(touchStart.defaultPrevented).toBe(true);
-  });
-
-  /* These tests wait in real time: tick() did not drive the interval that the button's event
-     listener starts (measured), so under fakeAsync they would pass with the interval leaking.
-     Each test that expects scrolling to stop first checks that pressing did scroll, so a silent
-     interval cannot make it pass. */
-  describe('pressed with pointers', () => {
-    const wait = (ms: number): Promise<void> => new Promise(resolve => { setTimeout(resolve, ms); });
-
-    const press = (type: 'pointerdown' | 'pointerup' | 'pointerleave', pointerId: number): void => {
-      fixture.nativeElement.querySelector('.scroll-button')
-        .dispatchEvent(new PointerEvent(type, { pointerId, pointerType: 'touch' }));
-    };
-
-    beforeEach(() => {
-      component.isSnapMode = false;
-      component.isVisible.next(true);
-      fixture.detectChanges();
-    });
-
-    it('should stop scrolling when two fingers that pressed it are lifted (#1843)', async () => {
-      press('pointerdown', 1);
-      press('pointerdown', 2);
-      await wait(20);
-      expect(scrollTo).toHaveBeenCalled();
-      press('pointerup', 1);
-      press('pointerup', 2);
-      scrollTo.mockClear();
-
-      await wait(50);
-
-      expect(scrollTo).not.toHaveBeenCalled();
-    });
-
-    it('should stop scrolling when it is destroyed while pressed (#1843)', async () => {
-      press('pointerdown', 1);
-      await wait(20);
-      expect(scrollTo).toHaveBeenCalled();
-      fixture.destroy();
-      scrollTo.mockClear();
-
-      await wait(50);
-
-      expect(scrollTo).not.toHaveBeenCalled();
-    });
-
-    /* pointerout bubbles: the mouse moving off the icon onto the button's edge sends one up to
-       the button while it is still held. */
-    it('should keep scrolling while the mouse moves from the icon onto the button (#1844)', async () => {
-      const icon: HTMLElement = fixture.nativeElement.querySelector('.scroll-button mat-icon');
-      icon.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, pointerType: 'mouse', bubbles: true }));
-      icon.dispatchEvent(new PointerEvent('pointerout', { pointerId: 1, pointerType: 'mouse', bubbles: true }));
-      scrollTo.mockClear();
-
-      await wait(20);
-
-      expect(scrollTo).toHaveBeenCalled();
-      press('pointerup', 1);
-    });
-
-    it('should stop scrolling when the pointer leaves the button (#1844)', async () => {
-      press('pointerdown', 1);
-      await wait(20);
-      expect(scrollTo).toHaveBeenCalled();
-      press('pointerleave', 1);
-      scrollTo.mockClear();
-
-      await wait(50);
-
-      expect(scrollTo).not.toHaveBeenCalled();
-    });
+    expect(intervals.running.size).toBe(0);
   });
 
   it('should stop scrolling as soon as it becomes invisible', () => {
-    vi.spyOn(window, 'setInterval').mockReturnValue(4711 as never);
-    const clearInterval = vi.spyOn(window, 'clearInterval');
+    const intervals = fakeIntervals();
     component.toggleScrolling(true);
 
     component.isVisible.next(false);
 
-    expect(clearInterval).toHaveBeenCalledWith(4711);
-    vi.restoreAllMocks();
+    expect(intervals.running.size).toBe(0);
+  });
+
+  describe('touched', () => {
+    let button: HTMLElement;
+    let touchStart: Event;
+
+    beforeEach(() => {
+      component.isVisible.next(true);
+      fixture.detectChanges();
+      button = fixture.nativeElement.querySelector('.scroll-button');
+      touchStart = new Event('touchstart', { cancelable: true });
+    });
+
+    it('should keep a long press from selecting text on a tablet (#1841)', () => {
+      button.dispatchEvent(touchStart);
+
+      expect(touchStart.defaultPrevented).toBe(true);
+    });
+
+    /* Preventing the touch's default also prevents the mousedown that would move the focus. */
+    it('should take the focus from a text field, as a mouse click does', () => {
+      const input = document.createElement('input');
+      fixture.nativeElement.appendChild(input);
+      input.focus();
+      expect(document.activeElement).toBe(input);
+
+      button.dispatchEvent(touchStart);
+
+      expect(document.activeElement).toBe(button);
+    });
+  });
+
+  describe('pressed with pointers', () => {
+    let intervals: FakeIntervals;
+    let button: HTMLElement;
+
+    const send = (target: Element, type: string, init: PointerEventInit = {}): void => {
+      target.dispatchEvent(new PointerEvent(type, {
+        pointerId: 1, pointerType: 'touch', bubbles: true, ...init
+      }));
+    };
+
+    beforeEach(() => {
+      intervals = fakeIntervals();
+      component.isSnapMode = false;
+      component.isVisible.next(true);
+      fixture.detectChanges();
+      button = fixture.nativeElement.querySelector('.scroll-button');
+    });
+
+    it('should stop scrolling when two fingers that pressed it are lifted (#1843)', () => {
+      send(button, 'pointerdown', { pointerId: 1 });
+      send(button, 'pointerdown', { pointerId: 2 });
+      expect(intervals.running.size).toBeGreaterThan(0);
+
+      send(button, 'pointerup', { pointerId: 1 });
+      send(button, 'pointerup', { pointerId: 2 });
+
+      expect(intervals.running.size).toBe(0);
+    });
+
+    it('should stop scrolling when it is destroyed while pressed (#1843)', () => {
+      send(button, 'pointerdown');
+      expect(intervals.running.size).toBe(1);
+
+      fixture.destroy();
+
+      expect(intervals.running.size).toBe(0);
+    });
+
+    /* pointerout bubbles: the mouse moving off the icon onto the button's edge sends one up to
+       the button while it is still held. */
+    it('should keep scrolling while the mouse moves from the icon onto the button (#1844)', () => {
+      const icon = button.querySelector('mat-icon') as HTMLElement;
+      send(icon, 'pointerdown', { pointerType: 'mouse' });
+
+      send(icon, 'pointerout', { pointerType: 'mouse' });
+
+      expect(intervals.running.size).toBe(1);
+    });
+
+    it('should stop scrolling when the mouse leaves the button', () => {
+      send(button, 'pointerdown', { pointerType: 'mouse' });
+      expect(intervals.running.size).toBe(1);
+
+      send(button, 'pointerleave', { pointerType: 'mouse' });
+
+      expect(intervals.running.size).toBe(0);
+    });
+
+    /* A finger sends no pointerleave before it is lifted, and its touch is prevented, so the
+       browser does not cancel it either. */
+    it('should stop scrolling when the finger slides off the button, not while it moves on it', () => {
+      const area = button.getBoundingClientRect();
+      const centre = { clientX: area.left + area.width / 2, clientY: area.top + area.height / 2 };
+      send(button, 'pointerdown', centre);
+
+      send(button, 'pointermove', { clientX: centre.clientX + 1, clientY: centre.clientY + 1 });
+      expect(intervals.running.size).toBe(1);
+
+      send(button, 'pointermove', { clientX: centre.clientX, clientY: area.top - 10 });
+      expect(intervals.running.size).toBe(0);
+    });
   });
 });

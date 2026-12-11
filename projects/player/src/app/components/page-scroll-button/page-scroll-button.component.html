@@ -3,17 +3,15 @@
      [class.left]="containerPosition === 'left'"
      [class.right]="containerPosition === 'right'"
      [style.maxWidth]="containerMaxWidth">
-  <!-- The button is held down to scroll. On a tablet, holding it long starts a text selection
-       although Material sets user-select: none (WebKit lets a selection begin in such an element);
-       preventing the touch's default stops that and the context menu. Scrolling follows the
-       pointer events, which still arrive. -->
+  <!-- The button is held down to scroll; scrolling stops when it is let go or the pointer leaves it. -->
   @if (isVisible.value) {
     <button mat-fab
             class="scroll-button"
             (contextmenu)="$event.preventDefault()"
-            (touchstart)="$event.preventDefault()"
+            (touchstart)="holdTouch($event)"
             (pointercancel)="toggleScrolling(false)"
             (pointerdown)="toggleScrolling(true)"
+            (pointermove)="stopScrollingOutside($event)"
             (pointerup)="toggleScrolling(false)"
             (pointerleave)="toggleScrolling(false)">
       <mat-icon>arrow_downward</mat-icon>

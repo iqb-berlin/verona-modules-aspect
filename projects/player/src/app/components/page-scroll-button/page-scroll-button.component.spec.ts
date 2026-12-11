@@ -173,6 +173,50 @@ describe('PageScrollButtonComponent', () => {
     expect(touchStart.defaultPrevented).toBe(true);
   });
 
+  /* These tests wait in real time: tick() did not drive the interval that the button's event
+     listener starts (measured), so under fakeAsync they would pass with the interval leaking.
+     Each first checks that pressing did scroll, so a silent interval cannot make them pass. */
+  describe('pressed with pointers', () => {
+    const wait = (ms: number): Promise<void> => new Promise(resolve => { setTimeout(resolve, ms); });
+
+    const press = (type: 'pointerdown' | 'pointerup', pointerId: number): void => {
+      fixture.nativeElement.querySelector('.scroll-button')
+        .dispatchEvent(new PointerEvent(type, { pointerId, pointerType: 'touch' }));
+    };
+
+    beforeEach(() => {
+      component.isSnapMode = false;
+      component.isVisible.next(true);
+      fixture.detectChanges();
+    });
+
+    it('should stop scrolling when two fingers that pressed it are lifted (#1843)', async () => {
+      press('pointerdown', 1);
+      press('pointerdown', 2);
+      await wait(20);
+      expect(scrollTo).toHaveBeenCalled();
+      press('pointerup', 1);
+      press('pointerup', 2);
+      scrollTo.mockClear();
+
+      await wait(50);
+
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+
+    it('should stop scrolling when it is destroyed while pressed (#1843)', async () => {
+      press('pointerdown', 1);
+      await wait(20);
+      expect(scrollTo).toHaveBeenCalled();
+      fixture.destroy();
+      scrollTo.mockClear();
+
+      await wait(50);
+
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+  });
+
   it('should stop scrolling as soon as it becomes invisible', () => {
     vi.spyOn(window, 'setInterval').mockReturnValue(4711 as never);
     const clearInterval = vi.spyOn(window, 'clearInterval');

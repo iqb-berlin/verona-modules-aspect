@@ -61,6 +61,7 @@ Player
   - Ein schreibgeschützter Schieberegler, der zugleich Pflichtfeld ist, zählt beim Antwortfortschritt nicht mehr als unbeantwortet. Bisher meldete der Player die Aufgabe deshalb nie als vollständig beantwortet ([#1735](https://github.com/iqb-berlin/verona-modules-aspect/issues/1735))
 - **Scrollpfeil**
   - Hält man am Tablet den Pfeil zum Weiterscrollen gedrückt, markiert er sich nicht mehr ([#1841](https://github.com/iqb-berlin/verona-modules-aspect/issues/1841))
+  - Hat man den Pfeil am Tablet mit zwei Fingern gedrückt, scrollt die Seite nach dem Loslassen nicht mehr von selbst weiter ([#1843](https://github.com/iqb-berlin/verona-modules-aspect/issues/1843))
 
 ## 3.1.2
 ### Fehlerbehebungen

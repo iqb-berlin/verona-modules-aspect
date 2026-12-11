@@ -77,13 +77,15 @@ export class PageScrollButtonComponent implements AfterViewInit, OnDestroy {
     this.elementRef.nativeElement.scrollTop = 0;
   }
 
+  /** Starts or stops scrolling down. A second finger on the button presses it a second time, so a
+     running interval is stopped first: only the last one's id is kept, and an interval started
+     before it would scroll on after release (#1843). */
   toggleScrolling(scrolling: boolean): void {
+    this.clearScrollIng();
     if (scrolling && !this.isBlocked) {
       this.scrollIntervalId = window.setInterval(() => {
         this.scrollDown();
       });
-    } else {
-      this.clearScrollIng();
     }
   }
 
@@ -126,6 +128,7 @@ export class PageScrollButtonComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.clearScrollIng();
     this.ngUnsubscribe.next();
     this.ngUnsubscribe.complete();
   }

@@ -3,17 +3,20 @@
      [class.left]="containerPosition === 'left'"
      [class.right]="containerPosition === 'right'"
      [style.maxWidth]="containerMaxWidth">
-  <button *ngIf="isVisible.value"
-          mat-fab
-          class="scroll-button"
-          (contextmenu)="$event.preventDefault()"
-          (pointercancel)="toggleScrolling(false)"
-          (pointerout)="toggleScrolling(false)"
-          (pointerdown)="toggleScrolling(true)"
-          (pointerup)="toggleScrolling(false)"
-          (pointerleave)="toggleScrolling(false)">
-    <mat-icon>arrow_downward</mat-icon>
-  </button>
+  <!-- The button is held down to scroll; scrolling stops when it is let go or the pointer leaves it. -->
+  @if (isVisible.value) {
+    <button mat-fab
+            class="scroll-button"
+            (contextmenu)="$event.preventDefault()"
+            (touchstart)="holdTouch($event)"
+            (pointercancel)="toggleScrolling(false)"
+            (pointerdown)="toggleScrolling(true)"
+            (pointermove)="stopScrollingOutside($event)"
+            (pointerup)="toggleScrolling(false)"
+            (pointerleave)="toggleScrolling(false)">
+      <mat-icon>arrow_downward</mat-icon>
+    </button>
+  }
 </div>
 
 

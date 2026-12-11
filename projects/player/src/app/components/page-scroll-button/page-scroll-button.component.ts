@@ -18,6 +18,10 @@ export class PageScrollButtonComponent implements AfterViewInit, OnDestroy {
     if (target instanceof HTMLElement) {
       this.checkScrollPosition(target);
     }
+    if (this.emulatesScrollEnd) {
+      clearTimeout(this.scrollEndTimeoutId);
+      this.scrollEndTimeoutId = window.setTimeout(() => this.onScrollEnd(), 150);
+    }
   }
 
   @HostListener('scrollend')
@@ -36,6 +40,12 @@ export class PageScrollButtonComponent implements AfterViewInit, OnDestroy {
   isVisible: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   scrollIntervalId!: number;
   isBlocked = false;
+
+  /** Safari knows scrollend only from 26.2 on; without it, the button stayed blocked after the first
+     page change in snap mode (#1845). Where it is missing, a pause of 150 ms in the scroll events
+     ends a scroll movement instead. */
+  emulatesScrollEnd = !('onscrollend' in window);
+  private scrollEndTimeoutId?: number;
 
   private ngUnsubscribe = new Subject<void>();
 
@@ -77,13 +87,37 @@ export class PageScrollButtonComponent implements AfterViewInit, OnDestroy {
     this.elementRef.nativeElement.scrollTop = 0;
   }
 
+  /** Starts or stops scrolling down. A second finger on the button presses it a second time, so a
+     running interval is stopped first: only the last one's id is kept, and an interval started
+     before it would scroll on after release (#1843). */
   toggleScrolling(scrolling: boolean): void {
+    this.clearScrollIng();
     if (scrolling && !this.isBlocked) {
       this.scrollIntervalId = window.setInterval(() => {
         this.scrollDown();
       });
-    } else {
-      this.clearScrollIng();
+    }
+  }
+
+  /** On a tablet, holding the button long starts a text selection although Material sets
+     user-select: none (WebKit lets a selection begin in such an element). Preventing the touch's
+     default stops that and the context menu; scrolling follows the pointer events, which still
+     arrive (#1841). It also stops the mousedown that would move the focus to the button, so that is
+     done here: a text field loses the focus as on a mouse click, which closes its keyboard. */
+  // eslint-disable-next-line class-methods-use-this
+  holdTouch(event: TouchEvent): void {
+    event.preventDefault();
+    (event.currentTarget as HTMLElement).focus({ preventScroll: true });
+  }
+
+  /** Stops scrolling once the pointer is off the button. A finger stays with the element it pressed
+     until it is lifted, so sliding off sends no pointerleave; and as its touch is prevented, the
+     browser no longer takes it over to pan the page, which used to cancel it (#1841). */
+  stopScrollingOutside(event: PointerEvent): void {
+    const button = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    if (event.clientX < button.left || event.clientX > button.right ||
+        event.clientY < button.top || event.clientY > button.bottom) {
+      this.toggleScrolling(false);
     }
   }
 
@@ -126,6 +160,8 @@ export class PageScrollButtonComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.clearScrollIng();
+    clearTimeout(this.scrollEndTimeoutId);
     this.ngUnsubscribe.next();
     this.ngUnsubscribe.complete();
   }

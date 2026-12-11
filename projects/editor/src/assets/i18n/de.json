@@ -75,6 +75,12 @@
   "imageCompressionFailed": "Dieses Bild ließ sich nicht verkleinern — seine Daten lassen sich nicht lesen",
   "loadAudio": "Audio laden",
   "changeAudio": "Audio ändern",
+  "adjustAudio": "Audio anpassen",
+  "adjustAudioTooltip": {
+    "adjustable": "Audio anpassen",
+    "converted": "Dieses Audio liegt schon im Format des Imports vor. Zum Anpassen die Originaldatei neu laden",
+    "unreadable": "Dieses Audio ist nicht so in der Aufgabe gespeichert, dass es sich anpassen lässt. Zum Anpassen die Originaldatei neu laden"
+  },
   "removeAudio": "Audio entfernen",
   "above": "oberhalb",
   "below": "unterhalb",
@@ -980,7 +986,11 @@
   },
   "audioImportDialog": {
     "title": "Audio importieren",
-    "originalSize": "Original: Datei {{file}} · in der Aufgabe {{unit}}",
+    "titleEmbedded": "Audio anpassen",
+    "embeddedHint": "Dieses Audio steckt schon in der Aufgabe und wird beim Speichern ersetzt. Abgeschnittenes lässt sich danach nur mit der Originaldatei zurückholen.",
+    "originalSize": "Original: Datei {{file}}, {{bitrate}} · in der Aufgabe {{unit}}",
+    "originalSizeEmbedded": "Bisher in der Aufgabe: {{unit}}, {{bitrate}}",
+    "sizeIncreaseHint": "Größer als das Original, weil die Quelle schon sehr stark komprimiert oder sehr kurz ist: Der Import kodiert mit einer Mindestbitrate, damit das Umwandeln nicht noch mehr Qualität kostet, und schreibt ein einheitliches Format. Unproblematisch, denn solche Audios brauchen ohnehin wenig Platz.",
     "newSize": "Größe in der Aufgabe",
     "bitrateMinimum": "Mindestbitrate des Imports",
     "encoding": "Audio wird umgewandelt",

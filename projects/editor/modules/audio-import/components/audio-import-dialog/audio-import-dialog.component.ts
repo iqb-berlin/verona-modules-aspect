@@ -79,8 +79,11 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
 
   readonly trimStep = AUDIO_IMPORT_CONFIG.trimStepSeconds;
 
-  /** The bitrate of the picked file, which caps the one it is encoded with; the whole file's, also when trimmed. */
-  private readonly sourceBitrate = AudioBitrate.ofFile(this.data.originalSize, this.data.decoded.duration);
+  /**
+   * The bitrate of the picked file, which caps the one it is encoded with; the whole file's, also when
+   * trimmed. Shown beside the original's size, since the bitrate of `source` is only a share of it.
+   */
+  readonly sourceBitrate = AudioBitrate.ofFile(this.data.originalSize, this.data.decoded.duration);
 
   /** The audio encoded with the options on screen; `null` before the first result and after a failure. */
   encoded: EncodedAudio | null = null;

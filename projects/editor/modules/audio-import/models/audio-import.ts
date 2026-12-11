@@ -14,6 +14,13 @@ export type AudioQuality = 'source' | 'standard' | 'high' | 'max';
 /** The qualities in their order, from the lowest bitrate to the highest. */
 export const AUDIO_QUALITIES: readonly AudioQuality[] = ['source', 'standard', 'high', 'max'];
 
+/**
+ * Whether an audio already in the unit can go through the import dialog again, see
+ * `AudioTranscoder.adjustability`: it can, it is already in the format of the import, or it is not a base64
+ * data URL whose bytes could be read.
+ */
+export type AudioAdjustability = 'adjustable' | 'converted' | 'unreadable';
+
 /** The qualities of a fixed bitrate. */
 export type AudioTier = 'standard' | 'high';
 
@@ -36,8 +43,13 @@ export interface AudioImportOptions {
 export interface AudioImportDialogData {
   /** The file as the browser decoded it, at the sample rate of the target format. */
   decoded: AudioBuffer;
-  /** Size of the file the author picked, in bytes. */
+  /** Size of the file the author picked, or of the audio already in the unit, in bytes. */
   originalSize: number;
+  /**
+   * Whether the audio is already in the unit rather than picked from disk (#1784). Saving then replaces
+   * it, and the dialog says what that costs.
+   */
+  isEmbedded: boolean;
 }
 
 /** What `AudioTranscoder.encode` needs besides the author's options: facts about the file, and control. */

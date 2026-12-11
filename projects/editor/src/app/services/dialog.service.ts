@@ -82,6 +82,7 @@ import {
 } from 'editor/modules/audio-import/components/audio-import-dialog/audio-import-dialog.component';
 import { AudioImportDialogData, EncodedAudio } from 'editor/modules/audio-import/models/audio-import';
 import { AudioTranscoder } from 'editor/modules/audio-import/utils/audio-transcoder';
+import { DataUrl } from 'editor/modules/audio-import/utils/data-url';
 
 @Injectable({
   providedIn: 'root'
@@ -89,8 +90,15 @@ import { AudioTranscoder } from 'editor/modules/audio-import/utils/audio-transco
 export class DialogService {
   private variableInfoFindingsDialog: MatDialogRef<VariableInfoFindingsDialogComponent> | undefined;
 
-  /** Whether this browser can encode imported audio, asked on the first import and kept, see `importAudio`. */
+  /** Whether this browser can encode audio, see `isAudioEncodingSupported`. */
   private audioEncodingSupported: Promise<boolean> | undefined;
+
+  /**
+   * Whether an `adjustEmbeddedAudio` is under way. The audio is decoded before its dialog opens, which
+   * for a long one takes a moment in which the button can be clicked again; that click opens no second
+   * dialog.
+   */
+  private audioAdjusting = false;
 
   constructor(private dialog: MatDialog,
               private messageService: MessageService,
@@ -422,16 +430,58 @@ export class DialogService {
    * `content`.
    */
   async importAudio(): Promise<FileInformation | null> {
-    this.audioEncodingSupported ??= AudioTranscoder.isSupported().catch(() => false);
-    const supported = this.audioEncodingSupported;
+    const supported = this.isAudioEncodingSupported();
     const file = await FileService.getRawFile('audio/*');
+    const content = await this.openAudioImportDialog(supported, () => file.arrayBuffer(), false);
+    return content ? { name: file.name, content } : null;
+  }
+
+  /**
+   * Puts an audio that is already in the unit through the import dialog and returns the new data URL --
+   * or `null` if there is nothing to write, so a caller can leave its property alone (#1784).
+   *
+   * The counterpart to `importAudio`, as `compressEmbeddedImage` is to `importImage`: the same dialog and
+   * the same ways out, only without the file picker in front. The bytes in the unit stand in for the
+   * file. Only for an audio that is not yet in the format of the import, see `AudioTranscoder.adjustability`:
+   * one stored before #1688 in its original format, read like a file of that format.
+   */
+  async adjustEmbeddedAudio(dataUrl: string): Promise<string | null> {
+    if (this.audioAdjusting || AudioTranscoder.adjustability(dataUrl) !== 'adjustable') return null;
+    this.audioAdjusting = true;
+    try {
+      return await this.openAudioImportDialog(
+        this.isAudioEncodingSupported(), async () => DataUrl.bytes(dataUrl), true
+      );
+    } finally {
+      this.audioAdjusting = false;
+    }
+  }
+
+  /** Asked on the first audio and kept, since the answer cannot change within a session. */
+  private isAudioEncodingSupported(): Promise<boolean> {
+    this.audioEncodingSupported ??= AudioTranscoder.isSupported().catch(() => false);
+    return this.audioEncodingSupported;
+  }
+
+  /**
+   * What `importAudio` and `adjustEmbeddedAudio` share once the audio is at hand: the support check, the
+   * decoding and the dialog. `null` for each way out that writes nothing; the two failures are said to
+   * the author here.
+   *
+   * The size is taken before decoding, since `decodeAudioData` detaches the buffer it is given.
+   */
+  private async openAudioImportDialog(supported: Promise<boolean>, read: () => Promise<ArrayBuffer>,
+                                      isEmbedded: boolean): Promise<string | null> {
     if (!await supported) {
       this.messageService.showError(this.translateService.instant('audioImportUnsupported'));
       return null;
     }
     let decoded: AudioBuffer;
+    let originalSize: number;
     try {
-      decoded = await AudioTranscoder.decode(await file.arrayBuffer());
+      const data = await read();
+      originalSize = data.byteLength;
+      decoded = await AudioTranscoder.decode(data);
     } catch {
       this.messageService.showError(this.translateService.instant('audioImportDecodeFailed'));
       return null;
@@ -439,7 +489,7 @@ export class DialogService {
     const dialogRef = this.dialog.open<AudioImportDialogComponent, AudioImportDialogData, EncodedAudio>(
       AudioImportDialogComponent,
       {
-        data: { decoded, originalSize: file.size },
+        data: { decoded, originalSize, isEmbedded },
         width: '500px',
         // The preview stands outside the scrolled content: bounded, the dialog shrinks the content to make
         // room for it, rather than growing past the window and taking the buttons with it.
@@ -448,6 +498,6 @@ export class DialogService {
       }
     );
     const encoded = await firstValueFrom(dialogRef.afterClosed());
-    return encoded ? { name: file.name, content: encoded.content } : null;
+    return encoded?.content ?? null;
   }
 }

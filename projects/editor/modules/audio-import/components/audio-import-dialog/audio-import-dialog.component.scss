@@ -90,7 +90,10 @@
   color: var(--mat-dialog-supporting-text-color, rgba(0, 0, 0, 0.54));
 }
 
-.noise-floor-hint {
+/* A box of text beside an icon: the warning under the noise floor, and what adjusting an embedded
+   audio costs. */
+.noise-floor-hint,
+.embedded-hint {
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -275,6 +278,12 @@
 
 .original-size {
   font-size: 0.9em;
+}
+
+.size-increase-hint {
+  margin-top: 4px;
+  font-size: 0.9em;
+  font-style: italic;
 }
 
 /* Beside the bitrate it explains; Angular drops the whitespace between the two elements. */

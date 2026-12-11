@@ -61,13 +61,13 @@ describe('AudioImportDialogComponent', () => {
     return { promise, resolve };
   };
 
-  const createDialog = (source: AudioBuffer = decoded): void => {
+  const createDialog = (source: AudioBuffer = decoded, isEmbedded: boolean = false): void => {
     dialogRef = { close: vi.fn() };
     messageService = { showError: vi.fn() };
     TestBed.configureTestingModule({
       imports: [AudioImportModule, TranslateModule.forRoot()],
       providers: [
-        { provide: MAT_DIALOG_DATA, useValue: { decoded: source, originalSize: 100000 } },
+        { provide: MAT_DIALOG_DATA, useValue: { decoded: source, originalSize: 100000, isEmbedded } },
         { provide: MatDialogRef, useValue: dialogRef },
         { provide: MessageService, useValue: messageService }
       ]
@@ -229,19 +229,53 @@ describe('AudioImportDialogComponent', () => {
     expect(encode).toHaveBeenLastCalledWith(decoded, defaults, context);
   }));
 
-  /* The unit stores the audio as base64 in a data URL, a third larger than the file. */
-  it('should show the original as a file and in the unit, and the new size in the unit', fakeAsync(() => {
+  /* The unit stores the audio as base64 in a data URL, a third larger than the file. The source's
+     bitrate stands beside it, since the bitrate of `source` in the summary is only a share of it. */
+  it('should show the original as a file with its bitrate and in the unit, and the new size', fakeAsync(() => {
     vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(2048));
     createDialog();
     const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('de', { audioImportDialog: { originalSize: 'file {{file}}, unit {{unit}}' } });
+    translate.setTranslation('de', {
+      audioImportDialog: { originalSize: 'file {{file}}, {{bitrate}}, unit {{unit}}' }
+    });
     translate.use('de');
     tick(ENCODE_DELAY);
     fixture.detectChanges();
 
-    expect(element('.original-size')?.textContent?.trim()).toBe('file 97.66 KB, unit 130.21 KB');
+    expect(element('.original-size')?.textContent?.trim()).toBe('file 97.66 KB, 80 kbit/s, unit 130.21 KB');
     expect(element('.new-size')?.textContent).toContain('2 KB');
+    expect(element('h2')?.textContent?.trim()).toBe('audioImportDialog.title');
+    expect(element('.embedded-hint')).toBeNull();
   }));
+
+  /* An audio already in the unit has no file beside it, and saving replaces it (#1784). */
+  it('should say that an embedded audio is replaced, and show its size in the unit and its bitrate', fakeAsync(() => {
+    vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(2048));
+    createDialog(decoded, true);
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('de', { audioImportDialog: { originalSizeEmbedded: 'unit {{unit}}, {{bitrate}}' } });
+    translate.use('de');
+    tick(ENCODE_DELAY);
+    fixture.detectChanges();
+
+    expect(AudioTranscoder.encode).toHaveBeenCalledWith(decoded, defaults, context);
+    expect(element('h2')?.textContent?.trim()).toBe('audioImportDialog.titleEmbedded');
+    expect(element('.embedded-hint')?.textContent).toContain('audioImportDialog.embeddedHint');
+    expect(element('.original-size')?.textContent?.trim()).toBe('unit 130.21 KB, 80 kbit/s');
+  }));
+
+  /* The original takes 133336 characters in the unit as base64. */
+  ([[133337, true], [133336, false]] as const).forEach(([length, hinted]) => {
+    it(`should ${hinted ? '' : 'not '}explain a result of ${length} characters as larger`, fakeAsync(() => {
+      vi.spyOn(AudioTranscoder, 'encode').mockResolvedValue(encodedAudio(length));
+      createDialog();
+      tick(ENCODE_DELAY);
+      fixture.detectChanges();
+
+      expect(element('.size-increase-hint')?.textContent?.trim() ?? null)
+        .toBe(hinted ? 'audioImportDialog.sizeIncreaseHint' : null);
+    }));
+  });
 
   ([[false, null], [true, '(audioImportDialog.bitrateMinimum)']] as const).forEach(([bitrateAtMinimum, label]) => {
     it(`should ${label ? '' : 'not '}say that the minimum decided the bitrate`, fakeAsync(() => {
@@ -584,7 +618,7 @@ describe('AudioImportDialogComponent', () => {
           imports: [AudioImportModule, TranslateModule.forRoot()],
           providers: [{ provide: MessageService, useValue: { showError: vi.fn() } }]
         });
-        const data: AudioImportDialogData = { decoded, originalSize: 100000 };
+        const data: AudioImportDialogData = { decoded, originalSize: 100000, isEmbedded: false };
         const opened = TestBed.inject(MatDialog)
           .open<AudioImportDialogComponent, AudioImportDialogData, EncodedAudio>(AudioImportDialogComponent, { data });
         const closed = vi.fn();

@@ -19,6 +19,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { SharedModule } from 'common/shared.module';
 import { MathEditorModule } from 'common/modules/math-editor/math-editor.module';
 import { EditorSharedModule } from 'editor/modules/editor-shared/editor-shared.module';
+import { AudioImportModule } from 'editor/modules/audio-import/audio-import.module';
 import { MergedCheckboxComponent } from './components/merged-checkbox/merged-checkbox.component';
 import {
   ActionParamStateVariableComponent
@@ -248,7 +249,8 @@ import {
     TranslateModule,
     SharedModule,
     MathEditorModule,
-    EditorSharedModule
+    EditorSharedModule,
+    AudioImportModule
   ],
   exports: [
     ElementPropertiesPanelComponent

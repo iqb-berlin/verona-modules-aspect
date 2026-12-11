@@ -105,6 +105,28 @@ describe('AudioTranscoder', () => {
     });
   });
 
+  /* Only what the import did not write can go through it again (#1784). */
+  describe('adjustability', () => {
+    it('should accept an audio stored in another format', () => {
+      ['audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/mp4'].forEach(type => {
+        expect(AudioTranscoder.adjustability(`data:${type};base64,AAAA`)).toBe('adjustable');
+      });
+    });
+
+    it('should tell an audio already in the format of the import, whatever the parameters or the case', () => {
+      expect(AudioTranscoder.adjustability('data:audio/webm;base64,AAAA')).toBe('converted');
+      expect(AudioTranscoder.adjustability('data:audio/webm;codecs=opus;base64,AAAA')).toBe('converted');
+      expect(AudioTranscoder.adjustability('data:Audio/WebM;base64,AAAA')).toBe('converted');
+    });
+
+    /* `adjustEmbeddedAudio` reads the bytes of a base64 data URL, and nothing else carries them. The
+       buttons say so rather than calling it converted. */
+    it('should tell what holds no audio as a base64 data URL with a type', () => {
+      [null, undefined, '', 'data:audio/mpeg,AAAA', 'data:;base64,AAAA', 'https://example.org/ton.mp3']
+        .forEach(dataUrl => expect(AudioTranscoder.adjustability(dataUrl)).toBe('unreadable'));
+    });
+  });
+
   describe('offersStereo', () => {
     /* A tone of its own on each of the first two channels and silence on the rest, so that the channels
        differ and neither is silent. */

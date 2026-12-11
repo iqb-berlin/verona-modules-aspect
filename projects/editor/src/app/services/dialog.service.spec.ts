@@ -493,7 +493,7 @@ describe('DialogService', () => {
       expect(dialogMock.open).toHaveBeenCalledWith(
         AudioImportDialogComponent,
         {
-          data: { decoded, originalSize: 1234 },
+          data: { decoded, originalSize: 1234, isEmbedded: false },
           width: '500px',
           maxHeight: '90vh',
           autoFocus: false
@@ -518,6 +518,97 @@ describe('DialogService', () => {
       const result = await service.importAudio();
 
       expect(result).toEqual({ name: 'hoertext.mp3', content: 'data:audio/webm;base64,AAAA' });
+    });
+  });
+
+  /* The way in for an audio that is already in the unit: the same dialog as the upload, without the file
+     picker in front of it (#1784). */
+  describe('adjustEmbeddedAudio', () => {
+    /* Six bytes, so the size handed to the dialog is the payload's, not the length of the data URL. An
+       MP3, as audios were stored before #1688: those are what can be adjusted. */
+    const embedded = `data:audio/mpeg;base64,${btoa('abcdef')}`;
+    const decoded = new AudioBuffer({ numberOfChannels: 1, length: 480, sampleRate: 48000 });
+    let decode: MockInstance<typeof AudioTranscoder.decode>;
+
+    beforeEach(() => {
+      vi.spyOn(AudioTranscoder, 'isSupported').mockResolvedValue(true);
+      decode = vi.spyOn(AudioTranscoder, 'decode').mockResolvedValue(decoded);
+    });
+
+    it('should decode the bytes in the unit and tell the dialog the audio is embedded', async () => {
+      mockDialogResult(undefined);
+
+      await service.adjustEmbeddedAudio(embedded);
+
+      expect(Array.from(new Uint8Array(decode.mock.calls[0][0]))).toEqual([...'abcdef'].map(c => c.charCodeAt(0)));
+      expect(dialogMock.open).toHaveBeenCalledWith(
+        AudioImportDialogComponent,
+        expect.objectContaining({ data: { decoded, originalSize: 6, isEmbedded: true } })
+      );
+    });
+
+    it('should return the new data URL when saved, and null when left without saving', async () => {
+      mockDialogResult({ content: 'data:audio/webm;base64,AAAA', size: 3, channelCount: 1 });
+      expect(await service.adjustEmbeddedAudio(embedded)).toBe('data:audio/webm;base64,AAAA');
+
+      mockDialogResult(undefined);
+      expect(await service.adjustEmbeddedAudio(embedded)).toBeNull();
+      expect(messageService.showError).not.toHaveBeenCalled();
+    });
+
+    /* `atob` throws for a payload that is not base64, the decoder for bytes that are no audio: both
+       leave the property as it is and say why, rather than raising the unexpected-error dialog. */
+    it('should report a payload that is not base64 without opening the dialog', async () => {
+      const result = await service.adjustEmbeddedAudio('data:audio/mpeg;base64,%%%');
+
+      expect(result).toBeNull();
+      expect(messageService.showError).toHaveBeenCalledWith('audioImportDecodeFailed');
+      expect(decode).not.toHaveBeenCalled();
+      expect(dialogMock.open).not.toHaveBeenCalled();
+    });
+
+    it('should report bytes that are no audio without opening the dialog', async () => {
+      decode.mockRejectedValue(new Error('not audio'));
+
+      const result = await service.adjustEmbeddedAudio(embedded);
+
+      expect(result).toBeNull();
+      expect(messageService.showError).toHaveBeenCalledWith('audioImportDecodeFailed');
+      expect(dialogMock.open).not.toHaveBeenCalled();
+    });
+
+    /* What the import wrote would only be encoded a second time. The button is disabled for it, but
+       `disabledInteractive` still lets its click through. */
+    it('should refuse an audio already in the format of the import without opening the dialog', async () => {
+      const result = await service.adjustEmbeddedAudio(`data:audio/webm;base64,${btoa('abcdef')}`);
+
+      expect(result).toBeNull();
+      expect(decode).not.toHaveBeenCalled();
+      expect(dialogMock.open).not.toHaveBeenCalled();
+      expect(messageService.showError).not.toHaveBeenCalled();
+    });
+
+    /* Decoding comes before the dialog, so a long audio leaves time for a second click on the button. */
+    it('should open one dialog for a second call while the first is under way, and again once it is done', async () => {
+      mockDialogResult({ content: 'data:audio/webm;base64,AAAA', size: 3, channelCount: 1 });
+
+      const first = service.adjustEmbeddedAudio(embedded);
+      expect(await service.adjustEmbeddedAudio(embedded)).toBeNull();
+      expect(await first).toBe('data:audio/webm;base64,AAAA');
+      expect(dialogMock.open).toHaveBeenCalledTimes(1);
+
+      expect(await service.adjustEmbeddedAudio(embedded)).toBe('data:audio/webm;base64,AAAA');
+      expect(dialogMock.open).toHaveBeenCalledTimes(2);
+    });
+
+    it('should refuse a browser that cannot encode without decoding', async () => {
+      vi.spyOn(AudioTranscoder, 'isSupported').mockResolvedValue(false);
+
+      const result = await service.adjustEmbeddedAudio(embedded);
+
+      expect(result).toBeNull();
+      expect(messageService.showError).toHaveBeenCalledWith('audioImportUnsupported');
+      expect(decode).not.toHaveBeenCalled();
     });
   });
 

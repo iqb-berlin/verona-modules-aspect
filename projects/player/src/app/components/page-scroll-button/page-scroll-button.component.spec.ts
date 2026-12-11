@@ -3,6 +3,8 @@ import {
 } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
 import { Subject } from 'rxjs';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { Section } from 'common/models/section';
 import { PageChangeService } from 'common/services/page-change.service';
 import { PageScrollButtonComponent } from './page-scroll-button.component';
@@ -40,6 +42,7 @@ describe('PageScrollButtonComponent', () => {
     pageChanged = new Subject<number>();
 
     await TestBed.configureTestingModule({
+      imports: [MatButtonModule, MatIconModule],
       declarations: [
         PageScrollButtonComponent,
         SectionComponent],
@@ -158,6 +161,16 @@ describe('PageScrollButtonComponent', () => {
 
     expect(clearInterval).toHaveBeenCalledWith(4711);
     vi.restoreAllMocks();
+  });
+
+  it('should keep a long press from selecting text on a tablet (#1841)', () => {
+    component.isVisible.next(true);
+    fixture.detectChanges();
+    const touchStart = new Event('touchstart', { cancelable: true });
+
+    fixture.nativeElement.querySelector('.scroll-button').dispatchEvent(touchStart);
+
+    expect(touchStart.defaultPrevented).toBe(true);
   });
 
   it('should stop scrolling as soon as it becomes invisible', () => {

@@ -118,6 +118,24 @@ describe('PageScrollButtonComponent', () => {
     expect(component.isBlocked).toBe(false);
   }));
 
+  it('should end a scroll movement after a pause where the browser has no scrollend (#1845)', fakeAsync(() => {
+    let scrollEndCount = 0;
+    component.scrollingEnded.subscribe(() => { scrollEndCount += 1; });
+    component.emulatesScrollEnd = true;
+    component.isBlocked = true;
+
+    component.onScroll(scrollableElement(0));
+    tick(100);
+    component.onScroll(scrollableElement(2));
+    tick(100);
+    expect(component.isBlocked).toBe(true);
+    tick(50);
+    tick();
+
+    expect(scrollEndCount).toBe(1);
+    expect(component.isBlocked).toBe(false);
+  }));
+
   interface FakeIntervals {
     /** The intervals started and not cleared since. */
     running: Set<number>;

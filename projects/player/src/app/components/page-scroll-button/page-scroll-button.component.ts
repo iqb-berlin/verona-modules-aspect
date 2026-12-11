@@ -18,6 +18,10 @@ export class PageScrollButtonComponent implements AfterViewInit, OnDestroy {
     if (target instanceof HTMLElement) {
       this.checkScrollPosition(target);
     }
+    if (this.emulatesScrollEnd) {
+      clearTimeout(this.scrollEndTimeoutId);
+      this.scrollEndTimeoutId = window.setTimeout(() => this.onScrollEnd(), 150);
+    }
   }
 
   @HostListener('scrollend')
@@ -36,6 +40,12 @@ export class PageScrollButtonComponent implements AfterViewInit, OnDestroy {
   isVisible: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   scrollIntervalId!: number;
   isBlocked = false;
+
+  /** Safari knows scrollend only from 26.2 on; without it, the button stayed blocked after the first
+     page change in snap mode (#1845). Where it is missing, a pause of 150 ms in the scroll events
+     ends a scroll movement instead. */
+  emulatesScrollEnd = !('onscrollend' in window);
+  private scrollEndTimeoutId?: number;
 
   private ngUnsubscribe = new Subject<void>();
 
@@ -151,6 +161,7 @@ export class PageScrollButtonComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearScrollIng();
+    clearTimeout(this.scrollEndTimeoutId);
     this.ngUnsubscribe.next();
     this.ngUnsubscribe.complete();
   }

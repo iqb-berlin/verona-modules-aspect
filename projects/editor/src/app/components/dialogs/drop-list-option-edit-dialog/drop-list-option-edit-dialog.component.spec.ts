@@ -10,7 +10,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { Mock } from 'vitest';
 import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interfaces';
@@ -23,7 +24,7 @@ import {
 import {
   IsCompressibleImagePipe
 } from 'editor/modules/editor-shared/pipes/is-compressible-image.pipe';
-import { IsAdjustableAudioPipe } from 'editor/modules/audio-import/pipes/is-adjustable-audio.pipe';
+import { AudioAdjustabilityPipe } from 'editor/modules/audio-import/pipes/audio-adjustability.pipe';
 
 @Component({
   selector: 'aspect-rich-text-editor',
@@ -80,7 +81,7 @@ describe('DropListOptionEditDialogComponent', () => {
       declarations: [
         DropListOptionEditDialogComponent,
         IsCompressibleImagePipe,
-        IsAdjustableAudioPipe,
+        AudioAdjustabilityPipe,
         MockRichTextEditorComponent,
         MockTextImagePanelComponent
       ],
@@ -263,16 +264,27 @@ describe('DropListOptionEditDialogComponent', () => {
 
   /* Disabled the `disabledInteractive` way, so that its tooltip can say why: aria-disabled, not the
      native attribute. */
-  it('should offer adjusting only for an audio that is not yet in the format of the import', () => {
-    const disabled = () => fixture.nativeElement.querySelector('.adjust-audio-button').getAttribute('aria-disabled');
+  it('should offer adjusting only for an audio that is not yet in the format of the import, saying why not', () => {
+    const button = () => fixture.debugElement.query(By.css('.adjust-audio-button'));
+    const disabled = () => button().nativeElement.getAttribute('aria-disabled');
+    const tooltip = () => button().injector.get(MatTooltip);
     expect(disabled()).toBe('true');
+    expect(tooltip().disabled).toBe(true);
 
     component.newLabel.audioSrc = 'data:audio/mpeg;base64,alt';
     fixture.detectChanges();
     expect(disabled()).not.toBe('true');
+    expect(tooltip().disabled).toBe(true);
 
     component.newLabel.audioSrc = 'data:audio/webm;base64,alt';
     fixture.detectChanges();
     expect(disabled()).toBe('true');
+    expect(tooltip().disabled).toBe(false);
+    expect(tooltip().message).toBe('adjustAudioTooltip.converted');
+
+    component.newLabel.audioSrc = 'https://example.org/ton.mp3';
+    fixture.detectChanges();
+    expect(disabled()).toBe('true');
+    expect(tooltip().message).toBe('adjustAudioTooltip.unreadable');
   });
 });

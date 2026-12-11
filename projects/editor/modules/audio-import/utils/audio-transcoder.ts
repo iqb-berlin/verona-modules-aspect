@@ -3,7 +3,7 @@ import {
 } from 'mediabunny';
 import { FileService } from 'common/services/file.service';
 import {
-  AudioEncodeContext, AudioImportOptions, EncodedAudio
+  AudioAdjustability, AudioEncodeContext, AudioImportOptions, EncodedAudio
 } from 'editor/modules/audio-import/models/audio-import';
 import { AUDIO_IMPORT_CONFIG } from 'editor/modules/audio-import/audio-import-config';
 import { AudioChannelCount } from 'editor/modules/audio-import/utils/audio-channel-count';
@@ -38,15 +38,17 @@ export abstract class AudioTranscoder {
   }
 
   /**
-   * Whether an audio that is already in the unit can be put through the import dialog again: a base64
-   * data URL whose type is not the target format (#1784). An audio in the target format came out of this
+   * Whether an audio that is already in the unit can be put through the import dialog again (#1784): a
+   * base64 data URL whose type is not the target format. An audio in the target format came out of this
    * import, as a rule, and encoding it again would only lose quality -- and add a second noise floor and
    * lead-in where the first import gave it one. The type is all that is asked, so a WebM from elsewhere
-   * counts as converted too.
+   * counts as converted too. Anything that is not a base64 data URL with a type, an address among them,
+   * carries no bytes to read.
    */
-  static isAdjustable(dataUrl: string | null | undefined): boolean {
+  static adjustability(dataUrl: string | null | undefined): AudioAdjustability {
     const type = dataUrl?.match(/^data:([^;,]+)[^,]*;base64,/)?.[1];
-    return type !== undefined && type.toLowerCase() !== AUDIO_IMPORT_CONFIG.format.mimeType;
+    if (type === undefined) return 'unreadable';
+    return type.toLowerCase() === AUDIO_IMPORT_CONFIG.format.mimeType ? 'converted' : 'adjustable';
   }
 
   /**

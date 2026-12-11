@@ -76,7 +76,11 @@
   "loadAudio": "Audio laden",
   "changeAudio": "Audio ändern",
   "adjustAudio": "Audio anpassen",
-  "adjustAudioUnavailable": "Dieses Audio liegt schon im Format des Imports vor. Zum Anpassen die Originaldatei neu laden",
+  "adjustAudioTooltip": {
+    "adjustable": "Audio anpassen",
+    "converted": "Dieses Audio liegt schon im Format des Imports vor. Zum Anpassen die Originaldatei neu laden",
+    "unreadable": "Dieses Audio ist nicht so in der Aufgabe gespeichert, dass es sich anpassen lässt. Zum Anpassen die Originaldatei neu laden"
+  },
   "removeAudio": "Audio entfernen",
   "above": "oberhalb",
   "below": "unterhalb",

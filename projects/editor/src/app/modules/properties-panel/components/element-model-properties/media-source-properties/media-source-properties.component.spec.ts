@@ -14,7 +14,7 @@ import {
 import {
   IsCompressibleImagePipe
 } from 'editor/modules/editor-shared/pipes/is-compressible-image.pipe';
-import { IsAdjustableAudioPipe } from 'editor/modules/audio-import/pipes/is-adjustable-audio.pipe';
+import { AudioAdjustabilityPipe } from 'editor/modules/audio-import/pipes/audio-adjustability.pipe';
 import {
   MediaSourcePropertiesComponent
 } from './media-source-properties.component';
@@ -34,7 +34,7 @@ describe('MediaSourcePropertiesComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [MediaSourcePropertiesComponent,
-        IsCompressibleImagePipe, IsAdjustableAudioPipe, MergedMarkerComponent],
+        IsCompressibleImagePipe, AudioAdjustabilityPipe, MergedMarkerComponent],
       imports: [
         MatButtonModule,
         MatIconModule,
@@ -258,7 +258,15 @@ describe('MediaSourcePropertiesComponent', () => {
       fixture.detectChanges();
 
       expect(adjustButton().nativeElement.getAttribute('aria-disabled')).toBe('true');
-      expect(adjustButton().injector.get(MatTooltip).message).toBe('adjustAudioUnavailable');
+      expect(adjustButton().injector.get(MatTooltip).message).toBe('adjustAudioTooltip.converted');
+    });
+
+    it('should be disabled, saying it cannot be read, for an audio that is no base64 data URL', () => {
+      component.combinedProperties = { type: 'audio', fileName: 'ton.mp3', src: 'https://example.org/ton.mp3' };
+      fixture.detectChanges();
+
+      expect(adjustButton().nativeElement.getAttribute('aria-disabled')).toBe('true');
+      expect(adjustButton().injector.get(MatTooltip).message).toBe('adjustAudioTooltip.unreadable');
     });
 
     it('should stay away for selected audio elements that hold different files', () => {

@@ -14,6 +14,13 @@ export type AudioQuality = 'source' | 'standard' | 'high' | 'max';
 /** The qualities in their order, from the lowest bitrate to the highest. */
 export const AUDIO_QUALITIES: readonly AudioQuality[] = ['source', 'standard', 'high', 'max'];
 
+/**
+ * Whether an audio already in the unit can go through the import dialog again, see
+ * `AudioTranscoder.adjustability`: it can, it is already in the format of the import, or it is not a base64
+ * data URL whose bytes could be read.
+ */
+export type AudioAdjustability = 'adjustable' | 'converted' | 'unreadable';
+
 /** The qualities of a fixed bitrate. */
 export type AudioTier = 'standard' | 'high';
 

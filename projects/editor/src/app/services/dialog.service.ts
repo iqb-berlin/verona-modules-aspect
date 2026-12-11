@@ -93,6 +93,13 @@ export class DialogService {
   /** Whether this browser can encode audio, see `isAudioEncodingSupported`. */
   private audioEncodingSupported: Promise<boolean> | undefined;
 
+  /**
+   * Whether an `adjustEmbeddedAudio` is under way. The audio is decoded before its dialog opens, which
+   * for a long one takes a moment in which the button can be clicked again; that click opens no second
+   * dialog.
+   */
+  private audioAdjusting = false;
+
   constructor(private dialog: MatDialog,
               private messageService: MessageService,
               private translateService: TranslateService) { }
@@ -435,12 +442,19 @@ export class DialogService {
    *
    * The counterpart to `importAudio`, as `compressEmbeddedImage` is to `importImage`: the same dialog and
    * the same ways out, only without the file picker in front. The bytes in the unit stand in for the
-   * file. Only for an audio that is not yet in the format of the import, see `AudioTranscoder.isAdjustable`:
+   * file. Only for an audio that is not yet in the format of the import, see `AudioTranscoder.adjustability`:
    * one stored before #1688 in its original format, read like a file of that format.
    */
   async adjustEmbeddedAudio(dataUrl: string): Promise<string | null> {
-    if (!AudioTranscoder.isAdjustable(dataUrl)) return null;
-    return this.openAudioImportDialog(this.isAudioEncodingSupported(), async () => DataUrl.bytes(dataUrl), true);
+    if (this.audioAdjusting || AudioTranscoder.adjustability(dataUrl) !== 'adjustable') return null;
+    this.audioAdjusting = true;
+    try {
+      return await this.openAudioImportDialog(
+        this.isAudioEncodingSupported(), async () => DataUrl.bytes(dataUrl), true
+      );
+    } finally {
+      this.audioAdjusting = false;
+    }
   }
 
   /** Asked on the first audio and kept, since the answer cannot change within a session. */

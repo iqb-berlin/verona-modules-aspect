@@ -588,6 +588,19 @@ describe('DialogService', () => {
       expect(messageService.showError).not.toHaveBeenCalled();
     });
 
+    /* Decoding comes before the dialog, so a long audio leaves time for a second click on the button. */
+    it('should open one dialog for a second call while the first is under way, and again once it is done', async () => {
+      mockDialogResult({ content: 'data:audio/webm;base64,AAAA', size: 3, channelCount: 1 });
+
+      const first = service.adjustEmbeddedAudio(embedded);
+      expect(await service.adjustEmbeddedAudio(embedded)).toBeNull();
+      expect(await first).toBe('data:audio/webm;base64,AAAA');
+      expect(dialogMock.open).toHaveBeenCalledTimes(1);
+
+      expect(await service.adjustEmbeddedAudio(embedded)).toBe('data:audio/webm;base64,AAAA');
+      expect(dialogMock.open).toHaveBeenCalledTimes(2);
+    });
+
     it('should refuse a browser that cannot encode without decoding', async () => {
       vi.spyOn(AudioTranscoder, 'isSupported').mockResolvedValue(false);
 

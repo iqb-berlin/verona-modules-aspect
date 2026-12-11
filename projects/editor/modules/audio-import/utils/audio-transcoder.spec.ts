@@ -106,26 +106,24 @@ describe('AudioTranscoder', () => {
   });
 
   /* Only what the import did not write can go through it again (#1784). */
-  describe('isAdjustable', () => {
+  describe('adjustability', () => {
     it('should accept an audio stored in another format', () => {
       ['audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/mp4'].forEach(type => {
-        expect(AudioTranscoder.isAdjustable(`data:${type};base64,AAAA`)).toBe(true);
+        expect(AudioTranscoder.adjustability(`data:${type};base64,AAAA`)).toBe('adjustable');
       });
     });
 
-    it('should refuse an audio already in the format of the import, whatever the parameters or the case', () => {
-      expect(AudioTranscoder.isAdjustable('data:audio/webm;base64,AAAA')).toBe(false);
-      expect(AudioTranscoder.isAdjustable('data:audio/webm;codecs=opus;base64,AAAA')).toBe(false);
-      expect(AudioTranscoder.isAdjustable('data:Audio/WebM;base64,AAAA')).toBe(false);
+    it('should tell an audio already in the format of the import, whatever the parameters or the case', () => {
+      expect(AudioTranscoder.adjustability('data:audio/webm;base64,AAAA')).toBe('converted');
+      expect(AudioTranscoder.adjustability('data:audio/webm;codecs=opus;base64,AAAA')).toBe('converted');
+      expect(AudioTranscoder.adjustability('data:Audio/WebM;base64,AAAA')).toBe('converted');
     });
 
-    /* `adjustEmbeddedAudio` reads the bytes of a base64 data URL, and nothing else carries them. */
-    it('should refuse what holds no audio as a base64 data URL', () => {
-      expect(AudioTranscoder.isAdjustable(null)).toBe(false);
-      expect(AudioTranscoder.isAdjustable(undefined)).toBe(false);
-      expect(AudioTranscoder.isAdjustable('')).toBe(false);
-      expect(AudioTranscoder.isAdjustable('data:audio/mpeg,AAAA')).toBe(false);
-      expect(AudioTranscoder.isAdjustable('https://example.org/ton.mp3')).toBe(false);
+    /* `adjustEmbeddedAudio` reads the bytes of a base64 data URL, and nothing else carries them. The
+       buttons say so rather than calling it converted. */
+    it('should tell what holds no audio as a base64 data URL with a type', () => {
+      [null, undefined, '', 'data:audio/mpeg,AAAA', 'data:;base64,AAAA', 'https://example.org/ton.mp3']
+        .forEach(dataUrl => expect(AudioTranscoder.adjustability(dataUrl)).toBe('unreadable'));
     });
   });
 

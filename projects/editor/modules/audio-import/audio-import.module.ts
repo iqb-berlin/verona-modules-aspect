@@ -19,7 +19,7 @@ import { Base64SizePipe } from './pipes/base64-size.pipe';
 import { QualitySizePipe } from './pipes/quality-size.pipe';
 import { QualityStopsPipe } from './pipes/quality-stops.pipe';
 import { WaveformColumnPipe } from './pipes/waveform-column.pipe';
-import { IsAdjustableAudioPipe } from './pipes/is-adjustable-audio.pipe';
+import { AudioAdjustabilityPipe } from './pipes/audio-adjustability.pipe';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view.directive';
 
 /** The import of audio files: the dialog, and beside it the transcoding it runs in `utils/`. */
@@ -34,7 +34,7 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view.directive
     QualitySizePipe,
     QualityStopsPipe,
     WaveformColumnPipe,
-    IsAdjustableAudioPipe,
+    AudioAdjustabilityPipe,
     ScrollIntoViewDirective
   ],
   imports: [
@@ -52,7 +52,7 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view.directive
   ],
   exports: [
     AudioImportDialogComponent,
-    IsAdjustableAudioPipe
+    AudioAdjustabilityPipe
   ]
 })
 export class AudioImportModule { }

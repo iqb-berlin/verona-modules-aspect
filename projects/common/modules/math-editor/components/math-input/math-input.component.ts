@@ -74,7 +74,9 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       one piece: a break between the boxes MathLive builds it from would part an exponent from its base,
       a unit from its number, and the inside of a root or a fraction. For the same reason only text
       directly in a line wraps, not text inside a fraction or a root. A formula wider than the field runs
-      out of it sideways, and the field then scrolls sideways as a whole, with all its lines.
+      out of it sideways, and the field then scrolls sideways as a whole, with all its lines. MathLive
+      follows the cursor there but hides the overflow; a scroll bar shows that there is more and lets it
+      be reached with the mouse (#1827).
       Each line is capped at the field's width (`100cqw` of the content, which is made the container):
       the boxes MathLive lays around the lines grow to their widest content, so a formula that does not
       fit would widen them all, and text beside or below it would wrap only past the field's edge.
@@ -609,7 +611,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
       .ML__text-caret::after { background: var(--_caret-color); }
       .ML__latex-caret::after { background: var(--_latex-color); }
       .ML__latex, .ML__base { width: auto !important; }
-      .ML__content { container-type: inline-size; }
+      .ML__content { container-type: inline-size; overflow-x: auto !important; }
       ${line} > .ML__text { white-space: pre-wrap !important; }
       ${row} > .ML__vlist { height: auto !important; }
       ${row} > .ML__vlist > span { position: static !important; display: block !important; height: auto !important; }

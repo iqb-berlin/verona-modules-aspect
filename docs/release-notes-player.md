@@ -1,6 +1,6 @@
 Player
 ======
-## next
+## 3.2.0
 ### Neue Funktionen
 - **Bedingungen zur Sichtbarkeit**
   - Ein Abschnitt kann davon abhängen, ob ein Element beantwortet ist oder ob es bearbeitet wurde, ohne dass man dafür einen Wert kennen muss: „ist beantwortet“, „ist nicht beantwortet“, „wurde bearbeitet“ und „wurde nicht bearbeitet“ ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
@@ -17,6 +17,11 @@ Player
 ### Fehlerbehebungen
 - **Ablegeliste**
   - In Aufgaben aus der Zeit vor Editor 2.6, deren Optionen noch keinen eigenen Alias haben, meldet der Player für eine Option wieder ihre ID statt `null`. Beim Fortsetzen einer solchen Aufgabe bleibt die Seite nicht mehr leer ([#1729](https://github.com/iqb-berlin/verona-modules-aspect/issues/1729))
+- **Audio, Video**
+  - Der Punkt im Fortschrittsbalken läuft gleichmäßig bis ans Ende, auch bei kurzen Medien. Bisher rückte er in Sprüngen von 0,6 Sekunden vor und blieb je nach Länge davor stehen, bei einem Audio von 5 Sekunden bei 96 %. Zieht man den Punkt eines angehaltenen Mediums, folgt ihm die Zeitanzeige gleich; bisher erst beim Abspielen ([#1831](https://github.com/iqb-berlin/verona-modules-aspect/issues/1831))
+  - Die Zeitanzeige verliert bei Medien über einer Minute keine Sekunde mehr. Bei vielen Längen in ganzen Sekunden fehlte eine, ein Audio von 61 Sekunden stand als „01:00“ da ([#1834](https://github.com/iqb-berlin/verona-modules-aspect/issues/1834))
+  - Nach dem letzten erlaubten Durchgang steht der Punkt am Ende und die Restzeit auf „00:00“, auch bei Video, bei Wiederholung in Schleife und beim Fortsetzen einer Aufgabe. Bisher sprang er dort auf den Anfang. Sind noch Durchgänge übrig, steht er am Anfang mit voller Restzeit ([#1835](https://github.com/iqb-berlin/verona-modules-aspect/issues/1835))
+  - Ein Audio ohne Wiederholung in Schleife, das mehrmals abgespielt werden darf, meldete nach dem letzten Durchgang selten einen Durchgang zu wenig. Zurück in der Aufgabe ließ es sich dann noch einmal abspielen. Geschätzt aus einer Messung in Chromium traf es etwa einen von 1000 bis 2000 letzten Durchgängen. Häufiger traf es Hosts, die den Player für die nächste Aufgabe behalten und jede Aufgabe mit eigener Sitzung starten: Dort fehlte nach dem Wechsel zur nächsten Aufgabe immer ein Durchgang, auch bei Video und Schleife, und wurde eine fortgesetzte Aufgabe verlassen, bevor ihr Medium geladen war, gingen alle gespielten Durchgänge verloren. Testcenter und Studio sind solche Hosts nicht ([#1835](https://github.com/iqb-berlin/verona-modules-aspect/issues/1835))
 - **Bedingungen zur Sichtbarkeit**
   - Am Formelbereich prüft eine Bedingung den Text und die Formeln, wie sie dastehen, statt des gespeicherten Formats. „Minimale Länge 1“ ist erst nach einer Eingabe erfüllt statt sofort, „Enthält“ findet nur, was eingegeben ist, und steht nur eine Zahl da, greifen auch Größenvergleiche; „< 3“ ist wie beim Eingabefeld schon erfüllt, solange nichts eingegeben ist. Eine Bedingung, deren Wert `"value":` enthält (die Umgehung aus [#1716](https://github.com/iqb-berlin/verona-modules-aspect/issues/1716)), prüft weiter das gespeicherte Format ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
   - Am Rechenkästchen prüft eine Bedingung die Ergebniszeile, wie sie dasteht, statt des gespeicherten Formats; auch hier bleibt eine Bedingung mit `"value":` beim gespeicherten Format ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
@@ -54,6 +59,11 @@ Player
 - **Schieberegler**
   - Ein Schieberegler, der noch nicht bewegt wurde, wird nicht mehr als bearbeitet gemeldet (`VALUE_CHANGED`), sondern als angezeigt; ein schreibgeschützter ebenso ([#1732](https://github.com/iqb-berlin/verona-modules-aspect/issues/1732))
   - Ein schreibgeschützter Schieberegler, der zugleich Pflichtfeld ist, zählt beim Antwortfortschritt nicht mehr als unbeantwortet. Bisher meldete der Player die Aufgabe deshalb nie als vollständig beantwortet ([#1735](https://github.com/iqb-berlin/verona-modules-aspect/issues/1735))
+- **Scrollpfeil**
+  - Hält man am Tablet den Pfeil zum Weiterscrollen gedrückt, markiert er sich nicht mehr ([#1841](https://github.com/iqb-berlin/verona-modules-aspect/issues/1841))
+  - Hat man den Pfeil am Tablet mit zwei Fingern gedrückt, scrollt die Seite nach dem Loslassen nicht mehr von selbst weiter ([#1843](https://github.com/iqb-berlin/verona-modules-aspect/issues/1843))
+  - Hält man den Pfeil mit der Maus gedrückt, scrollt die Seite weiter, auch wenn der Zeiger dabei vom Pfeil an den Rand des Knopfs rutscht ([#1844](https://github.com/iqb-berlin/verona-modules-aspect/issues/1844))
+  - Beim einrastenden Blättern führt der gedrückt gehaltene Pfeil auch nach dem ersten Seitenwechsel weiter. In Browsern ohne das Ereignis `scrollend`, etwa Safari vor Version 26.2, blieb er danach bisher wirkungslos ([#1845](https://github.com/iqb-berlin/verona-modules-aspect/issues/1845))
 
 ## 3.1.2
 ### Fehlerbehebungen

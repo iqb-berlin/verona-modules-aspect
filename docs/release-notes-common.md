@@ -1,6 +1,6 @@
 Allgemein
 =========
-## next
+## editor/3.2.0+player/3.2.0
 ### Neue Funktionen
 - **Formelfeld**
   - Mit der neuen Option „Mehrzeilig“ beginnen im Modus Text Return und die Enter-Taste der Tastatur unter „Lateinische Buchstaben“ eine neue Zeile, im Modus Formel nicht. Im Modus Formel bleiben auch die Pfeiltasten in ihrer Zeile, auf der Tastatur wie auf der Bildschirmtastatur; ein Tippen in eine andere Zeile setzt den Cursor weiterhin dorthin. Zu langer Text bricht am Rand des Feldes um; eine Formel bleibt in einer Zeile. Ist eine Zeile breiter als das Feld, lassen sich alle Zeilen gemeinsam seitlich scrollen; wo der Browser Scrollleisten anzeigt, erscheint dafür eine waagrechte. Die Option ist standardmäßig aus und nur bei änderbarem Eingabemodus wählbar; wird „Eingabemodus änderbar“ abgewählt, geht auch „Mehrzeilig“ aus. Bestehende Formelfelder bleiben einzeilig ([#1648](https://github.com/iqb-berlin/verona-modules-aspect/issues/1648), [#1696](https://github.com/iqb-berlin/verona-modules-aspect/issues/1696), [#1826](https://github.com/iqb-berlin/verona-modules-aspect/issues/1826), [#1827](https://github.com/iqb-berlin/verona-modules-aspect/issues/1827))

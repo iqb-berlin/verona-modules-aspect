@@ -1,6 +1,6 @@
 Player
 ======
-## next
+## 3.2.0
 ### Neue Funktionen
 - **Bedingungen zur Sichtbarkeit**
   - Ein Abschnitt kann davon abhängen, ob ein Element beantwortet ist oder ob es bearbeitet wurde, ohne dass man dafür einen Wert kennen muss: „ist beantwortet“, „ist nicht beantwortet“, „wurde bearbeitet“ und „wurde nicht bearbeitet“ ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))

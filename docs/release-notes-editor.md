@@ -1,6 +1,6 @@
 Editor
 ======
-## next
+## 3.2.0
 ### Neue Funktionen
 - **Bedingungen zur Sichtbarkeit**
   - Neue Bedingungen ohne Wert: „ist beantwortet“, „ist nicht beantwortet“, „wurde bearbeitet“ und „wurde nicht bearbeitet“. Eine neue Bedingung beginnt mit „ist beantwortet“ ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))

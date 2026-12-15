@@ -58,6 +58,17 @@ describe('MathFieldPropsComponent', () => {
     expect(multilineInput()?.disabled).toBe(false);
   });
 
+  // The checkboxes are inline-blocks; in Firefox, whose text is narrower, both fitted on one line of the panel.
+  // Wide enough for both, the test stands in for that (#1828).
+  it('should put Mehrzeilig below the mode switch, however wide the panel is (#1828)', () => {
+    (fixture.nativeElement as HTMLElement).style.width = '1000px';
+    const [modeSwitch, multiline] = Array.from(
+      fixture.nativeElement.querySelectorAll('mat-checkbox') as NodeListOf<HTMLElement>
+    ).map(checkbox => checkbox.getBoundingClientRect());
+
+    expect(multiline.top).toBeGreaterThanOrEqual(modeSwitch.bottom);
+  });
+
   it('should emit updateModel when the checkbox is toggled', () => {
     const input = fixture.nativeElement.querySelector('mat-checkbox input') as HTMLInputElement;
     input.click();

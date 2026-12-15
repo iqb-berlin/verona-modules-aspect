@@ -50,10 +50,18 @@ math-field {
   // (common-styles.css), together with the fonts the family takes some characters from. Formulas keep their
   // own font.
   --text-font-family: 'NunitoSans', sans-serif;
+  // MathLive tints text-mode text while the field has the focus; text stays on the field's own background (#1829).
+  // It reads the tint from `--highlight-text` on a light device and from `--text-highlight-background-color` on a
+  // dark one.
+  --highlight-text: transparent;
+  --text-highlight-background-color: transparent;
   &:hover {
     border-color: $aspect-element-border-hover-color
   };
-  &:focus {
-    outline-color: var(--outline-color-primary);
+  // MathLive draws its focus ring (`outline: auto`) for `:focus-within`, in the browser's own focus colour. The focus
+  // lies inside the field, so Chrome never gives the field itself `:focus`; Firefox does, but paints an `auto`
+  // outline in its own blue whatever colour it is given. A solid ring of the same width is indigo everywhere (#1832).
+  &:focus-within {
+    outline: 2px solid var(--outline-color-primary);
   }
 }

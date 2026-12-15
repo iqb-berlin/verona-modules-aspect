@@ -1,0 +1,6 @@
+/* A flex column like its sibling sections: the merged checkboxes are `display: contents`, so without it the two
+   `mat-checkbox`es flow inline and stand side by side wherever the panel is wide enough, as in Firefox (#1828). */
+:host {
+  display: flex;
+  flex-direction: column;
+}

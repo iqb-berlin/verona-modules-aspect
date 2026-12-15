@@ -1,6 +1,6 @@
 Editor
 ======
-## next
+## 3.2.0
 ### Neue Funktionen
 - **Audio**
   - Audios werden beim Laden in ein einheitliches Format umgewandelt, das alle unterstützten Browser mit korrekter Dauer abspielen. Ein Dialog davor bietet Anhören, Zuschneiden, Qualität, Mono und ein optionales Grundrauschen ([#1688](https://github.com/iqb-berlin/verona-modules-aspect/issues/1688))

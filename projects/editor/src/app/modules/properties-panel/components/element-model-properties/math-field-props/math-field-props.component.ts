@@ -7,7 +7,8 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
 @Component({
   selector: 'aspect-math-field-props',
   standalone: false,
-  templateUrl: './math-field-props.component.html'
+  templateUrl: './math-field-props.component.html',
+  styleUrls: ['./math-field-props.component.scss']
 })
 export class MathFieldPropsComponent {
   @Input() combinedProperties!: Merged<MathFieldProperties>;

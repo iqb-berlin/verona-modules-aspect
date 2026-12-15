@@ -3,6 +3,55 @@ import {
   setCheckbox, VISIBLE_KEYBOARD_LAYER
 } from '../util';
 
+/** A node of the page as the DevTools protocol describes it (`DOM.Node`), as far as the tests read it. */
+interface ProtocolNode {
+  nodeId: number;
+  attributes?: string[];
+  children?: ProtocolNode[];
+  shadowRoots?: ProtocolNode[];
+  contentDocument?: ProtocolNode;
+}
+
+/** A font Chromium drew characters of a node in, and how many (`CSS.PlatformFontUsage`). */
+interface DrawnFont {
+  familyName: string;
+  isCustomFont: boolean;
+  glyphCount: number;
+}
+
+/**
+ * The fonts Chromium drew the text mode of the math field with the attribute `marker` in, read from its DevTools
+ * protocol: what a page can measure, a width, tells the font only where it differs enough from the others (#1821).
+ * Chromium only, which is what the pipeline runs: Electron.
+ */
+function fontsDrawnInTextMode(marker: string): Cypress.Chainable<DrawnFont[]> {
+  const send = <T>(command: string, params: object = {}): Promise<T> => Cypress.automation(
+    'remote:debugger:protocol', { command, params }
+  ) as Promise<T>;
+  const attribute = (node: ProtocolNode, name: string): string | undefined => {
+    const attributes = node.attributes ?? [];
+    const index = attributes.findIndex((entry, position) => position % 2 === 0 && entry === name);
+    return index < 0 ? undefined : attributes[index + 1];
+  };
+  const textModeNodes = (node: ProtocolNode, inField: boolean): number[] => {
+    const inside = inField || attribute(node, marker) !== undefined;
+    const own = inside && (attribute(node, 'class') ?? '').split(/\s+/).includes('ML__text') ? [node.nodeId] : [];
+    const below = [...node.children ?? [], ...node.shadowRoots ?? [],
+      ...node.contentDocument ? [node.contentDocument] : []];
+    return [...own, ...below.flatMap(child => textModeNodes(child, inside))];
+  };
+  // CSS.enable takes about four seconds, longer than a command waits by default.
+  return cy.then({ timeout: 20000 }, () => send('DOM.enable')
+    .then(() => send('CSS.enable'))
+    .then(() => send<{ root: ProtocolNode }>('DOM.getDocument', { depth: -1, pierce: true }))
+    .then(({ root }) => Promise.all(textModeNodes(root, false)
+      .map(nodeId => send<{ fonts: DrawnFont[] }>('CSS.getPlatformFontsForNode', { nodeId })))
+    )
+    .then(results => results.flatMap(result => result.fonts))
+    // Switched off again whatever happened, without an error of its own in place of the real one
+    .finally(() => send('CSS.disable').catch(() => null).then(() => send('DOM.disable')).catch(() => null)));
+}
+
 describe('Math-field element', { testIsolation: false }, () => {
   context('editor', () => {
     before('opens an editor', () => {
@@ -178,10 +227,11 @@ describe('Math-field element', { testIsolation: false }, () => {
     });
 
     /* Text in text mode is set in the font of the rest of the unit, not in the system font of the device,
-       which MathLive takes unless told otherwise (#1746). MathLive draws each character in an element of
-       its own; together they are as wide as the text is in NunitoSans. The field with the union preset
+       which MathLive takes unless told otherwise (#1746). The test asks Chromium which font it drew the text
+       in. The width of the text cannot tell: the system font differs from device to device, and on Ubuntu
+       it sets the word within a pixel of its width in NunitoSans (#1821). The field with the union preset
        stands in formula mode, so that pressing „Text“ switches the mode and hands the focus back. */
-    it('sets text in text mode in NunitoSans (#1746)', () => {
+    it('sets text in text mode in NunitoSans (#1746)', { browser: { family: 'chromium' } }, () => {
       cy.contains('aspect-element-group-selection', 'Formel Feld mit Union Vorbelegung').within(() => {
         cy.get('math-field').shadow().find('.ML__content').click()
           .type('{end}');
@@ -189,24 +239,22 @@ describe('Math-field element', { testIsolation: false }, () => {
         cy.get('math-field').shadow().find('[part=keyboard-sink]').type('Gesamtpreis', { force: true });
       });
       cy.document().then(doc => doc.fonts.load('20px NunitoSans', 'Gesamtpreis'));
+      let text = '';
       cy.contains('aspect-element-group-selection', 'Formel Feld mit Union Vorbelegung').find('math-field')
         .should($field => {
-          const characters = Array.from($field[0].shadowRoot?.querySelectorAll<HTMLElement>('.ML__text') ?? []);
-          const text = characters.map(character => character.textContent).join('');
+          text = Array.from($field[0].shadowRoot?.querySelectorAll('.ML__text') ?? [])
+            .map(character => character.textContent).join('');
           expect(text).to.contain('Gesamtpreis');
-          const doc = $field[0].ownerDocument;
-          const size = (doc.defaultView as Window).getComputedStyle(characters[0]).fontSize;
-          const context = doc.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
-          const widthIn = (family: string): number => {
-            context.font = `${size} ${family}`;
-            return context.measureText(text).width;
-          };
-          const drawn = characters.reduce((width, character) => width + character.getBoundingClientRect().width, 0);
-          // Only where the two fonts set the text differently can the test tell which one was used.
-          expect(Math.abs(widthIn('NunitoSans') - widthIn('system-ui')), 'NunitoSans unlike the system font')
-            .to.be.greaterThan(1);
-          expect(drawn, 'width of the text').to.be.closeTo(widthIn('NunitoSans'), 0.5);
-        });
+        })
+        .invoke('attr', 'data-font-check', '');
+      fontsDrawnInTextMode('data-font-check').then(fonts => {
+        const others = fonts.filter(font => !(font.isCustomFont && font.familyName.startsWith('Nunito Sans')));
+        expect([...new Set(others.map(font => font.familyName))], 'fonts other than NunitoSans').to.deep.equal([]);
+        expect(fonts.reduce((count, font) => count + font.glyphCount, 0), 'characters drawn')
+          .to.equal(text.length);
+      });
+      cy.contains('aspect-element-group-selection', 'Formel Feld mit Union Vorbelegung').find('math-field')
+        .invoke('removeAttr', 'data-font-check');
       cy.clickOutside();
     });
 

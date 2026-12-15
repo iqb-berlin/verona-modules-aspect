@@ -60,15 +60,19 @@ describe('HotspotPropsComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   it('should render a row for every hotspot', () => {
     const rows = fixture.nativeElement.querySelectorAll('.option-draggable');
     expect(rows.length).toBe(2);
     expect(rows[0].textContent).toContain('hotspot.rectangle');
     expect(rows[1].textContent).toContain('hotspot.ellipse');
+  });
+
+  /* Images whose hotspots differ merge them to null; the add button pushed into it (#1739). */
+  it('should offer no hotspots to add to when the selected images differ in theirs (#1739)', () => {
+    component.combinedProperties = { type: 'hotspot-image', value: null };
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('button')).toBeNull();
   });
 
   it('should append a default hotspot', () => {

@@ -1,5 +1,70 @@
 Player
 ======
+## 3.2.0
+### Neue Funktionen
+- **Bedingungen zur Sichtbarkeit**
+  - Ein Abschnitt kann davon abhängen, ob ein Element beantwortet ist oder ob es bearbeitet wurde, ohne dass man dafür einen Wert kennen muss: „ist beantwortet“, „ist nicht beantwortet“, „wurde bearbeitet“ und „wurde nicht bearbeitet“ ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
+
+### Änderungen
+- **Formelfeld**
+  - Ist der Eingabemodus änderbar, öffnet die Tastatur auf dem Reiter des Modus und springt beim Drücken von Formel oder Text dorthin: bei Formel auf das erste Formellayout, bei Text auf „abc“. Bisher öffnete sie in beiden Modi auf dem ersten Reiter ([#1692](https://github.com/iqb-berlin/verona-modules-aspect/issues/1692))
+- **GeoGebra**
+  - Die Antwort enthält nur noch die Konstruktion, nicht mehr die ganze GeoGebra-Datei. Bilder, Einstellungen und Skript kommen beim Wiederherstellen aus der Aufgabe; eine Antwort eines früheren Players bringt sie weiter selbst mit. Jede Zustandsmeldung an die Testumgebung wird dadurch kleiner, bei einer Datei mit einem Bild von 1,4 MB von 1,9 MB auf wenige KB. Eine in coding-box heruntergeladene `.ggb`-Datei der Antwort enthält dadurch nur die Konstruktion, ohne die Bilder der Aufgabe ([#1650](https://github.com/iqb-berlin/verona-modules-aspect/issues/1650))
+  - Das Werkzeug „Bild“ wird nicht mehr angeboten, auch nicht in der Standard-Werkzeugleiste, und ein Bild lässt sich nicht mehr in die Zeichnung ziehen oder einfügen. So gelangen keine Dateien vom Gerät und keine Kamerafotos in die Aufgabe ([#1700](https://github.com/iqb-berlin/verona-modules-aspect/issues/1700))
+- **Metadaten**
+  - Die Metadaten enthalten kein Feld `$schema` mehr, das die Spezifikation der Modul-Metadaten (3.1) nicht zulässt. Das Testcenter liest sie ab Version 19.1.0 ohne das Feld; ältere Versionen nehmen Kennung und Version wie bisher aus dem Dateinamen ([#1330](https://github.com/iqb-berlin/verona-modules-aspect/issues/1330))
+
+### Fehlerbehebungen
+- **Ablegeliste**
+  - In Aufgaben aus der Zeit vor Editor 2.6, deren Optionen noch keinen eigenen Alias haben, meldet der Player für eine Option wieder ihre ID statt `null`. Beim Fortsetzen einer solchen Aufgabe bleibt die Seite nicht mehr leer ([#1729](https://github.com/iqb-berlin/verona-modules-aspect/issues/1729))
+- **Audio, Video**
+  - Der Punkt im Fortschrittsbalken läuft gleichmäßig bis ans Ende, auch bei kurzen Medien. Bisher rückte er in Sprüngen von 0,6 Sekunden vor und blieb je nach Länge davor stehen, bei einem Audio von 5 Sekunden bei 96 %. Zieht man den Punkt eines angehaltenen Mediums, folgt ihm die Zeitanzeige gleich; bisher erst beim Abspielen ([#1831](https://github.com/iqb-berlin/verona-modules-aspect/issues/1831))
+  - Die Zeitanzeige verliert bei Medien über einer Minute keine Sekunde mehr. Bei vielen Längen in ganzen Sekunden fehlte eine, ein Audio von 61 Sekunden stand als „01:00“ da ([#1834](https://github.com/iqb-berlin/verona-modules-aspect/issues/1834))
+  - Nach dem letzten erlaubten Durchgang steht der Punkt am Ende und die Restzeit auf „00:00“, auch bei Video, bei Wiederholung in Schleife und beim Fortsetzen einer Aufgabe. Bisher sprang er dort auf den Anfang. Sind noch Durchgänge übrig, steht er am Anfang mit voller Restzeit ([#1835](https://github.com/iqb-berlin/verona-modules-aspect/issues/1835))
+  - Ein Audio ohne Wiederholung in Schleife, das mehrmals abgespielt werden darf, meldete nach dem letzten Durchgang selten einen Durchgang zu wenig. Zurück in der Aufgabe ließ es sich dann noch einmal abspielen. Geschätzt aus einer Messung in Chromium traf es etwa einen von 1000 bis 2000 letzten Durchgängen. Häufiger traf es Hosts, die den Player für die nächste Aufgabe behalten und jede Aufgabe mit eigener Sitzung starten: Dort fehlte nach dem Wechsel zur nächsten Aufgabe immer ein Durchgang, auch bei Video und Schleife, und wurde eine fortgesetzte Aufgabe verlassen, bevor ihr Medium geladen war, gingen alle gespielten Durchgänge verloren. Testcenter und Studio sind solche Hosts nicht ([#1835](https://github.com/iqb-berlin/verona-modules-aspect/issues/1835))
+- **Bedingungen zur Sichtbarkeit**
+  - Am Formelbereich prüft eine Bedingung den Text und die Formeln, wie sie dastehen, statt des gespeicherten Formats. „Minimale Länge 1“ ist erst nach einer Eingabe erfüllt statt sofort, „Enthält“ findet nur, was eingegeben ist, und steht nur eine Zahl da, greifen auch Größenvergleiche; „< 3“ ist wie beim Eingabefeld schon erfüllt, solange nichts eingegeben ist. Eine Bedingung, deren Wert `"value":` enthält (die Umgehung aus [#1716](https://github.com/iqb-berlin/verona-modules-aspect/issues/1716)), prüft weiter das gespeicherte Format ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
+  - Am Rechenkästchen prüft eine Bedingung die Ergebniszeile, wie sie dasteht, statt des gespeicherten Formats; auch hier bleibt eine Bedingung mit `"value":` beim gespeicherten Format ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
+  - Am Formelfeld zählen mehrere Zeilen als ein Text, durch Leerzeichen getrennt; ein Return nach der Antwort ändert am Vergleich nichts ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
+  - „= false“ am Kontrollkästchen ist erfüllt, solange es nicht angekreuzt ist, und „≠ false“, sobald es angekreuzt ist; am Bild entsprechend für die Lupe. Bisher war „= false“ nie und „≠ false“ immer erfüllt ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
+  - An der Ablegeliste zählen „Minimale Länge“ und „Maximale Länge“ die abgelegten Elemente statt der Zeichen ihrer IDs ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
+  - Bei Größenvergleichen gilt ein Komma als Dezimaltrenner, in der Antwort wie in der Bedingung: „2,5“ ist größer als 2 ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
+- **Bildschirmtastatur, Eingabehilfe**
+  - Eine Taste direkt nach dem Wechsel in ein anderes Feld oder Kästchen eines Rechenkästchens geht nicht mehr an das vorige, sondern an das neue, wenn es diese Tasten annimmt; bisher geschah das bis zu einer Zehntelsekunde lang, im Lückentext konnte dabei eine Lücke die Taste einer anderen bekommen ([#1710](https://github.com/iqb-berlin/verona-modules-aspect/issues/1710))
+  - Ein Feld, das auf die Zeichen seiner Eingabehilfe beschränkt ist, nimmt auf dem Tablet auch von der Bildschirmtastatur nur noch diese Zeichen an, ob sie mit der Eingabehilfe erweitert ist oder nicht, und ihre Rücktaste löscht keine Vorbelegung mehr. Bisher schrieb die Bildschirmtastatur jeden Buchstaben hinein ([#1710](https://github.com/iqb-berlin/verona-modules-aspect/issues/1710))
+  - Ein schreibgeschütztes Feld öffnet keine Eingabehilfe mehr, wie schon keine Bildschirmtastatur. Bisher ließ es sich mit ihr ändern, und die Änderung wurde als Antwort gemeldet ([#1710](https://github.com/iqb-berlin/verona-modules-aspect/issues/1710))
+- **Formelbereich**
+  - Return auf der Bildschirmtastatur beginnt die neue Zeile sofort, und der Cursor steht darin; bisher erschien die Zeile erst mit der nächsten Taste ([#1011](https://github.com/iqb-berlin/verona-modules-aspect/issues/1011))
+  - In Firefox steht der Cursor nach Enter in der neuen Zeile statt am Ende der vorigen ([#1011](https://github.com/iqb-berlin/verona-modules-aspect/issues/1011))
+  - Die Rücktaste am Anfang einer weiteren Zeile in einem Text hinter einer Formel löscht nicht mehr auch die Formel ([#1011](https://github.com/iqb-berlin/verona-modules-aspect/issues/1011))
+  - Mit der Bildschirmtastatur und der Eingabehilfe wird die letzte Eingabe wieder in der Antwort gespeichert; seit 2.11.3 und 2.12.1 fehlte sie, und ein gelöschtes Zeichen konnte zurückkehren ([#1710](https://github.com/iqb-berlin/verona-modules-aspect/issues/1710))
+  - Die Rücktaste der Eingabehilfe löscht nach einer Eingabe über die Tastatur des Geräts sofort das Zeichen vor dem Cursor; bisher geschah beim ersten Druck nichts, und der zweite löschte das Zeichen davor ([#1710](https://github.com/iqb-berlin/verona-modules-aspect/issues/1710))
+  - Eine Taste direkt nach dem Entfernen einer Formel mit der Rücktaste ersetzt nicht mehr den ganzen Text, und eine Taste direkt nach dem Antippen eines anderen Textteils schreibt nicht mehr den Text des vorigen hinein ([#1710](https://github.com/iqb-berlin/verona-modules-aspect/issues/1710))
+  - Ein Klick in einen leeren schreibgeschützten Formelbereich meldet ihn nicht mehr mit einem leeren Text als bearbeitet (`VALUE_CHANGED`) ([#1710](https://github.com/iqb-berlin/verona-modules-aspect/issues/1710))
+  - Wird eine Formel mit der Rücktaste (auch der Bildschirmtastatur oder der Eingabehilfe) oder mit Entf gelöscht, steht der Cursor danach an ihrer Stelle. Bisher sprang er ans Ende des folgenden Textes, und was man weiterschrieb, landete dort ([#1711](https://github.com/iqb-berlin/verona-modules-aspect/issues/1711))
+- **Formelfeld**
+  - Im Modus Text bleibt das Feld im Modus Text, auch nach einem Zeichen der Formeltastatur wie α, nach dem Punkt der Buchstabentastatur und wenn alles gelöscht wird. Bisher sprang es nach α und nach dem Punkt auf Formel, und weitere Buchstaben wurden zu Variablen ([#1692](https://github.com/iqb-berlin/verona-modules-aspect/issues/1692))
+  - Ein Formelfeld mit Vorbelegung wird im Blättermodus „concat-scroll“ nicht mehr als bearbeitet gemeldet (`VALUE_CHANGED`), solange nichts eingegeben wurde, sondern als angezeigt ([#1734](https://github.com/iqb-berlin/verona-modules-aspect/issues/1734))
+- **Klappliste**
+  - Eine schreibgeschützte Klappliste lässt sich weder mit der Maus öffnen noch mit der Tastatur ändern, auch im Lückentext. Bisher ließ sie sich mit der Maus öffnen und ein anderer Eintrag wählen, Pfeiltasten wechselten die Auswahl, und die Änderung wurde als Antwort gemeldet ([#1799](https://github.com/iqb-berlin/verona-modules-aspect/issues/1799))
+- **Kontrollkästchen**
+  - Ein schreibgeschütztes Kontrollkästchen lässt sich weder mit der Maus noch mit der Leertaste ändern, auch im Lückentext. Bisher blieb das Kästchen nach einem Klick oder der Leertaste zwar leer, als Antwort wurde aber `true` gemeldet ([#1798](https://github.com/iqb-berlin/verona-modules-aspect/issues/1798))
+- **Lückentext**
+  - Ein Optionsfeld, in dem noch nichts gewählt wurde, wird nicht mehr als bearbeitet gemeldet (`VALUE_CHANGED`), sondern wie jedes unberührte Feld als angezeigt; ein schreibgeschütztes ebenso. Bisher griff in der Kodierung dafür etwa ein Restcode, obwohl nichts beantwortet war ([#1732](https://github.com/iqb-berlin/verona-modules-aspect/issues/1732))
+  - Ein schreibgeschütztes Optionsfeld, das zugleich Pflichtfeld ist, zählt beim Antwortfortschritt nicht mehr als unbeantwortet. Bisher meldete der Player die Aufgabe deshalb nie als vollständig beantwortet ([#1735](https://github.com/iqb-berlin/verona-modules-aspect/issues/1735))
+- **Optionentabelle, Optionsfelder, Optionsfelder mit Bild**
+  - Ist das Element schreibgeschützt, ändern Pfeiltasten und Leertaste die Auswahl nicht mehr. Bisher war nur die Maus gesperrt; mit der Tastatur ließ sich eine andere Option wählen, und die Änderung wurde als Antwort gemeldet ([#1797](https://github.com/iqb-berlin/verona-modules-aspect/issues/1797))
+- **Rechenkästchen**
+  - Eine gelöschte Eingabe wird sofort an die Testumgebung gemeldet, auch beim Löschen über die Bildschirmtastatur; bisher erschien sie beim erneuten Öffnen der Aufgabe wieder, wenn danach nichts mehr eingegeben wurde ([#1712](https://github.com/iqb-berlin/verona-modules-aspect/pull/1712))
+- **Schieberegler**
+  - Ein Schieberegler, der noch nicht bewegt wurde, wird nicht mehr als bearbeitet gemeldet (`VALUE_CHANGED`), sondern als angezeigt; ein schreibgeschützter ebenso ([#1732](https://github.com/iqb-berlin/verona-modules-aspect/issues/1732))
+  - Ein schreibgeschützter Schieberegler, der zugleich Pflichtfeld ist, zählt beim Antwortfortschritt nicht mehr als unbeantwortet. Bisher meldete der Player die Aufgabe deshalb nie als vollständig beantwortet ([#1735](https://github.com/iqb-berlin/verona-modules-aspect/issues/1735))
+- **Scrollpfeil**
+  - Hält man am Tablet den Pfeil zum Weiterscrollen gedrückt, markiert er sich nicht mehr ([#1841](https://github.com/iqb-berlin/verona-modules-aspect/issues/1841))
+  - Hat man den Pfeil am Tablet mit zwei Fingern gedrückt, scrollt die Seite nach dem Loslassen nicht mehr von selbst weiter ([#1843](https://github.com/iqb-berlin/verona-modules-aspect/issues/1843))
+  - Hält man den Pfeil mit der Maus gedrückt, scrollt die Seite weiter, auch wenn der Zeiger dabei vom Pfeil an den Rand des Knopfs rutscht ([#1844](https://github.com/iqb-berlin/verona-modules-aspect/issues/1844))
+  - Beim einrastenden Blättern führt der gedrückt gehaltene Pfeil auch nach dem ersten Seitenwechsel weiter. In Browsern ohne das Ereignis `scrollend`, etwa Safari vor Version 26.2, blieb er danach bisher wirkungslos ([#1845](https://github.com/iqb-berlin/verona-modules-aspect/issues/1845))
+
 ## 3.1.2
 ### Fehlerbehebungen
 - **Audio, Video**

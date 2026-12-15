@@ -5,16 +5,44 @@ mat-button-toggle-group {
   display: block;
 }
 
+/* With a limited height the field takes what the mode switch leaves of the input's height, and scrolls
+   (#1753, `updateHeight`): as a scrolling flex item it can shrink to any height. The switch stays as it is,
+   neither stretched to the width nor squeezed, which its `overflow: hidden` would otherwise allow. */
+:host(.height-limited) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+:host(.height-limited) .mode-switch {
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+:host(.height-limited) .full-width {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .inline-block{
   display: inline-block;
   /* Formel-Segmente nie breiter als der umgebende Bereich werden lassen;
      überlange Formeln scrollen dann intern (#1076) */
   max-width: 100%;
+  /* Only the formula area shows a formula inline. Its line grows by the formula and by this margin,
+     which keeps the formula's border clear of the lines of text, or of another formula, above and
+     below (#1011). */
+  margin-block: 4px;
 }
 
 :host ::ng-deep math-field {
   max-width: 100%;
   box-sizing: border-box;
+}
+/* The focus ring lies outside the field, where the mode switch above it ends. The switch is positioned, and
+   Firefox paints it over the ring of a field that is not: its white button hid the top of the ring (#1825). */
+:host ::ng-deep math-field:focus-within {
+  position: relative;
+  z-index: 1;
 }
 
 :host ::ng-deep  math-field::part(virtual-keyboard-toggle) {

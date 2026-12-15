@@ -7,21 +7,25 @@
                                                 'repeat(' + elementModel.itemsPerRow + ', 1fr)' :
                                                 'repeat(' + elementModel.options.length + ', 1fr)'"
                  [formControl]="elementFormControl"
-                 [value]="elementModel.value">
-  <mat-radio-button *ngFor="let option of elementModel.options; let i = index"
-                    [style.pointer-events]="elementModel.readOnly ? 'none' : 'unset'"
-                    [value]="i">
-    <aspect-text-image-panel class="radio-button-label"
-                             [label]="option"
-                             [style.color]="elementModel.styling.fontColor"
-                             [style.font-size.px]="elementModel.styling.fontSize"
-                             [style.font-weight]="elementModel.styling.bold ? 'bold' : ''"
-                             [style.font-style]="elementModel.styling.italic ? 'italic' : ''"
-                             [style.text-decoration]="elementModel.styling.underline ? 'underline' : ''">
-    </aspect-text-image-panel>
-  </mat-radio-button>
+                 [value]="elementModel.value"
+                 [readOnlyGuard]="elementModel.readOnly"
+                 readOnlyGuardControl="radio">
+  @for (option of elementModel.options; track $index; let i = $index) {
+    <mat-radio-button [style.pointer-events]="elementModel.readOnly ? 'none' : 'unset'"
+                      [value]="i">
+      <aspect-text-image-panel class="radio-button-label"
+                               [label]="option"
+                               [style.color]="elementModel.styling.fontColor"
+                               [style.font-size.px]="elementModel.styling.fontSize"
+                               [style.font-weight]="elementModel.styling.bold ? 'bold' : ''"
+                               [style.font-style]="elementModel.styling.italic ? 'italic' : ''"
+                               [style.text-decoration]="elementModel.styling.underline ? 'underline' : ''">
+      </aspect-text-image-panel>
+    </mat-radio-button>
+  }
 </mat-radio-group>
-<mat-error *ngIf="elementFormControl.errors && elementFormControl.touched"
-           class="error-message">
-  {{elementFormControl.errors | errorTransform: elementModel}}
-</mat-error>
+@if (elementFormControl.errors && elementFormControl.touched) {
+  <mat-error class="error-message">
+    {{elementFormControl.errors | errorTransform: elementModel}}
+  </mat-error>
+}

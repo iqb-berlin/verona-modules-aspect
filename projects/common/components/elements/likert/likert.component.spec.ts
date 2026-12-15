@@ -15,6 +15,7 @@ import {
 import {
   FirstLineAlignedControlDirective
 } from 'common/directives/first-line-aligned-control.directive';
+import { ReadOnlyGuardDirective } from 'common/directives/read-only-guard.directive';
 import { LikertComponent } from './likert.component';
 
 @Component({
@@ -72,7 +73,8 @@ describe('LikertComponent', () => {
         LikertRadioButtonGroupComponent,
         LikertRowBackgroundColorPipe,
         MockTextImagePanelComponent,
-        FirstLineAlignedControlDirective
+        FirstLineAlignedControlDirective,
+        ReadOnlyGuardDirective
       ],
       imports: [
         ReactiveFormsModule,
@@ -89,11 +91,6 @@ describe('LikertComponent', () => {
       'row-1': new UntypedFormControl(null),
       'row-2': new UntypedFormControl(null)
     });
-  });
-
-  it('should create', () => {
-    fixture.detectChanges();
-    expect(component).toBeTruthy();
   });
 
   it('should render one radio button group per row', () => {

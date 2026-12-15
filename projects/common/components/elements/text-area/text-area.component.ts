@@ -1,6 +1,9 @@
-import { Component, Input, signal } from '@angular/core';
+import {
+  Component, inject, Input, signal
+} from '@angular/core';
 import { TextAreaElement } from 'common/models/elements/text-area';
 import { TextInputComponent } from 'common/directives/text-input-component.directive';
+import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.directive';
 
 @Component({
   selector: 'aspect-text-area',
@@ -15,6 +18,9 @@ export class TextAreaComponent extends TextInputComponent {
   @Input() elementModel!: TextAreaElement;
   dynamicRows: number = 0;
   @Input() tableMode: boolean = false;
+  /** Whether the element stands in a dynamically positioned section, where alone a maximum height limits
+      it (#1753). */
+  dynamicallyPositioned = inject(DYNAMIC_POSITIONING);
   /**
    * What the word count strip shows. Counting is the player's job; the editor never sets this, so its
    * strip shows 0 words whatever the preset holds. A signal, because the player sets it once the view

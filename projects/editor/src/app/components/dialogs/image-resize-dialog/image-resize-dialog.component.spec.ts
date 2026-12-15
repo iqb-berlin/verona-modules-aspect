@@ -31,7 +31,7 @@ describe('ImageResizeDialogComponent', () => {
 
   beforeEach(async () => {
     mockDialogData = {
-      // eslint-disable-next-line max-len
+      // eslint-disable-next-line @stylistic/max-len
       base64: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
       options: {
         maxWidth: 500,
@@ -71,10 +71,6 @@ describe('ImageResizeDialogComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   it('should initialize with provided data', () => {
     expect(component.data.options.maxWidth).toBe(500);
     expect(component.data.options.quality).toBe(0.8);
@@ -105,10 +101,16 @@ describe('ImageResizeDialogComponent', () => {
     setTimeout(() => {
       expect(component.originalWidth).toBe(1);
       expect(component.originalHeight).toBe(1);
-      expect(component.originalSize).toBeGreaterThan(0);
       done();
     }, 200);
   }));
+
+  /* The unit holds the data URL itself, so its length is the space the picture takes there. The file
+     size next to it is what the author knows from the file manager (#1758). */
+  it('should give the original both as a file and as the space in the unit', () => {
+    expect(component.originalSizeInUnit).toBe(118); // the whole data URL of the fixture
+    expect(component.originalFileSize).toBe(89); // three quarters of it
+  });
 
   it('should clamp maxWidth to the original width and sync maxHeight on init', () => new Promise<void>(done => {
     setTimeout(() => {
@@ -289,17 +291,20 @@ describe('ImageResizeDialogComponent', () => {
     const readout = () => fixture.nativeElement.querySelector('.estimated-size');
 
     it('should mark a result that is bigger than what is there now', () => {
-      component.originalSize = 1000;
-      component.estimatedSize = 1500;
+      component.originalSizeInUnit = 1000;
+      component.estimatedSizeInUnit = 1500;
       fixture.detectChanges();
 
       expect(readout().classList).toContain('estimated-size-larger');
       expect(readout().textContent).toContain('newSizeLarger');
     });
 
+    /* Measured against the space in the unit, which the result is given in. The file size is a quarter
+       below it, and against that this saving would read as bigger (#1758). */
     it('should leave a saving unmarked', () => {
-      component.originalSize = 1000;
-      component.estimatedSize = 400;
+      component.originalFileSize = 750;
+      component.originalSizeInUnit = 1000;
+      component.estimatedSizeInUnit = 900;
       fixture.detectChanges();
 
       expect(readout().classList).not.toContain('estimated-size-larger');
@@ -354,10 +359,6 @@ describe('ImageResizeDialogComponent', () => {
      is around 90 ms of the main thread. Typing a width is a burst of those, and only the last one is
      ever read (#1434). */
   describe('the estimate', () => {
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
     /* The widths are taken down as the calls come in rather than read off the recorded arguments
        afterwards: those hold the options object itself, which the dialog keeps editing in place. */
     it('should scale once for a burst of edits, with the last of them', fakeAsync(() => {
@@ -386,6 +387,16 @@ describe('ImageResizeDialogComponent', () => {
 
       tick(300);
       expect(component.estimatePending).toBe(false);
+    }));
+
+    // Not worked back to the bytes of a file: the unit holds the data URL, prefix and all (#1758).
+    it('should give the scaled picture as the space it takes in the unit', fakeAsync(() => {
+      vi.spyOn(FileService, 'scaleImage').mockResolvedValue('data:image/png;base64,abcd');
+
+      component.updateEstimatedSize();
+      tick(300);
+
+      expect(component.estimatedSizeInUnit).toBe(26);
     }));
 
     it('should not scale before the typing has come to rest', fakeAsync(() => {

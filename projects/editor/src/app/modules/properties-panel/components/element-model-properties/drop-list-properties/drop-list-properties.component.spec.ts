@@ -117,14 +117,21 @@ describe('DropListPropertiesComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   // A selection of drop lists whose preset items disagree merges `value` to null. An empty list with
   // an active add button would claim both lists are empty, and adding one item would replace both.
   it('should offer no preset list when the item lists diverge', () => {
     component.combinedProperties = { ...component.combinedProperties, value: null };
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('aspect-option-list-panel')).toBeNull();
+  });
+
+  /* The items of several lists agree only when none of them has any, and an item added then went into all of them
+     with one id and one name (#1740). */
+  it('should offer no preset list for several drop lists (#1740)', () => {
+    component.combinedProperties = {
+      ...component.combinedProperties, idList: ['droplist1', 'droplist2'], value: []
+    };
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('aspect-option-list-panel')).toBeNull();

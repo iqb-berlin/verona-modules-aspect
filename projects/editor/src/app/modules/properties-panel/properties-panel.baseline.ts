@@ -11,7 +11,6 @@
  *
  * Regenerate: see the doc comment on the `baseline regeneration` group in the spec.
  */
-/* eslint-disable max-len */
 export const PANEL_BASELINE: Record<string, string> = {
   'audio|expert': `--- tabs --- element properties, position and size, styling
 
@@ -476,8 +475,6 @@ input[text] "propertiesPanel.id" = propertiesPanel.mustBeUnique (disabled)
 checkbox "propertiesPanel.readOnly" = indeterminate
 checkbox "propertiesPanel.requiredField" = indeterminate
 input[text] "propertiesPanel.requiredWarnMessage" =  (disabled) [merged]
-[preset]
-textarea "newOption" = 
 select "propertiesPanel.connectedDropLists" = []
 select "propertiesPanel.alignment" = <null> [merged]
 checkbox "propertiesPanel.isSortList" = indeterminate
@@ -525,8 +522,6 @@ button "propertiesPanel.deleteElement"`,
 input[text] "propertiesPanel.id" = propertiesPanel.mustBeUnique (disabled)
 [propertiesPanel.inputElement]
 checkbox "propertiesPanel.readOnly" = indeterminate
-[preset]
-textarea "newOption" = 
 select "propertiesPanel.connectedDropLists" = []
 select "propertiesPanel.alignment" = <null> [merged]
 checkbox "propertiesPanel.isWidthFixed" = indeterminate
@@ -1180,8 +1175,6 @@ textarea "propertiesPanel.label" =  [merged]
 textarea "propertiesPanel.label2" =  [merged]
 [propertiesPanel.options]
 textarea "newOption" = 
-[rows]
-textarea "newRow" = 
 checkbox "propertiesPanel.stickyHeader" = indeterminate
 input[number] "propertiesPanel.firstColumnSizeRatio" =  [merged]
 checkbox "propertiesPanel.isRelevantForPresentationComplete" = indeterminate
@@ -1225,8 +1218,6 @@ textarea "propertiesPanel.label" =  [merged]
 textarea "propertiesPanel.label2" =  [merged]
 [propertiesPanel.options]
 textarea "newOption" = 
-[rows]
-textarea "newRow" = 
 input[number] "propertiesPanel.firstColumnSizeRatio" =  [merged]
 checkbox "propertiesPanel.maxWidthEnabled" = false
 input[number] "propertiesPanel.maxWidth" =  (disabled)
@@ -1342,6 +1333,7 @@ checkbox "propertiesPanel.requiredField" = false
 input[text] "propertiesPanel.requiredWarnMessage" = Eingabe erforderlich (disabled)
 button "code"
 checkbox "propertiesPanel.enableModeSwitch" = false
+checkbox "propertiesPanel.multiline" = false (disabled)
 select "formulaPreset.title" = [math, symbols, latin, greek]
 checkbox "propertiesPanel.isRelevantForPresentationComplete" = true
 
@@ -1379,6 +1371,7 @@ checkbox "propertiesPanel.requiredField" = indeterminate
 input[text] "propertiesPanel.requiredWarnMessage" =  (disabled) [merged]
 button "code"
 checkbox "propertiesPanel.enableModeSwitch" = indeterminate
+checkbox "propertiesPanel.multiline" = indeterminate (disabled)
 select "formulaPreset.title" = [math, symbols, latin, greek]
 checkbox "propertiesPanel.isRelevantForPresentationComplete" = indeterminate
 
@@ -1418,6 +1411,7 @@ textarea "propertiesPanel.label" =  [merged]
 checkbox "propertiesPanel.readOnly" = indeterminate
 button "code"
 checkbox "propertiesPanel.enableModeSwitch" = indeterminate
+checkbox "propertiesPanel.multiline" = indeterminate (disabled)
 checkbox "propertiesPanel.maxWidthEnabled" = false
 input[number] "propertiesPanel.maxWidth" =  (disabled)
 
@@ -1433,6 +1427,7 @@ textarea "propertiesPanel.label" =
 checkbox "propertiesPanel.readOnly" = false
 button "code"
 checkbox "propertiesPanel.enableModeSwitch" = false
+checkbox "propertiesPanel.multiline" = false (disabled)
 checkbox "propertiesPanel.maxWidthEnabled" = false
 input[number] "propertiesPanel.maxWidth" =  (disabled)
 

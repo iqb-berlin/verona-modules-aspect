@@ -67,7 +67,6 @@ describe('PageComponent', () => {
     standalone: false
   })
   class MockIsEnabledNavigationTargetPipe implements PipeTransform {
-    // eslint-disable-next-line class-methods-use-this
     transform(): boolean {
       return true;
     }
@@ -109,10 +108,6 @@ describe('PageComponent', () => {
     component.pageIndex = 1;
     component.isVisibleIndexChange.subscribe(event => emittedVisibilities.push(event));
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
   });
 
   it('should show a section per page section', () => {

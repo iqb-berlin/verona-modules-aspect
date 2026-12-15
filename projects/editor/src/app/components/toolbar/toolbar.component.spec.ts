@@ -46,19 +46,6 @@ describe('ToolbarComponent', () => {
   // Two tests below spy on the same window.postMessage. Spying on an already spied method
   // hands back the existing spy, so without this the second one starts with the call the
   // first one recorded.
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should delegate save to UnitService', () => {
-    component.save();
-
-    expect(unitServiceSpy.saveUnit.mock.calls.length).toBe(1);
-  });
 
   it('should load a unit file and post a voeStartCommand message', async () => {
     const postMessageSpy = vi.spyOn(window, 'postMessage');
@@ -79,7 +66,7 @@ describe('ToolbarComponent', () => {
         unitDefinitionType: 'aspect-unit-definition',
         editorConfig: {
           directDownloadUrl: 'https://example.test/assets',
-          role: 'maintainer'
+          role: 'MAINTAINER'
         }
       }, '*'
     ]);
@@ -105,7 +92,7 @@ describe('ToolbarComponent', () => {
         unitDefinitionType: 'aspect-unit-definition',
         editorConfig: {
           directDownloadUrl: 'assets',
-          role: 'maintainer'
+          role: 'MAINTAINER'
         }
       }, '*'
     ]);

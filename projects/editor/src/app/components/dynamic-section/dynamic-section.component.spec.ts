@@ -20,10 +20,12 @@ import {
 import { DragNDropService } from 'editor/src/app/services/drag-n-drop.service';
 import { ElementService } from 'editor/src/app/services/element.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
+import {
+  DYNAMIC_POSITIONING, DynamicallyPositionedDirective
+} from 'common/directives/dynamically-positioned.directive';
 
 @Pipe({ name: 'measure', standalone: false })
 class MockMeasurePipe implements PipeTransform {
-  // eslint-disable-next-line class-methods-use-this
   transform(): string {
     return '';
   }
@@ -67,7 +69,8 @@ describe('DynamicSectionComponent', () => {
         DynamicSectionHelperGridComponent,
         ElementGridChangeListenerDirective,
         MockDynamicOverlayComponent,
-        MockMeasurePipe
+        MockMeasurePipe,
+        DynamicallyPositionedDirective
       ],
       imports: [CommonModule, DragDropModule],
       providers: [
@@ -95,16 +98,18 @@ describe('DynamicSectionComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   it('should render one overlay per section element and hand the element down', () => {
     const overlays = fixture.debugElement.queryAll(By.directive(MockDynamicOverlayComponent));
 
     expect(overlays.length).toBe(2);
     expect(overlays[0].injector.get(MockDynamicOverlayComponent).element.id).toBe('text_1');
     expect(overlays[1].injector.get(MockDynamicOverlayComponent).element.id).toBe('text_2');
+  });
+
+  // A maximum height limits the text inputs only in a dynamic section, which they learn from their overlay.
+  it('should tell the elements that they are positioned dynamically (#1753)', () => {
+    const overlays = fixture.debugElement.queryAll(By.directive(MockDynamicOverlayComponent));
+    expect(overlays.map(overlay => overlay.injector.get(DYNAMIC_POSITIONING))).toEqual([true, true]);
   });
 
   it('should provide the helper grid via ViewChild', () => {

@@ -5,8 +5,12 @@
   </aspect-merged-checkbox>
 }
 
+<!-- Automatic height and dynamic rows exclude each other: each checkbox is disabled while the other is on and
+     it is off. One that is on stays enabled, as a multi-selection can switch both on for an element -- with a
+     formula area, which has no dynamic rows and so merges them away, or with elements that disagree on one of
+     the two. Each can then be switched off again (#1703). -->
 @if (unitService.expertMode && combinedProperties.hasAutoHeight !== undefined) {
-  <aspect-merged-checkbox [disabled]="!!combinedProperties.hasDynamicRowCount"
+  <aspect-merged-checkbox [disabled]="!!combinedProperties.hasDynamicRowCount && !combinedProperties.hasAutoHeight"
                           [value]="combinedProperties.hasAutoHeight"
                           (valueChange)="updateModel.emit({ property: 'hasAutoHeight', value: $event })">
     {{'propertiesPanel.hasAutoHeight' | translate }}
@@ -14,22 +18,28 @@
 }
 
 @if (combinedProperties.hasDynamicRowCount !== undefined) {
-  <aspect-merged-checkbox [disabled]="!!combinedProperties.hasAutoHeight"
+  <aspect-merged-checkbox [disabled]="!!combinedProperties.hasAutoHeight && !combinedProperties.hasDynamicRowCount"
                           [value]="combinedProperties.hasDynamicRowCount"
                           (valueChange)="updateModel.emit({ property: 'hasDynamicRowCount', value: $event })">
     {{'propertiesPanel.hasDynamicRowCount' | translate }}
   </aspect-merged-checkbox>
 }
 
+<!-- The math field's hint takes two lines in this narrow panel, and a form field reserves one below its box
+     unless its subscript is sized to what it holds. The text area's fields keep their reserved line. -->
+@let hintSizing = combinedProperties.type === 'math-field' ? 'dynamic' : 'fixed';
 @if ((combinedProperties.rowCount !== undefined && combinedProperties.hasDynamicRowCount === false) ||
      (combinedProperties.rowCount !== undefined && combinedProperties.hasDynamicRowCount === undefined)) {
-  <mat-form-field class="wide-form-field" appearance="fill">
+  <mat-form-field class="wide-form-field" appearance="fill" [subscriptSizing]="hintSizing">
     <mat-label>{{'rows' | translate }}</mat-label>
     <input matInput type="number" min="1" required aspectNumberField #rowCountField="aspectNumberField"
            [ngModel]="combinedProperties.rowCount"
            (numberChange)="updateModel.emit(
                   { property: 'rowCount', value: $event.value, isInputValid: $event.isInputValid })">
     <mat-error>{{ rowCountField.errorText }}</mat-error>
+    @if (combinedProperties.type === 'math-field') {
+      <mat-hint>{{ 'propertiesPanel.fractionRowsHint' | translate }}</mat-hint>
+    }
     @if (combinedProperties.rowCount === null) {
       <aspect-merged-marker matSuffix></aspect-merged-marker>
     }
@@ -37,7 +47,7 @@
 }
 
 @if (combinedProperties.expectedCharactersCount !== undefined && combinedProperties.hasDynamicRowCount) {
-  <mat-form-field class="wide-form-field" appearance="fill">
+  <mat-form-field class="wide-form-field" appearance="fill" [subscriptSizing]="hintSizing">
     <mat-label>{{'propertiesPanel.expectedCharactersCount' | translate }}</mat-label>
     <input matInput type="number" min="1" required aspectNumberField
            #expectedCharactersCountField="aspectNumberField"
@@ -46,6 +56,9 @@
            (numberChange)="updateModel.emit(
                   { property: 'expectedCharactersCount', value: $event.value, isInputValid: $event.isInputValid })">
     <mat-error>{{ expectedCharactersCountField.errorText }}</mat-error>
+    @if (combinedProperties.type === 'math-field') {
+      <mat-hint>{{ 'propertiesPanel.fractionRowsHint' | translate }}</mat-hint>
+    }
     @if (combinedProperties.expectedCharactersCount === null) {
       <aspect-merged-marker matSuffix></aspect-merged-marker>
     }

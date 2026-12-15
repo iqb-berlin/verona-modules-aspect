@@ -1,16 +1,14 @@
 # Publishes the Compodoc documentation of `develop` to GitHub Pages, together with the
 # coverage report of the unit tests.
 #
-# Deliberately a GitHub Actions workflow and not a GitLab job: the GitLab pipeline
-# suppresses push pipelines on branches and competes for a single runner.
 # The output -- 51 MB of documentation and 42 MB of coverage report -- is deployed as a
 # Pages artifact, not committed to a /docs folder, so it never enters the repository history.
 #
-# It runs after the merge, so nothing here is on the waiting time of a pull request: the
-# pipeline that gates a merge is the GitLab one, and it stays as it is. For the same reason
-# the tests here are not a gate -- a red one must not keep the documentation from being
-# published. The site then shows no coverage until the next green run, which is honest: a
-# report from a failed run would be worse than none.
+# It runs after the merge, so nothing here is on the waiting time of a pull request: what
+# gates a merge is ci.yml. For the same reason the tests here are not a gate -- a red one
+# must not keep the documentation from being published. The site then shows no coverage
+# until the next green run, which is honest: a report from a failed run would be worse than
+# none.
 name: Documentation
 
 on:
@@ -39,7 +37,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
       # Compodoc reads the sources, so no build step is needed; the two test suites bring their
       # own browsers, which --ignore-scripts leaves to the two explicit installs below.

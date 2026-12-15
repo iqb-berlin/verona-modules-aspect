@@ -63,8 +63,11 @@ describe('Checkbox element', { testIsolation: false }, () => {
     it('checks that the readonly checkbox can not be checked', () => {
       cy.contains('aspect-checkbox', 'Kontrollkästchen mit Schreibschutz')
         .find('input')
-        .click({ force: true })
-        .should('not.be.checked');
+        .click({ force: true });
+      // The native box was always left unticked; the answer is what Material holds (#1798).
+      cy.contains('aspect-checkbox', 'Kontrollkästchen mit Schreibschutz')
+        .find('mat-checkbox')
+        .should('not.have.class', 'mat-mdc-checkbox-checked');
     });
 
     it('checks the box that does the strikethrough, and checks that the checkbox is strikethrough', () => {

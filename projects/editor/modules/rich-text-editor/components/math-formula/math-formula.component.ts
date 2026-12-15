@@ -4,7 +4,7 @@ import {
 } from '@angular/core';
 import { AngularNodeViewComponent } from 'ngx-tiptap';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { convertLatexToMarkup } from '@iqb/mathlive';
+import { MathFormulaMarkup } from 'common/utils/math-formula-markup';
 
 @Component({
   selector: 'aspect-nodeview-math-formula',
@@ -23,7 +23,7 @@ export class MathFormulaNodeviewComponent extends AngularNodeViewComponent imple
   }
 
   ngOnInit(): void {
-    this.updateFormula(this.node.attrs.formula);
+    this.updateFormula(this.node().attrs.formula);
   }
 
   toggleEditMode(): void {
@@ -33,12 +33,12 @@ export class MathFormulaNodeviewComponent extends AngularNodeViewComponent imple
 
   updateFormula(formula: string) {
     this.formula = formula;
-    const markup = formula ? convertLatexToMarkup(formula) : '';
+    const markup = formula ? MathFormulaMarkup.fromLatex(formula) : '';
     this.sanitizedFormula = this.domSanitizer.bypassSecurityTrustHtml(markup);
     this.editMode = false;
 
     // Fix Angular change detection, when TipTap re-renders the something(?)
-    setTimeout(() => this.updateAttributes({
+    setTimeout(() => this.updateAttributes()({
       formula: formula,
       formulaHTML: markup
     }), 0);

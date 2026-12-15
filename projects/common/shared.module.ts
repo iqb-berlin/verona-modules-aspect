@@ -1,4 +1,3 @@
-// eslint-disable-next-line max-classes-per-file
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { registerComponents } from 'common/utils/component-registration';
@@ -28,6 +27,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ScrollPagesPipe } from 'common/pipes/scroll-pages.pipe';
 import { MathEditorModule } from 'common/modules/math-editor/math-editor.module';
 import { DynamicRowsDirective } from 'common/directives/dynamic-rows.directive';
+import { DynamicallyPositionedDirective } from 'common/directives/dynamically-positioned.directive';
 import { TooltipEventTooltipDirective } from 'common/directives/tooltip-event-tooltip.directive';
 import { TooltipComponent } from 'common/components/tooltip/tooltip.component';
 import { PointerEventTooltipDirective } from 'common/directives/pointer-event-tooltip.directive';
@@ -110,6 +110,7 @@ import {
 import { MarkListPipe } from './pipes/mark-list.pipe';
 import { ClozeLinePartsPipe } from './pipes/cloze-line-parts.pipe';
 import { IsDisabledDirective } from './directives/is-disabled.directive';
+import { ReadOnlyGuardDirective } from './directives/read-only-guard.directive';
 import { GeometryComponent } from './components/elements/geometry/geometry.component';
 import { MathAtanPipe } from './pipes/math-atan.pipe';
 import { MathDegreesPipe } from './pipes/math-degrees.pipe';
@@ -117,6 +118,7 @@ import { ArrayIncludesPipe } from './pipes/array-includes.pipe';
 import { SpinnerComponent } from './components/spinner/spinner.component';
 import { GetValuePipe } from './pipes/get-value.pipe';
 import { AreaRowHeightPipe } from './pipes/area-row-height.pipe';
+import { MathFieldRowsHeightPipe } from './pipes/math-field-rows-height.pipe';
 import { MathFieldComponent } from './components/elements/math-field/math-field.component';
 import { SplitPipe } from './pipes/split.pipe';
 import { TextImagePanelComponent } from './components/text-image-panel/text-image-panel.component';
@@ -179,6 +181,7 @@ import { FirstLineAlignedControlDirective } from './directives/first-line-aligne
     MarkListPipe,
     ClozeLinePartsPipe,
     IsDisabledDirective,
+    ReadOnlyGuardDirective,
     GeometryComponent,
     MathAtanPipe,
     MathDegreesPipe,
@@ -188,6 +191,7 @@ import { FirstLineAlignedControlDirective } from './directives/first-line-aligne
     SplitPipe,
     MathFieldComponent,
     DynamicRowsDirective,
+    DynamicallyPositionedDirective,
     TextImagePanelComponent,
     UnitDefErrorDialogComponent,
     TooltipComponent,
@@ -216,6 +220,7 @@ import { FirstLineAlignedControlDirective } from './directives/first-line-aligne
     AreaSegmentComponent,
     AreaTextInputComponent,
     AreaRowHeightPipe,
+    MathFieldRowsHeightPipe,
     TextMarkingButtonSvgComponent,
     UnitNavNextComponent
   ],
@@ -273,7 +278,8 @@ import { FirstLineAlignedControlDirective } from './directives/first-line-aligne
     MarkingPanelComponent,
     MeasurePipe,
     TableGridRowsPipe,
-    UnitNavNextComponent
+    UnitNavNextComponent,
+    DynamicallyPositionedDirective
   ],
   imports: [
     CommonModule,

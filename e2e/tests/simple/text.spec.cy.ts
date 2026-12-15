@@ -3,7 +3,23 @@ import {
   addNewPage, setID, addTextElement, selectParagraphElement, addElement, setCheckbox, selectFromDropdown,
   pressTabInListItem
 } from '../util';
-import { addText, selectRange } from '../helpers/text-util';
+import { addText, addTextWith, selectRange } from '../helpers/text-util';
+
+/**
+ * The text of page 2. The tests there select by pixel position in both columns, so its layout has to be
+ * the same in every run: a short random text did not reach the positions, the selection stayed empty and
+ * the floating marking bar did not open (#1793). Long enough that every position selected on page 2 lies
+ * inside a paragraph.
+ */
+const RANGE_TEXT =
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et ' +
+  'dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ' +
+  'ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu ' +
+  'fugiat nulla pariatur.\n\n' +
+  'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam ' +
+  'rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt ' +
+  'explicabo.\n\n' +
+  'Nemo enim ipsam voluptatem quia voluptas sit aspernatur.';
 
 describe('Text element', { testIsolation: false }, () => {
   context('editor', () => {
@@ -23,7 +39,7 @@ describe('Text element', { testIsolation: false }, () => {
     // ── Page 2: range mode ───────────────────────────────────────────────────
     it('creates a text element with range mode (page 2)', () => {
       addNewPage();
-      addText(3, 2, 2, 'Auswahl', {
+      addTextWith(RANGE_TEXT, 2, 'Auswahl', {
         highlightableYellow: true,
         highlightableTurquoise: true,
         hasSelectionPopup: true
@@ -317,9 +333,12 @@ describe('Text element', { testIsolation: false }, () => {
     it('opens the floating marking bar, applies color, and dismisses it on page 2', () => {
       cy.goToPlayerPage(2);
 
-      // Deselect the delete button (which was active from the previous test)
-      cy.getElementByAlias('text-range')
-        .find('button.marking-button').eq(2).click();
+      /* The bar opens only while no marking button is active. The tests before leave the delete button
+         active, and a click toggles it: clicked unconditionally, a retry switched it on again (#1793).
+         So only an active button is clicked; an active one has a black border. */
+      cy.getElementByAlias('text-range').find('button.marking-button').each($button => {
+        if ($button.css('border-top-color') === 'rgb(0, 0, 0)') cy.wrap($button).click();
+      });
 
       // Select text range to trigger the floating marking bar
       selectRange(40, 130, 100, 160);
@@ -334,10 +353,12 @@ describe('Text element', { testIsolation: false }, () => {
       // Verify the marking bar is closed
       cy.get('.cdk-overlay-container').find('.marking-bar-container').should('not.exist');
 
-      // Verify text is highlighted (contains aspect-marked with turquoise color)
+      /* Verify the selected text is highlighted in turquoise. The tests before marked turquoise in the
+         second column, so only a mark on "exercitation", which the selection above covers, shows that the
+         bar applied the colour. */
       cy.getElementByAlias('text-range')
         .find('aspect-marked[style*="background-color: rgb(157, 232, 235)"]')
-        .should('exist');
+        .should('contain.text', 'exercitation');
 
       // Dismiss the marking bar by clicking outside
       selectRange(100, 130, 150, 160);

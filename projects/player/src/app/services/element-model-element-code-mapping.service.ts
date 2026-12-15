@@ -8,7 +8,6 @@ import { AudioElement } from 'common/models/elements/audio';
 import { TextElement } from 'common/models/elements/text';
 import { VideoElement } from 'common/models/elements/video';
 import { ImageElement } from 'common/models/elements/image';
-import { GeometryElement } from 'common/models/elements/geometry';
 import { Hotspot, HotspotImageElement } from 'common/models/elements/hotspot-image';
 import { DragNDropValueObject } from 'common/models/label-interfaces';
 import { InputElementValue } from 'common/models/input-element-interfaces';
@@ -16,7 +15,7 @@ import { UIElementType } from 'common/models/ui-element-interfaces';
 import { Markable } from 'player/src/app/models/markable.interface';
 import { WidgetPeriodicTableElement } from 'common/models/elements/widget-periodic-table';
 import { WidgetMoleculeEditorElement } from 'common/models/elements/widget-molecule-editor';
-import { MathFormulaMarkup } from 'common/utils/math-formula-markup';
+import { StoredHtml } from 'common/utils/stored-html';
 import { TextMarkingUtils } from '../classes/text-marking-utils';
 
 type MapElementType = UIElementType | 'geometry-variable';
@@ -45,11 +44,12 @@ export class ElementModelElementCodeMappingService {
    * the same string, character for character. `modifyAnchors` exists for exactly that reason, and
    * since #1105 the formulas do too: the display rebuilds them from their LaTeX, so a base that still
    * carried the stored markup would be up to 1600 characters longer per formula and every offset
-   * behind it would land inside the markup.
+   * behind it would land inside the markup. The same goes for the filter of #1805: the base is what
+   * the display shows, which is why both take it from `StoredHtml.forDisplay`.
    */
   static markingBase(elementModel: TextElement): string {
     return ElementModelElementCodeMappingService
-      .modifyAnchors(MathFormulaMarkup.refreshInStoredHtml(elementModel.text));
+      .modifyAnchors(StoredHtml.forDisplay(elementModel.text));
   }
 
   /**
@@ -111,9 +111,6 @@ export class ElementModelElementCodeMappingService {
       case 'likert-row':
         return elementCodeValue !== undefined && elementCodeValue !== null ?
           elementCodeValue as number - 1 : (elementModel as InputElement).value;
-      case 'geometry':
-        return elementCodeValue !== undefined ?
-          elementCodeValue as string : (elementModel as GeometryElement).appDefinition;
       default:
         return elementCodeValue !== undefined ?
           elementCodeValue as InputElementValue : (elementModel as InputElement).value;

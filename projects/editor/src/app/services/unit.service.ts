@@ -27,6 +27,7 @@ import {
   VariableInfoLocation, VariableInfoOrigin, VariableInfoOrigins
 } from 'editor/src/app/utils/variable-info-origins';
 import { VariableInfoIssue, VariableInfoValidator } from 'editor/src/app/utils/variable-info-validator';
+import { UnitDependencyCollector } from 'editor/src/app/utils/unit-dependency-collector';
 import { VariableInfoFinding } from 'editor/src/app/models/variable-info-finding';
 import { IdReplacement, IdReplacementTarget } from 'editor/src/app/utils/id-replacement';
 import { DropListElement } from 'common/models/elements/drop-list';
@@ -34,6 +35,7 @@ import { IDTypes } from 'common/models/id-interfaces';
 import { LoadErrorService } from 'editor/src/app/services/load-error.service';
 import { LoadErrorHint } from 'editor/src/app/models/load-error';
 import { LoadErrorHints } from 'editor/src/app/utils/load-error-hints';
+import { DuplicateItemName, DuplicateItemNames } from 'editor/src/app/utils/duplicate-item-names';
 
 /**
  * Holds the unit the editor is working on, and is the only place it is replaced.
@@ -67,6 +69,8 @@ export class UnitService {
   pageOrderChanged: Subject<void> = new Subject<void>();
   /** The variables of the unit that break the Verona contract, renewed whenever the unit is reported (#1129). */
   variableInfoFindings = new BehaviorSubject<VariableInfoFinding[]>([]);
+  /** The drop-list items whose name another item carries as well, renewed with the findings (#1741). */
+  duplicateItemNames = new BehaviorSubject<DuplicateItemName[]>([]);
   /** The sections whose visibility rules ask for something the unit does not hold, renewed with the findings. */
   rulesIntoNothing = new BehaviorSubject<RulesIntoNothing[]>([]);
   /** The elements loading took a reference into nothing from. Done already, so shown until the next load (#1520). */
@@ -94,7 +98,8 @@ export class UnitService {
   hintIndicator: Observable<{ open: number } | null> = combineLatest([
     this.loadErrorHints, this.rulesIntoNothing, this.loadRepairs
   ]).pipe(map(([loadErrors, rules, repairs]) => {
-    const open = this.variableInfoFindings.value.length + rules.length + loadErrors.length;
+    const open = this.variableInfoFindings.value.length + this.duplicateItemNames.value.length +
+      rules.length + loadErrors.length;
     return open + repairs.length === 0 ? null : { open };
   }));
 
@@ -126,9 +131,10 @@ export class UnitService {
   loadUnitDefinition(unitDefinition: string): void {
     this.loadSuperseded.next();
     if (unitDefinition) {
-      let loadedDefinition: UnitProperties;
+      let storedVersion: unknown;
       try {
         let unitDef = JSON.parse(unitDefinition);
+        storedVersion = unitDef.version;
         if (!VersionManager.hasCompatibleVersion(unitDef)) {
           if (VersionManager.isNewer(unitDef)) {
             this.refuseUnitDefinition('UNIT_DEFINITION_NEWER');
@@ -141,8 +147,7 @@ export class UnitService {
           this.dialogService.showSanitizationDialog(this.loadSuperseded).subscribe(() => {
             unitDef = MigrationManager.migrate(unitDef, VersionManager.getCurrentVersion());
             this.replaceUnit(unitDef);
-            this.settleUnit(unitDef);
-            this.updateUnitDefinition();
+            this.settleUnit(storedVersion);
           });
           return;
         }
@@ -150,15 +155,13 @@ export class UnitService {
           unitDef = MigrationManager.migrate(unitDef, VersionManager.getCurrentVersion());
         }
         this.replaceUnit(unitDef);
-        loadedDefinition = unitDef;
       } catch (e) {
         this.refuseUnitDefinition('UNIT_DEFINITION_NOT_READABLE', e);
         return;
       }
       try {
-        this.settleUnit(loadedDefinition);
+        this.settleUnit(storedVersion);
       } catch (e) {
-        // eslint-disable-next-line no-console
         console.error(e);
         if (e instanceof Error) this.dialogService.showUnitDefErrorDialog(e.message, this.loadSuperseded);
       }
@@ -188,7 +191,6 @@ export class UnitService {
   }
 
   private refuseUnitDefinition(code: UnitDefinitionErrorCode, ...details: unknown[]): void {
-    // eslint-disable-next-line no-console
     console.error(code, ...details);
     this.dialogService
       .showUnitDefErrorDialog(this.translateService.instant(`unitDefError.${code}`), this.loadSuperseded);
@@ -201,8 +203,11 @@ export class UnitService {
     this.unit = new EditorUnit(migratedUnitDefinition, this.idService);
   }
 
-  /** What a unit needs once it is swapped in. What throws from here on is no longer the definition's fault (#1578). */
-  private settleUnit(migratedUnitDefinition: UnitProperties): void {
+  /**
+   * What a unit needs once it is swapped in. What throws from here on is no longer the definition's fault (#1578).
+   * `storedVersion` is the version the definition carried before any migration: a migration stamps the current one.
+   */
+  private settleUnit(storedVersion: unknown): void {
     /* What the previous unit could not load is no concern of this one, whose elements report once they render. As
        soon as the unit is swapped, so that nothing below can throw past it and leave the old errors standing. */
     this.loadErrorService.clearElementErrors();
@@ -214,9 +219,11 @@ export class UnitService {
 
     const repaired = this.referenceManager.repairInvalidReferences();
     this.loadRepairs.next(repaired);
-    if (repaired.length > 0) this.updateUnitDefinition();
-    // The unit constructor updated the version. Therefore the unit has changed and notifies the  host.
-    if (migratedUnitDefinition.version !== VersionManager.getCurrentVersion()) {
+    /* A unit stored at another version than the current one now differs from what the host holds: migrated,
+       whether silently or after the sanitization dialog (#1683), or stamped anew by the unit constructor.
+       Compared as text on purpose: a unit stored as 4.13 is taken for 4.13.0 and reported, so that the host
+       stores the form every player reads (#1679). */
+    if (repaired.length > 0 || storedVersion !== VersionManager.getCurrentVersion()) {
       this.updateUnitDefinition();
     }
     this.updateSectionCounter();
@@ -225,7 +232,7 @@ export class UnitService {
        loading repaired and the visibility rules into nothing are shown in the same place (#1520). */
     const findings = this.refreshUnitHints();
     if (findings.some(finding => finding.holdsBackList) || repaired.length > 0 ||
-        this.rulesIntoNothing.value.length > 0) {
+        this.rulesIntoNothing.value.length > 0 || this.duplicateItemNames.value.length > 0) {
       this.dialogService.showVariableInfoFindingsDialog();
     }
   }
@@ -234,14 +241,17 @@ export class UnitService {
    * Reports the unit to the host together with its variables -- all of them, or none while the author still has
    * something to correct. A partial list is worse than none: the host stores it, and studio drops the codings and
    * the metadata of every variable missing from it. Sent without a list, studio keeps the one it has (#1129).
+   * What the unit needs to be played and edited goes along every time (#1709).
    */
   updateUnitDefinition(): void {
+    this.registerHeldNames();
     const origins = VariableInfoOrigins.collect(this.unit);
     const findings = this.refreshUnitHints(origins);
     this.veronaApiService.sendChanged(
       UnitService.createUnitDefinition(this.unit),
       `${this.unit.type}@${this.unit.version}`,
-      findings.some(finding => finding.holdsBackList) ? undefined : origins.map(origin => origin.info));
+      findings.some(finding => finding.holdsBackList) ? undefined : origins.map(origin => origin.info),
+      UnitDependencyCollector.collect(this.unit));
   }
 
   /** Renews what the hints area shows of the unit as it is now, and returns the findings about its variables. */
@@ -257,6 +267,8 @@ export class UnitService {
       .map(([index, issues]) => ({
         origin: origins[index], issues, holdsBackList: issues.some(issue => issue.part === 'alias')
       }));
+    // Before the findings, which the indicator and the hints area are renewed by.
+    this.duplicateItemNames.next(DuplicateItemNames.collect(this.unit));
     this.variableInfoFindings.next(findings);
     return findings;
   }
@@ -393,11 +405,28 @@ export class UnitService {
 
   reRegisterAll(): void {
     this.idService.reset();
+    this.registerHeldNames();
+  }
+
+  /**
+   * Marks every id and alias the unit holds as taken again. Releasing a name -- an element deleted or renamed, a
+   * drop-list item removed or renamed -- does not ask whether another element or item still holds it, so of two
+   * that share one, the second lost its claim with the first, and the next new one got the name a second time:
+   * two different drop-list items under one value (#1741). Every release reports the unit afterwards, once what
+   * gave the name up is gone, so the names this finds are those still held. It only registers: what a dialog has
+   * set aside for an element not in the unit yet stays as it is.
+   *
+   * Through `registerIDs`, which knows what an element holds besides its own names -- a drop-list its items (#1506).
+   * An element without an id service is passed over: it never registered or released a name, as both need one.
+   */
+  private registerHeldNames(): void {
     this.unit.stateVariables.forEach(v => {
       this.idService.register(v.id, true, false);
       this.idService.register(v.alias, false, true);
     });
-    this.unit.getAllElements().forEach(el => el.registerIDs());
+    this.unit.getAllElements()
+      .filter(el => el.idService)
+      .forEach(el => el.registerIDs());
   }
 
   /** Check references and confirm */

@@ -65,10 +65,6 @@ describe('ErrorService', () => {
     );
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   /** The reset ignores the payload, so an empty command stands in for any unit the host loads. */
   const startNextUnit = (): void => startCommand.next({} as StartCommand);
 
@@ -130,7 +126,6 @@ describe('ErrorService', () => {
     service.handleError(error);
 
     expect(messageServiceSpy.showErrorPrompt).toHaveBeenCalledWith(error);
-    // eslint-disable-next-line no-console
     expect(console.error).toHaveBeenCalledWith(error);
   });
 
@@ -153,7 +148,6 @@ describe('ErrorService', () => {
     service.handleError(errorFrom('Erster Fehler', 'SectionComponent.template'));
     service.handleError(second);
 
-    // eslint-disable-next-line no-console
     expect(console.error).toHaveBeenCalledWith(second);
   });
 
@@ -161,7 +155,6 @@ describe('ErrorService', () => {
     service.handleError(errorFrom('Immer derselbe Fehler', 'SectionComponent.template'));
     service.handleError(errorFrom('Immer derselbe Fehler', 'SectionComponent.template'));
 
-    // eslint-disable-next-line no-console
     expect(console.error).toHaveBeenCalledTimes(1);
   });
 
@@ -182,7 +175,6 @@ describe('ErrorService', () => {
     expect(reentered).toBe(true);
     expect(messageServiceSpy.showErrorPrompt).toHaveBeenCalledTimes(1);
     // the follow-up error gets no dialog, but it does reach the console
-    // eslint-disable-next-line no-console
     expect(console.error).toHaveBeenCalledTimes(2);
 
     // and the gate opens again once the dialog is gone
@@ -313,7 +305,6 @@ describe('ErrorService', () => {
     startNextUnit();
     service.handleError(errorFrom('Immer derselbe Fehler', 'SectionComponent.template'));
 
-    // eslint-disable-next-line no-console
     expect(console.error).toHaveBeenCalledTimes(2);
   });
 

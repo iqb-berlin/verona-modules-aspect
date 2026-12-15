@@ -95,7 +95,6 @@ export interface VopError {
 }
 
 export interface VopMetaData {
-  $schema: string,
   id: string;
   type: string;
   version: string;
@@ -120,7 +119,6 @@ export interface VopMetaData {
     licenseUrl: string;
     repositoryUrl: string;
   }
-  notSupportedFeatures: string[];
 }
 
 export interface VopStateChangedNotification {

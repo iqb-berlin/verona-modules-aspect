@@ -85,10 +85,6 @@ describe('DroplistWizardDialogComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   it('should initialize with default options and no variant', () => {
     expect(component.templateVariant).toBeUndefined();
     expect(component.options.optionWidth).toBe('short');
@@ -236,10 +232,6 @@ describe('DroplistWizardDialogComponent', () => {
     beforeEach(() => {
       component.templateVariant = '2pages';
       fixture.detectChanges();
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
     });
 
     it('should keep text elements out of the images and bring them back when switched off', fakeAsync(() => {

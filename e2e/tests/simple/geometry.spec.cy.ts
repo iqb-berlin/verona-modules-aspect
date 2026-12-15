@@ -33,15 +33,15 @@ describe('Geometry element', { testIsolation: false }, () => {
     it('creates a geometry element with toolbar hidden (Page 3)', () => {
       addNewPage();
       addGeometryElement('Geometrie ohne Toolbar', 'kurven2.ggb', 'geo_toolbar_hidden');
-      setCheckbox('Werkzeugleiste anzeigen');
+      setCheckbox('Werkzeugleiste anzeigen', false);
     });
 
     it('creates a geometry element with custom buttons (Page 4)', () => {
       addNewPage();
       addGeometryElement('Geometrie mit Custom Einstellungen', 'kurven2.ggb', 'geo_custom_settings');
-      setCheckbox('Zoom-Knöpfe anzeigen');
-      setCheckbox('Vollbild-Knopf anzeigen');
-      setCheckbox('Bewegen und Zoom erlauben');
+      setCheckbox('Zoom-Knöpfe anzeigen', true);
+      setCheckbox('Vollbild-Knopf anzeigen', true);
+      setCheckbox('Bewegen und Zoom erlauben', true);
     });
 
     it('creates a geometry element with the input bar shown (Page 5)', () => {
@@ -92,6 +92,16 @@ describe('Geometry element', { testIsolation: false }, () => {
       cy.loadUnit('../downloads/geometry.json');
     });
 
+    /** Switches to the page and waits until the geometry element with the given alias is the only one
+     * visible. The player slides the new page in while the previous one stays visible. A fixed wait was
+     * shorter than that on a busy machine, and the tests then checked the previous page's element (#1789). */
+    const goToGeometryPage = (pageIndex: number, alias: string) => {
+      cy.goToPlayerPage(pageIndex);
+      cy.get(`[data-element-alias="${alias}"] aspect-geometry`, { timeout: 10000 }).should('be.visible');
+      cy.get('aspect-geometry:visible').should('have.length', 1);
+      waitForVisibleGeometry();
+    };
+
     it('renders a geometry element and has a reset button (Page 1)', () => {
       waitForVisibleGeometry();
       cy.get('aspect-geometry:visible').first().then($el => {
@@ -105,33 +115,34 @@ describe('Geometry element', { testIsolation: false }, () => {
       visibleAppletParams().its('detachKeyboard').should('equal', false);
     });
 
+    // The other way round from pages 3 and 4, so that each setting is checked in both of its values.
+    it('hands the default toolbar, buttons and zoom settings to GeoGebra (Page 1)', () => {
+      visibleAppletParams().should('include', {
+        showToolBar: true, showZoomButtons: false, showFullscreenButton: false, enableShiftDragZoom: false
+      });
+    });
+
     it('renders a geometry element without a reset button (Page 2)', () => {
-      cy.goToPlayerPage(2);
-      cy.wait(500);
-      waitForVisibleGeometry();
+      goToGeometryPage(2, 'geo_no_reset');
       cy.get('aspect-geometry:visible').first().then($el => {
         expect($el.find('button.reset-button').length).to.equal(0);
       });
     });
 
-    it('renders a geometry element and verify it has toolbar hidden (Page 3)', () => {
-      cy.goToPlayerPage(3);
-      cy.wait(500);
-      waitForVisibleGeometry();
-      cy.get('aspect-geometry:visible').first().should('be.visible');
+    it('hands the hidden toolbar to GeoGebra (Page 3)', () => {
+      goToGeometryPage(3, 'geo_toolbar_hidden');
+      visibleAppletParams().its('showToolBar').should('equal', false);
     });
 
-    it('renders a geometry element with custom buttons (Page 4)', () => {
-      cy.goToPlayerPage(4);
-      cy.wait(500);
-      waitForVisibleGeometry();
-      cy.get('aspect-geometry:visible').first().should('be.visible');
+    it('hands the zoom and fullscreen buttons and shift-drag zoom to GeoGebra (Page 4)', () => {
+      goToGeometryPage(4, 'geo_custom_settings');
+      visibleAppletParams().should('include', {
+        showZoomButtons: true, showFullscreenButton: true, enableShiftDragZoom: true
+      });
     });
 
     it('hands the input bar setting to GeoGebra (Page 5)', () => {
-      cy.goToPlayerPage(5);
-      cy.wait(500);
-      waitForVisibleGeometry();
+      goToGeometryPage(5, 'geo_input_bar');
       visibleAppletParams().its('showAlgebraInput').should('equal', true);
     });
 
@@ -158,9 +169,7 @@ describe('Geometry element', { testIsolation: false }, () => {
     );
 
     it('counts no click and no zoom, but an edit for the element and every variable (Page 6)', () => {
-      cy.goToPlayerPage(6);
-      cy.wait(500);
-      waitForVisibleGeometry();
+      goToGeometryPage(6, 'geo_truth_value');
       addPostMessageStub();
       cy.get('aspect-geometry:visible').first().trigger('pointerdown');
       cy.get('aspect-geometry:visible .geogebra-applet').first().invoke('attr', 'id').then(id => {
@@ -178,9 +187,7 @@ describe('Geometry element', { testIsolation: false }, () => {
     });
 
     it('leaves a truth value that stayed false displayed without the switch (Page 7)', () => {
-      cy.goToPlayerPage(7);
-      cy.wait(500);
-      waitForVisibleGeometry();
+      goToGeometryPage(7, 'geo_truth_value_plain');
       addPostMessageStub();
       cy.get('aspect-geometry:visible').first().trigger('pointerdown');
       cy.get('aspect-geometry:visible .geogebra-applet').first().invoke('attr', 'id').then(id => {
@@ -191,9 +198,12 @@ describe('Geometry element', { testIsolation: false }, () => {
     });
 
     it('keeps the page where it is when the drawing is tapped (Page 8)', () => {
-      cy.goToPlayerPage(8);
-      cy.wait(500);
-      waitForVisibleGeometry();
+      goToGeometryPage(8, 'geo_tall');
+      // The element sizes the applet once the page has slid in; until then there is nothing to scroll.
+      cy.get('aspect-geometry:visible .geogebra-applet').first().should($applet => {
+        const windowHeight = $applet.closest('.page-container')[0].clientHeight;
+        expect($applet[0].offsetHeight, 'applet taller than the window').to.be.greaterThan(windowHeight);
+      });
       // The top of the applet in view, its bottom far below the window.
       cy.get('aspect-geometry:visible .geogebra-applet').first().scrollIntoView();
       cy.get('aspect-geometry:visible .geogebra-applet').first().closest('.page-container').then($page => {

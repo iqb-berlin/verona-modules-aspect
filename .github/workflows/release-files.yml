@@ -3,20 +3,16 @@
 # they were built by hand from whatever the local checkout held at the time.
 #
 # Started by pushing the tag, not only by publishing the release (#1631). Publishing notifies
-# everyone who watches the repository, and the files can follow only once the pipeline below is
+# everyone who watches the repository, and the files can follow only once the checks below are
 # green: 3.1.0 was published at 14:09 UTC and had its files at 14:56. So the release is created as a
 # draft, which notifies nobody and starts no workflow, and is published here once its files are
 # attached. A release that someone has published already, by hand, only gets its files.
 #
-# Deliberately a GitHub Actions workflow and not a GitLab job: GITHUB_TOKEN may upload to a release
-# and publish it. GitLab sees no more than the mirrored tag and would need someone's GitHub token to
-# do either.
-#
-# The files are built here rather than taken from the pipeline on `master`: same commit, same lock
-# file, same Node, and nothing has to be fetched across from GitLab. What is taken from GitLab is its
-# verdict - the files are attached only once the pipeline on the tagged commit reports success.
-# Releases used to go out before that pipeline had even started: 3.0.1 was published at 12:23 UTC,
-# and its commit turned green at 13:00.
+# The files are built here rather than taken from the run of ci.yml on `master`: same commit, same
+# lock file, same Node, and nothing has to be fetched across from another run. What is taken from
+# ci.yml is its verdict - the files are attached only once the checks on the tagged commit have
+# passed. Releases used to go out before the checks had even started: 3.0.1 was published at
+# 12:23 UTC, and its commit turned green at 13:00.
 #
 # Started by hand, the workflow builds the tag it is given and keeps the files as a workflow artifact
 # instead of touching the release - a dry run to compare against the files a release already carries.
@@ -41,7 +37,7 @@ on:
 
 permissions:
   contents: write
-  statuses: read
+  checks: read
 
 jobs:
   build-and-attach:
@@ -76,27 +72,29 @@ jobs:
           CYPRESS_INSTALL_BINARY: 0
       - run: npm run build-editor
       - run: npm run build-player
-      # The verdict as GitLab reports it to GitHub, under the context branch protection requires. The
-      # mirror picks a pushed commit up a few minutes later, and the pipeline then takes about half an
-      # hour on a runner it shares with the pull requests, hence the generous limit. A red pipeline
-      # fails the run; once a retry in GitLab has turned the commit green, re-run this workflow. A
-      # failed request only costs one round: over half an hour of polling, a 502 is to be expected.
-      - name: Wait for the GitLab pipeline on the tagged commit
-        timeout-minutes: 120
+      # The verdict of ci.yml on the tagged commit, through the check branch protection requires. The
+      # tag sits on the merge commit on `master`, and pushing that merge starts the run, which can wait
+      # behind the runs of other pull requests first, hence the generous limit. The API returns the
+      # latest check run of that name, so a re-run counts. A red run fails this one; once "Re-run failed
+      # jobs" has turned the commit green, re-run this workflow. A failed request only costs one round.
+      # Not on a dry run: it publishes nothing, and the tags from before #1781 carry no such check.
+      - name: Wait for the checks on the tagged commit
+        if: github.event_name != 'workflow_dispatch'
+        timeout-minutes: 90
         env:
-          CONTEXT: ci/gitlab/scm.cms.hu-berlin.de
+          CHECK: CI passed
         run: |
           sha=$(git rev-parse HEAD)
           while true; do
-            state=$(gh api "repos/$GH_REPO/commits/$sha/status" \
-              --jq ".statuses[] | select(.context == \"$CONTEXT\") | .state") || state=""
-            case "$state" in
-              success) echo "$CONTEXT reports success for $sha"; break ;;
-              failure|error) echo "::error::$CONTEXT reports $state for $sha"; exit 1 ;;
-              *) echo "$CONTEXT: ${state:-nothing reported yet} for $sha, waiting"; sleep 60 ;;
+            run=$(gh api -X GET "repos/$GH_REPO/commits/$sha/check-runs" -f check_name="$CHECK" \
+              --jq '.check_runs[0] // empty | "\(.status) \(.conclusion)"') || run=""
+            case "$run" in
+              "completed success") echo "$CHECK: success for $sha"; break ;;
+              completed*) echo "::error::$CHECK: ${run#completed } for $sha"; exit 1 ;;
+              *) echo "$CHECK: ${run:-nothing reported yet} for $sha, waiting"; sleep 60 ;;
             esac
           done
-      # The release is looked up only now, so it can be created at any time until the pipeline is
+      # The release is looked up only now, so it can be created at any time until the checks are
       # green; without one, re-run this workflow once it exists.
       # --clobber, so that a re-run after a half-finished upload does not fail on its own first file.
       # Replacing is safe because the build is reproducible: run against editor/3.0.1+player/3.0.1, it

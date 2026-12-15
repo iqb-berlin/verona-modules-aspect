@@ -10,6 +10,8 @@
                   [class.centered-control]="!elementModel.imgSrc &&
                                             elementModel.verticalButtonAlignment === 'center'"
                   [formControl]="elementFormControl"
+                  [readOnlyGuard]="elementModel.readOnly"
+                  readOnlyGuardControl="checkbox"
                   [class.image]="elementModel.imgSrc"
                   [checked]="$any(elementModel.value)"
                   [class.strike]="elementModel.crossOutChecked && elementFormControl.value"
@@ -17,8 +19,7 @@
                   [style.font-size.px]="elementModel.styling.fontSize"
                   [style.font-weight]="elementModel.styling.bold ? 'bold' : ''"
                   [style.font-style]="elementModel.styling.italic ? 'italic' : ''"
-                  [style.text-decoration]="elementModel.styling.underline ? 'underline' : ''"
-                  (click)="elementModel.readOnly ? $event.preventDefault() : null">
+                  [style.text-decoration]="elementModel.styling.underline ? 'underline' : ''">
       @if (elementModel.imgSrc) {
         <img [src]="elementModel.imgSrc" alt="Bildplatzhalter">
       } @else {

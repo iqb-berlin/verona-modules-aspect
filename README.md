@@ -49,8 +49,8 @@ writes the e2e report first, and a merge run after it takes that in as well.
 
 ## Requirements
 
-- **Node 24.20.0**, the version `.nvmrc` names and the pipeline image (`scripts/Dockerfile`)
-  is built on, down to the patch: it decides which npm writes and reads the lock file, and two
+- **Node 24.20.0**, the version `.nvmrc` names and the checks in `.github/workflows/ci.yml` run
+  on, down to the patch: it decides which npm writes and reads the lock file, and two
   npm builds do not accept each other's file. `nvm install && nvm use` in the repository is the
   whole setup, and `engines` names the pair again — `node 24.20.0`, `npm 11.19.0` — as a warning
   for a shell that missed it.
@@ -66,7 +66,7 @@ npm ci
 To change a dependency, edit `package.json` and apply the delta on top of the existing lock
 file rather than regenerating it: a regeneration re-resolves every range and has raised
 transitive versions, and with them the TypeScript errors of a build nobody had touched.
-Then it is plain npm, because the version above is the one the pipeline runs:
+Then it is plain npm, because the version above is the one the checks run on:
 
 ```bash
 npm install
@@ -151,13 +151,14 @@ and a test run cannot take the port from each other (#1423).
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | All unit tests: the five Vitest projects below, in this order |
+| `npm test` | All unit tests: the script tests first, they take seconds, then the five Vitest projects below, in this order |
+| `npm run test:scripts` | `scripts/migration-steps.test.js` and `scripts/check-font-faces.test.js` — the migration scripts and the font face check of the build, with Node's own test runner |
 | `npm run test:common` | `projects/common` — element models, migration, normalizer |
 | `npm run test:player-modules` | `projects/player/modules` |
 | `npm run test:editor` | `projects/editor/src` — editor application |
 | `npm run test:editor-modules` | `projects/editor/modules` |
 | `npm run test:player` | `projects/player/src` — player application |
-| `npm run lint` | ESLint over `projects/`, `e2e/` and the root configs |
+| `npm run lint` | A check that every migration step is registered in `MigrationManager`, then ESLint over `projects/`, `e2e/` and the root configs |
 | `npm run e2e` | Opens the Cypress UI for the end-to-end specs in `e2e/tests/` |
 | `npm run e2e-headless` | Runs all specs headless |
 | `npm run e2e-headless-simple` | Runs simple specs headless (`e2e/tests/simple/`) |
@@ -165,7 +166,7 @@ and a test run cannot take the port from each other (#1423).
 
 **The end-to-end tests do not run as part of `npm test`.** They need both dev servers up on the
 addresses Cypress drives: start `start-editor-e2e` and `start-player-e2e`, wait until both answer
-— the pipeline uses `scripts/wait-for-dev-server.sh` for that — then run `e2e-headless`. For the
+— `ci.yml` uses `scripts/wait-for-dev-server.sh` for that — then run `e2e-headless`. For the
 coverage of that run, `npm run e2e-coverage` does all of it against the instrumented builds.
 
 ### Build
@@ -178,7 +179,8 @@ coverage of that run, `npm run e2e-coverage` does all of it against the instrume
 The version comes from `config.editor_version` / `config.player_version` in `package.json`.
 `scripts/build.sh` also writes the supported unit definition range into the module metadata,
 from `config.unit_definition_min_version` to `config.unit_definition_version`, and fails the
-build if either substitution did not land.
+build if either substitution did not land. It also fails if the packed file declares a font face
+twice (`scripts/check-font-faces.js`), since each declaration embeds its file once more.
 
 ### Documentation and coverage
 
@@ -192,7 +194,7 @@ build if either substitution did not land.
 
 | Command | What it does |
 | --- | --- |
-| `npm run generate-migration <from> <to>` | Scaffolds a migration step and its spec |
+| `npm run generate-migration <from> <to>` | Scaffolds a migration step and its spec, and registers the step in `MigrationManager` |
 
 Whether a change needs a migration step at all is decided by `rules.md` §14 — a new property
 with a default needs none, because the normalizer fills it in on load. Every change to the
@@ -217,7 +219,7 @@ everything here is `standalone: false`.
 ## How work flows through this repository
 
 ```
-issue → branch → /code-review → pull request → green pipeline → review → merge into develop → release to master
+issue → branch → /code-review → pull request → green checks → review → merge into develop → release to master
 ```
 
 ### Branches
@@ -244,8 +246,8 @@ release branch carries: the two version numbers in `package.json` (`config.playe
 `config.editor_version` — the version stands nowhere else) followed by an `npm install`, and the
 entries in `docs/release-notes-*.md`. The GitHub release for the tag is created as a draft with its
 notes only. Pushing the tag starts `.github/workflows/release-files.yml`, which builds both modules
-from the tag, attaches the two HTML files as soon as the GitLab pipeline on the tagged commit is
-green, and only then publishes the draft — so nobody is notified of a release without its files.
+from the tag, attaches the two HTML files as soon as the checks on the tagged commit are green,
+and only then publishes the draft — so nobody is notified of a release without its files.
 
 Two merges out of the branch, rather than one route through `develop`, mean `master` receives exactly
 the state the release branch froze while `develop` can move on meanwhile. They also mean `master` is
@@ -267,21 +269,26 @@ of two that later have to be told apart.
    `Closes #1357` in the pull request: it closes the ticket on merge and skips the board
    column the team works from. Referencing is fine, keywords are not.
 4. **Open a pull request against `develop`.** A branch without an open pull request gets no
-   pipeline at all — that is deliberate, see the comment in `.gitlab-ci.yml`.
-5. **The pipeline runs on GitLab**, mirrored from GitHub. A pull request gets five jobs in two
-   stages: `lint` (type-aware ESLint) and `build-modules` (`build-editor` and `build-player`,
-   through `scripts/build.sh`) side by side, then `test-unit` (`npm test`), `test-e2e-simple` and
-   `test-e2e-complex` (both dev servers plus headless Cypress). A change to `scripts/Dockerfile` or
-   `.gitlab-ci.yml` first rebuilds the image the jobs run in. `master` runs the same. A merge
-   into `develop` only builds the modules, since its tree is the one the pull request just
-   passed, and a tag starts no pipeline. The comment at the top of `.gitlab-ci.yml` gives the
-   reasons. The two GitHub Actions workflows stay outside this flow: one publishes the
-   documentation after a merge, the other attaches the module files to a release and publishes it.
+   checks at all — that is deliberate, see the comment in `.github/workflows/ci.yml`.
+5. **The checks run on GitHub Actions** (`.github/workflows/ci.yml`). A pull request gets five
+   jobs side by side, each on a machine of its own: `lint` (the migration registration check and
+   type-aware ESLint), `build-modules` (`build-editor` and `build-player`, through
+   `scripts/build.sh`), `test-unit` (the five Vitest projects, with coverage), `test-e2e-simple`
+   and `test-e2e-complex` (both dev servers plus headless Cypress; a failing test gets a second
+   attempt). A last job, `CI passed`, collects their results — it is the check branch protection
+   requires. `master` runs the same. A merge into `develop` only builds the modules, since its
+   tree is the one the pull request just passed, and a tag starts no run. A red job is repeated
+   with *Re-run failed jobs* in the run; the server logs and screenshots of an e2e run are
+   attached to it as artifacts. A pull request from a fork gets the checks too; for someone who
+   contributes for the first time, a member with write access starts them with *Approve and run*.
+   The comment at the top of `ci.yml` gives the reasons. Two more workflows stay outside this
+   flow: one publishes the documentation after a merge, the other attaches the module files to a
+   release and publishes it.
 6. **Rebase when `develop` moves.** Branch protection requires an up-to-date branch, so once
    something else is merged, rebase onto `origin/develop` and force-push with
-   `--force-with-lease`. A pipeline result belongs to a commit, not to a pull request: after
+   `--force-with-lease`. A check result belongs to a commit, not to a pull request: after
    a rebase the previous green run no longer counts.
-7. **Merge as a merge commit** once the required status check is green.
+7. **Merge as a merge commit** once `CI passed` is green.
 8. **Release** from a `release/…` branch into `master` and `develop`, as described above.
 
 Tickets live on [project board 13](https://github.com/orgs/iqb-berlin/projects/13). A card

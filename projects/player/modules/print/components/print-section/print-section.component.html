@@ -40,6 +40,7 @@
        [style.height.px]="section.autoRowSize ? undefined : section.height">
      <ng-container *ngFor="let element of section.elements">
        <aspect-print-element
+         dynamicallyPositioned
          [class.no-pointer-events]="element.type === 'frame'"
          [class.centered-horizontal]="element.dimensions.isWidthFixed"
          [class.centered-vertical]="element.dimensions.isHeightFixed"

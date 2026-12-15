@@ -30,10 +30,6 @@ describe('MathFieldPropsComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   it('should render the mode switch checkbox unchecked', () => {
     const checkbox = fixture.nativeElement.querySelector('mat-checkbox') as HTMLElement;
     expect(checkbox.textContent).toContain('propertiesPanel.enableModeSwitch');
@@ -46,6 +42,31 @@ describe('MathFieldPropsComponent', () => {
 
     const input = fixture.nativeElement.querySelector('mat-checkbox input') as HTMLInputElement;
     expect(input.checked).toBe(true);
+  });
+
+  // Without the switch the field is always in formula mode, where no new line starts (#1696).
+  it('should let Mehrzeilig be chosen only while the input mode can be switched (#1696)', () => {
+    const multilineInput = (): HTMLInputElement | null | undefined => (
+      Array.from(fixture.nativeElement.querySelectorAll('mat-checkbox') as NodeListOf<HTMLElement>)
+        .find(checkbox => checkbox.textContent?.includes('propertiesPanel.multiline'))
+        ?.querySelector('input'));
+    expect(multilineInput()?.disabled).toBe(true);
+
+    component.combinedProperties = { enableModeSwitch: true };
+    fixture.detectChanges();
+
+    expect(multilineInput()?.disabled).toBe(false);
+  });
+
+  // The checkboxes are inline-blocks; in Firefox, whose text is narrower, both fitted on one line of the panel.
+  // Wide enough for both, the test stands in for that (#1828).
+  it('should put Mehrzeilig below the mode switch, however wide the panel is (#1828)', () => {
+    (fixture.nativeElement as HTMLElement).style.width = '1000px';
+    const [modeSwitch, multiline] = Array.from(
+      fixture.nativeElement.querySelectorAll('mat-checkbox') as NodeListOf<HTMLElement>
+    ).map(checkbox => checkbox.getBoundingClientRect());
+
+    expect(multiline.top).toBeGreaterThanOrEqual(modeSwitch.bottom);
   });
 
   it('should emit updateModel when the checkbox is toggled', () => {

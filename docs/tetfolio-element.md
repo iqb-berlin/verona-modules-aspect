@@ -100,12 +100,12 @@ the editor themselves via `srcdoc`, so that origin is the host's:
 - **Testcenter** loads the player via `srcdoc` as well, so the scripts run with the
   Testcenter's origin during a test.
 
-The rich text of a unit is not sanitized either (`SafeResourceHTMLPipe` passes it through), so a
-hand-edited unit definition could already carry markup that runs a script. What is new with this
-element is that running author-supplied code is its purpose, and that the code arrives through an
-ordinary upload in the editor: whoever can upload an export can act with the session of whoever
-views it. That is the price of the element as it is built, and it is a decision for the team, not
-something the code settles (#1497).
+Until #1805 the rich text of a unit was not sanitized either, so a hand-edited unit definition could
+carry markup that runs a script; since then `SafeResourceHTMLPipe` filters it (`StoredHtml`). What
+is new with this element is that running author-supplied code is its purpose, and that the code
+arrives through an ordinary upload in the editor: whoever can upload an export can act with the
+session of whoever views it. That is the price of the element as it is built, and it is a decision
+for the team, not something the code settles (#1497).
 
 **Why no sandbox.** Evaluated and rejected (2026-09): `sandbox="allow-scripts"` gives the document
 an opaque origin, and a *nested* iframe inside it gets an opaque origin **of its own** —

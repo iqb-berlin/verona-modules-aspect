@@ -80,7 +80,8 @@ export const PANEL_SECTIONS: Record<UIElementType, readonly PanelSection[]> = {
   likert: ['options', 'stickyHeader', 'firstColumnRatio'],
   'likert-row': ['inputElement'],
   'marking-panel': ['markingPanel'],
-  'math-field': ['inputElement', 'presetValue', 'mathField', 'mathKeyboard'],
+  // `multiLineText` only while the field is multi-line; `UIElementPropertiesComponent.showMultiLineText` (#1703).
+  'math-field': ['inputElement', 'presetValue', 'mathField', 'multiLineText', 'mathKeyboard'],
   'math-table': ['mathTable', 'inputAssistance'],
   radio: ['inputElement', 'presetValue', 'options', 'select', 'buttonAlignment'],
   'radio-group-images': ['inputElement', 'presetValue', 'options', 'select'],

@@ -605,6 +605,11 @@ export const ELEMENT_DEFAULTS = {
   },
   'math-field': {
     enableModeSwitch: false,
+    multiline: false,
+    rowCount: 3,
+    hasAutoHeight: false,
+    hasDynamicRowCount: true,
+    expectedCharactersCount: 135,
     mathKeyboardPresets: ['math', 'symbols', 'latin', 'greek'],
     required: false,
     requiredWarnMessage: 'Eingabe erforderlich',
@@ -825,7 +830,7 @@ type MissingDefaultsOf<Declared, K extends UIElementType> =
 
 type InputTypeMissingADefault = {
   [K in UIElementType]: MissingDefaultsOf<
-  Pick<InputElementProperties, 'required' | 'requiredWarnMessage' | 'readOnly'>, K>
+    Pick<InputElementProperties, 'required' | 'requiredWarnMessage' | 'readOnly'>, K>
 }[UIElementType];
 export type InputDefaultsAreComplete = AssertNever<InputTypeMissingADefault>;
 

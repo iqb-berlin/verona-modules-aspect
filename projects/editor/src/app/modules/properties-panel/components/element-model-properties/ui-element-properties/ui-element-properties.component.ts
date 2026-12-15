@@ -2,6 +2,7 @@ import {
   Component, EventEmitter, Input, OnChanges, Output, SimpleChanges
 } from '@angular/core';
 import { UIElement } from 'common/models/elements/element';
+import { MathFieldElement } from 'common/models/elements/math-field';
 import { UIElementProperties, UIElementValue } from 'common/models/ui-element-interfaces';
 import {
   DivergingProperties, Merged
@@ -62,6 +63,15 @@ export class UIElementPropertiesComponent implements OnChanges {
   show: Record<PanelSection, boolean> = panelSectionsOf([]);
 
   /**
+   * Whether the rows and height of a multi-line text are offered: as `show.multiLineText`, but not while a
+   * selected math field is single-line, whose one line is its height (#1703). Asked again with every new
+   * `combinedProperties`, so that it follows "Mehrzeilig" as it is switched. Asked of the elements rather
+   * than of the merge: a text area has no `multiline`, so a selection of one with a single-line math field
+   * merges the property away.
+   */
+  showMultiLineText = false;
+
+  /**
    * What was last typed into the ID field, for the field to say why the element did not take it (#1523). The element
    * keeps its alias when it refuses one, while the field keeps the typed text; `null` until something is typed for
    * the current selection.
@@ -88,6 +98,10 @@ export class UIElementPropertiesComponent implements OnChanges {
     if (changes.combinedProperties &&
       changes.combinedProperties.previousValue?.alias !== changes.combinedProperties.currentValue?.alias) {
       this.typedAlias = null;
+    }
+    if (changes.selectedElements || changes.combinedProperties) {
+      this.showMultiLineText = this.show.multiLineText && this.selectedElements
+        .every(element => element.type !== 'math-field' || (element as MathFieldElement).multiline);
     }
   }
 

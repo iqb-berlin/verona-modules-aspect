@@ -1,4 +1,4 @@
-import { convertLatexToMarkup, VirtualKeyboardKeycap, VirtualKeyboardLayout } from '@iqb/mathlive';
+import { convertLatexToMarkup, VirtualKeyboardKeycap, VirtualKeyboardLayout } from 'mathlive';
 
 /**
  * The shifted variant of a Greek letter key: inserts `insert` and shows the capital letter with its name
@@ -16,7 +16,27 @@ const greekCapital = (insert: string, name: string): Partial<VirtualKeyboardKeyc
   label: `${convertLatexToMarkup(insert, { letterShapeStyle: 'tex' })}<aside class="greek-capital-name">${name}</aside>`
 });
 
-export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
+/** The label of the ÷ key, typeset by MathLive like the labels of the + and − keys beside it, so that it
+    comes in their font and is drawn bold with them (`.MLK__keycap .ML__cmr` in common-styles.css). As
+    plain text it came in the system font, which draws it far smaller than + and − (#760). The key inserts
+    `\colon`, not this sign. */
+const DIVIDE_LABEL = convertLatexToMarkup('\\div');
+
+/** The label of the × key, typeset like `DIVIDE_LABEL` and for the same reason. The key inserts `\cdot`. */
+const TIMES_LABEL = convertLatexToMarkup('\\times');
+
+/** The key that starts a new line in a multi-line math field (#1696). `commit` is what MathLive does for
+    Return on a physical keyboard; inside `\displaylines`, where a multi-line field keeps its value, that
+    starts a new line. The key is shown in text mode only: MathLive marks its keyboard with the mode of the
+    field after every change, and hides an `if-text-mode` key in formula mode itself. */
+export const ENTER_KEY: Partial<VirtualKeyboardKeycap> = {
+  class: 'action if-text-mode',
+  command: 'performWithFeedback(commit)',
+  label: '<svg class=svg-glyph><use xlink:href=#svg-commit /></svg>'
+};
+
+/** The layouts written out key by key; `FORMULA_KEYBOARD_PRESETS` adds the one built from them. */
+const LAYOUTS: Record<string, VirtualKeyboardLayout> = {
   iqbPhysics: {
     label: '123',
     labelClass: 'MLK__tex-math',
@@ -41,18 +61,22 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
           latex: '9'
         },
         {
-          label: '÷',
+          label: DIVIDE_LABEL,
           latex: '\\colon'
         },
         '[separator-5]',
         {
-          latex: '\\frac{#@}{#?}'
+          class: 'tall-label',
+          latex: '\\frac{#?}{#?}',
+          insert: '\\frac{#@}{#?}'
         },
         {
-          latex: '#@^2}'
+          latex: '#?^2',
+          insert: '#@^2'
         },
         {
-          latex: '#@^#?'
+          latex: '#?^#?',
+          insert: '#@^#?'
         }
       ],
       [
@@ -75,7 +99,7 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
           latex: '6'
         },
         {
-          label: '×',
+          label: TIMES_LABEL,
           latex: '\\cdot'
         },
         '[separator-5]',
@@ -83,11 +107,13 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
           latex: '\\sqrt{#0}'
         },
         {
-          latex: '\\overline{#@}',
+          latex: '\\overline{#?}',
+          insert: '\\overline{#@}',
           shift: '\\left\\vert#0\\right\\vert'
         },
         {
-          latex: '\\overrightarrow{#@}',
+          latex: '\\overrightarrow{#?}',
+          insert: '\\overrightarrow{#@}',
           shift: {
             latex: '\\exp',
             insert: '\\exp\\left(#0\\right)'
@@ -190,18 +216,22 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
           latex: '9'
         },
         {
-          label: '÷',
+          label: DIVIDE_LABEL,
           latex: '\\colon'
         },
         '[separator-5]',
         {
-          latex: '\\frac{#@}{#?}'
+          class: 'tall-label',
+          latex: '\\frac{#?}{#?}',
+          insert: '\\frac{#@}{#?}'
         },
         {
-          latex: '#@^2}'
+          latex: '#?^2',
+          insert: '#@^2'
         },
         {
-          latex: '#@^#?'
+          latex: '#?^#?',
+          insert: '#@^#?'
         }
       ],
       [
@@ -224,16 +254,16 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
           latex: '6'
         },
         {
-          label: '×',
+          label: TIMES_LABEL,
           latex: '\\cdot'
         },
         '[separator-5]',
-        { latex: '#@\\degree' },
+        { latex: '#?\\degree', insert: '#@\\degree' },
         {
           latex: '\\sqrt{#0}'
         },
         {
-          latex: '\\sqrt[#0]{#?}}'
+          latex: '\\sqrt[#0]{#?}'
         }
       ],
       [
@@ -258,7 +288,8 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
         },
         '[separator-5]',
         {
-          latex: '\\overline{#@}'
+          latex: '\\overline{#?}',
+          insert: '\\overline{#@}'
         },
         '\\left\\vert#0\\right\\vert',
         {
@@ -298,7 +329,7 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
     ]
   },
   iqbSymbols: {
-    label: '&infin;≠∈',
+    label: '∞π%',
     labelClass: 'MLK__tex',
     rows: [
       [
@@ -307,34 +338,28 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
           shift: '\\sin^{-1}'
         },
         '\\ln',
-        {
-          latex: '\\mathrm{abs}',
-          insert: '\\mathrm{abs}\\left(#0\\right)'
-        },
+        '\\mathbb{N}',
         {
           latex: '\\rightarrow',
           shift: '\\Rightarrow'
         },
-        {
-          latex: '\\exists',
-          shift: '\\nexists'
-        },
+        '\\sphericalangle',
         { latex: '\\in', shift: '\\notin' },
-        '\\cup',
         {
-          latex: '\\overrightarrow{#@}',
-          shift: '\\overleftarrow{#@}'
+          latex: '\\overrightarrow{#?}',
+          insert: '\\overrightarrow{#@}',
+          shift: {
+            latex: '\\overleftarrow{#?}',
+            insert: '\\overleftarrow{#@}'
+          }
         },
+        '\\cup',
         {
           class: 'small',
           latex: '\\lim_{#?}',
           shift: '\\lim_{x\\to\\infty}'
         },
-        {
-          class: 'small',
-          latex: '\\sum',
-          insert: '\\sum'
-        }
+        '\\approx'
       ],
       [
         {
@@ -343,32 +368,34 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
         },
         {
           latex: '\\log',
-          shift: '\\log_{10}'
+          shift: {
+            // shows only the box for the base, as #1011 asks for a "log mit Eintrag rechts darunter";
+            // the brackets for the argument are inserted but left off the label, as agreed in the ticket
+            latex: '\\log_{#?}',
+            insert: '\\log_{#?}\\left(#0\\right)'
+          }
         },
-        '\\left\\vert#0\\right\\vert',
+        '\\mathbb{Z}',
+        '\\mapsto',
         {
-          latex: '\\larr',
-          shift: '\\lArr'
-        },
-        {
-          latex: '\\forall',
-          shift: '\\lnot'
+          latex: '\\land',
+          shift: '\\lor'
         },
         { latex: '\\ni', shift: '\\not\\owns' },
+        {
+          latex: '\\overline{#?}',
+          insert: '\\overline{#@}',
+          shift: {
+            latex: '\\underline{#?}',
+            insert: '\\underline{#@}'
+          }
+        },
         '\\cap',
         {
-          latex: '\\overline{#@}',
-          shift: '\\underline{#@}'
-        },
-        {
-          class: 'small',
-          latex: '\\int',
-          shift: '\\iint'
-        },
-        {
           latex: '\\int^{{#?}}_{#?}\\!#?\\,\\mathrm{d}x',
-          class: 'small'
-        }
+          class: 'small tall-label'
+        },
+        '\\%'
       ],
       [
         {
@@ -379,23 +406,21 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
           latex: '\\exp',
           insert: '\\exp\\left(#0\\right)'
         },
-        '\\left\\Vert#0\\right\\Vert',
-        {
-          latex: '\\lrArr',
-          shift: '\\leftrightarrow'
-        },
+        '\\mathbb{Q}',
+        '\\lrArr',
         { latex: '\\vert', shift: '!' },
+        '\\lnot',
         {
-          latex: '#@^{\\complement}',
-          aside: 'complement'
+          latex: '#?^{\\prime}',
+          insert: '#@^{\\prime}',
+          shift: {
+            latex: '#?^{\\doubleprime}',
+            insert: '#@^{\\doubleprime}'
+          }
         },
         {
           latex: '\\subset',
           shift: '\\subseteq'
-        },
-        {
-          latex: '#@^{\\prime}',
-          shift: '#@^{\\doubleprime}'
         },
         {
           latex: '\\mathrm{d}',
@@ -408,7 +433,7 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
       ],
       [
         { label: '[shift]', width: 2.0 },
-        '[separator-10]',
+        '\\mathbb{R}',
         {
           latex: '\\exponentialE',
           shift: '\\imaginaryI'
@@ -418,7 +443,7 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
           latex: '\\infty',
           shift: '\\Colon'
         },
-        '[separator-10]',
+        '\\left\\vert#0\\right\\vert',
         {
           class: 'action',
           label: '<svg class=svg-glyph><use xlink:href=#svg-arrow-left /></svg>',
@@ -652,15 +677,18 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
             }
           ],
           [
+            /* The punctuation keys of the letters, and their shifts, carry a label only: MathLive types such
+               a key as if typed on a physical keyboard, in the mode the field is in. Written as `shift: ';'`
+               or with `insertDecimalSeparator`, MathLive inserted them as a formula, and a full stop in
+               text mode put the field into formula mode (#1692). */
             {
               label: ',',
-              shift: ';'
+              shift: { label: ';' }
             },
             {
-              command: 'performWithFeedback(insertDecimalSeparator)',
-              shift: ':',
-              class: 'big-op',
-              label: '.'
+              label: '.',
+              shift: { label: ':' },
+              class: 'big-op'
             },
             {
               label: ' ',
@@ -929,4 +957,54 @@ export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
       ]
     ]
   }
+};
+
+/** A key of the German letters in the shape of those of `iqbText`: the letter, and its capital under Shift. */
+const germanLetter = (letter: string): Partial<VirtualKeyboardKeycap> => ({
+  label: letter,
+  class: 'hide-shift',
+  shift: { label: letter.toUpperCase() }
+});
+
+/** ß has ẞ, the capital sharp S, under Shift. MathLive turns whatever it types while Shift is on into
+    capitals with `toUpperCase`, which makes `SS` of ß, with or without a shift layer of its own; ẞ it
+    leaves as it is. */
+const SHARP_S: Partial<VirtualKeyboardKeycap> = { label: 'ß', class: 'hide-shift', shift: { label: 'ẞ' } };
+
+/**
+ * The German letters (#1691): the Latin letters with ü after p, ö and ä after l and ß after m, where a
+ * German tablet keyboard has them. The three rows of letters grow to eleven keys; ö and ä take the place of
+ * the half keys that centre the middle row of the Latin letters. The bottom row stays as it is.
+ *
+ * Built from the Latin letters rather than written out, so that a change to them reaches the German letters
+ * as well. Every row is a new array, so the Latin letters stay as they are; the keys in them are the Latin
+ * ones, which MathLive does not change. The layer gets an id of its own: MathLive finds a layer by its id,
+ * and keeps the one it is given.
+ */
+const germanLetters = (latin: VirtualKeyboardLayout): VirtualKeyboardLayout => {
+  const [layer] = 'layers' in latin ? latin.layers : [];
+  if (typeof layer !== 'object' || !layer.rows) return latin;
+  const [top, middle, bottom, ...rest] = layer.rows;
+  return {
+    ...latin,
+    layers: [{
+      ...layer,
+      id: 'ML__layer_german',
+      rows: [
+        [...top, germanLetter('ü')],
+        [
+          ...middle.filter(key => typeof key === 'string' || key.class !== 'separator'),
+          germanLetter('ö'),
+          germanLetter('ä')
+        ],
+        [...bottom.slice(0, -1), SHARP_S, ...bottom.slice(-1)],
+        ...rest.map(row => [...row])
+      ]
+    }]
+  };
+};
+
+export const FORMULA_KEYBOARD_PRESETS: Record<string, VirtualKeyboardLayout> = {
+  ...LAYOUTS,
+  iqbGerman: germanLetters(LAYOUTS.iqbText)
 };

@@ -13,10 +13,6 @@ describe('ValidationService', () => {
      the progress -- and only such controls are registered here (`needsValidation`). */
   const requiredControl = (value: string) => new UntypedFormControl(value, Validators.required);
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-
   it('should report complete when nothing is registered', () => {
     expect(service.responseProgress).toEqual('complete');
   });
@@ -41,6 +37,19 @@ describe('ValidationService', () => {
      length is valid while it is empty, and an empty valid field counts as answered. */
   it('should count a validated field that is valid while empty as answered', () => {
     service.registerFormControl(new UntypedFormControl('', Validators.maxLength(5)));
+    expect(service.responseProgress).toEqual('complete');
+  });
+
+  /* A read-only slider or toggle button has its control disabled, which Angular never counts as valid;
+     nobody can answer it, so it is neither missing nor given (#1735). */
+  it('should leave a disabled control out (#1735)', () => {
+    const readOnlyControl = requiredControl('');
+    readOnlyControl.disable();
+    const answerControl = requiredControl('');
+    service.registerFormControl(readOnlyControl);
+    service.registerFormControl(answerControl);
+    expect(service.responseProgress).toEqual('none');
+    answerControl.setValue('TEST');
     expect(service.responseProgress).toEqual('complete');
   });
 

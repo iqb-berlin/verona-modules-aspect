@@ -4,18 +4,25 @@
     <div class="preview-container">
       <img [src]="data.base64" class="preview-image">
       <div class="image-info">
-        <div>{{ 'imageResizeDialog.originalSize' | translate }}: {{ originalWidth }} x {{ originalHeight }} px ({{ originalSize | bytes }})</div>
+        <!--Each part kept whole and the separator kept with the part before it, so that a line breaks
+            only after a separator, never inside a figure.-->
+        <div class="original-size">
+          <span class="size-part">{{ 'imageResizeDialog.originalSize' | translate }}: {{ originalWidth }} x {{ originalHeight }} px</span>&nbsp;·
+          <span class="size-part">{{ 'imageResizeDialog.fileSize' | translate }} {{ originalFileSize | bytes }}</span>&nbsp;·
+          <span class="size-part">{{ 'imageResizeDialog.sizeInUnit' | translate }} {{ originalSizeInUnit | bytes }}</span>
+        </div>
         <!--Green reads as a saving, and since an image that is already in the unit is re-encoded
             from the start, "open, change nothing, save" can just as well end up bigger: a JPEG kept
             at quality 0.3 comes back at 0.8. The line has to be able to say that (#1398).-->
         <!--Not before there is an estimate: the first one is a scaling like any other and arrives
             once the dialog has come to rest, and a 0 would read as a saving of everything (#1434).-->
-        @if (estimatedSize > 0 && estimatedSize !== originalSize) {
-          <div class="estimated-size" [class.estimated-size-larger]="estimatedSize > originalSize"
+        @if (estimatedSizeInUnit > 0 && estimatedSizeInUnit !== originalSizeInUnit) {
+          <div class="estimated-size" [class.estimated-size-larger]="estimatedSizeInUnit > originalSizeInUnit"
                [class.estimated-size-pending]="estimatePending">
-            {{ 'imageResizeDialog.newSize' | translate }}: <strong>{{ estimatedSize | bytes }}</strong>
-            @if (estimatedSize > originalSize) {
-              <span>{{ 'imageResizeDialog.newSizeLarger' | translate }}</span>
+            {{ 'imageResizeDialog.newSize' | translate }}: <strong>{{ estimatedSizeInUnit | bytes }}</strong>
+            @if (estimatedSizeInUnit > originalSizeInUnit) {
+              <!--The space spelled out: the line break before the element is dropped from the template.-->
+              <span>&nbsp;{{ 'imageResizeDialog.newSizeLarger' | translate }}</span>
             }
           </div>
         }

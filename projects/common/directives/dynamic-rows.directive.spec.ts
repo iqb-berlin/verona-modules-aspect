@@ -69,6 +69,22 @@ describe('DynamicRowsDirective', () => {
     expect(emittedRows).toEqual([Math.ceil((100 * 10) / 300)]);
   });
 
+  // The math field is measured around its frame, and its text runs inside it (#1703).
+  it('should count the rows from the width inside a frame', () => {
+    directive.width = 250;
+    directive.frameWidth = 26;
+    directive.calculateDynamicRows();
+    // 1000 px of characters take 4 rows of 250 px, but 5 of the 224 px inside the frame.
+    expect(emittedRows).toEqual([5]);
+  });
+
+  it('should not emit for an element no wider than its frame', () => {
+    directive.width = 20;
+    directive.frameWidth = 26;
+    directive.calculateDynamicRows();
+    expect(emittedRows.length).toBe(0);
+  });
+
   it('should not emit as long as no width has been measured', () => {
     directive.calculateDynamicRows();
     expect(emittedRows.length).toBe(0);

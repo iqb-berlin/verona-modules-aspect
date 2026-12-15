@@ -1,0 +1,35 @@
+{
+  "type": "aspect-unit-definition",
+  "version": "4.14.0",
+  "pages": [
+    {
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "math-field",
+              "id": "math-field_german",
+              "alias": "math-field_german",
+              "enableModeSwitch": true,
+              "multiline": true,
+              "hasDynamicRowCount": false,
+              "hasAutoHeight": true,
+              "rowCount": 1,
+              "mathKeyboardPresets": ["math", "german"]
+            }
+          ]
+        },
+        {
+          "elements": [
+            {
+              "type": "text-area-math",
+              "id": "text-area-math_german",
+              "alias": "text-area-math_german",
+              "mathKeyboardPresets": ["math", "german"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -95,14 +95,41 @@ describe('UnitService - rapid load handling', () => {
       .toHaveBeenCalledWith('unitDefError.UNIT_DEFINITION_OUTDATED', expect.anything());
   });
 
+  /* 4.13 is the current 4.13.0: the unit loads instead of being refused as newer, and it goes back to the
+     host as 4.13.0, the form a player released before #1679 reads too. */
+  it('loads a unit at the current version written with two parts and reports it in three', () => {
+    const [major, minor] = VersionManager.getCurrentVersion().split('.');
+    service.loadUnitDefinition(JSON.stringify(createUnitBlueprint('short', `${major}.${minor}`)));
+
+    expect(dialogServiceSpy.showUnitDefErrorDialog).not.toHaveBeenCalled();
+    expect(service.unit.stateVariables[0].id).toBe('short');
+    expect(service.unit.version).toBe(VersionManager.getCurrentVersion());
+    expect(veronaApiServiceSpy.sendChanged).toHaveBeenCalled();
+  });
+
+  /* Migrated without a question, the unit carries the current version afterwards; it is what it carried
+     before that decides whether the host has to store it anew (#1683). At a x.0.0 version no earlier minor
+     version of the same major exists, and an older unit takes the sanitization dialog, tested further down. */
+  const [currentMajor, currentMinor] = VersionManager.getCurrentVersion().split('.').map(Number);
+  it.runIf(currentMinor > 0)('reports a unit of an earlier minor version it migrated on load (#1683)', () => {
+    service.loadUnitDefinition(
+      JSON.stringify(createUnitBlueprint('older', `${currentMajor}.${currentMinor - 1}.0`))
+    );
+
+    expect(service.unit.stateVariables[0].id).toBe('older');
+    expect(veronaApiServiceSpy.sendChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not report a unit at the current version that it only opened', () => {
+    service.loadUnitDefinition(JSON.stringify(createUnitBlueprint('current')));
+
+    expect(veronaApiServiceSpy.sendChanged).not.toHaveBeenCalled();
+  });
+
   /* Until #1578 the dialog showed the parser's English message; it is left to the console now, under the code. */
   describe('a definition that fails', () => {
     beforeEach(() => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
     });
 
     it('names a definition it cannot parse by its code', () => {
@@ -272,6 +299,20 @@ describe('UnitService - variable info validation (#1043, #1129)', () => {
     ]);
     expect(reportedVariableInfos.filter(info => 'page' in info)).toEqual([]);
   });
+
+  /* The host learns from this report which packages and widgets the unit needs; no end-to-end test can see it,
+     for the reason above (#1709). */
+  it('reports what the unit needs to be played and edited', () => {
+    service.loadUnitDefinition(JSON.stringify(createUnitBlueprint('state_1')));
+    service.unit.pages[0].sections[0].addElement(
+      new GeometryElement({ type: 'geometry', id: 'geometry_1', alias: 'geometry_1' }) as unknown as PositionedUIElement
+    );
+    service.updateUnitDefinition();
+
+    const geoGebra = { id: 'GeoGebra.itcr.zip', type: 'FILE_TO_UNPACK' };
+    expect(veronaApiServiceSpy.sendChanged.mock.lastCall?.[3])
+      .toEqual({ dependenciesToPlay: [geoGebra], dependenciesToEdit: [geoGebra] });
+  });
 });
 
 /* Loading empties the registry and registers every element again. A drop-list registered its options only in its
@@ -317,6 +358,38 @@ describe('UnitService - registering the options of a drop-list (#1506)', () => {
     service.reRegisterAll();
 
     expect(idService.isAliasAvailable('Option-A')).toBe(false);
+  });
+});
+
+/* Releasing a name does not ask whether another element still holds it. Of two text fields sharing one, renaming the
+   first freed it while the second kept it, and the next new element got it a second time -- as the next drop-list
+   item got the name of an item it shared with another list (#1741). */
+describe('UnitService - a name a twin still holds (#1741)', () => {
+  it('should keep the name taken after one of two elements holding it was renamed', () => {
+    const idService = new IDService();
+    const service = new UnitService(
+      new SelectionService(),
+      createSpyObj<VeronaAPIService>(['sendChanged']),
+      createSpyObj<DialogService>(['showUnitDefErrorDialog', 'showVariableInfoFindingsDialog']),
+      idService,
+      createSpyObj<TranslateService>(['instant']),
+      new LoadErrorService()
+    );
+    const unit = createUnitBlueprint('state_1');
+    unit.pages[0].sections[0].elements.push(...['text-field_1', 'text-field_2'].map((id, index) => ({
+      type: 'text-field',
+      id,
+      alias: 'zwilling',
+      position: {
+        gridColumn: 1, gridColumnRange: 1, gridRow: index + 1, gridRowRange: 1
+      }
+    })) as unknown as PositionedUIElement[]);
+    service.loadUnitDefinition(JSON.stringify(unit));
+
+    service.unit.getAllElements('text-field')[0].setProperty('alias', 'umbenannt');
+    service.updateUnitDefinition();
+
+    expect(idService.isAliasAvailable('zwilling')).toBe(false);
   });
 });
 
@@ -851,6 +924,7 @@ describe('UnitService - a load superseded while its sanitization dialog is open 
 
     expect(service.unit.stateVariables[0].id).toBe('outdated-unit');
     expect(service.unit.version).toBe(VersionManager.getCurrentVersion());
+    expect(veronaApiServiceSpy.sendChanged).toHaveBeenCalledTimes(1);
   });
 
   it('takes the dialog away with the load it belongs to', () => {
@@ -921,10 +995,6 @@ describe('UnitService - a load error dialog superseded by the next load (#1581)'
       translateServiceSpy,
       new LoadErrorService()
     );
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   const loadNewerUnit = (): void => {

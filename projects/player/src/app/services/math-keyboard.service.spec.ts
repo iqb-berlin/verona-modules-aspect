@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MathfieldElement } from '@iqb/mathlive';
+import { MathfieldElement } from 'mathlive';
 import { MathFieldComponent } from 'common/components/elements/math-field/math-field.component';
 import { MathKeyboardService } from './math-keyboard.service';
 
@@ -13,10 +13,6 @@ describe('MathKeyboardService', () => {
     service = TestBed.inject(MathKeyboardService);
     inputElement = document.createElement('div') as unknown as MathfieldElement;
     elementComponent = { domElement: document.createElement('div') } as unknown as MathFieldComponent;
-  });
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
   });
 
   it('should open for a focused math input', () => {

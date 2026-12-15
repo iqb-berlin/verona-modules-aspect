@@ -34,6 +34,9 @@ import {
   GeometryVariableOptionsPipe
 } from 'editor/src/app/modules/properties-panel/pipes/geometry-variable-options.pipe';
 import {
+  GeoGebraImageToolPipe
+} from 'editor/src/app/modules/properties-panel/pipes/geogebra-image-tool.pipe';
+import {
   GeometryPropsComponent
 } from './geometry-props.component';
 
@@ -62,7 +65,7 @@ describe('GeometryPropsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         GeometryPropsComponent, MergedCheckboxComponent, MergedMarkerComponent,
-        GeometryVariableCheckPipe, GeometryVariableOptionsPipe
+        GeometryVariableCheckPipe, GeometryVariableOptionsPipe, GeoGebraImageToolPipe
       ],
       imports: [
         CommonModule,
@@ -108,10 +111,6 @@ describe('GeometryPropsComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   it('should show the input bar setting and emit it when toggled', () => {
     const checkbox = Array.from(
       fixture.nativeElement.querySelectorAll('aspect-merged-checkbox') as NodeListOf<HTMLElement>
@@ -136,6 +135,23 @@ describe('GeometryPropsComponent', () => {
     input.click();
 
     expect(emitted).toEqual([{ property: 'recomputedCountsAsChanged', value: true }]);
+  });
+
+  describe('the custom toolbar (#1700)', () => {
+    const hint = (customToolbar: string | null): HTMLElement | null => {
+      component.combinedProperties = { ...component.combinedProperties, customToolbar };
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('.image-tool-hint');
+    };
+
+    it('should point out that the tool "Bild" is not offered', () => {
+      expect(hint('0 | 26')?.textContent).toContain('propertiesPanel.customToolbarImageTool');
+    });
+
+    it('should not point it out for a tool whose number only holds 26, or a mixed selection', () => {
+      expect(hint('0 | 260')).toBeNull();
+      expect(hint(null)).toBeNull();
+    });
   });
 
   it('should render the current app definition', () => {
@@ -347,6 +363,17 @@ describe('GeometryPropsComponent', () => {
 
     it('should stay away where the selection agrees', () => {
       expect(markers().length).toBe(0);
+    });
+
+    /* There is no list to add to, and adding spread null into one: an error box (#1739). */
+    it('should lock adding an expected variable while those differ (#1739)', () => {
+      const input = (): HTMLInputElement => fixture.nativeElement.querySelector('input.mat-mdc-chip-input');
+      expect(input().disabled).toBe(false);
+
+      component.combinedProperties = { ...component.combinedProperties, trackedExpectedVariables: null };
+      fixture.detectChanges();
+
+      expect(input().disabled).toBe(true);
     });
   });
 });

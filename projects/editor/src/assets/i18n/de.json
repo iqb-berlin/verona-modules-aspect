@@ -98,10 +98,64 @@
     "logicalConnectiveOfRules": "Logische Verknüpfung der Bedingungen:"
   },
   "visibilityRule": {
+    "answered": "ist beantwortet",
+    "notAnswered": "ist nicht beantwortet",
+    "changed": "wurde bearbeitet",
+    "notChanged": "wurde nicht bearbeitet",
     "contains": "Enthält",
     "pattern":  "Muster",
     "minLength": "Minimale Länge",
-    "maxLength": "Maximale Länge"
+    "maxLength": "Maximale Länge",
+    "hint": {
+      "text": "Verglichen wird der eingegebene Text.",
+      "mathField": "Verglichen wird die Formel als LaTeX, z. B. \\frac{1}{2}; mehrere Zeilen durch Leerzeichen getrennt.",
+      "textAreaMath": "Verglichen werden Text und Formeln (als LaTeX) hintereinander.",
+      "mathTable": "Verglichen wird die Ergebniszeile, wie sie dasteht.",
+      "option": "Verglichen wird die Nummer der gewählten Option, 1 = erste; nichts gewählt zählt bei <, ≤, >, ≥ als 0.",
+      "checkbox": "Verglichen wird true (angekreuzt) oder false (nicht angekreuzt).",
+      "slider": "Verglichen wird die eingestellte Zahl.",
+      "dropList": "Verglichen werden die IDs der abgelegten Elemente, mit Komma getrennt; die Längen zählen die Elemente.",
+      "hotspot": "Verglichen wird true oder false je Bildbereich, mit Komma getrennt.",
+      "media": "Verglichen wird die Zahl der Durchläufe, z. B. 1.5 = einmal ganz und zur Hälfte.",
+      "image": "Verglichen wird true, sobald die Lupe benutzt wurde.",
+      "marking": "Beantwortet heißt: mindestens eine Markierung.",
+      "changedOnly": "Hier lässt sich nur abfragen, ob bearbeitet wurde.",
+      "stateVariable": "Verglichen wird der Wert der Zustandsvariable."
+    },
+    "help": {
+      "toggle": "Hilfe zu den Bedingungen",
+      "intro": "Eine Bedingung fragt die Antwort eines Elements oder den Wert einer Zustandsvariable ab. Was verglichen wird, hängt vom Element ab:",
+      "elements": "Element",
+      "compared": "Verglichen wird",
+      "answered": "„ist beantwortet“ heißt",
+      "operators": "Vergleiche",
+      "allOperators": "alle",
+      "none": "keine",
+      "onlyChanged": "– (nur „wurde bearbeitet“)",
+      "kind": {
+        "text": { "elements": "Eingabefeld, Eingabebereich, Wort korrigieren", "compared": "der eingegebene Text", "answered": "nicht leer" },
+        "mathField": { "elements": "Formelfeld", "compared": "die Formel als LaTeX, Zeilen durch Leerzeichen getrennt", "answered": "nicht leer" },
+        "textAreaMath": { "elements": "Formelbereich", "compared": "Text und Formeln (als LaTeX) hintereinander", "answered": "Text oder Formel mit mehr als Leerzeichen" },
+        "mathTable": { "elements": "Rechenkästchen", "compared": "die Ergebniszeile", "answered": "ein freies Kästchen ausgefüllt" },
+        "option": { "elements": "Optionsfelder (auch mit Bild), Klappliste, Optionsfeld, Zeile der Optionentabelle", "compared": "Nummer der Option, 1 = erste", "answered": "eine Option gewählt" },
+        "checkbox": { "elements": "Kontrollkästchen", "compared": "true / false", "answered": "angekreuzt" },
+        "slider": { "elements": "Schieberegler", "compared": "die eingestellte Zahl", "answered": "einmal bewegt" },
+        "dropList": { "elements": "Ablegeliste", "compared": "IDs der abgelegten Elemente, mit Komma; die Längen zählen die Elemente", "answered": "mindestens ein Element abgelegt" },
+        "hotspot": { "elements": "Bildbereiche", "compared": "true / false je Bereich, mit Komma", "answered": "mindestens ein Bereich gewählt" },
+        "media": { "elements": "Audio, Video", "compared": "Zahl der Durchläufe", "answered": "gestartet" },
+        "image": { "elements": "Bild mit Lupe", "compared": "true, wenn die Lupe benutzt wurde", "answered": "Lupe benutzt" },
+        "marking": { "elements": "Text mit Markiermöglichkeit", "compared": "–", "answered": "mindestens eine Markierung" },
+        "changedOnly": { "elements": "Geometrie, Periodensystem, Molekül-Editor, Tetfolio", "compared": "–", "answered": "" },
+        "stateVariable": { "elements": "Zustandsvariable", "compared": "ihr Wert", "answered": "nicht leer" }
+      },
+      "notes": "„wurde bearbeitet“ gibt es bei allen Elementen: Es gilt, sobald etwas geändert wurde, auch wenn es danach zurückgenommen wurde. Bei <, ≤, >, ≥ zählt ein leerer Wert als 0 und ein Komma als Dezimaltrenner; „< 2“ an Optionsfeldern heißt also „Option 1 oder nichts gewählt“.",
+      "examplesTitle": "Beispiele",
+      "exampleAnswered": "Erscheint, sobald etwas eingegeben ist: Element wählen, „ist beantwortet“.",
+      "exampleOption": "Erscheint bei Option 2: Optionsfelder wählen, „=“, Wert 2.",
+      "exampleContains": "Erscheint, wenn der Text „Hund“ enthält: Eingabefeld wählen, „Enthält“, Wert Hund.",
+      "connective": "Mit ODER erscheint der Abschnitt, sobald eine Bedingung erfüllt ist, mit UND erst, wenn alle erfüllt sind.",
+      "delay": "Die Verzögerung lässt den Abschnitt erst so viele Millisekunden nach dem Erfüllen der Bedingungen erscheinen, nur beim ersten Einblenden; mit erneutem Ausblenden gibt es keine Verzögerung."
+    }
   },
   "toolbar": {
     "loadUnit": "Unit laden",
@@ -338,14 +392,17 @@
     "enableShiftDragZoom": "Bewegen und Zoom erlauben",
     "customToolbar": "Anpassung Werkzeugleiste",
     "customToolbarHelp": "Hier kann definiert werden, welche Elemente auf der Werkzeigleiste angezeigt werden sollen. Für Details bitte die Dokumentation konsultieren.",
+    "customToolbarImageTool": "Das Werkzeug „Bild“ (26) wird nicht angeboten.",
     "hotspots": "Bereiche",
     "newHotspot": "Neuer Bereich",
     "hasDynamicRowCount": "Dynamische Zeilen",
     "expectedCharactersCount": "Erwartete Zeichenanzahl",
+    "fractionRowsHint": "Zeilen mit Brüchen sind höher, meist anderthalb Zeilen.",
     "deleteDroppedItemWithSameID": "Zurücklegen erlauben",
     "deleteDroppedItemWithSameIDTooltip": "Elemente mit gleicher ID werden beim Zurücklegen gelöscht.",
     "setElementInteractionEnabled": "Elementinteraktion erlauben",
     "enableModeSwitch": "Eingabemodus änderbar",
+    "multiline": "Mehrzeilig",
     "isRelevantForPresentationComplete": "Relevant für \"Presentation Complete\"",
     "super": "Hochgestellt",
     "sub": "Tiefgestellt",
@@ -409,7 +466,10 @@
     "symbols": "Mathematische Symbole",
     "physics": "Physik",
     "latin": "Lateinische Buchstaben",
-    "greek": "Griechische Buchstaben"
+    "german": "Deutsche Buchstaben",
+    "greek": "Griechische Buchstaben",
+    "modeSwitchHint": "Bei änderbarem Eingabemodus sollten „Lateinische Buchstaben“ oder „Deutsche Buchstaben“ und mindestens ein Formellayout (Mathematik, Mathematische Symbole, Physik oder Griechische Buchstaben) ausgewählt sein.",
+    "lettersTwiceHint": "Es sollte nur „Lateinische Buchstaben“ oder „Deutsche Buchstaben“ ausgewählt sein: Beide erscheinen als Reiter „abc“."
   },
   "hotspot": {
     "top": "Abstand von oben",
@@ -570,6 +630,7 @@
     "pastePrompt": "Kopierten Abschnitt einfügen:",
     "readError": "Fehler beim Lesen des Abschnitts.",
     "duplicateIds": "Doppelte IDs festgestellt. Weiter mit neu generierten IDs?",
+    "duplicateItemNames": "Einträge von Ablegelisten tragen Namen, die die Aufgabe schon vergibt. Weiter mit neuen Namen für diese Einträge?",
     "readSuccess": "Abschnitt wurde erfolgreich gelesen.",
     "savedFound": "Gespeicherter Abschnitt gefunden.",
     "savedMissing": "Kein gespeicherter Abschnitt gefunden."
@@ -711,6 +772,11 @@
     "none": "Zur Aufgabe gibt es keine Hinweise.",
     "goToElement": "Zum Element",
     "goToSection": "Zum Abschnitt",
+    "duplicateItemNames": {
+      "title": "Doppelte Namen von Einträgen",
+      "explanation": "Diese Einträge von Ablegelisten tragen denselben Namen. Antworten speichern den Namen eines Eintrags; kommt er mehrfach vor, lässt sich eine Antwort keinem Eintrag sicher zuordnen, und der Player kann die Einträge beim Wiederherstellen vertauschen. Der Name lässt sich in der Vorbelegung der Ablegeliste über das Bearbeiten des Eintrags ändern. Das Studio findet die Kodierung eines Eintrags über seinen Namen; nach dem Umbenennen muss sie dort angepasst werden.",
+      "item": "Eintrag"
+    },
     "rulesIntoNothing": {
       "title": "Sichtbarkeitsbedingungen ohne Ziel",
       "explanation": "Diese Abschnitte haben Sichtbarkeitsbedingungen, die nach einem Element oder einer Zustandsvariable fragen, die es in der Aufgabe nicht gibt. Eine solche Bedingung ist nie erfüllt. Beim Laden werden sie nicht verändert, weil sich sonst ändern würde, wann der Abschnitt erscheint.",
@@ -903,7 +969,9 @@
     "quality": "Qualität",
     "lossless": "verlustfrei",
     "convertToWebP": "In WebP konvertieren (spart Speicherplatz)",
-    "newSize": "Voraussichtliche neue Größe",
+    "fileSize": "Datei",
+    "sizeInUnit": "in der Aufgabe",
+    "newSize": "Voraussichtlich in der Aufgabe",
     "newSizeLarger": "— größer als bisher",
     "recompressionHint": "Dieses Bild steckt schon in der Aufgabe. Beim Verkleinern wird es neu berechnet: Ein JPEG und ein WebP verlieren dabei ein zweites Mal an Qualität, ein GIF seine Animation.",
     "fixedOverlaysWarning": "Achtung: Die Bildbereiche dieses Elements liegen an festen Positionen im Bild. Wird das Bild kleiner, wandern sie nicht mit und müssen danach neu gesetzt werden. Nur die Dateigröße zu senken, ohne die Maße zu ändern, lässt sie unberührt."

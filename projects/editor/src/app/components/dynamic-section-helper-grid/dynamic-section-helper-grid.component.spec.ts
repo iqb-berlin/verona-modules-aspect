@@ -60,10 +60,6 @@ describe('DynamicSectionHelperGridComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   it('should derive the grid size from the element positions when sizing is automatic', () => {
     expect(component.columnCountArray.length).toBe(2);
     expect(component.rowCountArray.length).toBe(3);
@@ -105,8 +101,10 @@ describe('DynamicSectionHelperGridComponent', () => {
   });
 
   it('should emit transferElement when the element is dropped in another section', () => {
-    let transfer: { sourcePageIndex: number, sourceSectionIndex: number,
-      targetPageIndex: number, targetSectionIndex: number } | undefined;
+    let transfer: { sourcePageIndex: number,
+      sourceSectionIndex: number,
+      targetPageIndex: number,
+      targetSectionIndex: number } | undefined;
     component.transferElement.subscribe(event => {
       transfer = event;
     });

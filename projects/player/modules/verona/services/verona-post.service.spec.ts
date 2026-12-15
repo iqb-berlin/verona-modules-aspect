@@ -15,10 +15,6 @@ describe('VeronaPostService', () => {
     service.sessionID = 'test';
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-
   it('should post a VopStateChangedNotification', () => new Promise<void>(done => {
     const expectedStateChangedNotification: VopStateChangedNotification = {
       type: 'vopStateChangedNotification',
@@ -39,7 +35,6 @@ describe('VeronaPostService', () => {
 
   it('should post a VopReadyNotification', () => new Promise<void>(done => {
     const metadata = {
-      $schema: 'https://raw.githubusercontent.com/verona-interfaces/metadata/master/verona-module-metadata.json',
       name: [
         {
           lang: 'de',
@@ -52,7 +47,6 @@ describe('VeronaPostService', () => {
           value: 'Kann in Verbindung mit dem IQB-Editor (Aspect) im IQB-Studio oder im IQB-Testcenter genutzt werden.'
         }
       ],
-      notSupportedFeatures: [],
       maintainer: {
         name: [
           {

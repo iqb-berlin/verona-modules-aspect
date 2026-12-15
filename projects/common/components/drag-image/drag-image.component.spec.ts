@@ -1,4 +1,3 @@
-// eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
 import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interfaces';
@@ -60,10 +59,6 @@ describe('DragImageComponent', () => {
       itemBackgroundColor: '#445566'
     };
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
   });
 
   it('should not render a drag preview initially', () => {

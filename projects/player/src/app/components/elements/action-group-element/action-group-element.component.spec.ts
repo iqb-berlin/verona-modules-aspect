@@ -25,7 +25,6 @@ import { ActionGroupElementComponent } from './action-group-element.component';
   standalone: false
 })
 class MockIsEnabledNavigationTarget implements PipeTransform {
-  // eslint-disable-next-line class-methods-use-this
   transform(): boolean {
     return true;
   }
@@ -108,12 +107,6 @@ describe('ActionGroupElementComponent', () => {
       ]
     })
       .compileComponents();
-  });
-
-  it('should create', () => {
-    initComponent(createButton());
-
-    expect(component).toBeTruthy();
   });
 
   it('should show a button for a button element', () => {

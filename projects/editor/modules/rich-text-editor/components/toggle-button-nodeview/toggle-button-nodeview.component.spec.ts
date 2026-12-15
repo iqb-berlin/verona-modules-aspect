@@ -21,7 +21,6 @@ class MockMatTooltipDirective {
 }
 
 describe('ToggleButtonNodeviewComponent', () => {
-  let component: ToggleButtonNodeviewComponent;
   let fixture: ComponentFixture<ToggleButtonNodeviewComponent>;
   const model: StubElementModel = { id: 'toggle-button-1' };
 
@@ -31,13 +30,8 @@ describe('ToggleButtonNodeviewComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ToggleButtonNodeviewComponent);
-    component = fixture.componentInstance;
-    component.node = { attrs: { model } } as unknown as ToggleButtonNodeviewComponent['node'];
+    fixture.componentRef.setInput('node', { attrs: { model } });
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
   });
 
   it('should pass the element model to the toggle button component', () => {

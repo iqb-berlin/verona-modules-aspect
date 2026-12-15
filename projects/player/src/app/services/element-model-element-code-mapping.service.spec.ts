@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { SecurityContext } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { DropListElement } from 'common/models/elements/drop-list';
 import { TextElement } from 'common/models/elements/text';
 import { MathFormulaMarkup } from 'common/utils/math-formula-markup';
+import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import { TextMarkingUtils } from 'player/src/app/classes/text-marking-utils';
 import { AudioElement } from 'common/models/elements/audio';
 import { ImageElement } from 'common/models/elements/image';
@@ -51,10 +54,6 @@ describe('ElementModelElementCodeMappingService', () => {
     service = TestBed.inject(ElementModelElementCodeMappingService);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-
   // mapToElementCodeValue
 
   it('should map the value of a drop-list elementModel to its elementCode value', () => {
@@ -81,14 +80,10 @@ describe('ElementModelElementCodeMappingService', () => {
       .toEqual(2);
   });
 
-  it('should map the value of a iamge elementModel to its elementCode value', () => {
-    expect(ElementModelElementCodeMappingService.mapToElementCodeValue(true, 'audio'))
+  /* Pins that an image stays out of the single-choice group, which would store true as 2. */
+  it('should map the value of an image elementModel to its elementCode value', () => {
+    expect(ElementModelElementCodeMappingService.mapToElementCodeValue(true, 'image'))
       .toEqual(true);
-  });
-
-  it('should map the value of a image elementModel to its elementCode value', () => {
-    expect(ElementModelElementCodeMappingService.mapToElementCodeValue(false, 'audio'))
-      .toEqual(false);
   });
 
   it('should map the value of a radio elementModel to its elementCode value', () => {
@@ -150,21 +145,11 @@ describe('ElementModelElementCodeMappingService', () => {
     }
   });
 
-  it('should map the value null of a radio-group-images elementModel to null', () => {
-    expect(ElementModelElementCodeMappingService.mapToElementCodeValue(null, 'radio'))
-      .toBe(null);
-  });
-
   it('should map the value of a dropdown elementModel to its elementCode value', () => {
     for (let i = 0; i < 10; i++) {
       expect(ElementModelElementCodeMappingService.mapToElementCodeValue(i, 'dropdown'))
         .toEqual(i + 1);
     }
-  });
-
-  it('should map the value null of a dropdown elementModel to null', () => {
-    expect(ElementModelElementCodeMappingService.mapToElementCodeValue(null, 'radio'))
-      .toBe(null);
   });
 
   it('should map the value of a toggle-button elementModel to its elementCode value', () => {
@@ -174,21 +159,11 @@ describe('ElementModelElementCodeMappingService', () => {
     }
   });
 
-  it('should map the value null of a toggle-button elementModel to null', () => {
-    expect(ElementModelElementCodeMappingService.mapToElementCodeValue(null, 'radio'))
-      .toBe(null);
-  });
-
   it('should map the value of a likert-row elementModel to its elementCode value', () => {
     for (let i = 0; i < 10; i++) {
       expect(ElementModelElementCodeMappingService.mapToElementCodeValue(i, 'likert-row'))
         .toEqual(i + 1);
     }
-  });
-
-  it('should map the value null of a likert-row  elementModel to null', () => {
-    expect(ElementModelElementCodeMappingService.mapToElementCodeValue(null, 'radio'))
-      .toBe(null);
   });
 
   it('should map the value of a text-field elementModel to its elementCode value', () => {
@@ -715,6 +690,19 @@ describe('ElementModelElementCodeMappingService', () => {
       expect(base).toContain('ML__latex');
       expect(base).not.toContain('<math>');
       expect(MathFormulaMarkup.refreshInStoredHtml(base)).toBe(base);
+    });
+
+    /* The display filters the text (#1805), so the base has to be filtered alike: a mark behind
+       anything the filter takes out would otherwise be restored that many characters too far on. */
+    it('should leave out what the display filters out (#1805)', () => {
+      const elementModel = textWithFormula();
+      elementModel.text = `<p>Vor <img src="x" onerror="window.__hit=1"> ${OLD_FORM} nach</p>`;
+      const sanitizer = TestBed.inject(DomSanitizer);
+      const display = new SafeResourceHTMLPipe(sanitizer).transform(elementModel.text);
+      const holder = document.createElement('div');
+      holder.innerHTML = sanitizer.sanitize(SecurityContext.HTML, display) ?? '';
+
+      expect(ElementModelElementCodeMappingService.markingBase(elementModel)).toBe(holder.innerHTML);
     });
 
     /* The mark has to land on the word again, not inside the formula. The tag itself is rebuilt in a

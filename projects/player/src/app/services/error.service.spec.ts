@@ -21,10 +21,6 @@ describe('ErrorService', () => {
     service = TestBed.inject(ErrorService);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-
   it('should notify the host about an aspect error', () => {
     const error = new AspectError('unit-load-error', 'Unit konnte nicht geladen werden');
 
@@ -46,9 +42,7 @@ describe('ErrorService', () => {
     service.handleError(aspectError);
     service.handleError(otherError);
 
-    /* eslint-disable no-console */
     expect(console.error).toHaveBeenCalledWith(aspectError);
     expect(console.error).toHaveBeenCalledWith(otherError);
-    /* eslint-enable no-console */
   });
 });

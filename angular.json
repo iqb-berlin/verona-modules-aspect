@@ -15,8 +15,11 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular-builders/custom-webpack:browser",
           "options": {
+            "customWebpackConfig": {
+              "path": "./webpack.mathlive.config.js"
+            },
             "outputPath": "dist/editor",
             "index": "projects/editor/src/index.html",
             "main": "projects/editor/src/main.ts",
@@ -140,6 +143,7 @@
             "browsers": [
               "ChromiumHeadless"
             ],
+            "runnerConfig": "projects/vitest-runner.config.ts",
             "setupFiles": [
               "projects/vitest-proxy-zone.setup.ts"
             ],
@@ -217,8 +221,11 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular-builders/custom-webpack:browser",
           "options": {
+            "customWebpackConfig": {
+              "path": "./webpack.mathlive.config.js"
+            },
             "outputPath": "dist/player",
             "index": "projects/player/src/index.html",
             "main": "projects/player/src/main.ts",
@@ -248,7 +255,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2.5mb",
+                  "maximumWarning": "2.7mb",
                   "maximumError": "3mb"
                 },
                 {
@@ -331,6 +338,7 @@
             "browsers": [
               "ChromiumHeadless"
             ],
+            "runnerConfig": "projects/vitest-runner.config.ts",
             "setupFiles": [
               "projects/vitest-proxy-zone.setup.ts"
             ],
@@ -413,6 +421,7 @@
             "browsers": [
               "ChromiumHeadless"
             ],
+            "runnerConfig": "projects/vitest-runner.config.ts",
             "setupFiles": [
               "projects/vitest-proxy-zone.setup.ts"
             ],
@@ -454,6 +463,7 @@
             "browsers": [
               "ChromiumHeadless"
             ],
+            "runnerConfig": "projects/vitest-runner.config.ts",
             "setupFiles": [
               "projects/vitest-proxy-zone.setup.ts"
             ],
@@ -502,6 +512,7 @@
             "browsers": [
               "ChromiumHeadless"
             ],
+            "runnerConfig": "projects/vitest-runner.config.ts",
             "setupFiles": [
               "projects/vitest-proxy-zone.setup.ts"
             ],
@@ -524,28 +535,40 @@
   "schematics": {
     "@schematics/angular:component": {
       "style": "scss",
-      "type": "component"
+      "type": "component",
+      "standalone": false
     },
     "@schematics/angular:directive": {
-      "type": "directive"
+      "type": "directive",
+      "standalone": false,
+      "skipTests": true
     },
     "@schematics/angular:service": {
-      "type": "service"
+      "type": "service",
+      "skipTests": true
     },
     "@schematics/angular:guard": {
-      "typeSeparator": "."
+      "typeSeparator": ".",
+      "skipTests": true
     },
     "@schematics/angular:interceptor": {
-      "typeSeparator": "."
+      "typeSeparator": ".",
+      "skipTests": true
     },
     "@schematics/angular:module": {
       "typeSeparator": "."
     },
     "@schematics/angular:pipe": {
-      "typeSeparator": "."
+      "typeSeparator": ".",
+      "standalone": false,
+      "skipTests": true
     },
     "@schematics/angular:resolver": {
-      "typeSeparator": "."
+      "typeSeparator": ".",
+      "skipTests": true
+    },
+    "@schematics/angular:class": {
+      "skipTests": true
     }
   },
   "cli": {

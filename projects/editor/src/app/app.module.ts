@@ -6,7 +6,6 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CommonModule } from '@angular/common';
 import { createCustomElement } from '@angular/elements';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
-import { NgxTiptapModule } from 'ngx-tiptap';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSliderModule } from '@angular/material/slider';
@@ -42,10 +41,6 @@ import { MatTableModule } from '@angular/material/table';
 import { MatSortModule } from '@angular/material/sort';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatChipsModule } from '@angular/material/chips';
-import {
-  MarkingPanelComponent
-} from 'common/components/elements/marking-panel/marking-panel.component';
-import { ComponentRegistry } from 'common/utils/component-registry';
 import {
   StateVariablesDialogComponent
 } from 'editor/src/app/components/dialogs/state-variables-dialog/state-variables-dialog.component';
@@ -111,6 +106,12 @@ import {
 import { BytesPipe } from 'editor/src/app/pipes/bytes.pipe';
 import { SupportsQualityPipe } from 'editor/src/app/pipes/supports-quality.pipe';
 import { MoveSectionUpAllowedPipe } from 'editor/src/app/pipes/move-section-up-allowed.pipe';
+import { VisibilityRuleKindPipe } from 'editor/src/app/pipes/visibility-rule-kind.pipe';
+import { VisibilityRuleOperatorOfferedPipe } from 'editor/src/app/pipes/visibility-rule-operator-offered.pipe';
+import { VisibilityRuleTakesValuePipe } from 'editor/src/app/pipes/visibility-rule-takes-value.pipe';
+import {
+  VisibilityRulesHelpComponent
+} from 'editor/src/app/components/dialogs/visibility-rules-help/visibility-rules-help.component';
 
 import { ReferenceListComponent } from 'editor/src/app/components/reference-list/reference-list.component';
 import { ElementListComponent } from 'editor/src/app/components/element-list/element-list.component';
@@ -191,6 +192,10 @@ export const myCustomTooltipDefaults: MatTooltipDefaultOptions = {
     BytesPipe,
     SupportsQualityPipe,
     MoveSectionUpAllowedPipe,
+    VisibilityRuleKindPipe,
+    VisibilityRuleOperatorOfferedPipe,
+    VisibilityRuleTakesValuePipe,
+    VisibilityRulesHelpComponent,
     IDEditDialogComponent,
     OverviewDialogComponent,
     VariableInfoFindingsDialogComponent,
@@ -224,7 +229,6 @@ export const myCustomTooltipDefaults: MatTooltipDefaultOptions = {
     MatExpansionModule,
     MatSidenavModule,
     MatDividerModule,
-    NgxTiptapModule,
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,
@@ -271,9 +275,7 @@ export const myCustomTooltipDefaults: MatTooltipDefaultOptions = {
 })
 
 export class AppModule implements DoBootstrap {
-  constructor(private injector: Injector) {
-    ComponentRegistry.registerComponent('marking-panel', MarkingPanelComponent);
-  }
+  constructor(private injector: Injector) {}
 
   ngDoBootstrap(): void {
     const editorElement = createCustomElement(AppComponent, { injector: this.injector });

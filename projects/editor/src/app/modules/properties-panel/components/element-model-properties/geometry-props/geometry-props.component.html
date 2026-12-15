@@ -45,9 +45,13 @@
                           (valueChange)="updateModel.emit({ property: 'showToolbar', value: $event })">
     {{ 'propertiesPanel.showToolbar' | translate }}
   </aspect-merged-checkbox>
+  @let offersImageTool = combinedProperties.customToolbar | geoGebraImageTool;
+  <!-- `dynamic` while the hint is shown: it takes two lines, which the fixed subscript would lay over the
+       fieldset's border. -->
   <mat-form-field *ngIf="unitService.expertMode"
                   class="wide-form-field"
                   matTooltip="{{'propertiesPanel.customToolbarHelp' | translate }}"
+                  [subscriptSizing]="offersImageTool ? 'dynamic' : 'fixed'"
                   appearance="fill">
     <mat-label>{{ 'propertiesPanel.customToolbar' | translate }}</mat-label>
     <input #customToolbarField matInput [disabled]="!combinedProperties.showToolbar"
@@ -55,6 +59,9 @@
            (input)="updateModel.emit({ property: 'customToolbar', value: customToolbarField.value })">
     @if (combinedProperties.customToolbar === null) {
       <aspect-merged-marker matSuffix></aspect-merged-marker>
+    }
+    @if (offersImageTool) {
+      <mat-hint class="image-tool-hint">{{ 'propertiesPanel.customToolbarImageTool' | translate }}</mat-hint>
     }
   </mat-form-field>
 </fieldset>
@@ -121,8 +128,11 @@
       }
     </mat-chip-grid>
 
+    <!-- Locked while the selected elements' variables differ: they merge to null then, with nothing to
+         add to, and one added name would replace every list (#1739). The marker below says why. -->
     <input
       [placeholder]="'propertiesPanel.addTrackedExpectedVariable' | translate"
+      [disabled]="combinedProperties.trackedExpectedVariables === null"
       [matChipInputSeparatorKeyCodes]="[ENTER, COMMA]"
       [matChipInputFor]="trackedExpectedVariables"
       (matChipInputTokenEnd)="addTrackedExpectedVariable($event)"

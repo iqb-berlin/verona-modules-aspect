@@ -1,9 +1,9 @@
 {
   "name": "verona-modules-aspect",
   "config": {
-    "player_version": "3.1.2",
-    "editor_version": "3.1.2",
-    "unit_definition_version": "4.13.0",
+    "player_version": "3.2.0",
+    "editor_version": "3.2.0",
+    "unit_definition_version": "4.14.0",
     "unit_definition_min_version": "4.0.0"
   },
   "scripts": {
@@ -14,13 +14,13 @@
     "start-player-e2e": "ng serve player --port 4202",
     "build-editor": "scripts/build.sh editor $npm_package_config_editor_version",
     "build-player": "scripts/build.sh player $npm_package_config_player_version",
-    "test": "npm run test:common && npm run test:player-modules && npm run test:editor && npm run test:editor-modules && npm run test:player",
+    "test": "npm run test:scripts && npm run test:common && npm run test:player-modules && npm run test:editor && npm run test:editor-modules && npm run test:player",
     "test:coverage": "npm run test:common -- --coverage && npm run test:player-modules -- --coverage && npm run test:editor -- --coverage && npm run test:editor-modules -- --coverage && npm run test:player -- --coverage && scripts/merge-coverage.sh",
     "test:common": "ng test common --watch=false",
     "test:player-modules": "ng test playerModules --watch=false",
     "test:editor": "ng test editor --watch=false",
     "test:player": "ng test player --watch=false",
-    "lint": "eslint .",
+    "lint": "node scripts/check-migrations-registered.js && eslint .",
     "e2e": "npx cypress open",
     "e2e-headless": "npx cypress run",
     "e2e-headless-simple": "npx cypress run --spec 'e2e/tests/simple/**/*.spec.cy.ts'",
@@ -30,83 +30,13 @@
     "generate-migration": "node scripts/generate-migration.js",
     "serve-editor-coverage": "ng run editor:serve-coverage",
     "serve-player-coverage": "ng run player:serve-coverage",
-    "test:editor-modules": "ng test editorModules --watch=false"
+    "test:editor-modules": "ng test editorModules --watch=false",
+    "test:scripts": "node --test scripts/migration-steps.test.js scripts/check-font-faces.test.js"
   },
   "private": true,
   "engines": {
     "node": "24.20.0",
     "npm": "11.19.0"
-  },
-  "eslintConfig": {
-    "extends": "@iqb/eslint-config",
-    "parserOptions": {
-      "project": "./tsconfig.json"
-    },
-    "ignorePatterns": [
-      "**/assets/**",
-      "**/coverage/**",
-      "**/dist/**",
-      "**/scripts/**",
-      "**/test-data/**",
-      "**/node_modules/**"
-    ],
-    "rules": {
-      "function-call-argument-newline": "OFF",
-      "@typescript-eslint/indent": [
-        "error",
-        2,
-        {
-          "SwitchCase": 1,
-          "FunctionDeclaration": {
-            "parameters": "first"
-          },
-          "FunctionExpression": {
-            "parameters": "first"
-          },
-          "CallExpression": {
-            "arguments": "first"
-          }
-        }
-      ],
-      "class-methods-use-this": [
-        "error",
-        {
-          "exceptMethods": [
-            "getElementComponent",
-            "getNewOptionLabel",
-            "getTranslation",
-            "transform"
-          ]
-        }
-      ],
-      "no-console": [
-        "error",
-        {
-          "allow": [
-            "warn",
-            "error"
-          ]
-        }
-      ]
-    },
-    "overrides": [
-      {
-        "files": [
-          "e2e/**/*.ts"
-        ],
-        "rules": {
-          "@typescript-eslint/no-unused-expressions": [
-            "error",
-            {
-              "allowTaggedTemplates": true
-            }
-          ],
-          "newline-per-chained-call": [
-            "off"
-          ]
-        }
-      }
-    ]
   },
   "dependencies": {
     "@angular/animations": "^21.2.9",
@@ -120,45 +50,44 @@
     "@angular/platform-browser": "^21.2.9",
     "@angular/platform-browser-dynamic": "^21.2.9",
     "@angular/router": "^21.2.9",
-    "@iqb/mathlive": "^0.4.2",
     "@iqbspecs/response": "^2.0.0",
     "@iqbspecs/variable-info": "^2.1.0",
     "@ngx-translate/core": "^15.0.0",
     "@ngx-translate/http-loader": "^8.0.0",
-    "@tiptap/core": "^2.11.5",
-    "@tiptap/extension-blockquote": "^2.11.5",
-    "@tiptap/extension-bold": "^2.11.5",
-    "@tiptap/extension-bubble-menu": "^2.11.5",
-    "@tiptap/extension-bullet-list": "^2.11.5",
-    "@tiptap/extension-character-count": "^2.11.5",
-    "@tiptap/extension-color": "^2.11.5",
-    "@tiptap/extension-document": "^2.11.5",
-    "@tiptap/extension-floating-menu": "^2.11.5",
-    "@tiptap/extension-font-family": "^2.11.5",
-    "@tiptap/extension-heading": "^2.11.5",
-    "@tiptap/extension-highlight": "^2.11.5",
-    "@tiptap/extension-history": "^2.11.5",
-    "@tiptap/extension-horizontal-rule": "^2.11.5",
-    "@tiptap/extension-image": "^2.11.5",
-    "@tiptap/extension-italic": "^2.11.5",
-    "@tiptap/extension-list-item": "^2.11.5",
-    "@tiptap/extension-ordered-list": "^2.11.5",
-    "@tiptap/extension-paragraph": "^2.11.5",
-    "@tiptap/extension-placeholder": "^2.11.5",
-    "@tiptap/extension-strike": "~2.11.5",
-    "@tiptap/extension-subscript": "^2.11.5",
-    "@tiptap/extension-superscript": "^2.11.5",
-    "@tiptap/extension-text": "^2.11.5",
-    "@tiptap/extension-text-align": "^2.11.5",
-    "@tiptap/extension-text-style": "^2.11.5",
-    "@tiptap/extension-underline": "^2.11.5",
+    "@tiptap/core": "^3.34.0",
+    "@tiptap/extension-blockquote": "^3.34.0",
+    "@tiptap/extension-bold": "^3.34.0",
+    "@tiptap/extension-bubble-menu": "^3.34.0",
+    "@tiptap/extension-bullet-list": "^3.34.0",
+    "@tiptap/extension-character-count": "^3.34.0",
+    "@tiptap/extension-color": "^3.34.0",
+    "@tiptap/extension-document": "^3.34.0",
+    "@tiptap/extension-floating-menu": "^3.34.0",
+    "@tiptap/extension-font-family": "^3.34.0",
+    "@tiptap/extension-heading": "^3.34.0",
+    "@tiptap/extension-highlight": "^3.34.0",
+    "@tiptap/extension-history": "^3.34.0",
+    "@tiptap/extension-horizontal-rule": "^3.34.0",
+    "@tiptap/extension-image": "^3.34.0",
+    "@tiptap/extension-italic": "^3.34.0",
+    "@tiptap/extension-list-item": "^3.34.0",
+    "@tiptap/extension-ordered-list": "^3.34.0",
+    "@tiptap/extension-paragraph": "^3.34.0",
+    "@tiptap/extension-placeholder": "^3.34.0",
+    "@tiptap/extension-strike": "^3.34.0",
+    "@tiptap/extension-subscript": "^3.34.0",
+    "@tiptap/extension-superscript": "^3.34.0",
+    "@tiptap/extension-text": "^3.34.0",
+    "@tiptap/extension-text-align": "^3.34.0",
+    "@tiptap/extension-text-style": "^3.34.0",
+    "@tiptap/extension-underline": "^3.34.0",
+    "@tiptap/pm": "^3.34.0",
+    "dompurify": "^3.5.1",
     "fflate": "^0.8.3",
     "katex": "^0.16.11",
-    "ngx-tiptap": "^11.1.0",
+    "mathlive": "0.111.3",
+    "ngx-tiptap": "^14.0.1",
     "ngx-translate-testing": "^7.0.0",
-    "prosemirror-model": "^1.25.4",
-    "prosemirror-state": "^1.4.3",
-    "prosemirror-view": "^1.41.3",
     "rxjs": "^7.8.1",
     "tslib": "^2.6.2",
     "zone.js": "~0.15.1"
@@ -171,7 +100,8 @@
     "@angular/compiler-cli": "^21.2.9",
     "@compodoc/compodoc": "^2.0.0",
     "@cypress/code-coverage": "^4.0.3",
-    "@iqb/eslint-config": "^2.1.1",
+    "@eslint/js": "^10.0.1",
+    "@iqb/eslint-config": "^3.0.0",
     "@istanbuljs/nyc-config-typescript": "^1.0.0",
     "@jsdevtools/coverage-istanbul-loader": "^3.0.5",
     "@types/katex": "^0.16.7",
@@ -180,11 +110,26 @@
     "@vitest/browser-playwright": "^4.1.10",
     "@vitest/coverage-v8": "^4.1.10",
     "cypress": "^15.10.0",
-    "eslint": "^8.57.1",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
     "iqb-dev-components": "^1.4.1",
     "nyc": "^18.0.0",
     "playwright": "^1.61.1",
     "typescript": "~5.9.3",
     "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "eslint": {
+      "minimatch": "^11.0.4"
+    },
+    "@eslint/config-array": {
+      "minimatch": "^11.0.4"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.4"
+    },
+    "eslint-plugin-sonarjs": {
+      "minimatch": "^11.0.4"
+    }
   }
 }

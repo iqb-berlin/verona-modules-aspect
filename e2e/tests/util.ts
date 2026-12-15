@@ -293,11 +293,25 @@ export function requireAttr(value: string | undefined): string {
   return value;
 }
 
+/**
+ * Selects the paragraph `$p` in a text editor, as a drag across it would. It waits for the next animation
+ * frame first: a toolbar button that hands the focus back to the editor, such as a list, does so in a frame
+ * of tiptap's, and ProseMirror then writes the selection it still holds into the page. A selection made
+ * before that frame was overwritten by the previous one (#1813). Frames run in the order they were asked
+ * for, so the one asked for here, once the commands before it have run, comes after the editor's.
+ */
 export function selectParagraphElement($p: JQuery<HTMLElement>): void {
-  const el = $p[0];
-  const doc = el.ownerDocument;
-  const win = doc.defaultView;
+  const win = $p[0].ownerDocument.defaultView;
   if (!win) throw new Error('Das Element gehört zu keinem Fenster');
+  cy.wrap(null, { log: false })
+    .then(() => new Cypress.Promise<void>(resolve => {
+      win.requestAnimationFrame(() => resolve());
+    }))
+    .then(() => selectParagraphNow($p[0], win));
+}
+
+function selectParagraphNow(el: HTMLElement, win: Window): void {
+  const doc = el.ownerDocument;
   const rect = el.getBoundingClientRect();
 
   const startX = rect.left + 1;
@@ -366,4 +380,46 @@ export function setDialogCheckbox(label: string, checked?: boolean): void {
         cy.wrap($matCheckbox).find('input').click({ force: true });
       }
     });
+}
+
+/** The visible layer of the formula keyboard. */
+export const VISIBLE_KEYBOARD_LAYER = '.math-keyboard-container .MLK__layer.is-visible';
+
+/** What mathlive keeps of a key's definition, as far as the tests ask for it. */
+export interface KeycapDefinition {
+  label?: string;
+  latex?: string;
+  insert?: string;
+  command?: unknown;
+}
+
+/**
+ * The key of the visible layer of the formula keyboard whose definition matches, waited for like any other
+ * element. Found through mathlive's keycap definitions, because the rendered key carries only a generated id.
+ * Keys with a command, such as backspace, are drawn as `.action`, the others as `.MLK__keycap`.
+ */
+export function keycapWith(
+  description: string, matches: (definition: KeycapDefinition) => boolean
+): Cypress.Chainable<JQuery<HTMLElement>> {
+  return cy.window().then(win => {
+    const keyboard = (win as unknown as {
+      mathVirtualKeyboard: { getKeycap(id: string): KeycapDefinition | undefined }
+    }).mathVirtualKeyboard;
+    const isMatch = (element: HTMLElement): boolean => {
+      const definition = keyboard.getKeycap(element.id);
+      return definition !== undefined && matches(definition);
+    };
+    return cy.get<HTMLElement>(`${VISIBLE_KEYBOARD_LAYER} :is(.MLK__keycap, .action)[id]`)
+      .should($keycaps => {
+        expect(Array.from($keycaps).some(isMatch), description).to.equal(true);
+      })
+      .then($keycaps => Cypress.$(Array.from($keycaps).find(isMatch) as HTMLElement));
+  });
+}
+
+/** Presses a key of the formula keyboard as a finger or the mouse does. */
+export function pressKeycap(keycap: Cypress.Chainable<JQuery<HTMLElement>>): void {
+  keycap
+    .trigger('pointerdown', { button: 0 })
+    .trigger('pointerup', { button: 0 });
 }

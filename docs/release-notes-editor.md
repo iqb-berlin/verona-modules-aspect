@@ -1,5 +1,56 @@
 Editor
 ======
+## 3.2.0
+### Neue Funktionen
+- **Bedingungen zur Sichtbarkeit**
+  - Neue Bedingungen ohne Wert: „ist beantwortet“, „ist nicht beantwortet“, „wurde bearbeitet“ und „wurde nicht bearbeitet“. Eine neue Bedingung beginnt mit „ist beantwortet“ ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
+  - Ein ?-Knopf im Dialog öffnet eine Hilfe: was bei jedem Element verglichen wird, welche Vergleiche es gibt, Beispiele und was ODER, UND und die Verzögerung bewirken. Unter jeder Bedingung steht in einer Zeile, womit verglichen wird ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
+- **Formelfeld**
+  - Ist der Eingabemodus änderbar, weist im erweiterten Modus ein Hinweis bei den Formeleingabelayouts darauf hin, wenn sowohl „Lateinische Buchstaben“ als auch „Deutsche Buchstaben“ fehlen oder alle Formellayouts; die Auswahl bleibt frei ([#1692](https://github.com/iqb-berlin/verona-modules-aspect/issues/1692), [#1691](https://github.com/iqb-berlin/verona-modules-aspect/issues/1691))
+- **Formelfeld, Formelbereich**
+  - Im erweiterten Modus weist ein Hinweis bei den Formeleingabelayouts darauf hin, wenn „Lateinische Buchstaben“ und „Deutsche Buchstaben“ beide ausgewählt sind: Beide erscheinen als Reiter „abc“ ([#1691](https://github.com/iqb-berlin/verona-modules-aspect/issues/1691))
+- **Studio**
+  - Der Editor meldet dem Studio, welche Pakete und Widgets eine Aufgabe braucht: GeoGebra für das Geometrie-Element (zum Abspielen und zum Bearbeiten), das Periodensystem und den Moleküleditor (zum Abspielen). Bei bestehenden Aufgaben geschieht das mit der nächsten Änderung ([#1709](https://github.com/iqb-berlin/verona-modules-aspect/issues/1709))
+
+### Änderungen
+- **Bedingungen zur Sichtbarkeit**
+  - Operatoren, die nicht zum gewählten Element passen, sind ausgegraut. Passt der Operator nach einem Elementwechsel nicht mehr, springt er auf den ersten passenden. Eine gespeicherte Bedingung behält ihren Operator, auch wenn er ausgegraut ist ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
+  - Die Elementauswahl bietet Knopf, Auslöser, Rahmen und Textmarkierung nicht mehr an, Text nur mit Markiermöglichkeit und Bild nur mit Lupe. Ein Element, auf das eine Bedingung des Abschnitts schon zeigt, bleibt wählbar ([#1718](https://github.com/iqb-berlin/verona-modules-aspect/issues/1718))
+- **Bild komprimieren**
+  - Der Dialog nennt beim Original neben der Dateigröße auch den Platz, den das Bild in der Aufgabe belegt, und bei der neuen Größe nur noch diesen Platz. In der Aufgabe steht ein Bild als Base64-Text und braucht dort rund ein Drittel mehr als die Datei; bisher nannte der Dialog nur die Dateigröße ([#1758](https://github.com/iqb-berlin/verona-modules-aspect/issues/1758))
+- **GeoGebra**
+  - Das Werkzeug „Bild“ wird auch in der Vorschau nicht mehr angeboten, wie im Player. Steht es im Feld „Anpassung Werkzeugleiste“ (26), weist ein Hinweis am Feld darauf hin ([#1700](https://github.com/iqb-berlin/verona-modules-aspect/issues/1700))
+- **Metadaten**
+  - Die Metadaten enthalten kein Feld `$schema` mehr, das die Spezifikation der Modul-Metadaten (3.1) nicht zulässt. Das Studio liest sie unverändert ([#1330](https://github.com/iqb-berlin/verona-modules-aspect/issues/1330))
+- **Studio**
+  - Der Editor folgt der Editor-Spezifikation 5.0 und braucht deshalb ein Studio ab Version 22.0.0. Seine Metadaten schickt er jetzt als Text, wie es die Spezifikation verlangt ([#1623](https://github.com/iqb-berlin/verona-modules-aspect/issues/1623))
+- **Texteditor**
+  - Der Texteditor läuft auf Tiptap 3. Gespeicherte Texte und Lückentexte liest und schreibt er wie bisher ([#1624](https://github.com/iqb-berlin/verona-modules-aspect/issues/1624))
+  - Am Anfang eines Absatzes eingefügt, hinterlässt eine kurze Linie oder ein Bild (in eigenem Absatz, links, rechts) davor keinen leeren Absatz mehr ([#1624](https://github.com/iqb-berlin/verona-modules-aspect/issues/1624))
+
+### Fehlerbehebungen
+- **Ablegeliste**
+  - In Aufgaben aus der Zeit vor Editor 2.6 behalten Optionen ohne eigenen Alias ihre ID als Alias. Bisher bekamen sie beim Laden fortlaufende neue Kennungen; waren früher Optionen gelöscht worden, verschoben sich diese gegenüber den IDs, und Kodierungen, die sich auf die alten IDs beziehen, passten nicht mehr. Aufgaben, die seit Editor 3.0 so gespeichert wurden, behalten die verschobenen Kennungen ([#1729](https://github.com/iqb-berlin/verona-modules-aspect/issues/1729))
+  - Sind mehrere Ablegelisten ausgewählt, wird die Vorbelegung nicht mehr angeboten, denn jeder Eintrag hat eine eigene ID und einen eigenen Namen. Bisher bekamen alle ausgewählten Listen denselben Eintrag mit derselben ID und demselben Namen. Wurde er in einer Liste gelöscht, konnte ein neuer Eintrag denselben Namen bekommen, und eine verbundene Zielliste führte dann zwei Einträge unter einem Wert ([#1740](https://github.com/iqb-berlin/verona-modules-aspect/issues/1740))
+  - Tragen Einträge von Ablegelisten denselben Namen, zeigt der Editor sie unter „Hinweise zur Aufgabe“: Der Player stellt eine Antwort über den Namen wieder her und kann die Einträge dabei vertauschen. Ein eingefügter Abschnitt bekommt für Einträge, deren Namen die Aufgabe schon vergibt, neue Namen. Bisher blieben solche Namen unbemerkt ([#1741](https://github.com/iqb-berlin/verona-modules-aspect/issues/1741))
+- **Bildbereiche**
+  - Sind mehrere Bildbereiche-Elemente mit unterschiedlichen Bereichen ausgewählt, werden die Bereiche nicht mehr angeboten. Bisher meldete der Editor beim Hinzufügen eines Bereichs einen Fehler ([#1739](https://github.com/iqb-berlin/verona-modules-aspect/issues/1739))
+- **Eingabebereich**
+  - Sind „Automatische Höhenanpassung“ und „Dynamische Zeilen“ beide angehakt – das kann über eine Mehrfachauswahl geschehen, etwa mit einem Formelbereich –, lässt sich jede der beiden wieder abwählen. Bisher sperrten sich die beiden Kästchen gegenseitig ([#1703](https://github.com/iqb-berlin/verona-modules-aspect/issues/1703))
+- **Formelfeld**
+  - Ein Formelfeld mit Vorbelegung auszuwählen ändert die Aufgabe nicht mehr. Bisher meldete der Editor sie dabei dem Studio als geändert, und kam man von einem Formelfeld mit Moduswechsel, dessen Vorbelegung auf Text endet, wurde die Formel als Text gespeichert ([#1734](https://github.com/iqb-berlin/verona-modules-aspect/issues/1734))
+  - Nach einem Formelfeld mit Moduswechsel, dessen Vorbelegung auf Text endet, zeigt das Feld „Vorbelegung“ die Formel des nächsten gewählten Formelfelds wieder als Formel und im Modus Formel. Bisher stand sie dort als Text, und wer weiterschrieb, speicherte sie so ([#1736](https://github.com/iqb-berlin/verona-modules-aspect/issues/1736))
+  - Eine Vorbelegung, die auf Text endet, steht auf der Arbeitsfläche als Text, auch während sie eingegeben wird. Bisher zeigte das Formelfeld dort den LaTeX-Code ([#1724](https://github.com/iqb-berlin/verona-modules-aspect/issues/1724))
+  - Sind mehrere Formelfelder mit unterschiedlichen Formeleingabelayouts ausgewählt, öffnet ein Klick in die Vorbelegung die Formeltastatur mit allen Layouts. Bisher meldete der Editor dabei einen Fehler ([#1721](https://github.com/iqb-berlin/verona-modules-aspect/issues/1721))
+- **GeoGebra**
+  - Sind mehrere GeoGebra-Elemente mit unterschiedlichen erwarteten Variablen ausgewählt, ist das Feld zum Eintragen gesperrt. Bisher meldete der Editor beim Eintragen einen Fehler ([#1739](https://github.com/iqb-berlin/verona-modules-aspect/issues/1739))
+- **Optionentabelle**
+  - Sind mehrere Optionentabellen ausgewählt, werden die Zeilen nicht mehr angeboten, denn jede Zeile hat eine eigene ID. Bisher kam eine neue Zeile als dieselbe Zeile mit derselben ID in alle ausgewählten Tabellen, und bei verschiedenen Spalten meldete der Editor einen Fehler. Aufgaben, in denen das schon geschehen ist, zeigt der Editor unter „Hinweise zur Aufgabe“ ([#1740](https://github.com/iqb-berlin/verona-modules-aspect/issues/1740))
+- **Rechenkästchen**
+  - Sind mehrere Rechenkästchen mit unterschiedlichen Termzeilen ausgewählt, werden die Termzeilen nicht mehr angeboten. Bisher meldete der Editor bei „Termzeile hinzufügen“ einen Fehler ([#1739](https://github.com/iqb-berlin/verona-modules-aspect/issues/1739))
+- **Variablennamen**
+  - Wird ein Element oder ein Eintrag umbenannt oder gelöscht, dessen Namen noch ein anderes trägt, bleibt der Name vergeben. Bisher bekam ihn das nächste neue Element ein zweites Mal ([#1741](https://github.com/iqb-berlin/verona-modules-aspect/issues/1741))
+
 ## 3.1.2
 Keine eigenen Änderungen gegenüber 3.1.1
 

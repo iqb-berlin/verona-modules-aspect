@@ -47,7 +47,7 @@
   "deleteSectionConfirm": "Abschnitt {{section}} löschen?",
   "deleteElementsConfirm": "Elemente löschen?",
   "referenceRemoval": {
-    "removedWith": "Diese Verweise werden mit entfernt. „Schritt rückgängig“ stellt sie nicht wieder her.",
+    "removedWith": "Diese Verweise werden mit entfernt und lassen sich nicht wiederherstellen.",
     "goToCancels": "„Zum Element“ und „Zum Abschnitt“ brechen das Löschen ab.",
     "goToCancelsChange": "„Zum Element“ und „Zum Abschnitt“ verwerfen die Änderung am Text.",
     "delete": "Löschen und Verweise entfernen",
@@ -853,7 +853,11 @@
     "navigation": "Navigation",
     "unitNavNext": "Navigationsknopf zur nächsten Aufgabe anfügen",
     "expertMode": "Erweiterter Modus",
-    "pagesAsList": "Seitenansicht untereinander"
+    "pagesAsList": "Seitenansicht untereinander",
+    "pageCount": {
+      "one": "1 Seite",
+      "other": "{{count}} Seiten"
+    }
   },
   "pageView": {
     "addPageBreak": "Seitenumbruch ab gewähltem Abschnitt",

@@ -615,3 +615,54 @@ In the ticket itself:
 Rationale:
 - a ticket is read for where things stand, not as a log of how anyone got there
 - a question in a ticket makes work for everyone who reads it and is outdated the next day
+
+## 22) The authors' help changes with the editor
+
+`help/` holds a chapter per element type and language (`help/de/cloze.md`, `help/en/cloze.md`), named after its
+`UIElementType`. A pull request that changes what an author sees or gets from an element — a setting added, renamed or
+removed, a default, what the coding receives, a new element type — changes its chapter in both languages in the same
+pull request. A new element type that does not get its chapter yet goes into `help/pending.json`, and the pull
+request that writes a chapter takes its type off that list. A type that exists only inside another element (the rows
+of `likert`, the gaps of `cloze`) is a part: `help/structure.json` names its element, whose chapter explains it.
+
+Beside the element chapters stand the guides, which explain how the editor is used: the element bar, the properties
+panel, pages, sections and their menus, the settings, the dialogs and the messages (`help/de/sections.md`). They are
+listed in `guides` in `help/structure.json`, in the order they are read, and are free in their sections. A pull request
+that changes how the editor is used — a button, menu entry or tab added, moved or renamed, a dialog, a message or a
+question changed — changes the guide that describes it, in both languages. A new guide goes into `guides`.
+
+The navigation and the start pages list the elements in the groups and the order of the element bar, so that an author
+finds an element in the help where it stands in the editor. `elementGroups` in `help/structure.json` holds them; a pull
+request that adds, moves or renames an element or a group of the bar changes it, and the table of the element bar
+chapter with it.
+
+- Describe both modes of the editor, the simple one first: how the element comes about there (an assistant or a single
+  element), what the properties panel shows there, then what the expert mode adds. A setting that moves into or out of
+  the expert mode is a change the chapter follows. Many authors work in the simple mode only, some because their role
+  in the studio allows no other.
+- Write explanatory and passive: "Mit *Nur ein Element* nimmt die Liste höchstens einen Eintrag auf", not
+  "Klicken Sie auf …". Name a setting with its label on the screen, in the English chapter followed by a translation in
+  brackets, since the editor speaks German only.
+- Examples and screenshots come from invented units only, never from real ones. A screenshot is taken by a scene in
+  `e2e/help/` (`npm run help-screenshots`), not by hand, so that the next release can take it again.
+- A screenshot is at most 560 pixels wide, the column of the help window in the studio: a section on a narrower page
+  (`narrowFirstPage`), a dialog in a narrower window (`screenshotDialog`), never the whole editor. A dialog that the
+  editor does not draw narrower without cutting it off — one with a text editor, which is never narrower than 700
+  pixels (#1347), or with a table — may take up to 1120; such a picture is named in `WIDE_DIALOGS` of
+  `scripts/build-help.mjs`, which refuses any picture that is wider. The help window shrinks it, and a click shows it
+  at its own size.
+- `scripts/help.test.js` (in `npm run test:scripts`) checks the structure: every type has a chapter or is pending, every
+  other chapter is a guide in both languages, `elementGroups` matches the element bar
+  (`ui-element-toolbox.component.html`), the languages have the same chapters with the same sections and screenshots,
+  and every start page lists every chapter.
+  Whether the text is still true is left to the review.
+- A pull request that changes the editor, the player or their shared code also runs the scenes (`help.yml`). A scene
+  it breaks is fixed in the same pull request; left broken, it would leave the next release without a help.
+
+The help of a release is built when its editor tag is pushed (`help.yml`) and published with the documentation under
+`help/<version>/<language>/`; prereleases get none.
+
+Rationale:
+- the help is only worth linking from the studio if it describes the editor the author has open. A chapter written
+  later, by someone who has to find out again what changed, is the one that never gets written
+- a chapter in one language only is a help that is right in one language and wrong in the other

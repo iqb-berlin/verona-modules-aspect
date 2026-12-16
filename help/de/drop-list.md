@@ -1,0 +1,89 @@
+# Ablegeliste
+
+## Wofür die Ablegeliste da ist
+
+Eine Ablegeliste ist ein Behälter für Einträge, die mit der Maus oder dem Finger gezogen werden: Wörter, Bilder oder
+Töne. Aus Ablegelisten werden Zuordnungen gebaut (Einträge aus einer Startliste in Ziellisten legen) und Sortierungen
+(Einträge innerhalb einer Liste in eine Reihenfolge bringen). Eine Ablegeliste kann auch eine Lücke in einem
+[Lückentext](cloze.html) sein.
+
+Im einfachen Modus entstehen Ablegelisten mit dem *Assistent: Drag & Drop*. Er legt mit *Zuordnung*, *Zuordnung
+(2-seitig)* oder *Sortieren* einen ganzen Abschnitt an, mit Frage, Startliste und Ziellisten, die schon miteinander
+verbunden sind. Im Erweiterten Modus steht die Ablegeliste außerdem einzeln in der Elementleiste in der Gruppe
+*(Zu)Ordnung*.
+
+## So sieht sie aus
+
+![Der Assistent für Zuordnungen](drop-list-assistant.png "Im Assistenten werden die Einträge der Startliste und die Beschriftungen der Ziele eingetragen. Für jede Zielbeschriftung entsteht eine eigene Zielliste.")
+
+![Eine Zuordnung im Editor](drop-list-start.png "Die fertige Zuordnung: oben die Startliste mit Fuchs, Hai und Adler, darunter je eine Zielliste für Wald, Meer und Luft. Die Startliste ist gewählt.")
+
+![Die Einstellungen einer Zielliste im einfachen Modus](drop-list-target.png "Das Eigenschaftenfeld einer Zielliste im einfachen Modus. Die Zielliste ist mit den drei anderen Listen verbunden.")
+
+![Die Einstellungen einer Zielliste im Erweiterten Modus](drop-list-target-expert.png "Dieselbe Zielliste im Erweiterten Modus. Nur ein Element und Verdrängen erlauben sind eingeschaltet, wie der Assistent sie für Ziele anlegt.")
+
+## Wichtige Einstellungen
+
+### Im einfachen Modus
+
+Die Einträge einer Liste stehen unter *Vorbelegung*. Ein Eintrag wird über *Neue Option* angelegt; mit dem
+Schraubenschlüssel öffnet sich *Ablegelistenoption anpassen*. Dort bekommt der Eintrag seine ID und, falls gewünscht,
+ein Bild oder einen Ton. Ein Ton geht beim Laden durch das Fenster *Audio importieren*, und *Audio anpassen* schickt
+einen schon geladenen erneut hindurch, wie beim [Audio](audio.html).
+
+- ***Verbundene Ablegelisten*:** die Listen, in die Einträge *aus dieser Liste* gezogen werden dürfen. Die Verbindung
+  gilt nur in diese Richtung. Damit ein Eintrag aus einer Zielliste zurück in die Startliste gezogen werden kann, muss
+  auch die Zielliste mit der Startliste verbunden sein. Der Assistent verbindet alle seine Listen miteinander.
+- ***Ausrichtung*:** *vertikal*, *horizontal linksbündig* oder *horizontal zentriert*.
+
+Wie sich eine Liste beim Ziehen verhält, legt im einfachen Modus der Assistent fest, und es bleibt so:
+
+- Bei *Zuordnung* und *Zuordnung (2-seitig)* nimmt jede Zielliste einen Eintrag auf. Ein neu abgelegter Eintrag
+  ersetzt den vorhandenen, und der ersetzte geht in seine Herkunftsliste zurück. In der Startliste bleibt an der
+  Stelle eines herausgezogenen Eintrags ein grauer Platzhalter stehen.
+- Bei *Sortieren* entsteht eine einzelne Liste, deren Einträge sich innerhalb der Liste umordnen lassen.
+- In allen drei werden während des Ziehens die Listen hervorgehoben, in die der Eintrag gelegt werden darf.
+
+### Zusätzlich im Erweiterten Modus
+
+Hier lässt sich das Verhalten jeder Liste einzeln ändern.
+
+- ***Sortierliste*:** Die Einträge lassen sich innerhalb der Liste umordnen. Eine Sortieraufgabe ist eine einzelne
+  Liste mit dieser Einstellung.
+- ***Nur ein Element*:** Die Liste nimmt höchstens einen Eintrag auf.
+- ***Verdrängen erlauben*:** Ein neuer Eintrag ersetzt den vorhandenen, und der ersetzte geht in seine Herkunftsliste
+  zurück. Mit *Verdrängen erlauben* wird *Nur ein Element* mit eingeschaltet; ohne *Nur ein Element* gibt es kein
+  Verdrängen.
+- ***Elemente kopieren*:** Der Eintrag bleibt beim Ziehen in dieser Liste stehen; abgelegt wird eine Kopie. So lässt
+  sich ein Eintrag mehrfach verwenden.
+- ***Platzhalter anzeigen*:** An der Stelle eines herausgezogenen Eintrags bleibt ein grauer Platzhalter stehen. Diese
+  Einstellung schließt *Sortierliste*, *Verdrängen erlauben* und *Elemente kopieren* aus.
+- ***Potentielle Ablagen hervorheben*:** Während des Ziehens werden die Listen hervorgehoben, in die der Eintrag
+  gelegt werden darf.
+- ***Pflichtfeld*** mit ***Warnmeldung***: wie bei den anderen Eingabeelementen.
+
+## Was die Kodierung bekommt
+
+Jede Ablegeliste liefert eine Variable unter ihrer ID. Ihr Wert ist die Liste der IDs der Einträge, die am Ende in ihr
+liegen, in ihrer Reihenfolge. Eine leere Liste liefert eine leere Liste.
+
+Welche Werte möglich sind, ergibt sich aus den Verbindungen: die Einträge der Liste selbst und die aller Listen, aus
+denen in sie gezogen werden darf. In der Zuordnung oben kann die Zielliste für den Wald also die IDs von Fuchs, Hai und
+Adler bekommen.
+
+Die ID eines Eintrags ist das, was die Kodierung sieht, nicht sein Text. Sie wird am besten vergeben, bevor die
+Kodierung im Studio angelegt wird.
+
+## Typische Fehler
+
+- **Die Verbindung zeigt in die falsche Richtung.** Verbunden wird an der Liste, *aus der* gezogen wird. Wird nur die
+  Zielliste mit der Startliste verbunden, lässt sich nichts zum Ziel ziehen. Das kann in beiden Modi passieren, sobald
+  Verbindungen von Hand geändert werden.
+- **Kein Weg zurück.** Ist die Startliste mit den Zielen verbunden, aber kein Ziel mit der Startliste, kann eine
+  falsch gelegte Antwort nur noch in ein anderes Ziel gezogen werden, nicht zurück.
+- **Zwei Einträge mit derselben ID.** Antworten speichern die ID eines Eintrags; kommt sie zweimal vor, lässt sich
+  eine Antwort keinem Eintrag sicher zuordnen. Das passiert leicht beim Kopieren von Abschnitten. Unter *Hinweise zur
+  Aufgabe* meldet der Editor *Doppelte Namen von Einträgen*.
+- **Zu viel in einem Ziel** (nur im Erweiterten Modus). Ohne *Nur ein Element* nimmt eine Zielliste beliebig viele
+  Einträge auf. Für eine Zuordnung, in der jedes Ziel genau eine Antwort hat, gehört die Einstellung dazu. Die Ziele
+  des Assistenten haben sie.

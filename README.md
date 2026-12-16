@@ -17,6 +17,7 @@ that file is what a host system embeds.
 | Where | What |
 | --- | --- |
 | [iqb-berlin.github.io/verona-modules-aspect](https://iqb-berlin.github.io/verona-modules-aspect/) | API documentation of everything under `projects/`, rebuilt from `develop` on every merge |
+| [`…/help/<version>/de/`](https://iqb-berlin.github.io/verona-modules-aspect/help/) | Help for authors, one chapter per element, in German and English (`…/en/`), for every release since it exists. This is the address a host such as the studio links to; the source is `help/` |
 | [`rules.md`](rules.md) | Binding conventions for this repository. Read before the first change |
 | [`docs/version-history.md`](docs/version-history.md) | Which unit definition version a released editor or player writes |
 
@@ -152,7 +153,7 @@ and a test run cannot take the port from each other (#1423).
 | Command | What it does |
 | --- | --- |
 | `npm test` | All unit tests: the script tests first, they take seconds, then the five Vitest projects below, in this order |
-| `npm run test:scripts` | `scripts/migration-steps.test.js` and `scripts/check-font-faces.test.js` — the migration scripts and the font face check of the build, with Node's own test runner |
+| `npm run test:scripts` | `scripts/migration-steps.test.js`, `scripts/check-font-faces.test.js` and `scripts/help.test.js` — the migration scripts, the font face check of the build and the structure of the authors' help, with Node's own test runner |
 | `npm run test:common` | `projects/common` — element models, migration, normalizer |
 | `npm run test:player-modules` | `projects/player/modules` |
 | `npm run test:editor` | `projects/editor/src` — editor application |
@@ -187,6 +188,8 @@ twice (`scripts/check-font-faces.js`), since each declaration embeds its file on
 | Command | What it does |
 | --- | --- |
 | `npm run docs` | Builds the Compodoc documentation into `dist/docs` (~9 s). Open `dist/docs/index.html` to read the state of your working tree; the published state of `develop` is at the link at the top |
+| `npm run help-screenshots` | Takes the screenshots of the authors' help with the scenes in `e2e/help/` into `e2e/help-screenshots/`. Needs both e2e dev servers, like the end-to-end tests |
+| `npm run build-help` | Builds the authors' help from `help/` and those screenshots into `dist/help`. Open `dist/help/de/index.html` |
 | `npm run serve-editor-coverage` | Serves the editor instrumented for coverage collection |
 | `npm run serve-player-coverage` | Serves the player instrumented for coverage collection |
 
@@ -207,6 +210,8 @@ projects/common     element models, migration, shared components — used by bot
 projects/editor     editor application (src) and its feature modules (modules)
 projects/player     player application (src) and its feature modules (modules)
 e2e/tests           Cypress end-to-end specs
+e2e/help            Cypress scenes that take the screenshots of the authors' help
+help                the authors' help: one chapter per element type and language
 scripts             build, release and generator scripts
 docs                changelogs, release notes, version history
 example_data        unit definitions the e2e tests load, and useful by hand

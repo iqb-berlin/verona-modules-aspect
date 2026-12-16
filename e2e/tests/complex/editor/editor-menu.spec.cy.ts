@@ -182,6 +182,21 @@ describe('Editor menu tests', { testIsolation: false }, () => {
       cy.get('mat-dialog-container').find('td.mat-column-isRelevantForPresentationComplete mat-icon').first()
         .should('contain.text', 'check');
 
+      // Each label lies within its button: a round icon button cut "Löschen" off (#1869).
+      cy.get('mat-dialog-container').find('td.mat-column-actions button').each($button => {
+        const button = $button[0];
+        const page = button.ownerDocument;
+        const label = page.createTreeWalker(button, NodeFilter.SHOW_TEXT, {
+          acceptNode: node => (node.textContent?.trim() && !node.parentElement?.closest('mat-icon') ?
+            NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+        }).nextNode() as Text;
+        const range = page.createRange();
+        range.selectNodeContents(label);
+        const text = range.getBoundingClientRect();
+        const frame = button.getBoundingClientRect();
+        expect(text.right, label.textContent ?? '').to.be.at.most(frame.right);
+        expect(text.bottom, label.textContent ?? '').to.be.at.most(frame.bottom);
+      });
       cy.get('mat-dialog-container').find('td.mat-column-actions button').contains('Löschen').first().click();
       cy.get('aspect-confirmation-dialog').contains('button', 'Löschen').click();
 

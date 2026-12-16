@@ -68,13 +68,16 @@ describe('StaticSectionComponent', () => {
 
   it('should mark the section wrapper as selected', () => {
     const wrapper: HTMLElement = fixture.nativeElement.querySelector('.section-wrapper');
-    expect(wrapper.style.outline).toBe('dotted 1px');
+    // The longhands, since the order in which the shorthand is read back is up to the browser (#1871).
+    expect(wrapper.style.outlineStyle).toBe('dotted');
+    expect(wrapper.style.outlineWidth).toBe('1px');
 
     component.isSelected = true;
     fixture.detectChanges();
 
-    // the browser normalises the shorthand to "<color> <style> <width>"
-    expect(wrapper.style.outline).toBe('rgb(255, 64, 129) solid 2px');
+    expect(wrapper.style.outlineStyle).toBe('solid');
+    expect(wrapper.style.outlineWidth).toBe('2px');
+    expect(wrapper.style.outlineColor).toBe('rgb(255, 64, 129)');
   });
 
   it('should add a dropped element at the position relative to the section', () => {

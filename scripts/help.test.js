@@ -1,9 +1,10 @@
 /*
  * Checks of the authors' help (#1852), run by `npm run test:scripts`: every element type has a chapter in every
  * language or is listed in help/pending.json, a part (help/structure.json) is explained by the chapter of its element,
- * every guide on using the editor (#1865) is written in every language, the languages have the same chapters with the
- * same sections and show the same screenshots, and every start page lists every chapter. What the help says is left
- * to review; these checks keep a new element, or a chapter written in one language only, from slipping through.
+ * every guide on using the editor (#1865) is written in every language, the elements stand in the groups of the
+ * editor's element bar, the languages have the same chapters with the same sections and show the same screenshots, and
+ * every start page lists every chapter. What the help says is left to review; these checks keep a new element, an
+ * element moved to another group of the bar, or a chapter written in one language only, from slipping through.
  */
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
@@ -12,12 +13,33 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 const helpDir = path.join(root, 'help');
-const { languages, sections, guides, parts } = JSON.parse(fs.readFileSync(path.join(helpDir, 'structure.json'), 'utf8'));
+const { languages, sections, guides, elementGroups, parts } =
+  JSON.parse(fs.readFileSync(path.join(helpDir, 'structure.json'), 'utf8'));
 const pending = JSON.parse(fs.readFileSync(path.join(helpDir, 'pending.json'), 'utf8'));
 
 const interfaces = fs.readFileSync(path.join(root, 'projects/common/models/ui-element-interfaces.ts'), 'utf8');
 const elementTypes = [...interfaces.match(/export type UIElementType =([^;]+);/)[1].matchAll(/'([a-z-]+)'/g)]
   .map(match => match[1]);
+
+const toolbox = fs.readFileSync(
+  path.join(root, 'projects/editor/src/app/components/ui-element-toolbox/ui-element-toolbox.component.html'), 'utf8');
+const editorTexts = JSON.parse(fs.readFileSync(path.join(root, 'projects/editor/src/assets/i18n/de.json'), 'utf8'));
+
+/**
+ * The groups of the element bar's tab with all elements, as the editor shows it in the expert mode: each group's label
+ * and the types its buttons add, in their order. A label given as a translation key is looked up in the German texts.
+ */
+function elementBarGroups() {
+  const allElementsTab = toolbox.split(/<mat-tab[\s>]/)[1];
+  return allElementsTab.split(/<mat-expansion-panel[\s>]/).slice(1).map(panel => {
+    const label = panel.match(/<mat-panel-description>([\s\S]*?)<\/mat-panel-description>/)[1].trim();
+    const key = label.match(/\{\{\s*'([^']+)'\s*\|\s*translate\s*\}\}/)?.[1];
+    return {
+      label: key ? key.split('.').reduce((texts, part) => texts[part], editorTexts) : label,
+      types: [...panel.matchAll(/addUIElement\('([a-z-]+)'\)/g)].map(match => match[1])
+    };
+  });
+}
 
 /** The text outside code blocks, so that a "## " or "![…]" quoted as code is not taken for a heading or an image. */
 function withoutCode(source) {
@@ -70,6 +92,24 @@ describe('authors\' help (#1852)', () => {
         assert.ok(!chapters(language).includes(part), `${part} is a part of ${parent} and has a chapter of its own`);
         assert.ok(chapters(language).includes(parent) || pending.includes(parent),
           `${parent}, which part ${part} belongs to, has no chapter in help/${language}/ and is not pending`);
+      }
+    }
+  });
+
+  it('groups the elements as the element bar of the editor does (#1865)', () => {
+    assert.deepEqual(elementGroups.map(group => ({ label: group.label.de, types: group.types })), elementBarGroups(),
+      'elementGroups in help/structure.json differ from the element bar (ui-element-toolbox.component.html)');
+  });
+
+  it('puts every element chapter in exactly one group, labelled in every language', () => {
+    const grouped = elementGroups.flatMap(group => group.types);
+    assert.equal(new Set(grouped).size, grouped.length, 'help/structure.json puts a type in two element groups');
+    for (const language of languages) {
+      for (const group of elementGroups) {
+        assert.ok(group.label[language], `the element group ${group.label.de} has no label in ${language}`);
+      }
+      for (const name of elementChapters(language)) {
+        assert.ok(grouped.includes(name), `${name} is in no element group of help/structure.json`);
       }
     }
   });

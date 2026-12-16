@@ -1,11 +1,14 @@
 /*
  * Builds the authors' help of the editor (#1852) from help/<language>/*.md into dist/help/: a page per chapter and
  * language, one style sheet, and the screenshots the help scenes took (`npm run help-screenshots`), which both
- * languages share. Run by the help workflow at a release; fails when a chapter shows a screenshot that is missing.
+ * languages share. Run by the help workflow at a release; fails when a chapter shows a screenshot that is missing or
+ * too wide. A page shrinks a screenshot that is wider than its column, and a click shows it at its own size.
  *
- * A chapter is named after the element type it explains, so that the studio can later open the chapter of the
- * element the author has selected. Its second-level headings get the ids of help/structure.json, in that order;
- * scripts/help.test.js checks that every chapter has exactly these sections, in both languages.
+ * There are two kinds of chapter. An element chapter is named after the element type it explains, so that the studio
+ * can later open the chapter of the element the author has selected; its second-level headings get the ids of
+ * `sections` in help/structure.json, in that order, and scripts/help.test.js checks that every element chapter has
+ * exactly these sections, in both languages. A guide explains how the editor is used (#1865): `guides` names them in
+ * the order they are read, and their sections are free. The navigation lists the guides first, then the elements.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,9 +19,42 @@ const helpDir = path.join(root, 'help');
 const screenshotDir = path.join(root, 'e2e', 'help-screenshots');
 const outDir = path.join(root, 'dist', 'help');
 
-const { languages, sections, labels } = JSON.parse(fs.readFileSync(path.join(helpDir, 'structure.json'), 'utf8'));
+const { languages, sections, guides, labels } =
+  JSON.parse(fs.readFileSync(path.join(helpDir, 'structure.json'), 'utf8'));
 const layout = fs.readFileSync(path.join(helpDir, 'layout.html'), 'utf8');
 const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).config.editor_version;
+
+/**
+ * The widest a screenshot may be, in pixels. The studio shows the help in a floating window beside the editor, 620
+ * pixels wide at first, which leaves a column of about 560 (#1865). A wider picture is shrunk there until its text can
+ * hardly be read.
+ *
+ * Some dialogs the editor does not draw narrower without cutting them off, and they may take up to
+ * MAX_WIDE_DIALOG_WIDTH: a text editor is never narrower than 700 pixels (#1347), which holds for the assistants, the
+ * text dialog of a text and a cloze, and the dialog of a likert row; the rules of the visibility dialog stand in one
+ * row; the dialog that asks before deleting names each reference in one line; the unit hints and the element list are
+ * tables. In the help window they are shrunk, and a click shows them at their own size.
+ */
+const MAX_PICTURE_WIDTH = 560;
+const MAX_WIDE_DIALOG_WIDTH = 1120;
+const WIDE_DIALOGS = new Set([
+  'checkbox-assistant.png', 'drop-list-assistant.png', 'geometry-assistant.png', 'likert-assistant.png',
+  'marking-panel-assistant.png', 'math-field-assistant.png', 'radio-assistant.png', 'radio-group-images-assistant.png',
+  'text-field-assistant.png', 'cloze-text-dialog.png', 'text-dialog.png', 'likert-row-dialog.png',
+  'visibility-rules-dialog.png', 'delete-references.png', 'unit-hints-dialog.png', 'element-list.png'
+]);
+
+/** The size of a PNG, read from its header. */
+function pngSize(file) {
+  const header = Buffer.alloc(24);
+  const descriptor = fs.openSync(file, 'r');
+  try {
+    fs.readSync(descriptor, header, 0, header.length, 0);
+  } finally {
+    fs.closeSync(descriptor);
+  }
+  return { width: header.readUInt32BE(16), height: header.readUInt32BE(20) };
+}
 
 function escapeHtml(text) {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -54,20 +90,24 @@ function readPages(language) {
     });
 }
 
-function render(page, usedImages) {
+function render(page, usedImages, screenshots) {
   let sectionIndex = 0;
-  const isChapter = page.name !== 'index';
+  const isElementChapter = page.name !== 'index' && !guides.includes(page.name);
   const marked = new Marked({
     renderer: {
       heading({ tokens, depth }) {
         const text = this.parser.parseInline(tokens);
-        const id = isChapter && depth === 2 ? sections[sectionIndex++] : undefined;
+        const id = isElementChapter && depth === 2 ? sections[sectionIndex++] : undefined;
         return `<h${depth}${id ? ` id="${id}"` : ''}>${text}</h${depth}>\n`;
       },
       image({ href, title, text }) {
         usedImages.add(href);
         const caption = title ? `<figcaption>${escapeHtml(title)}</figcaption>` : '';
-        return `<figure><img src="../img/${encodeURI(href)}" alt="${escapeHtml(text)}" loading="lazy">${caption}</figure>`;
+        // The page compares the size a picture is shown at with its own to tell whether it was shrunk.
+        const size = screenshots.has(href) ? pngSize(screenshots.get(href)) : undefined;
+        const dimensions = size ? ` width="${size.width}" height="${size.height}"` : '';
+        return `<figure><img src="../img/${encodeURI(href)}" alt="${escapeHtml(text)}"${dimensions} loading="lazy">` +
+          `${caption}</figure>`;
       }
     }
   });
@@ -83,14 +123,26 @@ function build() {
   for (const language of languages) {
     const pages = readPages(language);
     const otherLanguage = languages.find(other => other !== language);
-    const chapters = pages
-      .filter(page => page.name !== 'index')
+    const guidePages = guides.map(name => {
+      const guide = pages.find(page => page.name === name);
+      if (!guide) {
+        throw new Error(`help/structure.json names the guide ${name}; help/${language}/${name}.md is missing`);
+      }
+      return guide;
+    });
+    const elementPages = pages
+      .filter(page => page.name !== 'index' && !guides.includes(page.name))
       .sort((a, b) => a.title.localeCompare(b.title, language));
+    const groups = [[labels[language].guides, guidePages], [labels[language].elements, elementPages]];
     fs.mkdirSync(path.join(outDir, language), { recursive: true });
     for (const page of pages) {
-      const nav = chapters
-        .map(chapter => `      <li><a href="${chapter.name}.html"${chapter.name === page.name ? ' aria-current="page"' : ''}>` +
-          `${escapeHtml(chapter.title)}</a></li>`)
+      const nav = groups
+        .map(([label, chapters]) => `      <li class="nav-group"><span>${escapeHtml(label)}</span>\n        <ul>\n` +
+          chapters
+            .map(chapter => `          <li><a href="${chapter.name}.html"` +
+              `${chapter.name === page.name ? ' aria-current="page"' : ''}>${escapeHtml(chapter.title)}</a></li>`)
+            .join('\n') +
+          '\n        </ul>\n      </li>')
         .join('\n');
       const replacements = {
         LANG: language,
@@ -103,7 +155,8 @@ function build() {
         PAGE: `${page.name}.html`,
         NAV_LABEL: labels[language].chapters,
         NAV: nav,
-        CONTENT: render(page, usedImages)
+        ZOOM_LABEL: escapeHtml(labels[language].zoom),
+        CONTENT: render(page, usedImages, screenshots)
       };
       const html = layout.replace(/%%([A-Z_]+)%%/g, (match, key) => {
         if (!(key in replacements)) throw new Error(`help/layout.html: unknown placeholder ${match}`);
@@ -117,6 +170,17 @@ function build() {
   if (missing.length) {
     throw new Error(`Screenshots missing in e2e/help-screenshots: ${missing.join(', ')}. ` +
       'Take them with `npm run help-screenshots`.');
+  }
+  const tooWide = [...usedImages]
+    .map(image => ({
+      image,
+      width: pngSize(screenshots.get(image)).width,
+      max: WIDE_DIALOGS.has(image) ? MAX_WIDE_DIALOG_WIDTH : MAX_PICTURE_WIDTH
+    }))
+    .filter(({ width, max }) => width > max);
+  if (tooWide.length) {
+    throw new Error('Screenshots too wide for the help window of the studio: ' +
+      `${tooWide.map(({ image, width, max }) => `${image} (${width} px, at most ${max})`).join(', ')}.`);
   }
   for (const image of usedImages) fs.copyFileSync(screenshots.get(image), path.join(outDir, 'img', image));
   fs.copyFileSync(path.join(helpDir, 'help.css'), path.join(outDir, 'help.css'));

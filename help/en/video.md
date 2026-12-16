@@ -32,6 +32,6 @@ of a second time.
 
 ## Typical mistakes
 
-- **Large files.** A video is delivered with the task. A short, reduced file loads faster on tablets.
+- **Large files.** A video is delivered with the unit. A short, reduced file loads faster on tablets.
 - **Sound needed but not available.** If testing happens without headphones, a video that needs no sound, or has
   subtitles in the film, helps.

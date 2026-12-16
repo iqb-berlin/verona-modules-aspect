@@ -45,4 +45,4 @@ means once completely and half of a second time.
   listen to the audio as often as they like.
 - **A duty to listen that nobody sees.** With *Minimale Anzahl der Durchläufe* the player only reports the page as
   fully presented (*Presentation Complete*) once the audio has run that often; whether that blocks turning the page is
-  set by the test system. A prompt tells the test taker what is missing.
+  set by the Testcenter. A prompt tells the test taker what is missing.

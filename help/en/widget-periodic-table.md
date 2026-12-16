@@ -6,8 +6,8 @@ The periodic table opens a periodic table of the elements for the test taker to 
 select elements in it, as the answer to a question about a noble gas for example.
 
 *Periodensystem* exists in the expert mode, in the group *Widgets*. On the page there is a round button; the periodic
-table itself is a module of its own, a widget the player calls from the test system. Selected elements appear next to
-the button.
+table itself is a module of its own, a widget the player calls up: in the preview from the studio, in the test from the
+Testcenter. Selected elements appear next to the button.
 
 ## What it looks like
 
@@ -30,7 +30,9 @@ chosen elements as text under the ID, separated by spaces (format `CHEM_ELEMENT_
 
 ## Typical mistakes
 
-- **Meant for looking up, but selection allowed.** If the test taker is only to look, *Max. Anzahl Auswahlen* belongs
-  at 0.
-- **The test system does not know the widget.** Without the widget the button opens nothing. A look at the test
-  system's preview before the test is worth it.
+- **Meant for looking up, but selection allowed.** If the test taker is only to look, *Max. Anzahl Auswahlen* belongs at
+  0.
+- **The widget is missing where the player runs.** The periodic table is a module of its own; without it the button
+  opens nothing. Whether the studio has it is shown by the preview. If it is missing there, only the administration of
+  the studio can upload it, under *Systemverwaltung → Widgets* (system administration → widgets). In the Testcenter the
+  widget file belongs in the workspace, like the player file; a trial run before the test shows whether it is there.

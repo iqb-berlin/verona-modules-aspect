@@ -1,7 +1,9 @@
 # Aspect editor help
 
-The Aspect editor is where units for assessments are built. This help explains the elements a unit is made of: what an
-element is for, which settings decide how it behaves, and what the coding receives from it. All examples are invented.
+The Aspect editor is where units for assessments are built. This help explains how the editor is used and the elements
+a unit is made of: what an element is for, which settings decide how it behaves, and what the coding receives from it.
+All examples are invented. A narrow window, such as the help window of the studio, shrinks wide pictures; a click shows
+them at their full size.
 
 The editor speaks German only, so this help names every label as it appears on the screen, followed by a translation in
 brackets.
@@ -17,26 +19,35 @@ studio works with these variables, which is why every chapter says what the codi
 
 ## Simple and expert mode
 
-On the left is the element bar, on the right the properties panel with the settings of the selected element. What both
-show depends on the mode. It is switched with *Erweiterter Modus* (expert mode) in the menu *Arbeitsmodus* (working
-mode, the ☰ symbol above the page). The editor starts in expert mode. Depending on the role in the studio only the
-simple mode is available; expert mode then cannot be switched on.
+The editor has two modes; it is switched with *Erweiterter Modus* (expert mode) in the menu
+[*Arbeitsmodus*](unit-settings.html) (working mode, the ☰ symbol above the page). The editor starts in expert mode.
+Depending on the role in the studio only the simple mode is available; expert mode then cannot be switched on.
 
-In simple mode the element bar has one tab. Whole sections are made there with the assistants, which lay out a question
-and its answer elements after a pattern. As single elements there are only *Text*, *Bild* (image), *Audio*, *Video*,
-*Lückentext* (cloze) and *Tabelle* (table). The elements stay where the assistant put them, and the properties panel
-shows the settings the content needs.
-
-![The element bar in simple mode](element-bar-simple.png "In simple mode: the assistants, and below them the elements that are also available singly.")
-
-Expert mode adds a tab with all elements, sorted into groups. Elements can be moved on the page, and the properties
-panel gains tabs for position, size and styling as well as further settings, such as *Pflichtfeld* (required).
-
-![The element bar in expert mode](element-bar-expert.png "In expert mode: the additional tab with all elements, sorted into groups.")
+In simple mode, whole sections are made with the assistants of the [element bar](element-bar.html), which lay out a
+question and its answer elements after a pattern. As single elements there are only *Text*, *Bild* (image), *Audio*,
+*Video*, *Lückentext* (cloze) and *Tabelle* (table), and the [properties panel](properties-panel.html) shows the
+settings the content needs. Expert mode adds all elements, the tabs for position, size and styling, further settings
+such as *Pflichtfeld* (required) and tools such as the [visibility of sections](visibility-rules.html) and the
+[state variables](state-variables.html).
 
 Every chapter first describes what simple mode offers, then what expert mode adds.
 
-## Chapters
+## Using the editor
+
+- [The editor at a glance](editor.html)
+- [Element bar](element-bar.html)
+- [Properties panel](properties-panel.html)
+- [Pages](pages.html)
+- [Sections](sections.html)
+- [Visibility of sections](visibility-rules.html)
+- [State variables](state-variables.html)
+- [Overview of the elements](element-list.html)
+- [Unit settings and working mode](unit-settings.html)
+- [Editing texts](text-editing.html)
+- [Unit hints](unit-hints.html)
+- [Messages and questions](messages.html)
+
+## Elements
 
 - [Ablegeliste (drop list)](drop-list.html)
 - [Audio](audio.html)

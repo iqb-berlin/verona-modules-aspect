@@ -1,9 +1,9 @@
 /*
  * Checks of the authors' help (#1852), run by `npm run test:scripts`: every element type has a chapter in every
  * language or is listed in help/pending.json, a part (help/structure.json) is explained by the chapter of its element,
- * the languages have the same chapters with the same sections and show the same screenshots, and every start page
- * lists every chapter. What the help says is left to review; these
- * checks keep a new element, or a chapter written in one language only, from slipping through.
+ * every guide on using the editor (#1865) is written in every language, the languages have the same chapters with the
+ * same sections and show the same screenshots, and every start page lists every chapter. What the help says is left
+ * to review; these checks keep a new element, or a chapter written in one language only, from slipping through.
  */
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
@@ -12,7 +12,7 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 const helpDir = path.join(root, 'help');
-const { languages, sections, parts } = JSON.parse(fs.readFileSync(path.join(helpDir, 'structure.json'), 'utf8'));
+const { languages, sections, guides, parts } = JSON.parse(fs.readFileSync(path.join(helpDir, 'structure.json'), 'utf8'));
 const pending = JSON.parse(fs.readFileSync(path.join(helpDir, 'pending.json'), 'utf8'));
 
 const interfaces = fs.readFileSync(path.join(root, 'projects/common/models/ui-element-interfaces.ts'), 'utf8');
@@ -31,6 +31,11 @@ function chapters(language) {
     .sort();
 }
 
+/** The chapters that explain an element, not the guides. */
+function elementChapters(language) {
+  return chapters(language).filter(name => !guides.includes(name));
+}
+
 function read(language, name) {
   return withoutCode(fs.readFileSync(path.join(helpDir, language, `${name}.md`), 'utf8'));
 }
@@ -42,9 +47,10 @@ describe('authors\' help (#1852)', () => {
 
   it('has a chapter for every element type, or lists the type as pending', () => {
     for (const language of languages) {
-      const written = chapters(language);
+      const written = elementChapters(language);
       for (const name of written) {
-        assert.ok(elementTypes.includes(name), `help/${language}/${name}.md is named after no element type`);
+        assert.ok(elementTypes.includes(name),
+          `help/${language}/${name}.md is named after no element type and is no guide in help/structure.json`);
         assert.ok(!pending.includes(name), `${name} has a chapter and is still listed in help/pending.json`);
       }
       for (const type of elementTypes.filter(type => !(type in parts))) {
@@ -68,18 +74,41 @@ describe('authors\' help (#1852)', () => {
     }
   });
 
+  it('writes every guide in every language, under a name that is no element type', () => {
+    assert.equal(new Set(guides).size, guides.length, 'help/structure.json names a guide twice');
+    for (const name of guides) {
+      assert.ok(!elementTypes.includes(name), `the guide ${name} has the name of an element type`);
+      for (const language of languages) {
+        assert.ok(chapters(language).includes(name), `the guide ${name} has no help/${language}/${name}.md`);
+      }
+    }
+  });
+
   it('has the same chapters in every language', () => {
     const [first, ...others] = languages;
     for (const language of others) assert.deepEqual(chapters(language), chapters(first));
   });
 
-  it('gives every chapter a title and exactly the sections of help/structure.json', () => {
+  it('gives every chapter a title and every element chapter exactly the sections of help/structure.json', () => {
     for (const language of languages) {
       for (const name of chapters(language)) {
-        const source = read(language, name);
-        assert.equal(source.match(/^# .+$/gm)?.length, 1, `help/${language}/${name}.md needs exactly one title`);
-        assert.equal(source.match(/^## .+$/gm)?.length, sections.length,
+        assert.equal(read(language, name).match(/^# .+$/gm)?.length, 1,
+          `help/${language}/${name}.md needs exactly one title`);
+      }
+      for (const name of elementChapters(language)) {
+        assert.equal(read(language, name).match(/^## .+$/gm)?.length, sections.length,
           `help/${language}/${name}.md needs ${sections.length} sections (## …): ${sections.join(', ')}`);
+      }
+    }
+  });
+
+  it('gives a guide the same number of sections in every language', () => {
+    const count = (language, name) => read(language, name).match(/^## .+$/gm)?.length ?? 0;
+    const [first, ...others] = languages;
+    for (const name of guides) {
+      assert.ok(count(first, name) > 0, `help/${first}/${name}.md has no section (## …)`);
+      for (const language of others) {
+        assert.equal(count(language, name), count(first, name), `${name}: sections differ from ${first}`);
       }
     }
   });

@@ -1,13 +1,14 @@
 import {
   addElement, addOption, setID, setLabelText
 } from '../tests/util';
-import { blurFocus, clearNewOptionFields } from './help-util';
+import { blurFocus, clearNewOptionFields, narrowFirstPage } from './help-util';
 
 /* Screenshots for help/<language>/dropdown.md (#1856). A drop-down list on its own exists in the expert mode only,
    so the scene stays there. The unit is invented. */
 describe('Help: drop-down list', { testIsolation: false }, () => {
   before('opens the editor', () => {
     cy.openEditor();
+    narrowFirstPage(true);
   });
 
   it('shows a drop-down list and its settings', () => {

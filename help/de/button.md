@@ -18,11 +18,12 @@ mit *Bild mit Hilfstext anfügen* einen Knopf als Hilfe-Symbol an.
 - *Tooltip*: ein Text, der beim Zeigen auf den Knopf erscheint, mit *Tooltip-Position*.
 - *Aktion* mit *Aktionsparameter*:
   - *Aufgabennavigation*: *Vorherige Aufgabe*, *Nächste Aufgabe*, *Erste Aufgabe*, *Letzte Aufgabe* oder *Beenden*;
-    ausgeführt wird sie vom Testsystem.
+    ausgeführt wird sie vom Testcenter.
   - *Seitennavigation*: eine Seite der Aufgabe.
-  - *Textabschnitt hervorheben*: ein Abschnitt, der im Text dafür ausgezeichnet ist.
-  - *Zustandsvariable ändern*: eine *Zustandsvariable* der Aufgabe bekommt einen Wert; zuerst müssen Zustandsvariablen
-    angelegt sein.
+  - *Textabschnitt hervorheben*: ein Abschnitt, der im Text dafür ausgezeichnet ist (siehe
+    [Texte bearbeiten](text-editing.html)).
+  - *Zustandsvariable ändern*: eine [*Zustandsvariable*](state-variables.html) der Aufgabe bekommt einen Wert;
+    zuerst müssen Zustandsvariablen angelegt sein.
 - Die Reiter für Position, Größe und Gestaltung.
 
 ## Was die Kodierung bekommt
@@ -31,7 +32,7 @@ Ein Knopf liefert keinen Wert. Was er bewirkt, zeigt sich in dem, was er ändert
 
 ## Typische Fehler
 
-- **Navigation doppelt.** Das Testsystem hat eigene Knöpfe zum Blättern. Ein Knopf *Nächste Aufgabe* auf der Seite
+- **Navigation doppelt.** Das Testcenter hat eigene Knöpfe zum Blättern. Ein Knopf *Nächste Aufgabe* auf der Seite
   ist nur sinnvoll, wenn das so gewollt ist.
 - **Seitennavigation ins Leere.** Wird die Zielseite gelöscht, führt der Knopf nirgendwohin. Nach dem Umbau von Seiten
   lohnt ein Blick auf die Aktion.

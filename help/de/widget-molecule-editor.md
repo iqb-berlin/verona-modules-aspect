@@ -4,8 +4,8 @@
 
 Im Molekül-Editor zeichnet die Testperson ein Molekül aus Atomen und Bindungen, etwa die Strukturformel von Wasser.
 
-*Molekül-Editor* gibt es im Erweiterten Modus, in der Gruppe *Widgets*. Auf der Seite steht ein Knopf; der Editor
-selbst ist ein eigenes Modul, ein Widget, das der Player beim Testsystem aufruft.
+*Molekül-Editor* gibt es im Erweiterten Modus, in der Gruppe *Widgets*. Auf der Seite steht ein Knopf; der Editor selbst
+ist ein eigenes Modul, ein Widget, das der Player aufruft: in der Vorschau beim Studio, in der Testung beim Testcenter.
 
 ## So sieht er aus
 
@@ -22,7 +22,9 @@ Unter der ID das gezeichnete Molekül als JSON (Format `CHEM_MOLECULE`).
 
 ## Typische Fehler
 
-- **Das Testsystem kennt das Widget nicht.** Ohne das Widget öffnet der Knopf nichts. Vor der Testung lohnt ein Blick
-  in die Vorschau des Testsystems.
+- **Das Widget fehlt dort, wo der Player läuft.** Der Molekül-Editor ist ein eigenes Modul; fehlt es, öffnet der Knopf
+  nichts. Ob es im Studio da ist, zeigt die Vorschau. Fehlt es dort, kann es nur die Administration des Studios unter
+  *Systemverwaltung → Widgets* hochladen. Im Testcenter gehört die Widget-Datei in den Arbeitsbereich, wie die
+  Player-Datei; ob sie da ist, zeigt ein Probelauf vor der Testung.
 - **Eine Kodierung, die nur eine Zeichnung erkennt.** Dasselbe Molekül lässt sich unterschiedlich anordnen. Die
   Kodierung sollte Atome und Bindungen prüfen, nicht die Lage.

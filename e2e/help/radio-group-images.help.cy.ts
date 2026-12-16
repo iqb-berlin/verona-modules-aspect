@@ -1,6 +1,8 @@
 import { setExpertMode } from '../tests/util';
 import { openAssistant, typeInRichTextEditor } from '../tests/helpers/assistant-util';
-import { blurFocus, Shape, uploadPicture } from './help-util';
+import {
+  Shape, blurFocus, screenshotDialog, uploadPicture
+} from './help-util';
 
 /* Screenshot for help/<language>/radio-group-images.md (#1856): the tab "Bilder" of the MC assistant with three
    options that show a picture. The pictures are drawn by the scene. */
@@ -30,6 +32,6 @@ describe('Help: radio buttons with pictures', { testIsolation: false }, () => {
     });
     cy.get('mat-dialog-container').contains('h3', 'Optionen').scrollIntoView();
     blurFocus();
-    cy.get('mat-dialog-container').screenshot('radio-group-images-assistant');
+    screenshotDialog('radio-group-images-assistant', 1000);
   });
 });

@@ -34,7 +34,7 @@ test taker used the magnifier.
 
 ## Typical mistakes
 
-- **Pictures from other sources without rights.** A picture in a task is distributed with it. It needs the rights to
+- **Pictures from other sources without rights.** A picture in a unit is distributed with it. It needs the rights to
   that.
 - **Something important only in the picture.** What is needed for the solution and is only in the picture is missing
   for test takers who cannot see it. An *Alternativtext* of its own helps; the preset one says nothing about the

@@ -1,14 +1,14 @@
 import {
   addElement, editElementConfigDialog, setExpertMode, setID
 } from '../tests/util';
-import { blurFocus, uploadTone } from './help-util';
+import { blurFocus, narrowFirstPage, uploadTone } from './help-util';
 
 /* Screenshots for help/<language>/audio.md (#1854): an audio on the page, made in the simple mode, and the dialog of
    its media options in the expert mode. The sound is made by the scene. */
 describe('Help: audio', { testIsolation: false }, () => {
   before('opens the editor', () => {
     cy.openEditor();
-    setExpertMode(false);
+    narrowFirstPage(false);
     cy.stubFileInput();
   });
 

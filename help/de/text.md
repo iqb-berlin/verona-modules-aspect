@@ -17,7 +17,8 @@ Texterschließung erlauben* das Markieren. Im Erweiterten Modus steht *Text* in 
 
 ### Im einfachen Modus
 
-- *Text*: Mit *Text bearbeiten* wird ein Fenster geöffnet, in dem der Text geschrieben und gestaltet wird.
+- *Text*: Mit *Text bearbeiten* wird ein Fenster geöffnet, in dem der Text geschrieben und gestaltet wird (siehe
+  [Texte bearbeiten](text-editing.html)).
 - *Anzahl der Spalten*: Der Text läuft in mehreren Spalten wie in einer Zeitung.
 - *Markierung*: Mit *Gelb*, *Türkis* und *Orange* darf die Testperson Stellen in diesen Farben markieren. Der
   *Markierungsmodus* bestimmt, was eine Markierung erfasst: eine freie *Auswahl*, ein ganzes *Wort* oder einen

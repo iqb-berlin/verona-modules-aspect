@@ -1,10 +1,4 @@
 [
-  "button",
-  "frame",
-  "geometry",
-  "trigger",
-  "table",
-  "marking-panel",
   "widget-periodic-table",
   "widget-molecule-editor",
   "tetfolio"

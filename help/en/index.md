@@ -52,9 +52,11 @@ Every chapter first describes what simple mode offers, then what expert mode add
 - [Knopf (button)](button.html)
 - [Kontrollkästchen (checkbox)](checkbox.html)
 - [Lückentext (cloze)](cloze.html)
+- [Molekül-Editor (molecule editor)](widget-molecule-editor.html)
 - [Optionentabelle (options table)](likert.html)
 - [Optionsfelder (radio buttons)](radio.html)
 - [Optionsfelder mit Bild (radio buttons with pictures)](radio-group-images.html)
+- [Periodensystem (periodic table)](widget-periodic-table.html)
 - [Rahmen (frame)](frame.html)
 - [Rechenkästchen (calculation boxes)](math-table.html)
 - [Schieberegler (slider)](slider.html)
@@ -63,5 +65,3 @@ Every chapter first describes what simple mode offers, then what expert mode add
 - [Textmarkierung (marking panel)](marking-panel.html)
 - [Video](video.html)
 - [Wort korrigieren (correct a word)](spell-correct.html)
-
-The chapters on the other elements will follow.

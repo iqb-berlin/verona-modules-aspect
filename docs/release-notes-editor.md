@@ -1,5 +1,12 @@
 Editor
 ======
+## next
+### Fehlerbehebungen
+- **Seitenansicht untereinander**
+  - Der Reiter mit den Seiten heißt bei einer Seite „1 Seite“ statt „1 Seiten“ ([#1867](https://github.com/iqb-berlin/verona-modules-aspect/issues/1867))
+- **Löschen und Text ändern mit Verweisen**
+  - Die Rückfrage verweist nicht mehr auf ein „Schritt rückgängig“, das es im Editor nicht gibt. Sie sagt, dass sich die Verweise, die dabei entfernt werden, nicht wiederherstellen lassen ([#1867](https://github.com/iqb-berlin/verona-modules-aspect/issues/1867))
+
 ## 3.2.0
 ### Neue Funktionen
 - **Bedingungen zur Sichtbarkeit**

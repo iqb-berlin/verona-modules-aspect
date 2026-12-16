@@ -1,7 +1,13 @@
 Editor
 ======
 ## next
+### Neue Funktionen
+- **Hilfe für Autorinnen und Autoren**
+  - Zu jeder Version des Editors erscheint eine Hilfe auf Deutsch und Englisch, unter https://iqb-berlin.github.io/verona-modules-aspect/help/ mit der Versionsnummer und der Sprache (zum Beispiel `help/3.2.1/de/`). Sie hat ein Kapitel zu jedem Element, für den einfachen und den erweiterten Modus, und Anleitungen zur Bedienung: Elementleiste, Eigenschaftenfeld, Seiten, Abschnitte, Sichtbarkeit, Zustandsvariablen, Übersicht der Elemente, Einstellungen, Texte, Hinweise und Meldungen. Die Elemente stehen dort in denselben Gruppen wie in der Elementleiste ([#1852](https://github.com/iqb-berlin/verona-modules-aspect/issues/1852), [#1854](https://github.com/iqb-berlin/verona-modules-aspect/issues/1854), [#1855](https://github.com/iqb-berlin/verona-modules-aspect/issues/1855), [#1856](https://github.com/iqb-berlin/verona-modules-aspect/issues/1856), [#1857](https://github.com/iqb-berlin/verona-modules-aspect/issues/1857), [#1858](https://github.com/iqb-berlin/verona-modules-aspect/issues/1858), [#1865](https://github.com/iqb-berlin/verona-modules-aspect/issues/1865))
+
 ### Fehlerbehebungen
+- **Übersicht der Elemente**
+  - Der Knopf „Löschen“ ist ganz zu sehen, bisher war seine Beschriftung abgeschnitten. „ID ändern“ und „Löschen“ sind gleich gestaltet ([#1869](https://github.com/iqb-berlin/verona-modules-aspect/issues/1869))
 - **Seitenansicht untereinander**
   - Der Reiter mit den Seiten heißt bei einer Seite „1 Seite“ statt „1 Seiten“ ([#1867](https://github.com/iqb-berlin/verona-modules-aspect/issues/1867))
 - **Löschen und Text ändern mit Verweisen**

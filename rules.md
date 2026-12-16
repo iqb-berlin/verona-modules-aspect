@@ -636,6 +636,8 @@ request that writes a chapter takes its type off that list.
 - `scripts/help.test.js` (in `npm run test:scripts`) checks the structure: every type has a chapter or is pending, both
   languages have the same chapters with the same sections and screenshots, and every start page lists every chapter.
   Whether the text is still true is left to the review.
+- A pull request that changes the editor, the player or their shared code also runs the scenes (`help.yml`). A scene
+  it breaks is fixed in the same pull request; left broken, it would leave the next release without a help.
 
 The help of a release is built when its editor tag is pushed (`help.yml`) and published with the documentation under
 `help/<version>/<language>/`; prereleases get none.

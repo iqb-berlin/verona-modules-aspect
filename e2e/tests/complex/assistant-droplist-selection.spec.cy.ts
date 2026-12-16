@@ -42,7 +42,7 @@ describe('Droplist assistant selection handling', { testIsolation: false }, () =
     cy.contains('dauerhaft sichtbare Seite').should('exist');
     cy.contains('aspect-text', 'Zweiseitige Zielliste').should('exist');
     // The regular pages live on their own lazily rendered tab
-    cy.contains('.mat-mdc-tab', 'Seiten').click();
+    cy.contains('.mat-mdc-tab', /^\s*1 Seite\s*$/).click();
     cy.contains('aspect-text', 'Zweiseitige Startliste').should('exist');
   });
 

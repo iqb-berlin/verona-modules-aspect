@@ -73,7 +73,10 @@
           </mat-tab>
           <mat-tab>
             <ng-template mat-tab-label>
-              {{unitService.unit.pages[0].alwaysVisible ? unitService.unit.pages.length - 1: unitService.unit.pages.length}} Seiten
+              @let pageCount = unitService.unit.pages[0].alwaysVisible ?
+                unitService.unit.pages.length - 1 : unitService.unit.pages.length;
+              {{ (pageCount === 1 ? 'unitView.pageCount.one' : 'unitView.pageCount.other')
+                 | translate: { count: pageCount } }}
             </ng-template>
             <ng-template matTabContent>
               <div *ngIf="pagesLoaded" cdkDropListGroup >

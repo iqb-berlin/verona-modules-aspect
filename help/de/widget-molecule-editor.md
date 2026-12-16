@@ -1,0 +1,30 @@
+# Molekül-Editor
+
+## Wofür der Molekül-Editor da ist
+
+Im Molekül-Editor zeichnet die Testperson ein Molekül aus Atomen und Bindungen, etwa die Strukturformel von Wasser.
+
+*Molekül-Editor* gibt es im Erweiterten Modus, in der Gruppe *Widgets*. Auf der Seite steht ein Knopf; der Editor selbst
+ist ein eigenes Modul, ein Widget, das der Player aufruft: in der Vorschau beim Studio, in der Testung beim Testcenter.
+
+## So sieht er aus
+
+Wie beim [Periodensystem](widget-periodic-table.html) steht auf der Seite ein Knopf, der den Molekül-Editor öffnet.
+
+## Wichtige Einstellungen
+
+- *Darstellungsart*: *Valenzstrichformel* oder *Elektronenformel*.
+- Die Reiter für Position, Größe und Gestaltung.
+
+## Was die Kodierung bekommt
+
+Unter der ID das gezeichnete Molekül als JSON (Format `CHEM_MOLECULE`).
+
+## Typische Fehler
+
+- **Das Widget fehlt dort, wo der Player läuft.** Der Molekül-Editor ist ein eigenes Modul; fehlt es, öffnet der Knopf
+  nichts. Ob es im Studio da ist, zeigt die Vorschau. Fehlt es dort, kann es nur die Administration des Studios unter
+  *Systemverwaltung → Widgets* hochladen. Im Testcenter gehört die Widget-Datei in den Arbeitsbereich, wie die
+  Player-Datei; ob sie da ist, zeigt ein Probelauf vor der Testung.
+- **Eine Kodierung, die nur eine Zeichnung erkennt.** Dasselbe Molekül lässt sich unterschiedlich anordnen. Die
+  Kodierung sollte Atome und Bindungen prüfen, nicht die Lage.

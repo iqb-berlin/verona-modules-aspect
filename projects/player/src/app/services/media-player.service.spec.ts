@@ -43,30 +43,30 @@ describe('MediaPlayerService', () => {
     service.setValidStatusChanged('audio_2');
   }));
 
-  it('mediaStatus should be complete', () => {
-    expect(service.mediaStatus).toEqual('complete');
+  it('mediaStatus should be COMPLETE', () => {
+    expect(service.mediaStatus).toEqual('COMPLETE');
   });
 
-  it('mediaStatus should be complete', () => {
+  it('mediaStatus should be COMPLETE', () => {
     service.registerMediaElement('audio_1', true);
-    expect(service.mediaStatus).toEqual('complete');
+    expect(service.mediaStatus).toEqual('COMPLETE');
   });
 
-  it('mediaStatus should be none', () => {
+  it('mediaStatus should be NONE', () => {
     service.registerMediaElement('audio_1', false);
-    expect(service.mediaStatus).toEqual('none');
+    expect(service.mediaStatus).toEqual('NONE');
   });
 
-  it('mediaStatus should be none', () => {
+  it('mediaStatus should be NONE', () => {
     service.registerMediaElement('audio_1', false);
     service.registerMediaElement('audio_2', true);
-    expect(service.mediaStatus).toEqual('some');
+    expect(service.mediaStatus).toEqual('SOME');
   });
 
-  it('mediaStatus should be complete', () => {
+  it('mediaStatus should be COMPLETE', () => {
     service.registerMediaElement('audio_1', false);
     service.setValidStatusChanged('audio_1');
-    expect(service.mediaStatus).toEqual('complete');
+    expect(service.mediaStatus).toEqual('COMPLETE');
   });
 
   it('actualPlayingMediaId should be audio_1', () => new Promise<void>(done => {

@@ -84,7 +84,7 @@ describe('ActionGroupElementComponent', () => {
     veronaPostService = createSpyObj<VeronaPostService>(['sendVopUnitNavigationRequestedNotification']);
     navigationService = Object.assign(
       createSpyObj<NavigationService>(['setPage']),
-      { enabledNavigationTargets: new BehaviorSubject<string[]>(['next']) }
+      { enabledNavigationTargets: new BehaviorSubject<string[]>(['NEXT']) }
     );
     anchorService = createSpyObj<AnchorService>(['toggleAnchor', 'showAnchor', 'hideAllAnchors']);
     stateVariableStateService = createSpyObj<StateVariableStateService>(['changeElementCodeValue']);

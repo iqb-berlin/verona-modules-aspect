@@ -9,6 +9,21 @@ import { StateVariable } from 'common/models/state-variable';
  */
 export class NavigationTargetRule {
   /**
+   * Units name the target of a navigation button in small letters (`UnitNavParam`), the player API 7.0 in
+   * capitals. Stored units stay as they are; the player translates at the interface (#1623).
+   */
+  private static readonly navigationTargets: Record<UnitNavParam, NavigationTarget> = {
+    first: 'FIRST', last: 'LAST', previous: 'PREVIOUS', next: 'NEXT', end: 'END'
+  };
+
+  /** The target the host knows for a button's unit navigation param; `undefined` for a param that is none. */
+  static toNavigationTarget(param: UnitNavParam): NavigationTarget | undefined {
+    // own keys only: a param like `constructor` must not find what every object inherits
+    return Object.hasOwn(NavigationTargetRule.navigationTargets, param) ?
+      NavigationTargetRule.navigationTargets[param] : undefined;
+  }
+
+  /**
    * Only unit navigation can be forbidden, and only by the host: while it has said nothing --
    * `enabledNavigationTargets` still `undefined` -- everything is allowed, so a player running without a
    * host keeps all its buttons.
@@ -20,8 +35,8 @@ export class NavigationTargetRule {
       return true;
     }
     if (action === 'unitNav') {
-      return enabledNavigationTargets
-        .includes(param as NavigationTarget);
+      const target = NavigationTargetRule.toNavigationTarget(param as UnitNavParam);
+      return !!target && enabledNavigationTargets.includes(target);
     }
     return true;
   }

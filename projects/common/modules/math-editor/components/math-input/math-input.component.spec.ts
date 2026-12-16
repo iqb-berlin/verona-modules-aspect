@@ -99,7 +99,7 @@ describe('MathInputComponent', () => {
     expect(component.mathFieldElement.mode).toBe('math');
   }));
 
-  /* A field in a test is on the page when it is set up, as in the paging mode concat-scroll. A value set
+  /* A field in a test is on the page when it is set up, as in the paging mode CONCAT_SCROLL. A value set
      there from outside went out as input, and the player reported an untouched field as changed (#1734).
      Not fakeAsync (§7) where the field is set up or moved in the test: MathLive's announcement is then
      scheduled from the fixture's NgZone or from its own mount, which tick() does not reach. */
@@ -153,7 +153,7 @@ describe('MathInputComponent', () => {
       expect(emitSpy).not.toHaveBeenCalled();
     });
 
-    /* A field set up before its page joins the document, as in the paging mode separate, hears nothing
+    /* A field set up before its page joins the document, as in the paging mode SEPARATE, hears nothing
        of its value: the first input is the student's own and goes out, even with the value not passed
        over yet. */
     it('should emit the first input after a value that was not announced', async () => {

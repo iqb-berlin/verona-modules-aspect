@@ -73,7 +73,7 @@ describe('PrintSectionComponent', () => {
 
     fixture = TestBed.createComponent(PrintSectionComponent);
     component = fixture.componentInstance;
-    component.printMode = 'on';
+    component.printMode = 'ON';
     component.pageIndex = 0;
     component.section = createSection([createElement('text-field_1')], false);
   });
@@ -111,14 +111,14 @@ describe('PrintSectionComponent', () => {
   });
 
   it('should hand print mode and page index over to the elements', () => {
-    component.printMode = 'on-with-ids';
+    component.printMode = 'ON_WITH_IDS';
     component.pageIndex = 2;
 
     fixture.detectChanges();
 
     const printElement = fixture.debugElement.query(By.directive(MockPrintElementComponent))
       .componentInstance as MockPrintElementComponent;
-    expect(printElement.printMode).toBe('on-with-ids');
+    expect(printElement.printMode).toBe('ON_WITH_IDS');
     expect(printElement.pageIndex).toBe(2);
   });
 

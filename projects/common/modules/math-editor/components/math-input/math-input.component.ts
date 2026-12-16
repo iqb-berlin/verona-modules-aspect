@@ -186,7 +186,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
 
   /** The value last put into the field from outside (`setFieldValue`), until an input changes it. MathLive
       announces a value set while the field is on the page as input, one turn of the event loop later, and
-      `onInput` reported it as an answer nobody had given: in the paging mode `concat-scroll`, where a page
+      `onInput` reported it as an answer nobody had given: in the paging mode `CONCAT_SCROLL`, where a page
       is part of the document already when its fields are set up, an untouched field went out as changed
       (#1734). Every input that leaves the field at this value is passed over, however many announcements
       come; one the student makes without changing the value has nothing new to report either.

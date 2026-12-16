@@ -1,6 +1,7 @@
 {
   "type": "aspect-unit-definition",
   "version": "4.13.0",
+  "showUnitNavNext": true,
   "pages": [{
     "sections": [{
       "dynamicPositioning": false,

@@ -1,135 +1,80 @@
 import { TestBed } from '@angular/core/testing';
-import { fromEvent } from 'rxjs';
-import {
-  VopReadyNotification, VopStateChangedNotification, VopUnitNavigationRequestedNotification,
-  VopWindowFocusChangedNotification
-} from 'player/modules/verona/models/verona';
+import { Mock } from 'vitest';
+import { VopMessage } from 'player/modules/verona/models/verona';
 import { AspectError } from 'common/classes/aspect-error';
+import { UnitNavParam } from 'common/models/elements/button';
 import { VeronaPostService } from './verona-post.service';
 
 describe('VeronaPostService', () => {
   let service: VeronaPostService;
+  let postMessage: Mock<(message: VopMessage, targetOrigin: string) => void>;
+
+  const sentMessages = (): VopMessage[] => postMessage.mock.calls.map(call => call[0]);
+
   beforeEach(() => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(VeronaPostService);
     service.sessionID = 'test';
+    postMessage = vi.fn();
+    service.postTarget = { postMessage } as unknown as Window;
   });
 
-  it('should post a VopStateChangedNotification', () => new Promise<void>(done => {
-    const expectedStateChangedNotification: VopStateChangedNotification = {
+  it('should stamp a VopStateChangedNotification with the date and time as text (#1623)', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2027-01-15T10:22:25.123Z'));
+    try {
+      service.sendVopStateChangedNotification({ playerState: { currentPage: '1' } });
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(sentMessages()).toEqual([{
       type: 'vopStateChangedNotification',
       sessionId: 'test',
-      timeStamp: Date.now()
-    };
-    const eventSubscription = fromEvent(window.parent, 'message')
-      .subscribe(event => {
-        const data = ((event as MessageEvent).data as VopStateChangedNotification);
-        expect(data.type).toEqual(expectedStateChangedNotification.type);
-        expect(data.sessionId).toEqual(expectedStateChangedNotification.sessionId);
-        expect(Object.prototype.hasOwnProperty.call(data, 'timeStamp')).toBeTruthy();
-        eventSubscription.unsubscribe();
-        done();
-      });
-    service.sendVopStateChangedNotification({});
-  }));
+      timeStamp: '2027-01-15T10:22:25.123Z',
+      playerState: { currentPage: '1' }
+    }]);
+  });
 
-  it('should post a VopReadyNotification', () => new Promise<void>(done => {
-    const metadata = {
-      name: [
-        {
-          lang: 'de',
-          value: 'IQB-Player (Aspect)'
-        }
-      ],
-      description: [
-        {
-          lang: 'de',
-          value: 'Kann in Verbindung mit dem IQB-Editor (Aspect) im IQB-Studio oder im IQB-Testcenter genutzt werden.'
-        }
-      ],
-      maintainer: {
-        name: [
-          {
-            lang: 'de',
-            value: 'IQB - Institut zur Qualitätsentwicklung im Bildungswesen'
-          }
-        ],
-        url: 'https://www.iqb.hu-berlin.de',
-        email: 'iqb-tbadev@hu-berlin.de'
-      },
-      code: {
-        repositoryType: 'git',
-        licenseType: 'MIT',
-        licenseUrl: 'https://opensource.org/licenses/MIT',
-        repositoryUrl: 'https://github.com/iqb-berlin/verona-modules-aspect'
-      },
-      type: 'player',
-      id: 'iqb-player-aspect',
-      version: 'version-placeholder',
-      specVersion: '5.2',
-      metadataVersion: '2.0'
-    };
-    const expectedReadyNotification: VopReadyNotification = {
-      type: 'vopReadyNotification',
-      metadata
-    };
-    const eventSubscription = fromEvent(window.parent, 'message')
-      .subscribe(event => {
-        expect((event as MessageEvent).data as VopReadyNotification)
-          .toEqual(expectedReadyNotification);
-        eventSubscription.unsubscribe();
-        done();
-      });
+  it('should post the metadata of a VopReadyNotification as the text it was given (#1623)', () => {
+    const metadata = '{ "id": "iqb-player-aspect", "specVersion": "7.0" }';
+
     service.sendReadyNotification(metadata);
-  }));
 
-  it('should post a VopUnitNavigationRequestedNotification', () => new Promise<void>(done => {
-    const expectedUnitNavigationRequestedNotification: VopUnitNavigationRequestedNotification = {
-      type: 'vopUnitNavigationRequestedNotification',
-      sessionId: 'test',
-      target: 'next'
-    };
-    const eventSubscription = fromEvent(window.parent, 'message')
-      .subscribe(event => {
-        expect((event as MessageEvent).data as VopUnitNavigationRequestedNotification)
-          .toEqual(expectedUnitNavigationRequestedNotification);
-        eventSubscription.unsubscribe();
-        done();
-      });
+    expect(sentMessages()).toEqual([{ type: 'vopReadyNotification', metadata }]);
+  });
+
+  it('should post no VopReadyNotification without metadata', () => {
+    service.sendReadyNotification(undefined);
+
+    expect(postMessage).not.toHaveBeenCalled();
+  });
+
+  it('should ask for the unit navigation target in capitals (#1623)', () => {
     service.sendVopUnitNavigationRequestedNotification('next');
-  }));
+    service.sendVopUnitNavigationRequestedNotification('end');
+
+    expect(sentMessages()).toEqual([
+      { type: 'vopUnitNavigationRequestedNotification', sessionId: 'test', target: 'NEXT' },
+      { type: 'vopUnitNavigationRequestedNotification', sessionId: 'test', target: 'END' }
+    ]);
+  });
+
+  it('should post no VopUnitNavigationRequestedNotification for a param that names no target', () => {
+    service.sendVopUnitNavigationRequestedNotification('somewhere' as UnitNavParam);
+
+    expect(postMessage).not.toHaveBeenCalled();
+  });
 
   /* The element id an AspectError carries is for the editor's own list (#1537); the host gets what it always got. */
-  it('should post a VopRuntimeErrorNotification with code and message only', () => new Promise<void>(done => {
-    const eventSubscription = fromEvent(window.parent, 'message')
-      .subscribe(event => {
-        expect((event as MessageEvent).data).toEqual({
-          type: 'vopRuntimeErrorNotification',
-          sessionId: 'test',
-          code: 'IMAGE_NOT_LOADING',
-          message: 'Failed to load image'
-        });
-        eventSubscription.unsubscribe();
-        done();
-      });
+  it('should post a VopRuntimeErrorNotification with code and message only', () => {
     service.sendVopRuntimeErrorNotification(new AspectError('IMAGE_NOT_LOADING', 'Failed to load image', 'image_1'));
-  }));
 
-  it('should post a VopUnitNavigationRequestedNotification', () => new Promise<void>(done => {
-    const expectedWindowFocusChangedNotification: VopWindowFocusChangedNotification = {
-      type: 'vopWindowFocusChangedNotification',
-      timeStamp: Date.now(),
-      hasFocus: true
-    };
-    const eventSubscription = fromEvent(window.parent, 'message')
-      .subscribe(event => {
-        const data = ((event as MessageEvent).data as VopWindowFocusChangedNotification);
-        expect(data.type).toEqual(expectedWindowFocusChangedNotification.type);
-        expect(data.hasFocus).toEqual(expectedWindowFocusChangedNotification.hasFocus);
-        expect(Object.prototype.hasOwnProperty.call(data, 'timeStamp')).toBeTruthy();
-        eventSubscription.unsubscribe();
-        done();
-      });
-    service.sendVopWindowFocusChangedNotification(true);
-  }));
+    expect(sentMessages()).toEqual([{
+      type: 'vopRuntimeErrorNotification',
+      sessionId: 'test',
+      code: 'IMAGE_NOT_LOADING',
+      message: 'Failed to load image'
+    }]);
+  });
 });

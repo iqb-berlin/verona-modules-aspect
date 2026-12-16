@@ -50,7 +50,7 @@ describe('PrintLayoutComponent', () => {
     fixture = TestBed.createComponent(PrintLayoutComponent);
     component = fixture.componentInstance;
     component.pages = [];
-    component.printMode = 'on';
+    component.printMode = 'ON';
     fixture.detectChanges();
   });
 
@@ -76,12 +76,12 @@ describe('PrintLayoutComponent', () => {
 
   it('should hand print mode and section numbering over to every page', () => {
     component.pages = [createPage()];
-    component.printMode = 'on-with-ids';
+    component.printMode = 'ON_WITH_IDS';
     component.sectionNumbering = { enableSectionNumbering: true, sectionNumberingPosition: 'left' };
 
     fixture.detectChanges();
 
-    expect(printPages()[0].printMode).toBe('on-with-ids');
+    expect(printPages()[0].printMode).toBe('ON_WITH_IDS');
     expect(printPages()[0].sectionNumbering).toEqual({
       enableSectionNumbering: true, sectionNumberingPosition: 'left'
     });

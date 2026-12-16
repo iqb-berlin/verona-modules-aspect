@@ -175,7 +175,7 @@ describe('Text field element', { testIsolation: false }, () => {
     before(() => {
       cy.viewport(1600, 900);
       cy.openPlayer();
-      cy.loadUnitWithOptions('../downloads/text-field.json', { pagingMode: 'buttons' });
+      cy.loadUnitWithOptions('../downloads/text-field.json', { pagingMode: 'BUTTONS' });
     });
 
     it('checks previous/next page navigation buttons', () => {
@@ -188,7 +188,7 @@ describe('Text field element', { testIsolation: false }, () => {
     before(() => {
       cy.viewport(600, 300); // force container overflow!
       cy.openPlayer();
-      cy.loadUnitWithOptions('../downloads/text-field.json', { pagingMode: 'concat-scroll-snap' });
+      cy.loadUnitWithOptions('../downloads/text-field.json', { pagingMode: 'CONCAT_SCROLL_SNAP' });
     });
 
     it('checks scroll button functions', () => {

@@ -401,16 +401,16 @@ describe('CompoundGroupElementComponent', () => {
     const child = createChild(buttonModel, { buttonActionEvent: new EventEmitter() });
     component.registerCompoundChildren([child]);
 
-    navigationService.enabledNavigationTargets.next(['next']);
+    navigationService.enabledNavigationTargets.next(['NEXT']);
     expect(child.domElement.classList).not.toContain('hide-navigation');
 
     navigationService.enabledNavigationTargets.next([]);
     expect(child.domElement.classList).toContain('hide-navigation');
 
-    navigationService.enabledNavigationTargets.next(['previous']);
+    navigationService.enabledNavigationTargets.next(['PREVIOUS']);
     expect(child.domElement.classList).toContain('hide-navigation');
 
-    navigationService.enabledNavigationTargets.next(['next', 'previous']);
+    navigationService.enabledNavigationTargets.next(['NEXT', 'PREVIOUS']);
     expect(child.domElement.classList).not.toContain('hide-navigation');
   });
 
@@ -423,8 +423,8 @@ describe('CompoundGroupElementComponent', () => {
     const isEnabled = vi.spyOn(NavigationTargetRule, 'isEnabled');
     component.registerCompoundChildren([child]);
 
-    navigationService.enabledNavigationTargets.next(['previous']);
-    expect(isEnabled).toHaveBeenLastCalledWith('unitNav', 'next', ['previous']);
+    navigationService.enabledNavigationTargets.next(['PREVIOUS']);
+    expect(isEnabled).toHaveBeenLastCalledWith('unitNav', 'next', ['PREVIOUS']);
   });
 
   it('should show a unit navigation button while no navigation targets have been sent', () => {
@@ -435,7 +435,7 @@ describe('CompoundGroupElementComponent', () => {
     const child = createChild(buttonModel, { buttonActionEvent: new EventEmitter() });
     component.registerCompoundChildren([child]);
 
-    navigationService.enabledNavigationTargets.next(['previous']);
+    navigationService.enabledNavigationTargets.next(['PREVIOUS']);
     navigationService.enabledNavigationTargets.next(undefined);
     expect(child.domElement.classList).not.toContain('hide-navigation');
   });

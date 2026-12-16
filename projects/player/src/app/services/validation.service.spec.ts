@@ -13,31 +13,31 @@ describe('ValidationService', () => {
      the progress -- and only such controls are registered here (`needsValidation`). */
   const requiredControl = (value: string) => new UntypedFormControl(value, Validators.required);
 
-  it('should report complete when nothing is registered', () => {
-    expect(service.responseProgress).toEqual('complete');
+  it('should report COMPLETE when nothing is registered', () => {
+    expect(service.responseProgress).toEqual('COMPLETE');
   });
 
-  it('should report complete when every registered control is valid', () => {
+  it('should report COMPLETE when every registered control is valid', () => {
     service.registerFormControl(requiredControl('TEST'));
-    expect(service.responseProgress).toEqual('complete');
+    expect(service.responseProgress).toEqual('COMPLETE');
   });
 
-  it('should report none when no registered control is valid', () => {
+  it('should report NONE when no registered control is valid', () => {
     service.registerFormControl(requiredControl(''));
-    expect(service.responseProgress).toEqual('none');
+    expect(service.responseProgress).toEqual('NONE');
   });
 
-  it('should report some when only part of the registered controls is valid', () => {
+  it('should report SOME when only part of the registered controls is valid', () => {
     service.registerFormControl(requiredControl('TEST'));
     service.registerFormControl(requiredControl(''));
-    expect(service.responseProgress).toEqual('some');
+    expect(service.responseProgress).toEqual('SOME');
   });
 
   /* The case the removed memoization came with (092ba7e9): a field whose only validator is a maximum
      length is valid while it is empty, and an empty valid field counts as answered. */
   it('should count a validated field that is valid while empty as answered', () => {
     service.registerFormControl(new UntypedFormControl('', Validators.maxLength(5)));
-    expect(service.responseProgress).toEqual('complete');
+    expect(service.responseProgress).toEqual('COMPLETE');
   });
 
   /* A read-only slider or toggle button has its control disabled, which Angular never counts as valid;
@@ -48,23 +48,23 @@ describe('ValidationService', () => {
     const answerControl = requiredControl('');
     service.registerFormControl(readOnlyControl);
     service.registerFormControl(answerControl);
-    expect(service.responseProgress).toEqual('none');
+    expect(service.responseProgress).toEqual('NONE');
     answerControl.setValue('TEST');
-    expect(service.responseProgress).toEqual('complete');
+    expect(service.responseProgress).toEqual('COMPLETE');
   });
 
   it('should come down again when a response is taken back', () => {
     const control = requiredControl('TEST');
     service.registerFormControl(control);
-    expect(service.responseProgress).toEqual('complete');
+    expect(service.responseProgress).toEqual('COMPLETE');
     control.setValue('');
-    expect(service.responseProgress).toEqual('none');
+    expect(service.responseProgress).toEqual('NONE');
   });
 
   it('should forget the controls of the previous unit on reset', () => {
     service.registerFormControl(requiredControl(''));
-    expect(service.responseProgress).toEqual('none');
+    expect(service.responseProgress).toEqual('NONE');
     service.reset();
-    expect(service.responseProgress).toEqual('complete');
+    expect(service.responseProgress).toEqual('COMPLETE');
   });
 });

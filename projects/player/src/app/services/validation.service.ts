@@ -14,7 +14,7 @@ export class ValidationService {
   private formControls: UntypedFormControl[] = [];
 
   /** Answered from the controls on every read, so a response that is taken back -- a cleared field, a
-     deselected hotspot -- lowers the progress again. A remembered `complete` never came down (#1354),
+     deselected hotspot -- lowers the progress again. A remembered `COMPLETE` never came down (#1354),
      which also kept the host from denying navigation, and it is that denial the player waits for
      before it shows any "input required" message.
 
@@ -26,8 +26,8 @@ export class ValidationService {
   get responseProgress(): Progress {
     const answerableControls = this.formControls.filter(control => !control.disabled);
     const validControls = answerableControls.filter(control => control.valid);
-    if (validControls.length === answerableControls.length) return 'complete';
-    return validControls.length ? 'some' : 'none';
+    if (validControls.length === answerableControls.length) return 'COMPLETE';
+    return validControls.length ? 'SOME' : 'NONE';
   }
 
   /** Adds a control to the count. Controls without a validator are always valid and thus never hold the

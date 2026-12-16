@@ -51,8 +51,8 @@
                                class="page-container"
                                cdkScrollable
                                [isVisibleIndexPages]="isVisibleIndexPages"
-                               [isSnapMode]="scrollPageMode === 'concat-scroll-snap'"
-                               [class.concat-scroll-snap]="scrollPageMode === 'concat-scroll-snap' && !isSnapBlocked"
+                               [isSnapMode]="scrollPageMode === 'CONCAT_SCROLL_SNAP'"
+                               [class.concat-scroll-snap]="scrollPageMode === 'CONCAT_SCROLL_SNAP' && !isSnapBlocked"
                                [style.max-height.%]="aspectRatioColumn.scrollPages"
                                [style.max-width.%]="aspectRatioRow.scrollPages"
                                [containerMaxWidth]="layoutAlignment === 'row' && !!alwaysVisiblePage ?
@@ -66,7 +66,7 @@
       <div [class.center-pages]="layoutAlignment === 'column' || !alwaysVisiblePage"
            [class.left-container]="alwaysVisiblePage && alwaysVisiblePagePosition === 'right'"
            [style.max-width]="containerMaxWidth.scrollPages">
-        <ng-container [ngTemplateOutlet]="scrollPageMode === 'separate' || scrollPageMode === 'buttons' ?
+        <ng-container [ngTemplateOutlet]="scrollPageMode === 'SEPARATE' || scrollPageMode === 'BUTTONS' ?
                                             scrollPagesSeparatedView :
                                             scrollPagesScrolledView">
         </ng-container>
@@ -77,8 +77,8 @@
 
 <ng-template #scrollPagesSeparatedView>
   <mat-tab-group [style.min-height.vh]="aspectRatioColumn.scrollPages"
-                 [class.buttons-mode]="scrollPageMode==='buttons'"
-                 [animationDuration]="scrollPageMode === 'buttons' ? '0ms' : '300ms'"
+                 [class.buttons-mode]="scrollPageMode==='BUTTONS'"
+                 [animationDuration]="scrollPageMode === 'BUTTONS' ? '0ms' : '300ms'"
                  [style.display]="'block'"
                  aspectPageLabel
                  [isHidden]="hidePageLabels"
@@ -86,13 +86,13 @@
                  mat-align-tabs="start"
                  preserveContent="true"
                  [(selectedIndex)]="selectedIndex"
-                 (animationDone)="onAnimationDone(scrollPageMode === 'buttons' ? 300 : 0)">
+                 (animationDone)="onAnimationDone(scrollPageMode === 'BUTTONS' ? 300 : 0)">
     <ng-container *ngFor="let page of scrollPages; let i = index; let last = last">
       <mat-tab [label]="'pageIndication' | translate: {index: i + 1}">
         <div [style.background-color]="page.backgroundColor"
              [style.padding.px]="page.margin"
              [style.max-width]="page.hasMaxWidth ? page.maxWidth + 'px' : '100%'">
-          <aspect-page-nav-button *ngIf="scrollPageMode==='buttons' && (i | hasPreviousPage : isVisibleIndexPages.value)"
+          <aspect-page-nav-button *ngIf="scrollPageMode==='BUTTONS' && (i | hasPreviousPage : isVisibleIndexPages.value)"
                                   direction="previous"
                                   (clicked)="setPreviousSelectedIndex()">
           </aspect-page-nav-button>
@@ -105,7 +105,7 @@
                        [isPresentedPagesComplete]="isPresentedPagesComplete"
                        (isVisibleIndexChange)="setIsVisibleIndexPages($event)">
           </aspect-page>
-          <aspect-page-nav-button *ngIf="scrollPageMode==='buttons' && (i | hasNextPage : isVisibleIndexPages.value)"
+          <aspect-page-nav-button *ngIf="scrollPageMode==='BUTTONS' && (i | hasNextPage : isVisibleIndexPages.value)"
                                   direction="next"
                                   (clicked)="setNextSelectedIndex()">
           </aspect-page-nav-button>
@@ -118,11 +118,11 @@
 <ng-template #scrollPagesScrolledView>
   <ng-container *ngFor="let page of scrollPages; let i = index; let last = last">
     <div  [class.hide-page]="!(i | isValidPage: isVisibleIndexPages.value)">
-    <div [style.min-height]="scrollPageMode === 'concat-scroll-snap' ?
+    <div [style.min-height]="scrollPageMode === 'CONCAT_SCROLL_SNAP' ?
                                'calc(' + minHeight.scrollPages + 'vh - ' + (page.margin * 2) + 'px)' :
                                'unset'"
          [style.background-color]="page.backgroundColor"
-         [class.concat-scroll-snap-align]="scrollPageMode === 'concat-scroll-snap' && !isSnapBlocked"
+         [class.concat-scroll-snap-align]="scrollPageMode === 'CONCAT_SCROLL_SNAP' && !isSnapBlocked"
          [style.max-width]="page.hasMaxWidth ? page.maxWidth + 'px' : '100%'"
          [style.padding.px]="page.margin"
 

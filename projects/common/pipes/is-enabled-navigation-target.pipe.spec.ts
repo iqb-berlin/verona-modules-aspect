@@ -11,8 +11,8 @@ describe('IsEnabledNavigationTargetPipe', () => {
   it('should answer with the navigation target rule', () => {
     const isEnabled = vi.spyOn(NavigationTargetRule, 'isEnabled').mockReturnValue(false);
 
-    expect(pipe.transform('unitNav', 'next', ['next'])).toBe(false);
-    expect(isEnabled).toHaveBeenCalledWith('unitNav', 'next', ['next']);
+    expect(pipe.transform('unitNav', 'next', ['NEXT'])).toBe(false);
+    expect(isEnabled).toHaveBeenCalledWith('unitNav', 'next', ['NEXT']);
   });
 
   it('should return false for a unitNav param that is not an enabled target', () => {

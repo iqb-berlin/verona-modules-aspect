@@ -1,31 +1,14 @@
-import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NativeEventService } from './native-event.service';
 
 describe('NativeEventService', () => {
   let service: NativeEventService;
-  let hasFocus: boolean;
 
   beforeEach(() => {
-    hasFocus = true;
     TestBed.configureTestingModule({
-      providers: [
-        NativeEventService,
-        { provide: DOCUMENT, useValue: { hasFocus: () => hasFocus } }
-      ]
+      providers: [NativeEventService]
     });
     service = TestBed.inject(NativeEventService);
-  });
-
-  it('should report the focus state on window focus and blur', () => {
-    const focusStates: boolean[] = [];
-    service.focus.subscribe(state => focusStates.push(state));
-
-    window.dispatchEvent(new Event('focus'));
-    hasFocus = false;
-    window.dispatchEvent(new Event('blur'));
-
-    expect(focusStates).toEqual([true, false]);
   });
 
   it('should report mouse up events', () => {

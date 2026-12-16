@@ -64,28 +64,28 @@ describe('UnitMenuComponent', () => {
   it('should load a unit definition and start it in the given paging mode', async () => {
     vi.spyOn(FileService, 'loadFile').mockResolvedValue({ name: 'unit.json', content: '{"type":"aspect-unit"}' });
 
-    await component.load('concat-scroll', 'off');
+    await component.load('CONCAT_SCROLL', 'OFF');
 
     const message = lastMessage<VopStartCommand>();
     expect(message.type).toBe('vopStartCommand');
     expect(message.unitDefinition).toBe('{"type":"aspect-unit"}');
-    expect(message.playerConfig?.pagingMode).toBe('concat-scroll');
-    expect(message.playerConfig?.printMode).toBe('off');
+    expect(message.playerConfig?.pagingMode).toBe('CONCAT_SCROLL');
+    expect(message.playerConfig?.printMode).toBe('OFF');
   });
 
   it('should start the loaded unit in print mode', async () => {
     vi.spyOn(FileService, 'loadFile').mockResolvedValue({ name: 'unit.json', content: '{}' });
 
-    await component.load('separate', 'on');
+    await component.load('SEPARATE', 'ON');
 
-    expect(lastMessage<VopStartCommand>().playerConfig?.printMode).toBe('on');
+    expect(lastMessage<VopStartCommand>().playerConfig?.printMode).toBe('ON');
   });
 
   it('should hand the entered start page over to the player', async () => {
     vi.spyOn(FileService, 'loadFile').mockResolvedValue({ name: 'unit.json', content: '{}' });
     component.formControl.setValue('2');
 
-    await component.load('separate', 'off');
+    await component.load('SEPARATE', 'OFF');
 
     expect(lastMessage<VopStartCommand>().playerConfig?.startPage).toBe('2');
   });
@@ -112,18 +112,18 @@ describe('UnitMenuComponent', () => {
   });
 
   it('should change the paging mode', () => {
-    component.changePagingMode('buttons');
+    component.changePagingMode('BUTTONS');
 
     const message = lastMessage<VopPlayerConfigChangedNotification>();
     expect(message.type).toBe('vopPlayerConfigChangedNotification');
-    expect(message.playerConfig.pagingMode).toBe('buttons');
+    expect(message.playerConfig.pagingMode).toBe('BUTTONS');
   });
 
   it('should enable navigation targets', () => {
-    component.enableNavigationTargets(['next', 'previous']);
+    component.enableNavigationTargets(['NEXT', 'PREVIOUS']);
 
     expect(lastMessage<VopPlayerConfigChangedNotification>().playerConfig.enabledNavigationTargets)
-      .toEqual(['next', 'previous']);
+      .toEqual(['NEXT', 'PREVIOUS']);
   });
 
   it('should disable all navigation targets', () => {

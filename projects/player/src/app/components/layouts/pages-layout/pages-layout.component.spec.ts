@@ -97,7 +97,7 @@ describe('PagesLayoutComponent', () => {
      pages, so without this the next page opens at the height the last one was left at (#1081). */
   it('should put the scroll container back to the top before selecting the page', () => {
     const scrollToTop = vi.fn();
-    initComponent({ scrollPageMode: 'separate' });
+    initComponent({ scrollPageMode: 'SEPARATE' });
     component.scrollPagesContainer = { scrollToTop } as unknown as PageScrollButtonComponent;
 
     component.selectIndex.next(1);
@@ -108,7 +108,7 @@ describe('PagesLayoutComponent', () => {
 
   it('should put the scroll container back to the top in the buttons mode', () => {
     const scrollToTop = vi.fn();
-    initComponent({ scrollPageMode: 'buttons' });
+    initComponent({ scrollPageMode: 'BUTTONS' });
     component.scrollPagesContainer = { scrollToTop } as unknown as PageScrollButtonComponent;
 
     component.selectIndex.next(1);
@@ -119,7 +119,7 @@ describe('PagesLayoutComponent', () => {
   /* The concat modes scroll the new page into view themselves, see ScrollToIndexDirective. */
   it('should leave the scroll position alone in the concat modes', () => {
     const scrollToTop = vi.fn();
-    initComponent({ scrollPageMode: 'concat-scroll' });
+    initComponent({ scrollPageMode: 'CONCAT_SCROLL' });
     component.scrollPagesContainer = { scrollToTop } as unknown as PageScrollButtonComponent;
 
     component.selectIndex.next(1);

@@ -16,7 +16,7 @@ describe('responseProgress of a required response', { testIsolation: false }, ()
       setCheckbox('Pflichtfeld', true);
     });
 
-    // Beside the field in both player tests: complete is reached only with the slider left out (#1735).
+    // Beside the field in both player tests: COMPLETE is reached only with the slider left out (#1735).
     it('adds a read-only required slider', () => {
       addElement('Schieberegler');
       setPreferencesElement('Schieberegler mit Schreibschutz', { readOnly: true, required: true });
@@ -34,26 +34,49 @@ describe('responseProgress of a required response', { testIsolation: false }, ()
       cy.loadUnit('../downloads/response-progress.json');
     });
 
-    it('reports complete while the field is filled and none once it is cleared again', () => {
+    it('reports COMPLETE while the field is filled and NONE once it is cleared again', () => {
       cy.get('aspect-text-field input').type('abc');
-      expectLastResponseProgress('complete');
+      expectLastResponseProgress('COMPLETE');
 
       cy.get('aspect-text-field input').clear();
-      expectLastResponseProgress('none');
+      expectLastResponseProgress('NONE');
     });
 
     /* The read-only slider beside the field is required too, but nobody can answer it: its write
-       protection disables its control, which held the progress at some for good (#1735). A stub of its
+       protection disables its control, which held the progress at SOME for good (#1735). A stub of its
        own, as Cypress keeps the alias of the one made in `before` for the first test only; what counts
        here is reported after the typing. */
-    it('reports complete with the read-only required slider unanswered (#1735)', () => {
+    it('reports COMPLETE with the read-only required slider unanswered (#1735)', () => {
       addPostMessageStub();
       cy.get('aspect-slider input[type="range"]').should('be.disabled');
       cy.get('aspect-text-field input').type('abc');
-      expectLastResponseProgress('complete');
+      expectLastResponseProgress('COMPLETE');
+    });
+
+    /* The host denies the navigation with its reasons in capitals (#1623). Only missing responses show
+       the "input required" messages; a presentation still incomplete leaves the fields as they are.
+       Loaded again, so that the field is empty and nobody has touched it yet. */
+    it('shows the required field as missing only when the host denies for incomplete responses', () => {
+      cy.loadUnit('../downloads/response-progress.json');
+      cy.get('aspect-text-field mat-error').should('not.exist');
+
+      sendNavigationDenied('PRESENTATION_INCOMPLETE');
+      // What is checked is that nothing changes, so it takes a fixed wait: a posted message is delivered
+      // in a task of its own.
+      cy.wait(300);
+      cy.get('aspect-text-field mat-error').should('not.exist');
+
+      sendNavigationDenied('RESPONSES_INCOMPLETE');
+      cy.get('aspect-text-field mat-error').should('be.visible');
     });
   });
 });
+
+function sendNavigationDenied(reason: 'PRESENTATION_INCOMPLETE' | 'RESPONSES_INCOMPLETE'): void {
+  cy.window().then(window => {
+    window.postMessage({ type: 'vopNavigationDeniedNotification', sessionId: 'dev', reason: [reason] }, '*');
+  });
+}
 
 /* The stub collects every state changed notification the player sent, so what counts is the last one
    carrying a responseProgress. Asserted inside `should`, which retries: the notification follows the

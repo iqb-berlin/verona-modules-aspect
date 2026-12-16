@@ -122,7 +122,7 @@ describe('Button element', { testIsolation: false }, () => {
       .should('be.calledWithMatch',
               Cypress.sinon.match({
                 type: 'vopUnitNavigationRequestedNotification',
-                target: 'next'
+                target: 'NEXT'
               }));
   });
 

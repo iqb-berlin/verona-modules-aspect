@@ -52,7 +52,7 @@ export class UnitComponent implements OnInit, OnDestroy {
     sectionNumberingPosition: 'left'
   };
 
-  presentationProgressStatus: BehaviorSubject<Progress> = new BehaviorSubject<Progress>('none');
+  presentationProgressStatus: BehaviorSubject<Progress> = new BehaviorSubject<Progress>('NONE');
 
   private ngUnsubscribe = new Subject<void>();
   private unitBuildTimeout?: ReturnType<typeof setTimeout>;
@@ -216,7 +216,7 @@ export class UnitComponent implements OnInit, OnDestroy {
     this.cancelPendingUnitBuild();
     this.errorDialog?.close();
     this.errorDialog = undefined;
-    this.presentationProgressStatus.next('none');
+    this.presentationProgressStatus.next('NONE');
     this.pages = [];
     this.playerConfig = {};
     this.anchorService.reset();

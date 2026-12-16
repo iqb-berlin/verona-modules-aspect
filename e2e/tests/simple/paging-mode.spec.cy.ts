@@ -15,7 +15,7 @@ function changePagingMode(pagingMode: PlayerConfigOptions['pagingMode']): void {
   });
 }
 
-/** The tabs of `separate` and `buttons` show one page at a time. A tab renders its page only once it has been
+/** The tabs of `SEPARATE` and `BUTTONS` show one page at a time. A tab renders its page only once it has been
     shown, so the other page may be hidden or not there at all. */
 function expectOnePageShown(): void {
   cy.get('[data-element-alias^="seite_"]:visible').should('have.length', 1);
@@ -24,7 +24,7 @@ function expectOnePageShown(): void {
 describe('Changing the paging mode while a unit runs', { testIsolation: false }, () => {
   before(() => {
     cy.openPlayer();
-    cy.loadUnitWithOptions('paging-mode.json', { pagingMode: 'separate' });
+    cy.loadUnitWithOptions('paging-mode.json', { pagingMode: 'SEPARATE' });
   });
 
   // Cypress sets the viewport back before every test.
@@ -32,23 +32,23 @@ describe('Changing the paging mode while a unit runs', { testIsolation: false },
     cy.viewport(1600, 900);
   });
 
-  it('starts in separate mode', () => {
+  it('starts in SEPARATE mode', () => {
     cy.get('aspect-pages-layout mat-tab-group').should('exist').and('not.have.class', 'buttons-mode');
     cy.get('aspect-page-nav-button').should('not.exist');
     cy.getElementByAlias('seite_1').should('be.visible');
     expectOnePageShown();
   });
 
-  it('switches to buttons', () => {
-    changePagingMode('buttons');
+  it('switches to BUTTONS', () => {
+    changePagingMode('BUTTONS');
     cy.get('aspect-pages-layout mat-tab-group').should('have.class', 'buttons-mode');
     cy.get('aspect-page-nav-button[direction="next"]').should('exist');
     expectOnePageShown();
   });
 
   /* Both pages are short enough to be on the screen together. */
-  it('switches to concat-scroll', () => {
-    changePagingMode('concat-scroll');
+  it('switches to CONCAT_SCROLL', () => {
+    changePagingMode('CONCAT_SCROLL');
     cy.get('aspect-pages-layout mat-tab-group').should('not.exist');
     cy.get('.concat-scroll-snap, .concat-scroll-snap-align').should('not.exist');
     cy.get('aspect-page-nav-button').should('not.exist');
@@ -57,8 +57,8 @@ describe('Changing the paging mode while a unit runs', { testIsolation: false },
 
   /* In snap mode every page is as high as the screen, so only the first one is in view; that both are there, one
      below the other, shows in the pages that snap. */
-  it('switches to concat-scroll-snap', () => {
-    changePagingMode('concat-scroll-snap');
+  it('switches to CONCAT_SCROLL_SNAP', () => {
+    changePagingMode('CONCAT_SCROLL_SNAP');
     cy.get('aspect-page-scroll-button.concat-scroll-snap').should('exist');
     cy.get('aspect-pages-layout mat-tab-group').should('not.exist');
     cy.get('.concat-scroll-snap-align').should('have.length', 2);
@@ -66,8 +66,8 @@ describe('Changing the paging mode while a unit runs', { testIsolation: false },
 
   /* Each page that comes into view in a concatenated view becomes the current page, so the tabs may open on either
      of them. */
-  it('switches back to separate', () => {
-    changePagingMode('separate');
+  it('switches back to SEPARATE', () => {
+    changePagingMode('SEPARATE');
     cy.get('aspect-pages-layout mat-tab-group').should('exist').and('not.have.class', 'buttons-mode');
     cy.get('.concat-scroll-snap, .concat-scroll-snap-align').should('not.exist');
     cy.get('aspect-page-nav-button').should('not.exist');

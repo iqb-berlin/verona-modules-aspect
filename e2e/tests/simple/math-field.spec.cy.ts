@@ -616,14 +616,14 @@ describe('Math-field element', { testIsolation: false }, () => {
     });
   });
 
-  /* In the paging mode concat-scroll a page is part of the document already when its fields are set up,
+  /* In the paging mode CONCAT_SCROLL a page is part of the document already when its fields are set up,
      and MathLive announced the preset as input: the player reported the untouched field as changed
      (#1734). VALUE_CHANGED is final, so the first assertion fails on its own, the second names the cause. */
-  context('player in the paging mode concat-scroll', () => {
+  context('player in the paging mode CONCAT_SCROLL', () => {
     before('opens a player, and loads the saved unit scrolled together', () => {
       cy.openPlayer();
       addPostMessageStub();
-      cy.loadUnitWithOptions('../downloads/math-field.json', { pagingMode: 'concat-scroll' });
+      cy.loadUnitWithOptions('../downloads/math-field.json', { pagingMode: 'CONCAT_SCROLL' });
     });
 
     it('reports the untouched math-field with a preset as displayed, not as changed (#1734)', () => {
@@ -643,7 +643,7 @@ describe('Math-field element', { testIsolation: false }, () => {
   /* A preset that ends in text puts the field into text mode while it is set up. Set up after the mode switch
      was first checked, the field changed the mode under it, which Angular reports in development mode. The player
      shows no dialog for it, only the console does (#1726). */
-  context('player in the paging mode concat-scroll, with a preset that ends in text', () => {
+  context('player in the paging mode CONCAT_SCROLL, with a preset that ends in text', () => {
     const unit = {
       type: 'aspect-unit-definition',
       version: '4.14.0',
@@ -666,7 +666,7 @@ describe('Math-field element', { testIsolation: false }, () => {
     it('shows text on the mode switch without an error (#1726)', () => {
       cy.openPlayer();
       cy.window().then(window => cy.spy(window.console, 'error').as('consoleError'));
-      cy.sendStartCommand({ unitDefinition: JSON.stringify(unit), playerConfig: { pagingMode: 'concat-scroll' } });
+      cy.sendStartCommand({ unitDefinition: JSON.stringify(unit), playerConfig: { pagingMode: 'CONCAT_SCROLL' } });
 
       cy.contains('aspect-math-field', 'Formel Feld mit Text am Ende')
         .find('mat-button-toggle.mat-button-toggle-checked')
@@ -676,13 +676,13 @@ describe('Math-field element', { testIsolation: false }, () => {
     });
   });
 
-  /* In the paging mode separate a page joins the document only after its fields are set up. MathLive put
+  /* In the paging mode SEPARATE a page joins the document only after its fields are set up. MathLive put
      the preset into the field without taking the mode from the cursor, and a field whose preset ends in
      text stood in formula mode until the cursor was moved (#1727). */
-  context('player in the paging mode separate', () => {
+  context('player in the paging mode SEPARATE', () => {
     before('opens a player, and loads the saved unit page by page', () => {
       cy.openPlayer();
-      cy.loadUnitWithOptions('../downloads/math-field.json', { pagingMode: 'separate' });
+      cy.loadUnitWithOptions('../downloads/math-field.json', { pagingMode: 'SEPARATE' });
     });
 
     it('shows the mode switch of an untouched preset ending in text on Text (#1727)', () => {

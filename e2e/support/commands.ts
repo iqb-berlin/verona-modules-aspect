@@ -132,7 +132,7 @@ Cypress.Commands.add('switchToTabbedViewMode', () => {
 
 Cypress.Commands.add('loadUnit', (filename: string) => loadUnitWith(filename));
 
-Cypress.Commands.add('loadUnitWithPrintMode', (filename: string, printMode: 'off' | 'on' | 'on-with-ids') => (
+Cypress.Commands.add('loadUnitWithPrintMode', (filename: string, printMode: 'OFF' | 'ON' | 'ON_WITH_IDS') => (
   loadUnitWith(filename, { printMode })));
 
 Cypress.Commands.add('saveUnit', (filepath: string = 'e2e/downloads/export.json') => {

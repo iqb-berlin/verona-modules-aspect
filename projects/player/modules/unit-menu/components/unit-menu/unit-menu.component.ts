@@ -98,7 +98,7 @@ export class UnitMenuComponent {
   }
 
   private loadUnit(
-    unitDefinition: string, pagingMode: PagingMode, unitSate: UnitState, printMode: PrintMode = 'off'
+    unitDefinition: string, pagingMode: PagingMode, unitSate: UnitState, printMode: PrintMode = 'OFF'
   ): void {
     this.vopStartCommandMessage.unitDefinition = unitDefinition;
     this.vopStartCommandMessage.playerConfig = { ...this.vopStartCommandMessage.playerConfig, pagingMode, printMode };

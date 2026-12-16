@@ -137,7 +137,7 @@ describe('ElementFormGroupDirective', () => {
   it('should touch all controls when navigation was denied because of incomplete responses', () => {
     directive.createForm([createTextField({ required: true })]);
 
-    navigationDenied.next({ reason: ['responsesIncomplete'] } as VopNavigationDeniedNotification);
+    navigationDenied.next({ reason: ['RESPONSES_INCOMPLETE'] } as VopNavigationDeniedNotification);
 
     expect(directive.form.controls['text-field_1'].touched).toBe(true);
   });
@@ -145,7 +145,7 @@ describe('ElementFormGroupDirective', () => {
   it('should leave the controls untouched for other navigation denied reasons', () => {
     directive.createForm([createTextField({ required: true })]);
 
-    navigationDenied.next({ reason: ['presentationIncomplete'] } as VopNavigationDeniedNotification);
+    navigationDenied.next({ reason: ['PRESENTATION_INCOMPLETE'] } as VopNavigationDeniedNotification);
 
     expect(directive.form.controls['text-field_1'].touched).toBe(false);
   });

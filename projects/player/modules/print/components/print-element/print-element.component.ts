@@ -31,7 +31,7 @@ export class PrintElementComponent implements OnInit {
         this.elementComponentContainer.createComponent(componentType).instance;
       this.printElementComponent.elementModel = this.elementModel;
 
-      if (this.printMode === 'on-with-ids') {
+      if (this.printMode === 'ON_WITH_IDS') {
         if (this.printElementComponent instanceof CompoundElementComponent) {
           (this.printElementComponent as CompoundElementComponent).childrenAdded
             .subscribe((children: ElementComponent[]) => {

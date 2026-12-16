@@ -45,17 +45,17 @@ export class UnitStateService extends ElementCodeService {
   }
 
   /**
-   * How much of the unit has been seen, in the host's wording: `none` while no page is complete,
-   * `complete` once every page with elements is, `some` in between.
+   * How much of the unit has been seen, in the host's wording: `NONE` while no page is complete,
+   * `COMPLETE` once every page with elements is, `SOME` in between.
    *
-   * A unit whose elements carry no page index at all -- and one with no elements -- is `complete`:
+   * A unit whose elements carry no page index at all -- and one with no elements -- is `COMPLETE`:
    * there is nothing that could still be unseen.
    */
   get presentedPagesProgress(): Progress {
     if (this.elementPageIndices.length && !this.presentedPages.length) {
-      return 'none';
+      return 'NONE';
     }
-    return (this.elementPageIndices.length === this.presentedPages.length) ? 'complete' : 'some';
+    return (this.elementPageIndices.length === this.presentedPages.length) ? 'COMPLETE' : 'SOME';
   }
 
   /**

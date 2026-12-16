@@ -103,7 +103,7 @@ export class PagesLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
      back to the top without a page turn would be worse than the bug. A target that is not a page
      index at all reaches `Number(message.target)` as NaN. */
   private resetScrollPosition(selectedIndex: number): void {
-    if ((this.scrollPageMode === 'separate' || this.scrollPageMode === 'buttons') &&
+    if ((this.scrollPageMode === 'SEPARATE' || this.scrollPageMode === 'BUTTONS') &&
       Number.isInteger(selectedIndex) &&
       selectedIndex !== this.selectedIndex) {
       this.scrollPagesContainer?.scrollToTop();
@@ -208,7 +208,7 @@ export class PagesLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   scrollToNextPage(): void {
     const index = HasNextPagePipe
       .getNextPageIndex(this.selectedIndex, this.isVisibleIndexPages.value);
-    // Timeout 200: Make sure that a possible concat-scroll-browser-action is completed
+    // Timeout 200: Make sure that a possible scroll of the browser in CONCAT_SCROLL is completed
     if (index !== null) setTimeout(() => this.selectIndex.next(index), 200);
   }
 

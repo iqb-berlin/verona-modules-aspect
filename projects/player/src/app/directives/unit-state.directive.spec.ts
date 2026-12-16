@@ -47,7 +47,7 @@ describe('UnitStateDirective', () => {
   };
 
   const initDirective = (): void => {
-    directive.presentationProgressStatus = new BehaviorSubject<Progress>('none');
+    directive.presentationProgressStatus = new BehaviorSubject<Progress>('NONE');
     directive.ngOnInit();
   };
 
@@ -58,7 +58,7 @@ describe('UnitStateDirective', () => {
       { elementCodeChanged: new Subject<Response>(), pagePresented: pagePresented.asObservable() }
     );
     unitStateService.getResponses.mockReturnValue([{ id: 'alias_1', status: 'VALUE_CHANGED', value: 'a' }]);
-    Object.defineProperty(unitStateService, 'presentedPagesProgress', { value: 'some', writable: true });
+    Object.defineProperty(unitStateService, 'presentedPagesProgress', { value: 'SOME', writable: true });
 
     stateVariableStateService = Object.assign(
       createSpyObj<StateVariableStateService>(['getResponses', 'reset']),
@@ -79,7 +79,7 @@ describe('UnitStateDirective', () => {
     mediaPlayerService.areMediaElementsRegistered.mockReturnValue(false);
 
     validationService = createSpyObj<ValidationService>(['reset']);
-    Object.defineProperty(validationService, 'responseProgress', { value: 'some', writable: true });
+    Object.defineProperty(validationService, 'responseProgress', { value: 'SOME', writable: true });
 
     veronaPostService = createSpyObj<VeronaPostService>(['sendVopStateChangedNotification']);
 
@@ -103,7 +103,7 @@ describe('UnitStateDirective', () => {
     expect(lastUnitState()?.dataParts.elementCodes)
       .toBe(JSON.stringify([{ id: 'alias_1', status: 'VALUE_CHANGED', value: 'a' }]));
     expect(lastUnitState()?.unitStateDataType).toBe('iqb-standard@1.0');
-    expect(lastUnitState()?.responseProgress).toBe('some');
+    expect(lastUnitState()?.responseProgress).toBe('SOME');
     directive.ngOnDestroy();
   }));
 
@@ -142,18 +142,18 @@ describe('UnitStateDirective', () => {
     unitStateService.elementCodeChanged.next({ id: 'text-field_1', status: 'VALUE_CHANGED', value: 'a' });
     tick(100);
 
-    expect(lastUnitState()?.presentationProgress).toBe('some');
+    expect(lastUnitState()?.presentationProgress).toBe('SOME');
     directive.ngOnDestroy();
   }));
 
-  it('should keep a complete presentation progress', fakeAsync(() => {
-    directive.presentationProgressStatus = new BehaviorSubject<Progress>('complete');
+  it('should keep a COMPLETE presentation progress', fakeAsync(() => {
+    directive.presentationProgressStatus = new BehaviorSubject<Progress>('COMPLETE');
     directive.ngOnInit();
 
     unitStateService.elementCodeChanged.next({ id: 'text-field_1', status: 'VALUE_CHANGED', value: 'a' });
     tick(100);
 
-    expect(lastUnitState()?.presentationProgress).toBe('complete');
+    expect(lastUnitState()?.presentationProgress).toBe('COMPLETE');
     directive.ngOnDestroy();
   }));
 
@@ -171,7 +171,7 @@ describe('UnitStateDirective', () => {
       ]
     }).createComponent(TestHostComponent);
     fixture.debugElement.query(By.directive(UnitStateDirective)).injector.get(UnitStateDirective)
-      .presentationProgressStatus = new BehaviorSubject<Progress>('none');
+      .presentationProgressStatus = new BehaviorSubject<Progress>('NONE');
     fixture.detectChanges();
     veronaPostService.sendVopStateChangedNotification.mockClear();
 

@@ -40,6 +40,9 @@ Jedes Kapitel beschreibt zuerst, was im einfachen Modus geht, und danach, was de
 
 - [Ablegeliste](drop-list.html)
 - [Bildbereiche](hotspot-image.html)
+- [Eingabebereich](text-area.html)
+- [Eingabefeld](text-field.html)
+- [Formelbereich](text-area-math.html)
 - [Formelfeld](math-field.html)
 - [Klappliste](dropdown.html)
 - [Kontrollkästchen](checkbox.html)
@@ -47,6 +50,8 @@ Jedes Kapitel beschreibt zuerst, was im einfachen Modus geht, und danach, was de
 - [Optionentabelle](likert.html)
 - [Optionsfelder](radio.html)
 - [Optionsfelder mit Bild](radio-group-images.html)
+- [Rechenkästchen](math-table.html)
 - [Schieberegler](slider.html)
+- [Wort korrigieren](spell-correct.html)
 
 Die Kapitel zu den übrigen Elementen folgen.

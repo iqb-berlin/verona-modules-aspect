@@ -40,6 +40,9 @@ Every chapter first describes what simple mode offers, then what expert mode add
 
 - [Ablegeliste (drop list)](drop-list.html)
 - [Bildbereiche (areas on a picture)](hotspot-image.html)
+- [Eingabebereich (text area)](text-area.html)
+- [Eingabefeld (text field)](text-field.html)
+- [Formelbereich (formula area)](text-area-math.html)
 - [Formelfeld (formula field)](math-field.html)
 - [Klappliste (dropdown)](dropdown.html)
 - [Kontrollkästchen (checkbox)](checkbox.html)
@@ -47,6 +50,8 @@ Every chapter first describes what simple mode offers, then what expert mode add
 - [Optionentabelle (options table)](likert.html)
 - [Optionsfelder (radio buttons)](radio.html)
 - [Optionsfelder mit Bild (radio buttons with pictures)](radio-group-images.html)
+- [Rechenkästchen (calculation boxes)](math-table.html)
 - [Schieberegler (slider)](slider.html)
+- [Wort korrigieren (correct a word)](spell-correct.html)
 
 The chapters on the other elements will follow.

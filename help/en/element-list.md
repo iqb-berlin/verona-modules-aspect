@@ -17,8 +17,8 @@ The elements of a single section are also shown by the list symbol in the [secti
   (reset filter) lifts that. A click on a column heading sorts by that column.
 - *ID ändern* (change ID) in an element's row opens a dialog for the ID. The same rules apply as in the
   [properties panel](properties-panel.html).
-- The bin deletes the element, after asking. Elements inside a cloze, a table or a likert are deleted with their parent
-  element, not here.
+- *Löschen* (delete) removes the element, after asking. Elements inside a cloze, a table or a likert are deleted with
+  their parent element: for them *Löschen* is locked, and its hint says so.
 - *Mehrfachänderung* (bulk change): the boxes at the front select elements; under *Eigenschaft* (property),
   *Presentation Complete* is then set or removed for all selected at once.
 

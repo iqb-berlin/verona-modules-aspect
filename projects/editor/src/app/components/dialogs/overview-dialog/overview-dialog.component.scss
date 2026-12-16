@@ -60,9 +60,13 @@ mat-dialog-content {
       justify-content: center;
       gap: 5px;
     }
+    /* A Material button keeps its height, so a label wrapped in a narrow column would be cut off at the
+       bottom; the column grows instead (#1869). */
     .action-button-cell button {
       display: flex;
       align-items: center;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
     /* Only while it does something: a red button that cannot be pressed reads as a broken control
        rather than a locked one. The class comes from the same expression as the disabled state, so

@@ -1,8 +1,9 @@
 # Hilfe zum Aspect-Editor
 
-Mit dem Aspect-Editor werden Aufgaben für Testungen gebaut. Diese Hilfe erklärt die Elemente, aus denen eine Aufgabe
-besteht: wofür ein Element da ist, welche Einstellungen sein Verhalten bestimmen und was die Kodierung von ihm bekommt.
-Alle Beispiele sind erfunden.
+Mit dem Aspect-Editor werden Aufgaben für Testungen gebaut. Diese Hilfe erklärt, wie der Editor bedient wird, und die
+Elemente, aus denen eine Aufgabe besteht: wofür ein Element da ist, welche Einstellungen sein Verhalten bestimmen und
+was die Kodierung von ihm bekommt. Alle Beispiele sind erfunden. Ein schmales Fenster, etwa das Hilfefenster des
+Studios, verkleinert breite Bilder; ein Klick zeigt sie in voller Größe.
 
 ## Editor, Studio und Player
 
@@ -16,30 +17,84 @@ arbeitet die Kodierung im Studio. Jedes Kapitel sagt deshalb, was die Kodierung 
 
 ## Einfacher und Erweiterter Modus
 
-Links steht die Elementleiste, rechts das Eigenschaftenfeld mit den Einstellungen des gewählten Elements. Was beide
-zeigen, hängt vom Modus ab. Umgeschaltet wird mit *Erweiterter Modus* im Menü *Arbeitsmodus* (Symbol ☰ über der
-Seite). Der Editor beginnt im Erweiterten Modus. Je nach Rolle im Studio steht nur der einfache Modus zur Verfügung;
-dann lässt sich der Erweiterte Modus nicht einschalten.
+Der Editor hat zwei Modi; umgeschaltet wird mit *Erweiterter Modus* im Menü [*Arbeitsmodus*](unit-settings.html)
+(Symbol ☰ über der Seite). Der Editor beginnt im Erweiterten Modus. Je nach Rolle im Studio steht nur der einfache
+Modus zur Verfügung; dann lässt sich der Erweiterte Modus nicht einschalten.
 
-Im einfachen Modus hat die Elementleiste einen Reiter. Ganze Abschnitte entstehen dort mit den Assistenten, die eine
-Frage und ihre Antwortelemente nach einem Muster anlegen. Einzeln gibt es nur *Text*, *Bild*, *Audio*, *Video*,
-*Lückentext* und *Tabelle*. Die Elemente bleiben an dem Platz, den der Assistent ihnen gibt, und das
-Eigenschaftenfeld zeigt die Einstellungen, die für den Inhalt gebraucht werden.
-
-![Die Elementleiste im einfachen Modus](element-bar-simple.png "Im einfachen Modus: die Assistenten und darunter die Elemente, die es auch einzeln gibt.")
-
-Im Erweiterten Modus kommt ein Reiter mit allen Elementen hinzu, nach Gruppen geordnet. Elemente lassen sich auf der
-Seite verschieben, und das Eigenschaftenfeld bekommt Reiter für Position, Größe und Gestaltung sowie weitere
-Einstellungen, etwa *Pflichtfeld*.
-
-![Die Elementleiste im Erweiterten Modus](element-bar-expert.png "Im Erweiterten Modus: der zusätzliche Reiter mit allen Elementen, nach Gruppen geordnet.")
+Im einfachen Modus entstehen ganze Abschnitte mit den Assistenten der [Elementleiste](element-bar.html), die eine Frage
+und ihre Antwortelemente nach einem Muster anlegen. Einzeln gibt es nur *Text*, *Bild*, *Audio*, *Video*,
+*Lückentext* und *Tabelle*, und das [Eigenschaftenfeld](properties-panel.html) zeigt die Einstellungen, die für den
+Inhalt gebraucht werden. Im Erweiterten Modus kommen alle Elemente hinzu, die Reiter für Position, Größe und
+Gestaltung, weitere Einstellungen wie *Pflichtfeld* sowie Werkzeuge wie die
+[Sichtbarkeit von Abschnitten](visibility-rules.html) und die [Zustandsvariablen](state-variables.html).
 
 Jedes Kapitel beschreibt zuerst, was im einfachen Modus geht, und danach, was der Erweiterte Modus hinzufügt.
 
-## Kapitel
+## Bedienung
+
+- [Der Editor im Überblick](editor.html)
+- [Elementleiste](element-bar.html)
+- [Eigenschaftenfeld](properties-panel.html)
+- [Seiten](pages.html)
+- [Abschnitte](sections.html)
+- [Sichtbarkeit von Abschnitten](visibility-rules.html)
+- [Zustandsvariablen](state-variables.html)
+- [Übersicht der Elemente](element-list.html)
+- [Aufgaben-Einstellungen und Arbeitsmodus](unit-settings.html)
+- [Texte bearbeiten](text-editing.html)
+- [Hinweise zur Aufgabe](unit-hints.html)
+- [Meldungen und Rückfragen](messages.html)
+
+## Elemente
+
+Die Elemente stehen hier und in der Navigation in denselben Gruppen und in derselben Reihenfolge wie in der
+Elementleiste des Erweiterten Modus. Im einfachen Modus entstehen die meisten Elemente über Assistenten; welcher
+Assistent welche Elemente anlegt, steht im Kapitel [Elementleiste](element-bar.html).
+
+### Medium
+
+- [Text](text.html)
+- [Bild](image.html)
+- [Audio](audio.html)
+- [Video](video.html)
+
+### Eingabe
+
+- [Eingabefeld](text-field.html)
+- [Eingabebereich](text-area.html)
+- [Wort korrigieren](spell-correct.html)
+- [Formelfeld](math-field.html)
+- [Formelbereich](text-area-math.html)
+- [Rechenkästchen](math-table.html)
+
+### Auswahl
+
+- [Optionsfelder](radio.html)
+- [Optionsfelder mit Bild](radio-group-images.html)
+- [Optionentabelle](likert.html)
+- [Klappliste](dropdown.html)
+- [Kontrollkästchen](checkbox.html)
+- [Schieberegler](slider.html)
+- [Bildbereiche](hotspot-image.html)
+
+### (Zu)Ordnung
 
 - [Ablegeliste](drop-list.html)
-- [Formelfeld](math-field.html)
-- [Lückentext](cloze.html)
 
-Die Kapitel zu den übrigen Elementen folgen.
+### Verbund
+
+- [Lückentext](cloze.html)
+- [Tabelle](table.html)
+
+### Widgets
+
+- [Periodensystem](widget-periodic-table.html)
+- [Molekül-Editor](widget-molecule-editor.html)
+
+### Sonstige
+
+- [Knopf](button.html)
+- [Rahmen](frame.html)
+- [Geometrie](geometry.html)
+- [Textmarkierung](marking-panel.html)
+- [Auslöser](trigger.html)

@@ -1,17 +1,39 @@
 {
   "languages": ["de", "en"],
   "sections": ["purpose", "appearance", "settings", "coding", "mistakes"],
+  "guides": ["editor", "element-bar", "properties-panel", "pages", "sections", "visibility-rules", "state-variables",
+    "element-list", "unit-settings", "text-editing", "unit-hints", "messages"],
+  "elementGroups": [
+    { "label": { "de": "Medium", "en": "Medium (media)" }, "types": ["text", "image", "audio", "video"] },
+    { "label": { "de": "Eingabe", "en": "Eingabe (input)" },
+      "types": ["text-field", "text-area", "spell-correct", "math-field", "text-area-math", "math-table"] },
+    { "label": { "de": "Auswahl", "en": "Auswahl (choice)" },
+      "types": ["radio", "radio-group-images", "likert", "dropdown", "checkbox", "slider", "hotspot-image"] },
+    { "label": { "de": "(Zu)Ordnung", "en": "(Zu)Ordnung (ordering)" }, "types": ["drop-list"] },
+    { "label": { "de": "Verbund", "en": "Verbund (compound)" }, "types": ["cloze", "table"] },
+    { "label": { "de": "Widgets", "en": "Widgets" }, "types": ["widget-periodic-table", "widget-molecule-editor"] },
+    { "label": { "de": "Sonstige", "en": "Sonstige (other)" },
+      "types": ["button", "frame", "geometry", "marking-panel", "trigger"] },
+    { "label": { "de": "Experimentell", "en": "Experimentell (experimental)" }, "types": ["tetfolio"] }
+  ],
+  "parts": { "likert-row": "likert", "text-field-simple": "cloze", "toggle-button": "cloze" },
   "labels": {
     "de": {
       "help": "Hilfe zum Aspect-Editor",
       "version": "Version",
       "chapters": "Kapitel",
+      "guides": "Bedienung",
+      "elements": "Elemente",
+      "zoom": "In voller Größe zeigen",
       "otherLanguage": "English"
     },
     "en": {
       "help": "Aspect editor help",
       "version": "Version",
       "chapters": "Chapters",
+      "guides": "Using the editor",
+      "elements": "Elements",
+      "zoom": "Show at full size",
       "otherLanguage": "Deutsch"
     }
   }

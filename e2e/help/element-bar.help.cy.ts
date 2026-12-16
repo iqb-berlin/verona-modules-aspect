@@ -1,8 +1,8 @@
 import { setExpertMode } from '../tests/util';
 
-/* Screenshots for help/<language>/index.md (#1852): the element bar in the expert mode and in the simple mode, which
-   shows only the tab of the assistants. */
-describe('Help: editor', { testIsolation: false }, () => {
+/* Screenshots for help/<language>/element-bar.md (#1852, #1865): the element bar in the expert mode and in the simple
+   mode, which shows only the tab of the assistants. */
+describe('Help: element bar', { testIsolation: false }, () => {
   before('opens the editor', () => {
     cy.openEditor();
   });

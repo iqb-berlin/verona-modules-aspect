@@ -1,5 +1,6 @@
 import { clickButtonDialog, setExpertMode } from '../tests/util';
 import { addOptionViaFormField, openAssistant, typeInRichTextEditor } from '../tests/helpers/assistant-util';
+import { narrowFirstPage, screenshotDialog } from './help-util';
 
 /* Screenshots for help/<language>/drop-list.md (#1852). The unit is invented: animals are assigned to where they
    live, built with the assistant in the simple mode, where the assistant is the only way to a drop list. The last
@@ -7,7 +8,7 @@ import { addOptionViaFormField, openAssistant, typeInRichTextEditor } from '../t
 describe('Help: drop list', { testIsolation: false }, () => {
   before('opens the editor', () => {
     cy.openEditor();
-    setExpertMode(false);
+    narrowFirstPage(false);
   });
 
   it('fills in the assistant for an assignment', () => {
@@ -18,7 +19,7 @@ describe('Help: drop list', { testIsolation: false }, () => {
     ['Fuchs', 'Hai', 'Adler'].forEach(animal => addOptionViaFormField(animal, 0));
     typeInRichTextEditor('Lebensräume', 2);
     ['Wald', 'Meer', 'Luft'].forEach(habitat => addOptionViaFormField(habitat, 2));
-    cy.get('mat-dialog-container').screenshot('drop-list-assistant');
+    screenshotDialog('drop-list-assistant', 1000);
     clickButtonDialog('Bestätigen');
   });
 

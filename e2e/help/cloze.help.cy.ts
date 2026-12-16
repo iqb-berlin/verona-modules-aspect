@@ -1,5 +1,6 @@
 import { addElement, setExpertMode, setID } from '../tests/util';
 import { addList, connectLists } from '../tests/helpers/droplist-util';
+import { narrowFirstPage, screenshotDialog } from './help-util';
 
 /* Screenshots for help/<language>/cloze.md (#1852). The unit is invented: a cloze with a text field and a drop list,
    filled from a word list outside the text. The unit is built in the expert mode, which the word list needs; what
@@ -7,7 +8,7 @@ import { addList, connectLists } from '../tests/helpers/droplist-util';
 describe('Help: cloze', { testIsolation: false }, () => {
   before('opens the editor', () => {
     cy.openEditor();
-    setExpertMode(true);
+    narrowFirstPage(true);
   });
 
   it('writes the text with two gaps', () => {
@@ -21,7 +22,7 @@ describe('Help: cloze', { testIsolation: false }, () => {
     cy.get('.ProseMirror p').type('. Er wohnt in einem ');
     cy.get('mat-dialog-content').find('button').contains('Ablegeliste').click();
     cy.get('.ProseMirror p').type('.');
-    cy.get('mat-dialog-container').screenshot('cloze-text-dialog');
+    screenshotDialog('cloze-text-dialog', 1000);
     cy.contains('button', 'Speichern').click();
     cy.get('mat-dialog-container').should('not.exist');
   });

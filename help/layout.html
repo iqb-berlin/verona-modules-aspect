@@ -18,7 +18,7 @@
 %%NAV%%
     </ul>
   </nav>
-  <main>
+  <main data-zoom-label="%%ZOOM_LABEL%%">
 %%CONTENT%%
   </main>
 </div>
@@ -38,6 +38,24 @@
     } else {
       location.replace(link.href);
     }
+  });
+
+  // A narrow window, such as the help window of the studio, shrinks a wide screenshot until its text can hardly be
+  // read. A click shows a shrunk screenshot at its own size, and its figure scrolls sideways; another click shrinks
+  // it again.
+  const main = document.querySelector('main');
+  const markShrunk = () => main.querySelectorAll('figure img[width]').forEach(image => {
+    const shrunk = !image.parentElement.classList.contains('zoomed') &&
+      image.getBoundingClientRect().width < Number(image.getAttribute('width')) - 1;
+    image.classList.toggle('shrunk', shrunk);
+    image.title = shrunk ? main.dataset.zoomLabel : '';
+  });
+  new ResizeObserver(markShrunk).observe(main);
+  main.addEventListener('click', event => {
+    const image = event.target.closest('figure img');
+    if (!image || !(image.classList.contains('shrunk') || image.parentElement.classList.contains('zoomed'))) return;
+    image.parentElement.classList.toggle('zoomed');
+    markShrunk();
   });
 </script>
 </body>

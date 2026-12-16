@@ -2,6 +2,7 @@ import {
   clickButtonDialog, setCheckbox, setDialogCheckbox, setExpertMode, setID, VISIBLE_KEYBOARD_LAYER
 } from '../tests/util';
 import { openAssistant, typeInRichTextEditor } from '../tests/helpers/assistant-util';
+import { screenshotDialog } from './help-util';
 
 /** A click leaves a focus ring on the checkbox it hit, which would be in the picture. */
 function blurFocus(): void {
@@ -25,7 +26,7 @@ describe('Help: formula field', { testIsolation: false }, () => {
       setDialogCheckbox('Formeleingabefelder verwenden', true);
       cy.get('mat-dialog-container .mat-mdc-dialog-content').scrollTo('bottom');
       blurFocus();
-      cy.get('mat-dialog-container').screenshot('math-field-assistant');
+      screenshotDialog('math-field-assistant', 1000);
       clickButtonDialog('Bestätigen');
     });
 
@@ -52,8 +53,8 @@ describe('Help: formula field', { testIsolation: false }, () => {
 
   context('player', () => {
     before('opens the player with the unit', () => {
-      // The player keeps its content narrow; a smaller window shows it without empty margins.
-      cy.viewport(1000, 760);
+      // The player keeps its content narrow; a window as wide as a picture may be shows it with its keyboard (#1865).
+      cy.viewport(560, 760);
       cy.openPlayer();
       cy.loadUnit('help-math-field.json');
     });

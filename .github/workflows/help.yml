@@ -24,7 +24,9 @@ on:
     tags:
       - 'editor/**'
   pull_request:
-    branches: [develop, master]
+    # next/… collects a major version apart from develop (next/4.0.0), and develop is merged into it: without the dry
+    # run there, a scene its changes break would show up only at its release, which would then have no help.
+    branches: [develop, master, 'next/**']
     paths:
       - 'help/**'
       - 'e2e/help/**'

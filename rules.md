@@ -615,3 +615,32 @@ In the ticket itself:
 Rationale:
 - a ticket is read for where things stand, not as a log of how anyone got there
 - a question in a ticket makes work for everyone who reads it and is outdated the next day
+
+## 22) The authors' help changes with the element
+
+`help/` holds a chapter per element type and language (`help/de/cloze.md`, `help/en/cloze.md`), named after its
+`UIElementType`. A pull request that changes what an author sees or gets from an element — a setting added, renamed or
+removed, a default, what the coding receives, a new element type — changes its chapter in both languages in the same
+pull request. A new element type that does not get its chapter yet goes into `help/pending.json`, and the pull
+request that writes a chapter takes its type off that list.
+
+- Describe both modes of the editor, the simple one first: how the element comes about there (an assistant or a single
+  element), what the properties panel shows there, then what the expert mode adds. A setting that moves into or out of
+  the expert mode is a change the chapter follows. Many authors work in the simple mode only, some because their role
+  in the studio allows no other.
+- Write explanatory and passive: "Mit *Nur ein Element* nimmt die Liste höchstens einen Eintrag auf", not
+  "Klicken Sie auf …". Name a setting with its label on the screen, in the English chapter followed by a translation in
+  brackets, since the editor speaks German only.
+- Examples and screenshots come from invented units only, never from real ones. A screenshot is taken by a scene in
+  `e2e/help/` (`npm run help-screenshots`), not by hand, so that the next release can take it again.
+- `scripts/help.test.js` (in `npm run test:scripts`) checks the structure: every type has a chapter or is pending, both
+  languages have the same chapters with the same sections and screenshots, and every start page lists every chapter.
+  Whether the text is still true is left to the review.
+
+The help of a release is built when its editor tag is pushed (`help.yml`) and published with the documentation under
+`help/<version>/<language>/`; prereleases get none.
+
+Rationale:
+- the help is only worth linking from the studio if it describes the editor the author has open. A chapter written
+  later, by someone who has to find out again what changed, is the one that never gets written
+- a chapter in one language only is a help that is right in one language and wrong in the other

@@ -1,0 +1,18 @@
+{
+  "languages": ["de", "en"],
+  "sections": ["purpose", "appearance", "settings", "coding", "mistakes"],
+  "labels": {
+    "de": {
+      "help": "Hilfe zum Aspect-Editor",
+      "version": "Version",
+      "chapters": "Kapitel",
+      "otherLanguage": "English"
+    },
+    "en": {
+      "help": "Aspect editor help",
+      "version": "Version",
+      "chapters": "Chapters",
+      "otherLanguage": "Deutsch"
+    }
+  }
+}

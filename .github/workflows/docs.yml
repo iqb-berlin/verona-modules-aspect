@@ -9,6 +9,12 @@
 # must not keep the documentation from being published. The site then shows no coverage
 # until the next green run, which is honest: a report from a failed run would be worse than
 # none.
+#
+# The site also carries the authors' help of every published full release, under help/<version>/<language>/, taken
+# from the help-<version>.zip that help.yml attaches to the release. Pages replaces the whole site with every
+# deployment, so each run collects all of them again. A release adds its help after the push to `develop` that last
+# built the site, so help.yml starts this workflow on `develop` once the release is published: the Pages environment
+# deploys from `develop` only.
 name: Documentation
 
 on:
@@ -68,6 +74,31 @@ jobs:
         run: |
           mkdir -p dist/docs/coverage
           cp -r coverage/. dist/docs/coverage/
+      # Only full releases that carry a help-<version>.zip, so none from before #1852. The list of versions is the page
+      # a link without a version leads to.
+      - name: Put the authors' help of every release next to the documentation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p dist/docs/help "$RUNNER_TEMP/help"
+          # Read first, so that a failing request fails the step rather than leaving the help out without a word.
+          releases=$(gh api "repos/$GH_REPO/releases" --paginate --jq '.[] | select(.draft or .prerelease | not)
+            | .tag_name as $tag | .assets[] | select(.name | test("^help-.+\\.zip$")) | "\($tag) \(.name)"')
+          versions=""
+          while read -r tag zip; do
+            [ -n "$zip" ] || continue
+            version="${zip#help-}"; version="${version%.zip}"
+            # A release that changes only the player carries the help of the same editor version again. The newest
+            # release comes first, and its copy is kept.
+            if [ -d "dist/docs/help/$version" ]; then continue; fi
+            gh release download "$tag" --pattern "$zip" --dir "$RUNNER_TEMP/help"
+            unzip -q "$RUNNER_TEMP/help/$zip" -d "$RUNNER_TEMP/help/$version"
+            mv "$RUNNER_TEMP/help/$version/help" "dist/docs/help/$version"
+            versions="$versions<li><a href=\"$version/de/\">$version</a> (<a href=\"$version/en/\">en</a>)</li>"
+          done <<< "$releases"
+          echo "<!DOCTYPE html><meta charset=\"utf-8\"><title>Aspect editor help</title><ul>$versions</ul>" \
+            > dist/docs/help/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -1,0 +1,21 @@
+{
+  "type": "aspect-unit-definition",
+  "version": "4.14.0",
+  "pages": [
+    {
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "math-field",
+              "id": "anteil",
+              "alias": "anteil",
+              "label": "Ein Kuchen wird in vier gleich große Stücke geteilt. Welcher Anteil des Kuchens ist ein Stück?",
+              "enableModeSwitch": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

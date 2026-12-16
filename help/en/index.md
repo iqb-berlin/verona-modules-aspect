@@ -39,6 +39,8 @@ Every chapter first describes what simple mode offers, then what expert mode add
 ## Chapters
 
 - [Ablegeliste (drop list)](drop-list.html)
+- [Audio](audio.html)
+- [Bild (picture)](image.html)
 - [Bildbereiche (areas on a picture)](hotspot-image.html)
 - [Eingabebereich (text area)](text-area.html)
 - [Eingabefeld (text field)](text-field.html)
@@ -52,6 +54,8 @@ Every chapter first describes what simple mode offers, then what expert mode add
 - [Optionsfelder mit Bild (radio buttons with pictures)](radio-group-images.html)
 - [Rechenkästchen (calculation boxes)](math-table.html)
 - [Schieberegler (slider)](slider.html)
+- [Text](text.html)
+- [Video](video.html)
 - [Wort korrigieren (correct a word)](spell-correct.html)
 
 The chapters on the other elements will follow.

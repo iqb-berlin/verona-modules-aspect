@@ -39,6 +39,8 @@ Jedes Kapitel beschreibt zuerst, was im einfachen Modus geht, und danach, was de
 ## Kapitel
 
 - [Ablegeliste](drop-list.html)
+- [Audio](audio.html)
+- [Bild](image.html)
 - [Bildbereiche](hotspot-image.html)
 - [Eingabebereich](text-area.html)
 - [Eingabefeld](text-field.html)
@@ -52,6 +54,8 @@ Jedes Kapitel beschreibt zuerst, was im einfachen Modus geht, und danach, was de
 - [Optionsfelder mit Bild](radio-group-images.html)
 - [Rechenkästchen](math-table.html)
 - [Schieberegler](slider.html)
+- [Text](text.html)
+- [Video](video.html)
 - [Wort korrigieren](spell-correct.html)
 
 Die Kapitel zu den übrigen Elementen folgen.

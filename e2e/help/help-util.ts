@@ -50,3 +50,36 @@ export function clearNewOptionFields(within: string = 'mat-dialog-container'): v
 export function scrollPanelToTop(): void {
   cy.get('aspect-ui-element-properties').contains('mat-form-field', 'ID').scrollIntoView();
 }
+
+/** An invented sound for the scenes: a second of a quiet 440 Hz tone, as WAV. */
+function writeTone(): Uint8Array {
+  const rate = 8000;
+  const samples = rate;
+  const bytes = new Uint8Array(44 + samples);
+  const view = new DataView(bytes.buffer);
+  const text = (offset: number, value: string) => [...value]
+    .forEach((char, i) => view.setUint8(offset + i, char.charCodeAt(0)));
+  text(0, 'RIFF');
+  view.setUint32(4, 36 + samples, true);
+  text(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, rate, true);
+  view.setUint16(32, 1, true);
+  view.setUint16(34, 8, true);
+  text(36, 'data');
+  view.setUint32(40, samples, true);
+  for (let i = 0; i < samples; i += 1) bytes[44 + i] = 128 + Math.round(20 * Math.sin((2 * Math.PI * 440 * i) / rate));
+  return bytes;
+}
+
+/** Hands the sound to the file input the editor has just opened (after `cy.stubFileInput()`). */
+export function uploadTone(fileName: string): void {
+  cy.get('input[type=file]', { timeout: 5000 }).last().selectFile({
+    contents: Cypress.Buffer.from(writeTone()),
+    fileName,
+    mimeType: 'audio/wav'
+  }, { action: 'select', force: true });
+}

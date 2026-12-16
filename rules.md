@@ -622,7 +622,8 @@ Rationale:
 `UIElementType`. A pull request that changes what an author sees or gets from an element — a setting added, renamed or
 removed, a default, what the coding receives, a new element type — changes its chapter in both languages in the same
 pull request. A new element type that does not get its chapter yet goes into `help/pending.json`, and the pull
-request that writes a chapter takes its type off that list.
+request that writes a chapter takes its type off that list. A type that exists only inside another element (the rows
+of `likert`, the gaps of `cloze`) is a part: `help/structure.json` names its element, whose chapter explains it.
 
 - Describe both modes of the editor, the simple one first: how the element comes about there (an assistant or a single
   element), what the properties panel shows there, then what the expert mode adds. A setting that moves into or out of

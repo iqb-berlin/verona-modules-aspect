@@ -39,7 +39,14 @@ Jedes Kapitel beschreibt zuerst, was im einfachen Modus geht, und danach, was de
 ## Kapitel
 
 - [Ablegeliste](drop-list.html)
+- [Bildbereiche](hotspot-image.html)
 - [Formelfeld](math-field.html)
+- [Klappliste](dropdown.html)
+- [Kontrollkästchen](checkbox.html)
 - [Lückentext](cloze.html)
+- [Optionentabelle](likert.html)
+- [Optionsfelder](radio.html)
+- [Optionsfelder mit Bild](radio-group-images.html)
+- [Schieberegler](slider.html)
 
 Die Kapitel zu den übrigen Elementen folgen.

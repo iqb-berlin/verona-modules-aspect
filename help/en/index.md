@@ -39,7 +39,14 @@ Every chapter first describes what simple mode offers, then what expert mode add
 ## Chapters
 
 - [Ablegeliste (drop list)](drop-list.html)
+- [Bildbereiche (areas on a picture)](hotspot-image.html)
 - [Formelfeld (formula field)](math-field.html)
+- [Klappliste (dropdown)](dropdown.html)
+- [Kontrollkästchen (checkbox)](checkbox.html)
 - [Lückentext (cloze)](cloze.html)
+- [Optionentabelle (options table)](likert.html)
+- [Optionsfelder (radio buttons)](radio.html)
+- [Optionsfelder mit Bild (radio buttons with pictures)](radio-group-images.html)
+- [Schieberegler (slider)](slider.html)
 
 The chapters on the other elements will follow.

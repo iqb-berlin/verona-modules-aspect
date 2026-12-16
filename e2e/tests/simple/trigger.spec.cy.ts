@@ -18,11 +18,11 @@ describe('Trigger element', { testIsolation: false }, () => {
       modifyText(0, { highlight: true });
       addNewPage();
       setPageConfig(1, { alwaysVisible: true });
-      cy.contains('span', '1 Seiten').click({ force: true });
+      cy.contains('span', /^\s*1 Seite\s*$/).click({ force: true });
     });
 
     it('creates a trigger', () => {
-      cy.contains('span', '1 Seiten').click({ force: true });
+      cy.contains('span', /^\s*1 Seite\s*$/).click({ force: true });
       addTextElement('Auslöser Markierung');
       cy.contains('Sonstige').click();
       cy.contains('button', 'Auslöser').click();

@@ -1,9 +1,5 @@
 [
-  "text",
   "button",
-  "image",
-  "audio",
-  "video",
   "frame",
   "geometry",
   "trigger",

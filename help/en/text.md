@@ -1,0 +1,43 @@
+# Text
+
+## What the text is for
+
+A text puts instructions, reading texts and notes on the page. It can be formatted as in a word processor, and if
+wanted the test taker marks passages in it.
+
+In the simple mode, *Text* is in the group *Medium*. Most assistants create their question as a text; *Assistent:
+Stimulus* creates a reading text with *Quelle* (source) under *Lesestimulus* (reading stimulus) and allows marking
+with *Markieren zur Texterschließung erlauben* (allow marking to work through the text). In the expert mode, *Text* is
+in the group *Medium* of the elements.
+
+## What it looks like
+
+![The properties panel of a text](text-editor.png "The settings of a text in the simple mode.")
+
+## Important settings
+
+### In the simple mode
+
+- *Text*: *Text bearbeiten* (edit text) opens a window in which the text is written and formatted.
+- *Anzahl der Spalten* (number of columns): the text runs in several columns as in a newspaper.
+- *Markierung* (marking): with *Gelb*, *Türkis* and *Orange* (yellow, turquoise, orange) the test taker may mark
+  passages in these colours. The *Markierungsmodus* (marking mode) decides what a marking covers: a free *Auswahl*
+  (selection), a whole *Wort* (word) or a *Bereich* (range) of words. *Textmarkierungen* (text markings) connects the
+  text with a [Textmarkierung](marking-panel.html) whose buttons offer the colours.
+
+### In addition in the expert mode
+
+- *Farbauswahl-Popup* (colour pop-up): the colours appear at the marked passage instead of on the buttons.
+- The tabs for position, size and styling.
+
+## What the coding receives
+
+A text without marking delivers no value. If marking is allowed, the coding receives a list of the marked passages
+under the ID, each with start, end and colour.
+
+## Typical mistakes
+
+- **The text changed after the coding was set up.** Start and end of a marking count in the text. An inserted word
+  shifts every passage behind it, and the coding has to be adjusted.
+- **Marking allowed but not meant.** An allowed colour makes the text an answer. For plain reading texts the colours
+  stay off.

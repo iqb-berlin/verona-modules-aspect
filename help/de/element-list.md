@@ -17,8 +17,8 @@ Die Elemente eines einzelnen Abschnitts zeigt auch das Listen-Symbol im [Abschni
   auf. Ein Klick auf eine Spaltenüberschrift sortiert nach dieser Spalte.
 - *ID ändern* in der Zeile eines Elements öffnet einen Dialog für die ID. Es gelten dieselben Regeln wie im
   [Eigenschaftenfeld](properties-panel.html).
-- Der Papierkorb löscht das Element, nach einer Rückfrage. Elemente in Lückentext, Tabelle und Optionentabelle werden
-  beim übergeordneten Element gelöscht, nicht hier.
+- *Löschen* entfernt das Element, nach einer Rückfrage. Elemente in Lückentext, Tabelle und Optionentabelle werden
+  beim übergeordneten Element gelöscht: Bei ihnen ist *Löschen* gesperrt, und sein Hinweis sagt das.
 - *Mehrfachänderung*: Mit den Kästchen vorn werden Elemente ausgewählt; unter *Eigenschaft* wird dann *Presentation
   Complete* für alle ausgewählten zugleich gesetzt oder entfernt.
 

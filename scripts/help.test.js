@@ -1,7 +1,8 @@
 /*
  * Checks of the authors' help (#1852), run by `npm run test:scripts`: every element type has a chapter in every
- * language or is listed in help/pending.json, the languages have the same chapters with the same sections and show
- * the same screenshots, and every start page lists every chapter. What the help says is left to review; these
+ * language or is listed in help/pending.json, a part (help/structure.json) is explained by the chapter of its element,
+ * the languages have the same chapters with the same sections and show the same screenshots, and every start page
+ * lists every chapter. What the help says is left to review; these
  * checks keep a new element, or a chapter written in one language only, from slipping through.
  */
 const { describe, it } = require('node:test');
@@ -11,7 +12,7 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 const helpDir = path.join(root, 'help');
-const { languages, sections } = JSON.parse(fs.readFileSync(path.join(helpDir, 'structure.json'), 'utf8'));
+const { languages, sections, parts } = JSON.parse(fs.readFileSync(path.join(helpDir, 'structure.json'), 'utf8'));
 const pending = JSON.parse(fs.readFileSync(path.join(helpDir, 'pending.json'), 'utf8'));
 
 const interfaces = fs.readFileSync(path.join(root, 'projects/common/models/ui-element-interfaces.ts'), 'utf8');
@@ -46,12 +47,25 @@ describe('authors\' help (#1852)', () => {
         assert.ok(elementTypes.includes(name), `help/${language}/${name}.md is named after no element type`);
         assert.ok(!pending.includes(name), `${name} has a chapter and is still listed in help/pending.json`);
       }
-      for (const type of elementTypes) {
+      for (const type of elementTypes.filter(type => !(type in parts))) {
         assert.ok(written.includes(type) || pending.includes(type),
           `element type ${type} has no chapter in help/${language}/ and is not in help/pending.json`);
       }
     }
     for (const type of pending) assert.ok(elementTypes.includes(type), `help/pending.json lists unknown type ${type}`);
+  });
+
+  it('explains a part in the chapter of the element it belongs to', () => {
+    for (const [part, parent] of Object.entries(parts)) {
+      assert.ok(elementTypes.includes(part), `help/structure.json names unknown part ${part}`);
+      assert.ok(elementTypes.includes(parent) && !(parent in parts), `part ${part} belongs to no element: ${parent}`);
+      assert.ok(!pending.includes(part), `${part} is a part of ${parent} and listed in help/pending.json`);
+      for (const language of languages) {
+        assert.ok(!chapters(language).includes(part), `${part} is a part of ${parent} and has a chapter of its own`);
+        assert.ok(chapters(language).includes(parent) || pending.includes(parent),
+          `${parent}, which part ${part} belongs to, has no chapter in help/${language}/ and is not pending`);
+      }
+    }
   });
 
   it('has the same chapters in every language', () => {

@@ -1,6 +1,7 @@
 {
   "languages": ["de", "en"],
   "sections": ["purpose", "appearance", "settings", "coding", "mistakes"],
+  "parts": { "likert-row": "likert", "text-field-simple": "cloze", "toggle-button": "cloze" },
   "labels": {
     "de": {
       "help": "Hilfe zum Aspect-Editor",

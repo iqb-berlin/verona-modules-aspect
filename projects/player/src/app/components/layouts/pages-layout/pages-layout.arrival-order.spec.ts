@@ -92,7 +92,7 @@ describe('Pages reporting their visibility (#1383)', () => {
     component.pages = component.scrollPages;
     component.alwaysVisiblePage = null;
     component.alwaysVisiblePagePosition = 'left';
-    component.scrollPageMode = 'concat-scroll-snap';
+    component.scrollPageMode = 'CONCAT_SCROLL_SNAP';
     component.isVisibleIndexPages = new BehaviorSubject<IsVisibleIndex[]>([]);
     component.ngOnInit();
 

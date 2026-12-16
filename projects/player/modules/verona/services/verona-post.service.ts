@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { LogService } from 'player/modules/logging/services/log.service';
+import { UnitNavParam } from 'common/models/elements/button';
+import { NavigationTargetRule } from 'common/utils/navigation-target-rule';
 import {
   LogData,
-  NavigationTarget,
   PlayerState,
   UnitState, VopError,
   VopMessage,
-  VopMetaData,
   VopStateChangedNotification,
   WidgetType,
   WidgetParameter
@@ -39,12 +39,13 @@ export class VeronaPostService {
     return {
       type: 'vopStateChangedNotification',
       sessionId: this.sessionID as string,
-      timeStamp: Date.now(),
+      timeStamp: new Date().toISOString(),
       ...(values)
     };
   }
 
-  sendReadyNotification(playerMetadata: VopMetaData): void {
+  /** Sends the metadata block as the text it is in the HTML file, as the player API asks for since 6.0. */
+  sendReadyNotification(playerMetadata: string | undefined): void {
     if (playerMetadata) {
       LogService.debug('player: sendVopReadyNotification', playerMetadata);
       this.sendMessage({
@@ -65,19 +66,17 @@ export class VeronaPostService {
     });
   }
 
-  sendVopUnitNavigationRequestedNotification(target: NavigationTarget): void {
+  /** Asks the host for the unit a navigation button names; a param that names no target sends nothing. */
+  sendVopUnitNavigationRequestedNotification(param: UnitNavParam): void {
+    const target = NavigationTargetRule.toNavigationTarget(param);
+    if (!target) {
+      LogService.warn(`player: no unit navigation target for ${param}`);
+      return;
+    }
     this.sendMessage({
       type: 'vopUnitNavigationRequestedNotification',
       sessionId: this.sessionID as string,
       target: target
-    });
-  }
-
-  sendVopWindowFocusChangedNotification(focused: boolean): void {
-    this.sendMessage({
-      type: 'vopWindowFocusChangedNotification',
-      timeStamp: Date.now(),
-      hasFocus: focused
     });
   }
 

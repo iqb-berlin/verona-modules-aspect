@@ -6,8 +6,8 @@ Editor and player for Aspect units. Both applications share one code base and ar
 run separately. They are meant to be used in
 [IQB-Studio](https://github.com/iqb-berlin/studio-lite) and
 [IQB-Testcenter](https://github.com/iqb-berlin/testcenter-setup), and both conform to the
-Verona API definitions: [Editor API](https://verona-interfaces.github.io/editor/),
-[Player API](https://verona-interfaces.github.io/player/).
+Verona API definitions: [Editor API](https://iqb-specifications.github.io/plugin-editor/),
+[Player API](https://iqb-specifications.github.io/plugin-player/).
 
 A build produces a **single HTML file** per module that carries the whole application —
 that file is what a host system embeds.

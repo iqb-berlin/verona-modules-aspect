@@ -13,33 +13,33 @@
            [formControl]="formControl">
   </mat-form-field>
   <button mat-menu-item
-          (click)="load('separate', 'off')">
+          (click)="load('SEPARATE', 'OFF')">
     <mat-icon>file_upload</mat-icon>
     <span>{{ 'loadSeparate' | translate }}</span>
   </button>
   <button mat-menu-item
-          (click)="load('buttons', 'off')">
+          (click)="load('BUTTONS', 'OFF')">
     <mat-icon>file_upload</mat-icon>
     <span>{{ 'loadButtons' | translate }}</span>
   </button>
   <button mat-menu-item
-          (click)="load('concat-scroll', 'off')">
+          (click)="load('CONCAT_SCROLL', 'OFF')">
     <mat-icon>file_upload</mat-icon>
     <span>{{ 'loadScroll' | translate }}</span>
   </button>
   <button mat-menu-item
-          (click)="load('concat-scroll-snap', 'off')">
+          (click)="load('CONCAT_SCROLL_SNAP', 'OFF')">
     <mat-icon>file_upload</mat-icon>
     <span>{{ 'loadSnap' | translate }}</span>
   </button>
   <mat-divider></mat-divider>
   <button mat-menu-item
-          (click)="load('separate', 'on')">
+          (click)="load('SEPARATE', 'ON')">
     <mat-icon>print</mat-icon>
     <span>{{ 'loadPrint' | translate }}</span>
   </button>
   <button mat-menu-item
-          (click)="load('separate', 'on-with-ids')">
+          (click)="load('SEPARATE', 'ON_WITH_IDS')">
     <mat-icon>print</mat-icon>
     <span>{{ 'loadPrintWithIds' | translate }}</span>
   </button>
@@ -47,22 +47,22 @@
   @if (scrollPages && scrollPages.length) {
     <mat-divider></mat-divider>
     <button mat-menu-item
-            (click)="changePagingMode('separate')">
+            (click)="changePagingMode('SEPARATE')">
       <mat-icon>auto_stories</mat-icon>
       <span>{{ 'applySeparate' | translate }}</span>
     </button>
     <button mat-menu-item
-            (click)="changePagingMode('buttons')">
+            (click)="changePagingMode('BUTTONS')">
       <mat-icon>unfold_more</mat-icon>
       <span>{{ 'applyButtons' | translate }}</span>
     </button>
     <button mat-menu-item
-            (click)="changePagingMode('concat-scroll')">
+            (click)="changePagingMode('CONCAT_SCROLL')">
       <mat-icon>south</mat-icon>
       <span>{{ 'applyScroll' | translate }}</span>
     </button>
     <button mat-menu-item
-            (click)="changePagingMode('concat-scroll-snap')">
+            (click)="changePagingMode('CONCAT_SCROLL_SNAP')">
       <mat-icon>vertical_align_bottom</mat-icon>
       <span>{{ 'applySnap' | translate }}</span>
     </button>
@@ -73,17 +73,17 @@
       <span>{{ 'allowNone' | translate }}</span>
     </button>
     <button mat-menu-item
-            (click)="enableNavigationTargets(['next'])">
+            (click)="enableNavigationTargets(['NEXT'])">
       <mat-icon>arrow_forward</mat-icon>
       <span>{{ 'allowNext' | translate }}</span>
     </button>
     <button mat-menu-item
-            (click)="enableNavigationTargets(['previous'])">
+            (click)="enableNavigationTargets(['PREVIOUS'])">
       <mat-icon>arrow_back</mat-icon>
       <span>{{ 'allowPrevious' | translate }}</span>
     </button>
     <button mat-menu-item
-            (click)="enableNavigationTargets(['next', 'previous'])">
+            (click)="enableNavigationTargets(['NEXT', 'PREVIOUS'])">
       <mat-icon>sync_alt</mat-icon>
       <span>{{ 'allowNextPrevious' | translate }}</span>
     </button>

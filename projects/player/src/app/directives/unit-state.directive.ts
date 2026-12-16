@@ -60,11 +60,11 @@ export class UnitStateDirective implements OnInit, OnDestroy {
   }
 
   private get presentationProgress(): Progress {
-    if (this.presentationProgressStatus.value === 'complete') return 'complete';
+    if (this.presentationProgressStatus.value === 'COMPLETE') return 'COMPLETE';
     if (this.mediaPlayerService.areMediaElementsRegistered()) {
       const mediaStatus = this.mediaPlayerService.mediaStatus;
       this.presentationProgressStatus
-        .next(mediaStatus === this.unitStateService.presentedPagesProgress ? mediaStatus : 'some');
+        .next(mediaStatus === this.unitStateService.presentedPagesProgress ? mediaStatus : 'SOME');
     } else {
       this.presentationProgressStatus
         .next(this.unitStateService.presentedPagesProgress);

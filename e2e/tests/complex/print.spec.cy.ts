@@ -6,9 +6,9 @@ import {
 // Print module – E2E tests
 //
 // Three printMode values are tested:
-//   'off'          → normal interactive player layout (regression check)
-//   'on'           → static print layout, NO element alias labels
-//   'on-with-ids'  → static print layout WITH floating alias labels
+//   'OFF'          → normal interactive player layout (regression check)
+//   'ON'           → static print layout, NO element alias labels
+//   'ON_WITH_IDS'  → static print layout WITH floating alias labels
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe('Print module', { testIsolation: false }, () => {
@@ -39,11 +39,11 @@ describe('Print module', { testIsolation: false }, () => {
     });
   });
 
-  // ── Player: printMode 'off' (regression – normal interactive layout) ────────
-  context("player: printMode 'off' (normal layout)", () => {
-    before("opens player and loads unit with printMode 'off'", () => {
+  // ── Player: printMode 'OFF' (regression – normal interactive layout) ────────
+  context("player: printMode 'OFF' (normal layout)", () => {
+    before("opens player and loads unit with printMode 'OFF'", () => {
       cy.openPlayer();
-      cy.loadUnitWithPrintMode('../downloads/print.json', 'off');
+      cy.loadUnitWithPrintMode('../downloads/print.json', 'OFF');
     });
 
     it('does NOT render the print layout', () => {
@@ -63,11 +63,11 @@ describe('Print module', { testIsolation: false }, () => {
     });
   });
 
-  // ── Player: printMode 'on' ───────────────────────────────────────────────────
-  context("player: printMode 'on'", () => {
-    before("opens player and loads unit with printMode 'on'", () => {
+  // ── Player: printMode 'ON' ───────────────────────────────────────────────────
+  context("player: printMode 'ON'", () => {
+    before("opens player and loads unit with printMode 'ON'", () => {
       cy.openPlayer();
-      cy.loadUnitWithPrintMode('../downloads/print.json', 'on');
+      cy.loadUnitWithPrintMode('../downloads/print.json', 'ON');
     });
 
     it('renders the print layout', () => {
@@ -91,7 +91,7 @@ describe('Print module', { testIsolation: false }, () => {
     });
 
     it('does NOT show floating alias labels (no aspect-print-label)', () => {
-      // In mode 'on' the elementComponents array stays empty, so no labels are emitted
+      // In mode 'ON' the elementComponents array stays empty, so no labels are emitted
       cy.get('aspect-print-label').should('not.exist');
     });
 
@@ -114,11 +114,11 @@ describe('Print module', { testIsolation: false }, () => {
     });
   });
 
-  // ── Player: printMode 'on-with-ids' ─────────────────────────────────────────
-  context("player: printMode 'on-with-ids'", () => {
-    before("opens player and loads unit with printMode 'on-with-ids'", () => {
+  // ── Player: printMode 'ON_WITH_IDS' ─────────────────────────────────────────
+  context("player: printMode 'ON_WITH_IDS'", () => {
+    before("opens player and loads unit with printMode 'ON_WITH_IDS'", () => {
       cy.openPlayer();
-      cy.loadUnitWithPrintMode('../downloads/print.json', 'on-with-ids');
+      cy.loadUnitWithPrintMode('../downloads/print.json', 'ON_WITH_IDS');
     });
 
     it('renders the print layout', () => {

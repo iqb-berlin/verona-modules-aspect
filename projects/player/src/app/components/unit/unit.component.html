@@ -1,5 +1,5 @@
 <ng-content></ng-content>
-@if (pages.length && (!playerConfig.printMode || playerConfig.printMode === 'off')) {
+@if (pages.length && (!playerConfig.printMode || playerConfig.printMode === 'OFF')) {
   <aspect-player-layout aspectUnitState
                         [presentationProgressStatus]="presentationProgressStatus"
                         aspectPlayerState
@@ -13,16 +13,16 @@
                          [alwaysVisiblePagePosition]="(pages | alwaysVisiblePage)?.alwaysVisiblePagePosition || 'left'"
                          [scrollPages]="pages | scrollPages"
                          [hasScrollPages]="(pages | scrollPages).length > 0"
-                         [scrollPageMode]="playerConfig.pagingMode || 'separate'"
+                         [scrollPageMode]="playerConfig.pagingMode || 'SEPARATE'"
                          [showUnitNavNext]="showUnitNavNext"
-                         [isPresentedPagesComplete]="presentationProgressStatus.value === 'complete'">
+                         [isPresentedPagesComplete]="presentationProgressStatus.value === 'COMPLETE'">
     </aspect-pages-layout>
   </aspect-player-layout>
 } @else if (pages.length) {
   <div cdkScrollable [class.standalone-print]="isStandalone">
     <aspect-print-layout [pages]="pages"
                          [sectionNumbering]="sectionNumbering"
-                         [printMode]="playerConfig.printMode || 'on'">
+                         [printMode]="playerConfig.printMode || 'ON'">
     </aspect-print-layout>
   </div>
 }

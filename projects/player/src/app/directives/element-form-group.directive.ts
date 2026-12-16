@@ -52,7 +52,7 @@ export abstract class ElementFormGroupDirective extends ElementGroupDirective im
 
   private onNavigationDenied(message: VopNavigationDeniedNotification): void {
     LogService.info('player: onNavigationDenied', message);
-    if (message.reason && message.reason.find(reason => reason === 'responsesIncomplete')) {
+    if (message.reason && message.reason.find(reason => reason === 'RESPONSES_INCOMPLETE')) {
       this.form.markAllAsTouched();
     }
   }

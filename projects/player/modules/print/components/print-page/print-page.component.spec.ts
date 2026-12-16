@@ -54,7 +54,7 @@ describe('PrintPageComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(PrintPageComponent);
     component = fixture.componentInstance;
-    component.printMode = 'on';
+    component.printMode = 'ON';
     component.pageIndex = 1;
   });
 
@@ -93,16 +93,16 @@ describe('PrintPageComponent', () => {
 
   it('should hand print mode and page index over to the sections', () => {
     component.page = createPage();
-    component.printMode = 'on-with-ids';
+    component.printMode = 'ON_WITH_IDS';
 
     fixture.detectChanges();
 
     const section = fixture.debugElement.query(By.directive(MockPrintSectionComponent))
       ?.componentInstance as MockPrintSectionComponent | undefined;
     if (section) {
-      expect(section.printMode).toBe('on-with-ids');
+      expect(section.printMode).toBe('ON_WITH_IDS');
       expect(section.pageIndex).toBe(1);
     }
-    expect(component.printMode).toBe('on-with-ids');
+    expect(component.printMode).toBe('ON_WITH_IDS');
   });
 });

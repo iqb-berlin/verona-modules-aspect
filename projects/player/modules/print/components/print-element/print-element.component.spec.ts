@@ -72,7 +72,7 @@ describe('PrintElementComponent', () => {
     fixture = TestBed.createComponent(PrintElementComponent);
     component = fixture.componentInstance;
     component.elementModel = elementModel;
-    component.printMode = 'on';
+    component.printMode = 'ON';
   });
 
   it('should create the registered component for the element type', () => {
@@ -100,7 +100,7 @@ describe('PrintElementComponent', () => {
   });
 
   it('should label the element in the print mode for ids', () => {
-    component.printMode = 'on-with-ids';
+    component.printMode = 'ON_WITH_IDS';
 
     fixture.detectChanges();
 
@@ -113,7 +113,7 @@ describe('PrintElementComponent', () => {
     component.elementModel = new TextFieldSimpleElement({
       type: 'text-field-simple', id: 'text-field-simple_1', alias: 'text-field-simple_1'
     });
-    component.printMode = 'on-with-ids';
+    component.printMode = 'ON_WITH_IDS';
     fixture.detectChanges();
     const children = [createChild('child_1'), createChild('child_2')];
 

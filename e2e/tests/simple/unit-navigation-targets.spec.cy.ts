@@ -1,4 +1,5 @@
 import type { PlayerConfigOptions } from '../../support/index';
+import { addPostMessageStub } from '../util';
 
 type NavigationTargets = PlayerConfigOptions['enabledNavigationTargets'];
 
@@ -29,11 +30,11 @@ function sendNavigationTargets(enabledNavigationTargets: NavigationTargets): voi
 describe('Enabled navigation targets', () => {
   it('follows the targets the host sends at the start and while the unit runs', () => {
     cy.openPlayer();
-    cy.loadUnitWithOptions('unit-navigation-targets.json', { enabledNavigationTargets: ['previous'] });
+    cy.loadUnitWithOptions('unit-navigation-targets.json', { enabledNavigationTargets: ['PREVIOUS'] });
     navigationButtons().should('have.length', BUTTON_LABELS.length);
     expectButtons(false);
 
-    sendNavigationTargets(['next']);
+    sendNavigationTargets(['NEXT']);
     expectButtons(true);
 
     sendNavigationTargets([]);
@@ -42,4 +43,43 @@ describe('Enabled navigation targets', () => {
     sendNavigationTargets(undefined);
     expectButtons(true);
   });
+
+  /* Units name the target in small letters, the host gets it in capitals (#1623). The button in a cloze
+     sends its request through other code than the one on the page, which `button.spec` covers. */
+  it('asks the host for NEXT from the button in a cloze', () => {
+    cy.openPlayer();
+    cy.loadUnitWithOptions('unit-navigation-targets.json', { enabledNavigationTargets: ['NEXT'] });
+    addPostMessageStub();
+    cy.contains('aspect-button', 'Im Lückentext').find('button').click();
+    expectNavigationRequest('NEXT');
+  });
+
+  /* The button at the end of the last page shows once the unit has been seen completely and the host
+     allows NEXT; both are told in capitals since #1623. */
+  it('offers the button at the end of the last page only while NEXT is allowed, and asks for NEXT', () => {
+    cy.openPlayer();
+    cy.loadUnitWithOptions('unit-navigation-targets.json', { enabledNavigationTargets: ['PREVIOUS'] });
+    navigationButtons().should('have.length', BUTTON_LABELS.length);
+    cy.get('aspect-unit-nav-next').should('not.exist');
+
+    sendNavigationTargets(['NEXT']);
+    cy.get('aspect-unit-nav-next').should('be.visible');
+
+    // Once it has shown, the unit counts as seen: what hides it now is the host alone.
+    sendNavigationTargets([]);
+    cy.get('aspect-unit-nav-next').should('not.exist');
+    sendNavigationTargets(['NEXT']);
+    cy.get('aspect-unit-nav-next').should('be.visible');
+
+    addPostMessageStub();
+    cy.get('aspect-unit-nav-next .svg-container').click();
+    expectNavigationRequest('NEXT');
+  });
 });
+
+function expectNavigationRequest(target: string): void {
+  cy.get('@postMessage').should('be.calledWithMatch', Cypress.sinon.match({
+    type: 'vopUnitNavigationRequestedNotification',
+    target
+  }));
+}

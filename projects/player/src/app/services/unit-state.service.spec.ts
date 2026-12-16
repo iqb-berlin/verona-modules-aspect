@@ -99,52 +99,52 @@ describe('UnitStateService', () => {
     service.changeElementCodeValue({ id: 'element_1', value: 'NEU' });
   }));
 
-  it('presentedPagesProgress should be complete', () => {
+  it('presentedPagesProgress should be COMPLETE', () => {
     service.elementCodes = [];
-    expect(service.presentedPagesProgress).toEqual('complete');
+    expect(service.presentedPagesProgress).toEqual('COMPLETE');
   });
 
-  it('presentedPagesProgress should be none', () => {
+  it('presentedPagesProgress should be NONE', () => {
     service.elementCodes = [];
     const element = document.createElement('div');
     service.registerElementCode('element', 'alias', 'TEST', element, 1);
-    expect(service.presentedPagesProgress).toEqual('none');
+    expect(service.presentedPagesProgress).toEqual('NONE');
   });
 
-  it('presentedPagesProgress should be complete', () => {
+  it('presentedPagesProgress should be COMPLETE', () => {
     service.elementCodes = [];
     const element = document.createElement('div');
     service.registerElementCode('element', 'alias', 'TEST', element, 1);
     service.changeElementCodeStatus({ id: 'element', status: 'DISPLAYED' });
-    expect(service.presentedPagesProgress).toEqual('complete');
+    expect(service.presentedPagesProgress).toEqual('COMPLETE');
   });
 
-  it('presentedPagesProgress should be none', () => {
+  it('presentedPagesProgress should be NONE', () => {
     service.elementCodes = [];
     const element = document.createElement('div');
     service.registerElementCode('element_1', 'alias1', 'TEST1', element, 1);
     service.registerElementCode('element_2', 'alias2', 'TEST2', element, 1);
     service.changeElementCodeStatus({ id: 'element_1', status: 'DISPLAYED' });
-    expect(service.presentedPagesProgress).toEqual('none');
+    expect(service.presentedPagesProgress).toEqual('NONE');
   });
 
-  it('presentedPagesProgress should be some', () => {
+  it('presentedPagesProgress should be SOME', () => {
     service.elementCodes = [];
     const element = document.createElement('div');
     service.registerElementCode('element_1', 'alias1', 'TEST1', element, 1);
     service.registerElementCode('element_2', 'alias2', 'TEST2', element, 2);
     service.changeElementCodeStatus({ id: 'element_1', status: 'DISPLAYED' });
-    expect(service.presentedPagesProgress).toEqual('some');
+    expect(service.presentedPagesProgress).toEqual('SOME');
   });
 
-  it('presentedPagesProgress should be complete', () => {
+  it('presentedPagesProgress should be COMPLETE', () => {
     service.elementCodes = [];
     const element = document.createElement('div');
     service.registerElementCode('element_1', 'alias1', 'TEST1', element, 1);
     service.registerElementCode('element_2', 'alias2', 'TEST2', element, 2);
     service.changeElementCodeStatus({ id: 'element_1', status: 'DISPLAYED' });
     service.changeElementCodeStatus({ id: 'element_2', status: 'DISPLAYED' });
-    expect(service.presentedPagesProgress).toEqual('complete');
+    expect(service.presentedPagesProgress).toEqual('COMPLETE');
   });
 
   it('presented page with index 1 should be added', () => new Promise<void>(done => {

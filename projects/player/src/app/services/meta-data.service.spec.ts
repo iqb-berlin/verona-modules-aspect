@@ -24,11 +24,10 @@ describe('MetaDataService', () => {
     return TestBed.inject(MetaDataService);
   };
 
-  it('should read the player metadata from the document', () => {
-    const service = createService('{ "id": "aspect-player", "version": "1.0.0" }');
+  it('should keep the player metadata as the text of its block (#1623)', () => {
+    const metaData = '{ "id": "aspect-player", "version": "1.0.0" }';
 
-    expect(service.playerMetadata.id).toBe('aspect-player');
-    expect(service.playerMetadata.version).toBe('1.0.0');
+    expect(createService(metaData).playerMetadata).toBe(metaData);
   });
 
   it('should leave the player metadata unset without a metadata element', () => {

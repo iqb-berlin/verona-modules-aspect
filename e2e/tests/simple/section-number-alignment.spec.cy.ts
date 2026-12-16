@@ -90,7 +90,7 @@ describe('Section numbering on the left', () => {
 
   it('stands there in print as well', () => {
     cy.openPlayer();
-    cy.loadUnitWithPrintMode('section-number-alignment.json', 'on');
+    cy.loadUnitWithPrintMode('section-number-alignment.json', 'ON');
     expectNumbersAligned();
   });
 });

@@ -3,10 +3,10 @@ export { };
 /* The player options the suite passes to a vopStartCommand. e2e holds no imports from projects/,
    so the ones it sets are named here. */
 export interface PlayerConfigOptions {
-  pagingMode?: 'separate' | 'buttons' | 'concat-scroll' | 'concat-scroll-snap';
-  printMode?: 'off' | 'on' | 'on-with-ids';
-  logPolicy?: 'lean' | 'rich' | 'debug' | 'disabled';
-  enabledNavigationTargets?: ('next' | 'previous' | 'first' | 'last' | 'end')[];
+  pagingMode?: 'SEPARATE' | 'BUTTONS' | 'CONCAT_SCROLL' | 'CONCAT_SCROLL_SNAP';
+  printMode?: 'OFF' | 'ON' | 'ON_WITH_IDS';
+  logPolicy?: 'LEAN' | 'RICH' | 'DEBUG' | 'DISABLED';
+  enabledNavigationTargets?: ('NEXT' | 'PREVIOUS' | 'FIRST' | 'LAST' | 'END')[];
 }
 
 /** The members of a vopStartCommand the suite sends; `sendStartCommand` adds the type. */
@@ -35,7 +35,7 @@ declare global {
       getElement(elementType: string, label?: string): Chainable<JQuery<HTMLElement>>;
       goToPlayerPage(pageIndex: number): Chainable<JQuery<HTMLElement>>;
       stubFileInput(): Chainable<void>;
-      loadUnitWithPrintMode(filename: string, printMode: 'off' | 'on' | 'on-with-ids'): Chainable<void>;
+      loadUnitWithPrintMode(filename: string, printMode: 'OFF' | 'ON' | 'ON_WITH_IDS'): Chainable<void>;
       loadUnitWithOptions(filename: string, playerConfig: PlayerConfigOptions): Chainable<void>;
     }
   }

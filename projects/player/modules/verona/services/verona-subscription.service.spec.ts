@@ -17,7 +17,7 @@ describe('VeronaSubscriptionService', () => {
       sessionId: 'test',
       unitDefinition: 'TEST',
       playerConfig: {
-        pagingMode: 'separate'
+        pagingMode: 'SEPARATE'
       }
     };
     service.vopStartCommand
@@ -33,7 +33,7 @@ describe('VeronaSubscriptionService', () => {
     const navigationDeniedNotificationMessage: VopNavigationDeniedNotification = {
       type: 'vopNavigationDeniedNotification',
       sessionId: 'test',
-      reason: ['presentationIncomplete', 'responsesIncomplete']
+      reason: ['PRESENTATION_INCOMPLETE', 'RESPONSES_INCOMPLETE']
     };
     service.vopNavigationDeniedNotification
       .subscribe(

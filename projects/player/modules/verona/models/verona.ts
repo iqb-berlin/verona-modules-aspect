@@ -1,9 +1,11 @@
 import { ResponseStatusType } from '@iqbspecs/response/response.interface';
 
-export type NavigationTarget = 'first' | 'last' | 'previous' | 'next' | 'end';
-export type Progress = 'none' | 'some' | 'complete';
-export type PagingMode = 'separate' | 'buttons' | 'concat-scroll' | 'concat-scroll-snap';
-export type PrintMode = 'off' | 'on' | 'on-with-ids';
+export type NavigationTarget = 'FIRST' | 'LAST' | 'PREVIOUS' | 'NEXT' | 'END';
+export type Progress = 'NONE' | 'SOME' | 'COMPLETE';
+export type PagingMode = 'SEPARATE' | 'BUTTONS' | 'CONCAT_SCROLL' | 'CONCAT_SCROLL_SNAP';
+export type PrintMode = 'OFF' | 'ON' | 'ON_WITH_IDS';
+export type LogPolicy = 'LEAN' | 'RICH' | 'DEBUG' | 'DISABLED';
+export type NavigationDeniedReason = 'PRESENTATION_INCOMPLETE' | 'RESPONSES_INCOMPLETE';
 export enum ElementCodeStatusValue {
   UNSET = 0, NOT_REACHED = 1, DISPLAYED = 2, VALUE_CHANGED = 3, INVALID = 4,
   DERIVE_ERROR = 5, CODING_COMPLETE = 6, NO_CODING = 7, CODING_INCOMPLETE = 8,
@@ -21,10 +23,11 @@ export interface PlayerConfig {
   unitTitle?: number;
   unitId?: number;
   pagingMode?: PagingMode;
-  logPolicy?: 'lean' | 'rich' | 'debug' | 'disabled';
+  logPolicy?: LogPolicy;
   startPage?: string;
   enabledNavigationTargets?: NavigationTarget[];
   directDownloadUrl?: string;
+  sharedParameters?: SharedParameter[];
 }
 
 export interface UnitState {
@@ -37,6 +40,13 @@ export interface UnitState {
 export interface PlayerState {
   validPages?: ValidPage[];
   currentPage?: string;
+  sharedParameters?: SharedParameter[];
+}
+
+/** Data the host may collect from all modules and hand to every one of them. The player needs none of it. */
+export interface SharedParameter {
+  key: string;
+  value?: string;
 }
 
 export interface ValidPage {
@@ -45,7 +55,8 @@ export interface ValidPage {
 }
 
 export interface LogData {
-  timeStamp: number,
+  /** ISO 8601 date and time, as `Date.prototype.toISOString` writes it. */
+  timeStamp: string,
   key: string,
   content?: string
 }
@@ -69,7 +80,7 @@ export interface VopRuntimeErrorNotification {
 export interface VopNavigationDeniedNotification {
   type: 'vopNavigationDeniedNotification';
   sessionId: string;
-  reason?: Array<'presentationIncomplete' | 'responsesIncomplete'>
+  reason?: NavigationDeniedReason[]
 }
 
 export interface VopPlayerConfigChangedNotification {
@@ -86,7 +97,8 @@ export interface VopPageNavigationCommand {
 
 export interface VopReadyNotification {
   type: 'vopReadyNotification';
-  metadata: VopMetaData;
+  /** The player's metadata block as the text it is in the HTML file, not the object it describes. */
+  metadata: string;
 }
 
 export interface VopError {
@@ -94,37 +106,11 @@ export interface VopError {
   message?: string;
 }
 
-export interface VopMetaData {
-  id: string;
-  type: string;
-  version: string;
-  specVersion: string;
-  metadataVersion: string
-  name: {
-    lang: string;
-    value: string;
-  }[];
-  description: {
-    lang: string;
-    value: string;
-  }[];
-  maintainer: {
-    name: Record<string, string>[];
-    email: string;
-    url: string;
-  }
-  code: {
-    repositoryType: string;
-    licenseType: string;
-    licenseUrl: string;
-    repositoryUrl: string;
-  }
-}
-
 export interface VopStateChangedNotification {
   type: 'vopStateChangedNotification';
   sessionId: string;
-  timeStamp: number;
+  /** ISO 8601 date and time, as `Date.prototype.toISOString` writes it. */
+  timeStamp: string;
   unitState?: UnitState;
   playerState?: PlayerState;
   log?: LogData[];
@@ -133,13 +119,7 @@ export interface VopStateChangedNotification {
 export interface VopUnitNavigationRequestedNotification {
   type: 'vopUnitNavigationRequestedNotification';
   sessionId: string;
-  target: 'first' | 'last' | 'previous' | 'next' | 'end';
-}
-
-export interface VopWindowFocusChangedNotification {
-  type: 'vopWindowFocusChangedNotification';
-  timeStamp: number;
-  hasFocus: boolean;
+  target: NavigationTarget;
 }
 
 export type WidgetType = 'PERIODIC_TABLE' | 'MOLECULE_EDITOR';
@@ -173,7 +153,6 @@ export type VopMessage =
   VopPageNavigationCommand |
   VopReadyNotification |
   VopStateChangedNotification |
-  VopWindowFocusChangedNotification |
   VopUnitNavigationRequestedNotification |
   VopWidgetCall |
   VopWidgetReturn;

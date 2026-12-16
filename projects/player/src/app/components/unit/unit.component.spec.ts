@@ -117,10 +117,10 @@ describe('UnitComponent', () => {
   }));
 
   it('should take over the player config of a started unit', fakeAsync(() => {
-    startUnit({ playerConfig: { pagingMode: 'buttons', enabledNavigationTargets: ['next'] } });
+    startUnit({ playerConfig: { pagingMode: 'BUTTONS', enabledNavigationTargets: ['NEXT'] } });
 
-    expect(component.playerConfig.pagingMode).toBe('buttons');
-    expect(navigationService.enabledNavigationTargets.value).toEqual(['next']);
+    expect(component.playerConfig.pagingMode).toBe('BUTTONS');
+    expect(navigationService.enabledNavigationTargets.value).toEqual(['NEXT']);
   }));
 
   it('should take over the session id of a started unit', fakeAsync(() => {
@@ -205,7 +205,7 @@ describe('UnitComponent', () => {
 
     expect(component.pages.length).toBe(0);
     expect(anchorService.reset).toHaveBeenCalled();
-    expect(component.presentationProgressStatus.value).toBe('none');
+    expect(component.presentationProgressStatus.value).toBe('NONE');
   }));
 
   it('should build only the last of two start commands that arrive in quick succession', fakeAsync(() => {
@@ -314,7 +314,7 @@ describe('UnitComponent', () => {
     vopPlayerConfigChangedNotification.next({
       type: 'vopPlayerConfigChangedNotification',
       sessionId: 'session_1',
-      playerConfig: { pagingMode: 'concat-scroll' }
+      playerConfig: { pagingMode: 'CONCAT_SCROLL' }
     } as VopPlayerConfigChangedNotification);
 
     expect(component.pages.length).toBe(0);
@@ -325,10 +325,10 @@ describe('UnitComponent', () => {
     vopPlayerConfigChangedNotification.next({
       type: 'vopPlayerConfigChangedNotification',
       sessionId: 'session_1',
-      playerConfig: { pagingMode: 'concat-scroll', enabledNavigationTargets: ['previous'] }
+      playerConfig: { pagingMode: 'CONCAT_SCROLL', enabledNavigationTargets: ['PREVIOUS'] }
     } as VopPlayerConfigChangedNotification);
 
-    expect(component.playerConfig.pagingMode).toBe('concat-scroll');
-    expect(navigationService.enabledNavigationTargets.value).toEqual(['previous']);
+    expect(component.playerConfig.pagingMode).toBe('CONCAT_SCROLL');
+    expect(navigationService.enabledNavigationTargets.value).toEqual(['PREVIOUS']);
   });
 });

@@ -1,5 +1,10 @@
 Player
 ======
+## next
+### Änderungen
+- **Schnittstelle zur Testumgebung**
+  - Der Player folgt der Player-Spezifikation 7.0 und läuft deshalb nur in einer Testumgebung, die diese Version kennt: im Studio ab Version 22.0.0 und in der Kodierbox ab Version 2.0.0-beta.4, im Testcenter noch nicht. Die Werte für Blättermodus, Druckmodus, Fortschritt und Navigation stehen in Großbuchstaben (etwa `CONCAT_SCROLL`, `COMPLETE`, `NEXT`), die Metadaten gehen als Text, der Zeitstempel als Datum, und die Meldung über den Fensterfokus entfällt. Gespeicherte Aufgaben ändern sich nicht ([#1623](https://github.com/iqb-berlin/verona-modules-aspect/issues/1623))
+
 ## 3.2.0
 ### Neue Funktionen
 - **Bedingungen zur Sichtbarkeit**

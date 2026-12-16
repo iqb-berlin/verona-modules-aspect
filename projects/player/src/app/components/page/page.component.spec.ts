@@ -92,7 +92,7 @@ describe('PageComponent', () => {
         { provide: VeronaPostService, useValue: veronaPostService },
         {
           provide: NavigationService,
-          useValue: { enabledNavigationTargets: new BehaviorSubject<string[]>(['next']) }
+          useValue: { enabledNavigationTargets: new BehaviorSubject<string[]>(['NEXT']) }
         }
       ]
     })

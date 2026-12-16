@@ -1,0 +1,140 @@
+# Builds the authors' help (#1852) of a release and attaches it to the release as help-<editor version>.zip.
+# docs.yml publishes the help of every published full release under help/<version>/<language>/ of the documentation
+# site; that address is what a host such as the studio links to. Once the release is published, this workflow starts
+# docs.yml on `develop`, the only branch the Pages environment deploys from - a run started by GITHUB_TOKEN starts no
+# other workflow, except one started this way.
+#
+# Apart from release-files.yml, because the screenshots are taken by Cypress scenes (e2e/help) against the e2e dev
+# servers: that takes minutes and can fail without anything being wrong with the release. Here a failure holds up no
+# release, and the workflow can be re-run on its own.
+#
+# Full releases only: an editor version with a "-" (3.2.0-beta.1) gets no help, as the help is meant to describe what
+# authors work with.
+#
+# A pull request that changes the help, its scenes or its build gets a dry run: the help is built and kept as a
+# workflow artifact, so that the pages can be looked at before the merge and a scene that change broke shows up there
+# and not at the release. A change to the editor alone gets none; a scene it breaks fails here at the release, and the
+# workflow is re-run once the scene is fixed. Started by hand, the workflow does the same for the tag it is given.
+name: Help
+
+on:
+  push:
+    # Not `editor/*+player/*`: a `+` in a filter pattern repeats the character before it.
+    tags:
+      - 'editor/**'
+  pull_request:
+    branches: [develop, master]
+    paths:
+      - 'help/**'
+      - 'e2e/help/**'
+      - 'e2e/fixtures/help-*'
+      - 'scripts/build-help.mjs'
+      - 'cypress.help.config.ts'
+      - '.github/workflows/help.yml'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to build, e.g. editor/3.2.0+player/3.2.0
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: help-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 160
+    env:
+      TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG && format('refs/tags/{0}', env.TAG) || '' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # The help is built from the editor of the checkout, so its version comes from package.json; for a tag, the tag
+      # has to agree with it, as in release-files.yml.
+      - name: Read the editor version
+        id: version
+        run: |
+          editor=$(node -p "require('./package.json').config.editor_version")
+          player=$(node -p "require('./package.json').config.player_version")
+          if [ -n "$TAG" ] && [ "$TAG" != "editor/$editor+player/$player" ]; then
+            echo "::error::Tag $TAG does not match package.json, which says editor/$editor+player/$player"
+            exit 1
+          fi
+          echo "editor=$editor" >> "$GITHUB_OUTPUT"
+          # A pull request builds whatever version package.json says, so that its dry run tests the scenes also while
+          # develop carries a prerelease version.
+          if [ -n "$TAG" ] && [[ "$editor" == *-* ]]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "Editor $editor is a prerelease: no help"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+      # With the Cypress binary, which its install script downloads.
+      - if: steps.version.outputs.build == 'true'
+        run: npm ci
+      - name: Start the editor and the player
+        if: steps.version.outputs.build == 'true'
+        run: |
+          nohup npm run start-editor-e2e > editor.log 2>&1 &
+          nohup npm run start-player-e2e > player.log 2>&1 &
+          ./scripts/wait-for-dev-server.sh http://localhost:4201 Editor
+          ./scripts/wait-for-dev-server.sh http://localhost:4202 Player
+      - name: Take the screenshots
+        if: steps.version.outputs.build == 'true'
+        timeout-minutes: 15
+        run: npm run help-screenshots -- --config retries=1
+      - name: Build the help
+        if: steps.version.outputs.build == 'true'
+        run: |
+          npm run build-help
+          cd dist && zip -qr "help-${{ steps.version.outputs.editor }}.zip" help
+      # --clobber, so that a re-run replaces the help of a first run. The release is looked up only now, so it can be
+      # created at any time until here; without one, re-run this workflow once it exists.
+      - name: Attach the help to the release
+        if: steps.version.outputs.build == 'true' && github.event_name == 'push'
+        run: |
+          if ! gh release view "$TAG" --json tagName > /dev/null; then
+            echo "::error::Could not read the release for $TAG (gh says why above). Re-run this workflow once it exists."
+            exit 1
+          fi
+          gh release upload --clobber "$TAG" "dist/help-${{ steps.version.outputs.editor }}.zip"
+      # release-files.yml publishes the release once the checks on its commit are green, which can take longer than
+      # this workflow; the documentation only shows published releases.
+      - name: Publish the help with the documentation
+        if: steps.version.outputs.build == 'true' && github.event_name == 'push'
+        timeout-minutes: 120
+        run: |
+          until [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = false ]; do
+            echo "$TAG is still a draft, waiting"
+            sleep 60
+          done
+          gh workflow run docs.yml --ref develop
+      - name: Keep the help as a workflow artifact
+        if: steps.version.outputs.build == 'true' && github.event_name != 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: help-${{ steps.version.outputs.editor }}
+          path: dist/help
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        continue-on-error: true
+        with:
+          name: help-logs
+          path: |
+            editor.log
+            player.log
+          if-no-files-found: ignore
+          retention-days: 14

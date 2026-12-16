@@ -10,7 +10,10 @@ Kurze Meldungen erscheinen unten am Bildschirm und verschwinden nach einigen Sek
 | --- | --- |
 | *Eingabe ungültig* | Ein Wert wurde nicht übernommen, etwa eine leere Pflichtangabe oder eine Zahl außerhalb des Erlaubten. Das Feld zeigt darunter den Grund, etwa *Keine gültige Zahl*, *Mindestens 0* oder *Höchstens 100*. Es gilt der vorige Wert, bis eine gültige Eingabe kommt. |
 | *ID ist bereits vergeben*, *ID enthält unerlaubtes Leerzeichen*, *ID enthält unerlaubte Zeichen* | Die neue ID wurde nicht übernommen (Regeln siehe [Eigenschaftenfeld](properties-panel.html)). |
-| *Die Datei konnte nicht geladen werden. Es wurde kein Element angelegt.* | Die gewählte Datei für ein Bild, Audio oder Video ließ sich nicht lesen. Mit einer anderen Datei erneut versuchen. |
+| *Die Datei konnte nicht geladen werden. Es wurde kein Element angelegt.* | Die gewählte Datei für ein Bild oder Video ließ sich nicht lesen. Mit einer anderen Datei erneut versuchen. |
+| *Diese Audiodatei lässt sich nicht lesen.* | Der Browser kann die gewählte Datei nicht als Audio lesen; es wurde nichts geladen. Die Datei in einem Audioprogramm neu speichern oder eine andere wählen. |
+| *Dieser Browser kann Audiodateien nicht umwandeln. …* | Ein Audio wird beim Laden umgewandelt (siehe [Audio](audio.html)), und dieser Browser kann das nicht; es wurde nichts geladen. Ein aktueller Chrome, Edge oder Firefox kann es. |
+| *Das Audio konnte nicht umgewandelt werden.* | Im Fenster *Audio importieren* ist das Umwandeln mit den gewählten Einstellungen gescheitert, und *Speichern* bleibt gesperrt. Jede geänderte Einstellung versucht es erneut; sonst *Abbrechen*. |
 | *Dieses Bild ließ sich nicht verkleinern* | Die Bilddaten lassen sich nicht lesen. Das Bild in einem Grafikprogramm neu speichern und erneut hochladen. |
 | *Der Abschnitt wurde nicht ersetzt …* | Beim Einfügen eines Abschnitts sollte ein Abschnitt ersetzt werden, und das Löschen wurde abgelehnt. Der einzufügende Abschnitt ist verworfen. |
 | *Ein Inhalt der Aufgabe konnte nicht geladen werden.* | Ein Bild, Audio, Video oder eine Geometrie fehlt. *Anzeigen* öffnet die [Hinweise zur Aufgabe](unit-hints.html) mit Grund und Abhilfe. |

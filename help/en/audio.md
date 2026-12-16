@@ -20,6 +20,21 @@ Abspielhäufigkeit* (maximum number of plays) is chosen there. In the expert mod
 ### In the simple mode
 
 - The name of the file and *Medienquelle ändern* (change media source).
+- A loaded file first goes through the window *Audio importieren* (import audio). There it is listened to and shortened
+  under *Zuschnitt* (trim) with *Anfang* and *Ende* (start, end). *Qualität* (quality: *Standard*, *Hoch*, *Maximal* —
+  standard, high, maximum, for a sparingly encoded file also *Wie Quelle*, as the source) and *In Mono umwandeln*
+  (convert to mono) decide the *Größe in der Aufgabe* (size in the unit): *Standard* and mono are enough for speech,
+  *Hoch* is the right choice for music. *Leises Grundrauschen hinzufügen* (add a quiet noise floor) puts a barely
+  audible noise with a short lead-in in front, so that some speakers do not switch off during pauses; it is only turned
+  on when needed, since it can make the audio less accessible. *Speichern* (save) puts the audio into the unit in a
+  format that all supported browsers play with the correct duration. If the browser cannot convert, no audio is loaded;
+  the [message](messages.html) names browsers that can.
+- *Audio anpassen* (adjust audio), the round button next to *Medienquelle ändern*, sends an audio that is already in
+  the unit through the same window, without loading the file again. This works for an audio that is still in the
+  format of its original file, for instance from an older version of the editor; otherwise the button is locked and
+  its hint says why. What is cut off then can only be brought back with the original file.
+
+![The window Audio importieren](audio-import-dialog.png "The window \"Audio importieren\" (import audio) with trim, quality, mono and noise floor.")
 
 ### In addition in the expert mode
 

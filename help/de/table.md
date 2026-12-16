@@ -17,7 +17,8 @@ Im einfachen Modus steht *Tabelle* in der Gruppe *Verbund*; im Erweiterten Modus
 ### Im einfachen Modus
 
 - *Elemente anpassen*: Ein Fenster *Tabellenelemente* zeigt die Tabelle; in jede leere Zelle wird über ihr Menü ein
-  Element gesetzt. Die Einstellungen eines Elements in einer Zelle werden wie sonst im Eigenschaftenfeld vorgenommen.
+  Element gesetzt; ein Audio geht dabei wie sonst durch das Fenster *Audio importieren* ([Audio](audio.html)). Die
+  Einstellungen eines Elements in einer Zelle werden wie sonst im Eigenschaftenfeld vorgenommen.
 - *Zeilen* und *Spalten*: *Anzahl der Zeilen* und *Anzahl der Spalten* mit der Höhe und Breite jeder einzelnen.
 - *Tabellenränder zeichnen* und *Kopfzeile anzeigen*.
 

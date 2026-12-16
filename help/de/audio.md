@@ -20,6 +20,20 @@ gewählt. Im Erweiterten Modus steht *Audio* ebenfalls in der Gruppe *Medium*.
 ### Im einfachen Modus
 
 - Der Name der Datei und *Medienquelle ändern*.
+- Eine geladene Datei geht zuerst durch das Fenster *Audio importieren*. Dort wird sie angehört und unter *Zuschnitt*
+  mit *Anfang* und *Ende* gekürzt. *Qualität* (*Standard*, *Hoch*, *Maximal*, bei einer sparsam kodierten Datei auch
+  *Wie Quelle*) und *In Mono umwandeln* bestimmen die *Größe in der Aufgabe*: Für Sprache reichen *Standard* und Mono,
+  für Musik ist *Hoch* die richtige Wahl. *Leises Grundrauschen hinzufügen* setzt ein kaum hörbares Rauschen mit kurzem
+  Vorlauf davor, damit manche Lautsprecher in Pausen nicht abschalten; es wird nur eingeschaltet, wenn es nötig ist,
+  weil es die Barrierefreiheit verschlechtern kann. Mit *Speichern* kommt das Audio in einem Format in die Aufgabe, das
+  alle unterstützten Browser mit korrekter Dauer abspielen. Kann der Browser nicht umwandeln, wird kein Audio geladen;
+  die [Meldung](messages.html) nennt Browser, die es können.
+- *Audio anpassen*, der runde Knopf neben *Medienquelle ändern*, schickt ein Audio, das schon in der Aufgabe liegt,
+  durch dasselbe Fenster, ohne die Datei neu zu laden. Das geht bei einem Audio, das noch im Format seiner
+  Originaldatei vorliegt, etwa aus einer älteren Version des Editors; sonst ist der Knopf gesperrt, und sein Hinweis
+  sagt, warum. Was dabei abgeschnitten wird, lässt sich danach nur mit der Originaldatei zurückholen.
+
+![Das Fenster Audio importieren](audio-import-dialog.png "Das Fenster „Audio importieren“ mit Zuschnitt, Qualität, Mono und Grundrauschen.")
 
 ### Zusätzlich im Erweiterten Modus
 

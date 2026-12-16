@@ -28,7 +28,8 @@ verbunden sind. Im Erweiterten Modus steht die Ablegeliste außerdem einzeln in 
 
 Die Einträge einer Liste stehen unter *Vorbelegung*. Ein Eintrag wird über *Neue Option* angelegt; mit dem
 Schraubenschlüssel öffnet sich *Ablegelistenoption anpassen*. Dort bekommt der Eintrag seine ID und, falls gewünscht,
-ein Bild oder einen Ton.
+ein Bild oder einen Ton. Ein Ton geht beim Laden durch das Fenster *Audio importieren*, und *Audio anpassen* schickt
+einen schon geladenen erneut hindurch, wie beim [Audio](audio.html).
 
 - ***Verbundene Ablegelisten*:** die Listen, in die Einträge *aus dieser Liste* gezogen werden dürfen. Die Verbindung
   gilt nur in diese Richtung. Damit ein Eintrag aus einer Zielliste zurück in die Startliste gezogen werden kann, muss

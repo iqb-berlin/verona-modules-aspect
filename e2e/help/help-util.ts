@@ -52,27 +52,41 @@ export function scrollPanelToTop(): void {
   cy.get('aspect-ui-element-properties').contains('mat-form-field', 'ID').scrollIntoView();
 }
 
-/** An invented sound for the scenes: a second of a quiet 440 Hz tone, as WAV. */
+/**
+ * An invented sound for the scenes, as WAV: three quiet tones in three seconds, 440 Hz on the left and 550 Hz on the
+ * right. Two channels that differ and 16 bits make the import dialog offer stereo and every quality (#1688); the
+ * tones rise and fall, so that its waveform shows them.
+ */
 function writeTone(): Uint8Array {
-  const rate = 8000;
-  const samples = rate;
-  const bytes = new Uint8Array(44 + samples);
+  const rate = 22050;
+  const frequencies = [440, 550];
+  const frames = rate * 3;
+  const size = frames * frequencies.length * 2;
+  const bytes = new Uint8Array(44 + size);
   const view = new DataView(bytes.buffer);
   const text = (offset: number, value: string) => [...value]
     .forEach((char, i) => view.setUint8(offset + i, char.charCodeAt(0)));
   text(0, 'RIFF');
-  view.setUint32(4, 36 + samples, true);
+  view.setUint32(4, 36 + size, true);
   text(8, 'WAVEfmt ');
   view.setUint32(16, 16, true);
   view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
+  view.setUint16(22, frequencies.length, true);
   view.setUint32(24, rate, true);
-  view.setUint32(28, rate, true);
-  view.setUint16(32, 1, true);
-  view.setUint16(34, 8, true);
+  view.setUint32(28, rate * frequencies.length * 2, true);
+  view.setUint16(32, frequencies.length * 2, true);
+  view.setUint16(34, 16, true);
   text(36, 'data');
-  view.setUint32(40, samples, true);
-  for (let i = 0; i < samples; i += 1) bytes[44 + i] = 128 + Math.round(20 * Math.sin((2 * Math.PI * 440 * i) / rate));
+  view.setUint32(40, size, true);
+  for (let i = 0; i < frames; i += 1) {
+    const second = (i / rate) % 1;
+    const level = second < 0.8 ? 6000 * Math.sin((Math.PI * second) / 0.8) : 0;
+    frequencies.forEach((frequency, channel) => view.setInt16(
+      44 + (i * frequencies.length + channel) * 2,
+      Math.round(level * Math.sin((2 * Math.PI * frequency * i) / rate)),
+      true
+    ));
+  }
   return bytes;
 }
 

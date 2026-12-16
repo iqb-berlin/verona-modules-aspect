@@ -27,7 +27,8 @@ the group *(Zu)Ordnung* (assignment).
 
 The items of a list are under *Vorbelegung* (preset). An item is added with *Neue Option* (new option); the wrench
 opens *Ablegelistenoption anpassen* (adjust drop list option). There the item gets its ID and, if wanted, a picture or a
-sound.
+sound. A sound goes through the window *Audio importieren* (import audio) when it is loaded, and *Audio anpassen*
+(adjust audio) sends one already loaded through it again, as for the [audio](audio.html).
 
 - ***Verbundene Ablegelisten* (connected drop lists):** the lists into which items *from this list* may be dragged.
   The connection only works in this direction. For an item to be dragged from a target list back into the start list,

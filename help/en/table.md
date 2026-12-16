@@ -16,8 +16,8 @@ In the simple mode, *Tabelle* is in the group *Verbund* (compound); in the exper
 ### In the simple mode
 
 - *Elemente anpassen* (adjust elements): a window *Tabellenelemente* (table elements) shows the table; an element is
-  put into each empty cell through its menu. The settings of an element in a cell are made in the properties panel as
-  usual.
+  put into each empty cell through its menu; an audio goes through the window *Audio importieren* (import audio) as
+  usual ([audio](audio.html)). The settings of an element in a cell are made in the properties panel as usual.
 - *Zeilen* and *Spalten* (rows and columns): *Anzahl der Zeilen* and *Anzahl der Spalten* (number of rows, columns)
   with the height and width of each one.
 - *Tabellenränder zeichnen* (draw table borders) and *Kopfzeile anzeigen* (show header row).

@@ -12,9 +12,10 @@
 # authors work with.
 #
 # A pull request that changes the help, its scenes or its build gets a dry run: the help is built and kept as a
-# workflow artifact, so that the pages can be looked at before the merge and a scene that change broke shows up there
-# and not at the release. A change to the editor alone gets none; a scene it breaks fails here at the release, and the
-# workflow is re-run once the scene is fixed. Started by hand, the workflow does the same for the tag it is given.
+# workflow artifact, so that the pages can be looked at before the merge. So does one that changes the editor, the
+# player or the code they share, or what the scenes run on: a scene such a change breaks shows up in its pull request,
+# where it is fixed, and not at the release, which would then have no help. Started by hand, the workflow does the
+# same for the tag it is given.
 name: Help
 
 on:
@@ -31,6 +32,16 @@ on:
       - 'scripts/build-help.mjs'
       - 'cypress.help.config.ts'
       - '.github/workflows/help.yml'
+      # What the scenes take their pictures of, and what they run on.
+      - 'projects/editor/**'
+      - 'projects/player/**'
+      - 'projects/common/**'
+      - 'e2e/tests/**'
+      - 'e2e/support/**'
+      - 'cypress.config.ts'
+      - 'angular.json'
+      - 'package.json'
+      - 'package-lock.json'
   workflow_dispatch:
     inputs:
       tag:

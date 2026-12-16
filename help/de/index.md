@@ -52,9 +52,11 @@ Jedes Kapitel beschreibt zuerst, was im einfachen Modus geht, und danach, was de
 - [Knopf](button.html)
 - [Kontrollkästchen](checkbox.html)
 - [Lückentext](cloze.html)
+- [Molekül-Editor](widget-molecule-editor.html)
 - [Optionentabelle](likert.html)
 - [Optionsfelder](radio.html)
 - [Optionsfelder mit Bild](radio-group-images.html)
+- [Periodensystem](widget-periodic-table.html)
 - [Rahmen](frame.html)
 - [Rechenkästchen](math-table.html)
 - [Schieberegler](slider.html)
@@ -63,5 +65,3 @@ Jedes Kapitel beschreibt zuerst, was im einfachen Modus geht, und danach, was de
 - [Textmarkierung](marking-panel.html)
 - [Video](video.html)
 - [Wort korrigieren](spell-correct.html)
-
-Die Kapitel zu den übrigen Elementen folgen.

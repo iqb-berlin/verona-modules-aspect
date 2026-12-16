@@ -631,6 +631,11 @@ listed in `guides` in `help/structure.json`, in the order they are read, and are
 that changes how the editor is used — a button, menu entry or tab added, moved or renamed, a dialog, a message or a
 question changed — changes the guide that describes it, in both languages. A new guide goes into `guides`.
 
+The navigation and the start pages list the elements in the groups and the order of the element bar, so that an author
+finds an element in the help where it stands in the editor. `elementGroups` in `help/structure.json` holds them; a pull
+request that adds, moves or renames an element or a group of the bar changes it, and the table of the element bar
+chapter with it.
+
 - Describe both modes of the editor, the simple one first: how the element comes about there (an assistant or a single
   element), what the properties panel shows there, then what the expert mode adds. A setting that moves into or out of
   the expert mode is a change the chapter follows. Many authors work in the simple mode only, some because their role
@@ -647,8 +652,9 @@ question changed — changes the guide that describes it, in both languages. A n
   `scripts/build-help.mjs`, which refuses any picture that is wider. The help window shrinks it, and a click shows it
   at its own size.
 - `scripts/help.test.js` (in `npm run test:scripts`) checks the structure: every type has a chapter or is pending, every
-  other chapter is a guide in both languages, the languages have the same chapters with the same sections and
-  screenshots, and every start page lists every chapter.
+  other chapter is a guide in both languages, `elementGroups` matches the element bar
+  (`ui-element-toolbox.component.html`), the languages have the same chapters with the same sections and screenshots,
+  and every start page lists every chapter.
   Whether the text is still true is left to the review.
 - A pull request that changes the editor, the player or their shared code also runs the scenes (`help.yml`). A scene
   it breaks is fixed in the same pull request; left broken, it would leave the next release without a help.

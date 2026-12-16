@@ -8,7 +8,9 @@
  * can later open the chapter of the element the author has selected; its second-level headings get the ids of
  * `sections` in help/structure.json, in that order, and scripts/help.test.js checks that every element chapter has
  * exactly these sections, in both languages. A guide explains how the editor is used (#1865): `guides` names them in
- * the order they are read, and their sections are free. The navigation lists the guides first, then the elements.
+ * the order they are read, and their sections are free. The navigation lists the guides first, then the elements in
+ * the groups and the order of the editor's element bar (`elementGroups`), so that an element is found in the help where
+ * it stands in the editor.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +21,7 @@ const helpDir = path.join(root, 'help');
 const screenshotDir = path.join(root, 'e2e', 'help-screenshots');
 const outDir = path.join(root, 'dist', 'help');
 
-const { languages, sections, guides, labels } =
+const { languages, sections, guides, elementGroups, labels } =
   JSON.parse(fs.readFileSync(path.join(helpDir, 'structure.json'), 'utf8'));
 const layout = fs.readFileSync(path.join(helpDir, 'layout.html'), 'utf8');
 const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).config.editor_version;
@@ -130,20 +132,33 @@ function build() {
       }
       return guide;
     });
-    const elementPages = pages
-      .filter(page => page.name !== 'index' && !guides.includes(page.name))
-      .sort((a, b) => a.title.localeCompare(b.title, language));
-    const groups = [[labels[language].guides, guidePages], [labels[language].elements, elementPages]];
+    const elementPages = pages.filter(page => page.name !== 'index' && !guides.includes(page.name));
+    const grouped = elementGroups.flatMap(group => group.types);
+    const ungrouped = elementPages.filter(page => !grouped.includes(page.name)).map(page => page.name);
+    if (ungrouped.length) throw new Error(`help/structure.json puts ${ungrouped.join(', ')} in no element group`);
+    // A type without a chapter yet (help/pending.json) is left out, and so is a group left empty by that.
+    const elementSubgroups = elementGroups
+      .map(group => ({
+        label: group.label[language],
+        chapters: group.types.map(type => elementPages.find(page => page.name === type)).filter(Boolean)
+      }))
+      .filter(group => group.chapters.length);
     fs.mkdirSync(path.join(outDir, language), { recursive: true });
     for (const page of pages) {
-      const nav = groups
-        .map(([label, chapters]) => `      <li class="nav-group"><span>${escapeHtml(label)}</span>\n        <ul>\n` +
-          chapters
-            .map(chapter => `          <li><a href="${chapter.name}.html"` +
-              `${chapter.name === page.name ? ' aria-current="page"' : ''}>${escapeHtml(chapter.title)}</a></li>`)
-            .join('\n') +
-          '\n        </ul>\n      </li>')
-        .join('\n');
+      const links = (chapters, indent) => `${indent}<ul class="nav-links">\n` +
+        chapters
+          .map(chapter => `${indent}  <li><a href="${chapter.name}.html"` +
+            `${chapter.name === page.name ? ' aria-current="page"' : ''}>${escapeHtml(chapter.title)}</a></li>`)
+          .join('\n') +
+        `\n${indent}</ul>`;
+      const nav = `      <li class="nav-group"><span>${escapeHtml(labels[language].guides)}</span>\n` +
+        `${links(guidePages, '        ')}\n      </li>\n` +
+        `      <li class="nav-group"><span>${escapeHtml(labels[language].elements)}</span>\n        <ul>\n` +
+        elementSubgroups
+          .map(group => `          <li class="nav-subgroup"><span>${escapeHtml(group.label)}</span>\n` +
+            `${links(group.chapters, '            ')}\n          </li>`)
+          .join('\n') +
+        '\n        </ul>\n      </li>';
       const replacements = {
         LANG: language,
         TITLE: escapeHtml(page.title),

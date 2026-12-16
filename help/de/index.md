@@ -47,30 +47,54 @@ Jedes Kapitel beschreibt zuerst, was im einfachen Modus geht, und danach, was de
 
 ## Elemente
 
-- [Ablegeliste](drop-list.html)
-- [Audio](audio.html)
-- [Auslöser](trigger.html)
+Die Elemente stehen hier und in der Navigation in denselben Gruppen und in derselben Reihenfolge wie in der
+Elementleiste des Erweiterten Modus. Im einfachen Modus entstehen die meisten Elemente über Assistenten; welcher
+Assistent welche Elemente anlegt, steht im Kapitel [Elementleiste](element-bar.html).
+
+### Medium
+
+- [Text](text.html)
 - [Bild](image.html)
-- [Bildbereiche](hotspot-image.html)
-- [Eingabebereich](text-area.html)
+- [Audio](audio.html)
+- [Video](video.html)
+
+### Eingabe
+
 - [Eingabefeld](text-field.html)
-- [Formelbereich](text-area-math.html)
+- [Eingabebereich](text-area.html)
+- [Wort korrigieren](spell-correct.html)
 - [Formelfeld](math-field.html)
-- [Geometrie](geometry.html)
-- [Klappliste](dropdown.html)
-- [Knopf](button.html)
-- [Kontrollkästchen](checkbox.html)
-- [Lückentext](cloze.html)
-- [Molekül-Editor](widget-molecule-editor.html)
-- [Optionentabelle](likert.html)
+- [Formelbereich](text-area-math.html)
+- [Rechenkästchen](math-table.html)
+
+### Auswahl
+
 - [Optionsfelder](radio.html)
 - [Optionsfelder mit Bild](radio-group-images.html)
-- [Periodensystem](widget-periodic-table.html)
-- [Rahmen](frame.html)
-- [Rechenkästchen](math-table.html)
+- [Optionentabelle](likert.html)
+- [Klappliste](dropdown.html)
+- [Kontrollkästchen](checkbox.html)
 - [Schieberegler](slider.html)
+- [Bildbereiche](hotspot-image.html)
+
+### (Zu)Ordnung
+
+- [Ablegeliste](drop-list.html)
+
+### Verbund
+
+- [Lückentext](cloze.html)
 - [Tabelle](table.html)
-- [Text](text.html)
+
+### Widgets
+
+- [Periodensystem](widget-periodic-table.html)
+- [Molekül-Editor](widget-molecule-editor.html)
+
+### Sonstige
+
+- [Knopf](button.html)
+- [Rahmen](frame.html)
+- [Geometrie](geometry.html)
 - [Textmarkierung](marking-panel.html)
-- [Video](video.html)
-- [Wort korrigieren](spell-correct.html)
+- [Auslöser](trigger.html)

@@ -49,30 +49,54 @@ Every chapter first describes what simple mode offers, then what expert mode add
 
 ## Elements
 
-- [Ablegeliste (drop list)](drop-list.html)
-- [Audio](audio.html)
-- [Auslöser (trigger)](trigger.html)
+The elements stand here and in the navigation in the same groups and the same order as in the element bar of expert
+mode. In simple mode most elements are made by assistants; which assistant makes which elements is listed in the
+chapter [element bar](element-bar.html).
+
+### Medium (media)
+
+- [Text](text.html)
 - [Bild (picture)](image.html)
-- [Bildbereiche (areas on a picture)](hotspot-image.html)
-- [Eingabebereich (text area)](text-area.html)
+- [Audio](audio.html)
+- [Video](video.html)
+
+### Eingabe (input)
+
 - [Eingabefeld (text field)](text-field.html)
-- [Formelbereich (formula area)](text-area-math.html)
+- [Eingabebereich (text area)](text-area.html)
+- [Wort korrigieren (correct a word)](spell-correct.html)
 - [Formelfeld (formula field)](math-field.html)
-- [Geometrie (geometry)](geometry.html)
-- [Klappliste (dropdown)](dropdown.html)
-- [Knopf (button)](button.html)
-- [Kontrollkästchen (checkbox)](checkbox.html)
-- [Lückentext (cloze)](cloze.html)
-- [Molekül-Editor (molecule editor)](widget-molecule-editor.html)
-- [Optionentabelle (options table)](likert.html)
+- [Formelbereich (formula area)](text-area-math.html)
+- [Rechenkästchen (calculation boxes)](math-table.html)
+
+### Auswahl (choice)
+
 - [Optionsfelder (radio buttons)](radio.html)
 - [Optionsfelder mit Bild (radio buttons with pictures)](radio-group-images.html)
-- [Periodensystem (periodic table)](widget-periodic-table.html)
-- [Rahmen (frame)](frame.html)
-- [Rechenkästchen (calculation boxes)](math-table.html)
+- [Optionentabelle (options table)](likert.html)
+- [Klappliste (dropdown)](dropdown.html)
+- [Kontrollkästchen (checkbox)](checkbox.html)
 - [Schieberegler (slider)](slider.html)
+- [Bildbereiche (areas on a picture)](hotspot-image.html)
+
+### (Zu)Ordnung (ordering)
+
+- [Ablegeliste (drop list)](drop-list.html)
+
+### Verbund (compound)
+
+- [Lückentext (cloze)](cloze.html)
 - [Tabelle (table)](table.html)
-- [Text](text.html)
+
+### Widgets
+
+- [Periodensystem (periodic table)](widget-periodic-table.html)
+- [Molekül-Editor (molecule editor)](widget-molecule-editor.html)
+
+### Sonstige (other)
+
+- [Knopf (button)](button.html)
+- [Rahmen (frame)](frame.html)
+- [Geometrie (geometry)](geometry.html)
 - [Textmarkierung (marking panel)](marking-panel.html)
-- [Video](video.html)
-- [Wort korrigieren (correct a word)](spell-correct.html)
+- [Auslöser (trigger)](trigger.html)

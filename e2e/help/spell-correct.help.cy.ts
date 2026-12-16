@@ -1,11 +1,12 @@
 import { addElement, setID, setLabelText } from '../tests/util';
-import { blurFocus } from './help-util';
+import { blurFocus, narrowFirstPage } from './help-util';
 
 /* Screenshots for help/<language>/spell-correct.md (#1855). The element exists in the expert mode only. The word is
    invented. */
 describe('Help: correct a word', { testIsolation: false }, () => {
   before('opens the editor', () => {
     cy.openEditor();
+    narrowFirstPage(true);
   });
 
   it('shows the element and its settings', () => {

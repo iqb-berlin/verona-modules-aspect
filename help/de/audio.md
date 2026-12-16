@@ -44,4 +44,4 @@ angefangene: 1,5 heißt einmal ganz und zur Hälfte ein zweites Mal.
   Audio beliebig oft hören.
 - **Eine Pflicht zum Hören, die niemand sieht.** Mit *Minimale Anzahl der Durchläufe* meldet der Player die Seite
   erst als vollständig angesehen (*Presentation Complete*), wenn das Audio so oft gelaufen ist; ob das Weiterblättern
-  sperrt, stellt das Testsystem ein. Eine Aufforderung sagt der Testperson, was fehlt.
+  sperrt, stellt das Testcenter ein. Eine Aufforderung sagt der Testperson, was fehlt.

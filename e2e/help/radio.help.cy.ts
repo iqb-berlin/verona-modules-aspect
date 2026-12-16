@@ -1,6 +1,8 @@
 import { clickButtonDialog, setExpertMode, setID } from '../tests/util';
 import { addGenericOption, openAssistant, typeInRichTextEditor } from '../tests/helpers/assistant-util';
-import { blurFocus, clearNewOptionFields, scrollPanelToTop } from './help-util';
+import {
+  blurFocus, clearNewOptionFields, screenshotDialog, scrollPanelToTop
+} from './help-util';
 
 /* Screenshots for help/<language>/radio.md (#1856): the MC assistant and the settings of the radio buttons it makes,
    in the simple mode. The unit is invented. */
@@ -18,7 +20,7 @@ describe('Help: radio buttons', { testIsolation: false }, () => {
     clearNewOptionFields();
     cy.get('mat-dialog-container .mat-mdc-dialog-content').scrollTo('top');
     blurFocus();
-    cy.get('mat-dialog-container').screenshot('radio-assistant');
+    screenshotDialog('radio-assistant', 1000);
     clickButtonDialog('Bestätigen');
   });
 

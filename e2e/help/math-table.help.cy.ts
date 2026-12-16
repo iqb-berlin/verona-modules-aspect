@@ -1,13 +1,13 @@
-import { clickButtonDialog, setExpertMode } from '../tests/util';
+import { clickButtonDialog } from '../tests/util';
 import { openAssistant, selectOptionInDialog, typeInDialogInput } from '../tests/helpers/assistant-util';
-import { blurFocus } from './help-util';
+import { blurFocus, narrowFirstPage } from './help-util';
 
 /* Screenshots for help/<language>/math-table.md (#1855): the assistant for calculation boxes and the section it makes,
    in the simple mode. The numbers are invented. */
 describe('Help: calculation boxes', { testIsolation: false }, () => {
   before('opens the editor', () => {
     cy.openEditor();
-    setExpertMode(false);
+    narrowFirstPage(false);
   });
 
   it('fills in the assistant and shows its section', () => {

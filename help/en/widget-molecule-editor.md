@@ -5,8 +5,8 @@
 In the molecule editor the test taker draws a molecule from atoms and bonds, the structural formula of water for
 example.
 
-*Molekül-Editor* exists in the expert mode, in the group *Widgets*. On the page there is a button; the editor itself
-is a module of its own, a widget the player calls from the test system.
+*Molekül-Editor* exists in the expert mode, in the group *Widgets*. On the page there is a button; the editor itself is
+a module of its own, a widget the player calls up: in the preview from the studio, in the test from the Testcenter.
 
 ## What it looks like
 
@@ -24,7 +24,9 @@ Under the ID the molecule drawn, as JSON (format `CHEM_MOLECULE`).
 
 ## Typical mistakes
 
-- **The test system does not know the widget.** Without the widget the button opens nothing. A look at the test
-  system's preview before the test is worth it.
-- **A coding that only recognises one drawing.** The same molecule can be arranged in different ways. The coding
-  should check atoms and bonds, not the layout.
+- **The widget is missing where the player runs.** The molecule editor is a module of its own; without it the button
+  opens nothing. Whether the studio has it is shown by the preview. If it is missing there, only the administration of
+  the studio can upload it, under *Systemverwaltung → Widgets* (system administration → widgets). In the Testcenter the
+  widget file belongs in the workspace, like the player file; a trial run before the test shows whether it is there.
+- **A coding that only recognises one drawing.** The same molecule can be arranged in different ways. The coding should
+  check atoms and bonds, not the layout.

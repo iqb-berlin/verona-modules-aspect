@@ -1,6 +1,8 @@
 import { clickButtonDialog, setExpertMode, setID } from '../tests/util';
 import { addOptionViaFormField, openAssistant, typeInRichTextEditor } from '../tests/helpers/assistant-util';
-import { blurFocus, clearNewOptionFields, scrollPanelToTop } from './help-util';
+import {
+  blurFocus, clearNewOptionFields, screenshotDialog, scrollPanelToTop
+} from './help-util';
 
 /* Screenshots for help/<language>/checkbox.md (#1856): the assistant for checkboxes and the settings of one of the
    checkboxes it makes, in the simple mode. The unit is invented. */
@@ -16,7 +18,7 @@ describe('Help: checkbox', { testIsolation: false }, () => {
     ['2', '7', '10'].forEach(number => addOptionViaFormField(number));
     clearNewOptionFields();
     blurFocus();
-    cy.get('mat-dialog-container').screenshot('checkbox-assistant');
+    screenshotDialog('checkbox-assistant', 1000);
     clickButtonDialog('Bestätigen');
   });
 

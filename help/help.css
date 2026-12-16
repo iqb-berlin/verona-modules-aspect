@@ -43,8 +43,19 @@ a { color: var(--accent); }
   padding: 24px;
 }
 
-nav ul { list-style: none; margin: 0; padding: 0; position: sticky; top: 24px; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav > ul { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; }
 nav li { margin: 2px 0; }
+nav .nav-group + .nav-group { margin-top: 16px; }
+nav .nav-group > span {
+  display: block;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 nav a { display: block; padding: 4px 10px; border-radius: 6px; text-decoration: none; color: var(--text); }
 nav a[aria-current="page"] { background: var(--surface); color: var(--accent); font-weight: 600; }
 
@@ -61,6 +72,9 @@ figure img {
   border: 1px solid var(--line);
   border-radius: 8px;
 }
+figure img.shrunk { cursor: zoom-in; }
+figure.zoomed { overflow-x: auto; }
+figure.zoomed img { max-width: none; cursor: zoom-out; }
 figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); }
 
 blockquote {
@@ -85,5 +99,5 @@ th { background: var(--surface); }
 
 @media (max-width: 760px) {
   .page { grid-template-columns: minmax(0, 1fr); }
-  nav ul { position: static; }
+  nav > ul { position: static; max-height: none; }
 }

@@ -14,9 +14,10 @@ In the editor the trigger shows as a field on the page so that it can be moved; 
 ## Important settings
 
 - *Aktion* (action) with *Aktionsparameter* (action parameter):
-  - *Textabschnitt hervorheben* (highlight text passage): a passage marked for this in the text.
+  - *Textabschnitt hervorheben* (highlight text passage): a passage marked for this in the text (see
+    [editing texts](text-editing.html)).
   - *Hervorhebungen ausblenden* (hide highlights): takes all highlights back.
-  - *Zustandsvariable ändern* (change state variable): a *Zustandsvariable* of the task gets a value.
+  - *Zustandsvariable ändern* (change state variable): a [*Zustandsvariable*](state-variables.html) of the unit gets a value.
 - The position on the page: it decides when the trigger comes into view.
 
 ## What the coding receives

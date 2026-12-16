@@ -15,9 +15,10 @@ unsichtbar.
 ## Wichtige Einstellungen
 
 - *Aktion* mit *Aktionsparameter*:
-  - *Textabschnitt hervorheben*: ein Abschnitt, der im Text dafür ausgezeichnet ist.
+  - *Textabschnitt hervorheben*: ein Abschnitt, der im Text dafür ausgezeichnet ist (siehe
+    [Texte bearbeiten](text-editing.html)).
   - *Hervorhebungen ausblenden*: nimmt alle Hervorhebungen zurück.
-  - *Zustandsvariable ändern*: eine *Zustandsvariable* der Aufgabe bekommt einen Wert.
+  - *Zustandsvariable ändern*: eine [*Zustandsvariable*](state-variables.html) der Aufgabe bekommt einen Wert.
 - Die Position auf der Seite: Sie bestimmt, wann der Auslöser ins Bild kommt.
 
 ## Was die Kodierung bekommt

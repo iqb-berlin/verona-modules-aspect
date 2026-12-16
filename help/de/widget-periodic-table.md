@@ -6,8 +6,8 @@ Das Periodensystem öffnet für die Testperson ein Periodensystem der Elemente z
 darin Elemente aus, etwa als Antwort auf die Frage nach einem Edelgas.
 
 *Periodensystem* gibt es im Erweiterten Modus, in der Gruppe *Widgets*. Auf der Seite steht ein runder Knopf; das
-Periodensystem selbst ist ein eigenes Modul, ein Widget, das der Player beim Testsystem aufruft. Ausgewählte Elemente
-erscheinen neben dem Knopf.
+Periodensystem selbst ist ein eigenes Modul, ein Widget, das der Player aufruft: in der Vorschau beim Studio, in der
+Testung beim Testcenter. Ausgewählte Elemente erscheinen neben dem Knopf.
 
 ## So sieht es aus
 
@@ -29,7 +29,9 @@ Symbole der gewählten Elemente als Text, durch Leerzeichen getrennt (Format `CH
 
 ## Typische Fehler
 
-- **Zum Nachschlagen gedacht, aber Auswahl erlaubt.** Soll die Testperson nur nachsehen, gehört *Max. Anzahl
-  Auswahlen* auf 0.
-- **Das Testsystem kennt das Widget nicht.** Ohne das Widget öffnet der Knopf nichts. Vor der Testung lohnt ein Blick
-  in die Vorschau des Testsystems.
+- **Zum Nachschlagen gedacht, aber Auswahl erlaubt.** Soll die Testperson nur nachsehen, gehört *Max. Anzahl Auswahlen*
+  auf 0.
+- **Das Widget fehlt dort, wo der Player läuft.** Das Periodensystem ist ein eigenes Modul; fehlt es, öffnet der Knopf
+  nichts. Ob es im Studio da ist, zeigt die Vorschau. Fehlt es dort, kann es nur die Administration des Studios unter
+  *Systemverwaltung → Widgets* hochladen. Im Testcenter gehört die Widget-Datei in den Arbeitsbereich, wie die
+  Player-Datei; ob sie da ist, zeigt ein Probelauf vor der Testung.

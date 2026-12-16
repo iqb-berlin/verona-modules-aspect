@@ -18,7 +18,8 @@ in the group *Medium* of the elements.
 
 ### In the simple mode
 
-- *Text*: *Text bearbeiten* (edit text) opens a window in which the text is written and formatted.
+- *Text*: *Text bearbeiten* (edit text) opens a window in which the text is written and formatted (see
+  [editing texts](text-editing.html)).
 - *Anzahl der Spalten* (number of columns): the text runs in several columns as in a newspaper.
 - *Markierung* (marking): with *Gelb*, *Türkis* and *Orange* (yellow, turquoise, orange) the test taker may mark
   passages in these colours. The *Markierungsmodus* (marking mode) decides what a marking covers: a free *Auswahl*

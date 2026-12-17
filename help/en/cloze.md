@@ -75,8 +75,7 @@ A gap has the settings of its element; what is different in a cloze is described
   [button](button.html).
 - *Position & Maße* (position and size) of the cloze as in the [properties panel](properties-panel.html); *Abstand*
   *unten* (bottom margin) 35 pixels at first.
-- *Gestaltung* (styling) of the cloze: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße* (background colour, font
-  colour, font size), *Zeilenhöhe* (line
+- *Gestaltung* (styling) of the cloze: *Schriftfarbe*, *Schriftgröße* (font colour, font size), *Zeilenhöhe* (line
   height), 180 at first, and *Fett*, *Kursiv* and *Unterstrichen* (bold, italic, underlined) for the text.
 - *Position & Maße* of a gap: only *Dimensionen* (dimensions), as in the [properties panel](properties-panel.html).
   Without *Feste Breite* a gap is as wide as its content. At first all gaps have a fixed *Höhe* (height) of 30 pixels,

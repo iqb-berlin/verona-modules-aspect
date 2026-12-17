@@ -351,7 +351,6 @@ input[number] "propertiesPanel.width" = 180
 input[number] "propertiesPanel.height" = 200
 
 --- tab "styling" ---
-input[text] "propertiesPanel.backgroundColor" = transparent
 input[text] "propertiesPanel.fontColor" = #000000
 input[number] "propertiesPanel.fontSize" = 20
 input[number] "propertiesPanel.lineHeight" = 180
@@ -385,7 +384,6 @@ button "align_vertical_top"
 button "align_vertical_bottom"
 
 --- tab "styling" ---
-input[text] "propertiesPanel.backgroundColor" =  [merged]
 input[text] "propertiesPanel.fontColor" =  [merged]
 input[number] "propertiesPanel.fontSize" =  [merged]
 input[number] "propertiesPanel.lineHeight" =  [merged]

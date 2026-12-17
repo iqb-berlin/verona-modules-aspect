@@ -3,7 +3,7 @@ import {
 } from 'common/models/elements/element';
 import { ButtonElement } from 'common/models/elements/button';
 import {
-  BasicStyles, PositionProperties, PropertyGroupGenerators
+  FontStyles, PositionProperties, PropertyGroupGenerators
 } from 'common/models/elements/property-group-interfaces';
 import { environment } from 'common/environment';
 import { ModelRegistry } from 'common/utils/model-registry';
@@ -19,10 +19,12 @@ export class ClozeElement extends CompoundElement implements ClozeProperties {
 
   position: PositionProperties = PropertyGroupGenerators.generatePositionProps(ELEMENT_DEFAULTS.cloze.position);
 
-  styling: BasicStyles & {
+  /** Font styling and line height only: the component never applied a background colour, and the
+      properties panel offered a field that changed nothing (#1882), as for radio-group-images (#1233). */
+  styling: FontStyles & {
     lineHeight: number;
   } = {
-    ...PropertyGroupGenerators.generateBasicStyleProps(ELEMENT_DEFAULTS.cloze.styling),
+    ...PropertyGroupGenerators.generateFontStylingProps(ELEMENT_DEFAULTS.cloze.styling),
     lineHeight: ELEMENT_DEFAULTS.cloze.styling.lineHeight
   };
 
@@ -120,7 +122,7 @@ export interface ClozeProperties extends UIElementProperties {
   document: ClozeDocument;
   columnCount: number;
   position: PositionProperties;
-  styling: BasicStyles & {
+  styling: FontStyles & {
     lineHeight: number;
   };
 }

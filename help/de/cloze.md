@@ -70,8 +70,8 @@ einzelnen Lücke eingestellt. Eine Lücke hat die Einstellungen ihres Elements; 
 - **Knopf:** *Aktion* mit *Aktionsparameter*, wie im Kapitel [Knopf](button.html).
 - *Position & Maße* des Lückentexts wie im [Eigenschaftenfeld](properties-panel.html); *Abstand* *unten* zunächst
   35 Bildpunkte.
-- *Gestaltung* des Lückentexts: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe*, zunächst 180, und
-  *Fett*, *Kursiv* und *Unterstrichen* für den Text.
+- *Gestaltung* des Lückentexts: *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe*, zunächst 180, und *Fett*, *Kursiv* und
+  *Unterstrichen* für den Text.
 - *Position & Maße* einer Lücke: nur *Dimensionen*, wie im [Eigenschaftenfeld](properties-panel.html). Ohne *Feste
   Breite* ist eine Lücke so breit wie ihr Inhalt. Zunächst haben alle Lücken eine feste *Höhe* von 30 Bildpunkten,
   Eingabefeld und Ablegeliste auch eine feste *Breite* von 150 und die Klappliste eine *Mindestbreite* von 40.

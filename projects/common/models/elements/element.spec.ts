@@ -129,7 +129,7 @@ describe('the styling group an element keeps', () => {
     });
   });
 
-  /* Both narrowings below are held by a name rather than only by the editor baseline: the generic
+  /* The narrowings below are held by a name rather than only by the editor baseline: the generic
      sweeps further down compare a group against itself and stay green if a declaration comes back. */
   it('should give spell-correct no line height', () => {
     expect(stylingOf('spell-correct').lineHeight).toBeUndefined();
@@ -138,6 +138,12 @@ describe('the styling group an element keeps', () => {
   it('should give radio-group-images no background colour', () => {
     expect(Object.keys(stylingOf('radio-group-images')).sort())
       .toEqual(['bold', 'fontColor', 'fontSize', 'italic', 'underline']);
+  });
+
+  /* The cloze component never applied one; a stored value is dropped on the next load (#1882). */
+  it('should give a cloze no background colour, also when a stored one is loaded', () => {
+    expect(Object.keys(stylingOf('cloze', { backgroundColor: 'rgb(255, 0, 0)' })).sort())
+      .toEqual(['bold', 'fontColor', 'fontSize', 'italic', 'lineHeight', 'underline']);
   });
 
   /* Same realistic payloads as `stylingOf`: a bare `{ type }` never reaches a compound's children. */

@@ -82,6 +82,19 @@ describe('TextFieldComponent', () => {
     expect(component.elementFormControl.value).toBe('');
   });
 
+  it('should hide the clear button when a clearable field becomes read-only', () => {
+    component.elementModel.clearable = true;
+    component.elementFormControl.setValue('abc');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('button[aria-label="Clear"]')).not.toBeNull();
+
+    component.elementModel.readOnly = true;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('input').readOnly).toBe(true);
+    expect(fixture.nativeElement.querySelector('button[aria-label="Clear"]')).toBeNull();
+    expect(component.elementFormControl.value).toBe('abc');
+  });
+
   it('should NOT display a clear button if not clearable', () => {
     component.elementModel.clearable = false;
     fixture.detectChanges();

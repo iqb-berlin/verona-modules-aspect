@@ -28,7 +28,7 @@
     <div matSuffix
          class="fx-row-center-baseline">
       <!--        TODO nicht zu sehen-->
-      <button *ngIf="elementModel.clearable"
+      <button *ngIf="elementModel.clearable && !elementModel.readOnly"
               type="button"
               mat-icon-button aria-label="Clear"
               (click)="elementFormControl.setValue('')">

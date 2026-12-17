@@ -41,7 +41,8 @@ Formeln das [Formelfeld](math-field.html).
   Vorgabe“.
 - Verletzt die Antwort *Minimallänge*, *Maximallänge* oder *Muster*, gilt die Aufgabe nicht als vollständig
   beantwortet.
-- *Knopf zum Leeren anzeigen*: Am Ende des Felds steht ein ×, das die Antwort löscht.
+- Mit *Knopf zum Leeren anzeigen* erscheint am Ende des Felds ein × zum Löschen der Antwort.
+  Bei aktivem *Schreibschutz* bleibt der Knopf ausgeblendet.
 - *Tastatur* und *Eingabehilfe*: eine Bildschirmtastatur für Tablets und Tasten für bestimmte Zeichen, etwa Ziffern,
   Rechenzeichen oder französische Sonderzeichen (siehe [Eingabehilfen und Tastaturen](input-assistance.html)).
 - *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html).

@@ -14,22 +14,37 @@ Gruppe *Sonstige*.
 
 ![Der Assistent für GeoGebra](geometry-assistant.png "Der Assistent: GeoGebra mit einer Frage, bevor eine Datei gewählt ist.")
 
-## Wichtige Einstellungen
+## Einstellungen
 
 ### Im einfachen Modus
 
-- Die GeoGebra-Datei und *Medienquelle ändern*, um eine andere zu laden.
+- *Ursprünglicher Dateiname*: der Name der geladenen GeoGebra-Datei.
+- *GGB-Definition*: die Konstruktion als Text, nur zum Lesen. Der Stift daneben öffnet ein Fenster, in dem *GGB-Datei
+  hochladen* eine andere Datei lädt; unter *Base64 Repräsentation einfügen* wird stattdessen eine Konstruktion
+  eingefügt, die in GeoGebra als Base64-Text kopiert wurde.
 - *Ergebnisvariablen*: welche Objekte der Konstruktion die Kodierung bekommt. *Bekannte Variablen* sind die, die in
   der Datei schon stehen; *Erwartete Variablen* werden mit Namen eingetragen, wenn die Testperson sie erst anlegt.
   Mit *„Wert geändert“ des Elements für die Variablen übernehmen* gilt eine Variable als geändert, sobald die
   Konstruktion geändert wurde.
+- *Breite* und *Höhe*: die Größe der Konstruktion in Bildpunkten, zunächst 600 mal 400.
+- *Maximalbreite setzen*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
 
 ### Zusätzlich im Erweiterten Modus
 
-- *Zurücksetzen-Knopf anzeigen* und *Eingabezeile anzeigen*.
-- Unter *Kopfzeile*: *Schritt rückgängig/wiederherstellen*, *Bewegen und Zoom erlauben*, *Zoom-Knöpfe anzeigen*,
-  *Vollbild-Knopf anzeigen*, *Werkzeugleiste anzeigen* und *Anpassung Werkzeugleiste*.
-- Die Reiter für Position und Größe.
+- *Zurücksetzen-Knopf anzeigen*, zunächst an: Über der Konstruktion steht der Knopf *neu anfangen*, der sie in den
+  Ausgangszustand zurücksetzt.
+- *Eingabezeile anzeigen*: GeoGebras Eingabezeile, in die Befehle getippt werden.
+- Unter *Kopfzeile*: *Schritt rückgängig/wiederherstellen*, *Bewegen und Zoom erlauben* (die Zeichenfläche
+  verschieben und zoomen), *Zoom-Knöpfe anzeigen*, *Vollbild-Knopf anzeigen* und *Werkzeugleiste anzeigen*;
+  zunächst sind nur *Schritt rückgängig/wiederherstellen* und *Werkzeugleiste anzeigen* an.
+- *Anpassung Werkzeugleiste*, nur mit *Werkzeugleiste anzeigen*: welche Werkzeuge die Leiste anbietet, mit ihren
+  Nummern aus GeoGebra. Das Werkzeug *Bild* (26) bietet der Player nie an; steht es im Feld, sagt ein Hinweis darunter
+  das.
+- *Relevant für "Presentation Complete"*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html). *Breite* und *Höhe* stehen dort statt im
+  ersten Reiter, und die Konstruktion ist immer so groß, auch ohne *Feste Breite*. In einem Abschnitt mit dynamischem
+  Layout lässt sich *Breite* dort aber nur mit *Feste Breite* ändern.
+- Einen Reiter *Gestaltung* hat die Geometrie nicht.
 
 ## Was die Kodierung bekommt
 

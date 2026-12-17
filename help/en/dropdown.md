@@ -16,20 +16,32 @@ As long as nothing is chosen, the dropdown shows its label.
 
 ![The properties panel of the dropdown](dropdown-editor.png "The settings of the dropdown in expert mode.")
 
-## Important settings
+## Settings
 
 ### In simple mode
 
 A dropdown that exists, as a gap for instance, shows in simple mode:
 
-- *ID*, *Beschriftung* (label), *Schreibschutz* (read-only) and *Vorbelegung* (preset).
-- *Optionen* (options): add, edit, remove, reorder.
-- *Deselektion erlauben* (allow deselection): the test taker can take the choice back.
+- *ID*: the name under which the coding finds the answer.
+- *Beschriftung* (label): a dropdown standing on its own shows this text as long as nothing is chosen, and afterwards
+  small above the chosen option.
+- *Schreibschutz* (read-only): the dropdown shows its choice but cannot be opened.
+- *Vorbelegung* (preset): an option that is chosen from the start; at first *undefiniert* (undefined), that is none.
+- *Optionen* (options): an option is entered under *Neue Option* (new option) and taken over with the plus, edited in
+  a dialog with the wrench, removed with the cross and moved by dragging.
+- *Deselektion erlauben* (allow deselection): the list begins with an empty entry, with which the test taker takes the
+  choice back. Off at first.
+- *Maximalbreite setzen* (set maximum width) with *Maximalbreite* (maximum width), as described in the
+  [properties panel](properties-panel.html).
 
 ### In expert mode as well
 
-- *Pflichtfeld* (required) with *Warnmeldung* (warning).
-- The tabs for position, size and styling.
+- *Pflichtfeld* (required) with *Warnmeldung* (warning message) and *Relevant für "Presentation Complete"* (relevant
+  for presentation complete), as described in the [properties panel](properties-panel.html).
+- *Position & Maße* (position and size) as in the [properties panel](properties-panel.html).
+- *Gestaltung* (styling): *Hintergrundfarbe* (background colour) of the field; *Schriftfarbe* (font colour),
+  *Schriftgröße* (font size) and *Fett*, *Kursiv* and *Unterstrichen* (bold, italic, underlined) for the label, the
+  chosen option and the options of the open list. There is no *Zeilenhöhe* (line height) here.
 
 ## What the coding receives
 

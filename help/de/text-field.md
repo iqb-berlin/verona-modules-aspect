@@ -16,24 +16,37 @@ Formeln das [Formelfeld](math-field.html).
 
 ![Das Eigenschaftenfeld eines Eingabefelds](text-field-editor.png "Die Einstellungen eines Eingabefelds im einfachen Modus.")
 
-## Wichtige Einstellungen
+## Einstellungen
 
 ### Im einfachen Modus
 
 - *ID*: der Name, unter dem die Kodierung die Antwort findet.
 - *Beschriftung*: ein Text am Feld. Der Assistent lässt sie leer und stellt die Frage als eigenen Text darüber.
-- *Schreibschutz* und *Vorbelegung*: ein Text, der zu Beginn im Feld steht.
-- *Textausrichtung*: links, zentriert oder rechts.
+- *Vorbelegung*: ein Text, der zu Beginn im Feld steht und sich ändern lässt.
+- *Textausrichtung*: die Knöpfe *linksbündig* (zunächst gewählt), *zentriert* und *rechtsbündig*.
+- *Schreibschutz* und *Maximalbreite setzen* wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
 
 ### Zusätzlich im Erweiterten Modus
 
-- *Minimallänge*, *Maximallänge* und *Muster*, jeweils mit einer Warnmeldung; mit *Eingabe auf Maximallänge
-  begrenzen* lässt sich nicht mehr eingeben.
-- *Aussehen* des Felds und *Knopf zum Leeren anzeigen*.
-- *Tastatur*: *Tastatur einblenden* zeigt im Player eine Bildschirmtastatur, *Betriebssystem-Tastatur unterbinden*
-  unterdrückt die des Tablets. Unter *Eingabehilfe* kommen Sonderzeichen dazu, etwa französische.
-- *Pflichtfeld* mit *Warnmeldung*.
-- Die Reiter für Position, Größe und Gestaltung.
+- *Pflichtfeld* mit *Warnmeldung* und *Relevant für "Presentation Complete"* wie im
+  [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Aussehen*: *Umrandet* (zunächst gewählt) zeigt das Feld mit Rahmen, *Ausgefüllt* mit einer Linie darunter.
+- *Minimallänge* mit *Minimalwert Warnmeldung*: Wird das Feld mit einer kürzeren Antwort verlassen, zeigt der Player
+  darunter die Warnmeldung, zunächst „Eingabe zu kurz“. 0 oder leer heißt keine Mindestlänge.
+- *Maximallänge* mit *Eingabe auf Maximallänge begrenzen* und *Maximalwert Warnmeldung*: Mit dem Haken, der zunächst
+  gesetzt ist, lässt sich über die Maximallänge hinaus nichts eingeben, auch nicht durch Einfügen. Ohne ihn zeigt der
+  Player bei einer längeren Antwort die Warnmeldung, zunächst „Eingabe zu lang“. 0 oder leer heißt keine Begrenzung.
+- *Muster* mit *Muster Warnmeldung*: ein regulärer Ausdruck, dem die ganze Antwort entsprechen muss, etwa `[0-9]+` für
+  eine ganze Zahl ohne Vorzeichen. Sonst zeigt der Player die Warnmeldung, zunächst „Eingabe entspricht nicht der
+  Vorgabe“.
+- Verletzt die Antwort *Minimallänge*, *Maximallänge* oder *Muster*, gilt die Aufgabe nicht als vollständig
+  beantwortet.
+- *Knopf zum Leeren anzeigen*: Am Ende des Felds steht ein ×, das die Antwort löscht.
+- *Tastatur* und *Eingabehilfe*: eine Bildschirmtastatur für Tablets und Tasten für bestimmte Zeichen, etwa Ziffern,
+  Rechenzeichen oder französische Sonderzeichen (siehe [Eingabehilfen und Tastaturen](input-assistance.html)).
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html).
+- *Gestaltung*: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe* (zunächst 135), *Fett*, *Kursiv*,
+  *Unterstrichen*.
 
 ## Was die Kodierung bekommt
 

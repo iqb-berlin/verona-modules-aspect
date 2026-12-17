@@ -16,12 +16,20 @@ Hilfstext anfügen* (vorbelegt) setzt ein Hilfe-Symbol daneben, das erklärt, wi
 
 ![Der Abschnitt mit der Leiste](marking-panel-section.png "Frage, Hilfe-Symbol und Textmarkierung, wie der Assistent sie anlegt; der Text, in dem markiert wird, steht schon auf der Seite.")
 
-## Wichtige Einstellungen
+## Einstellungen
 
-- *Markierung*: welche Farben die Leiste anbietet, *Gelb*, *Türkis* und *Orange*.
+### Im einfachen Modus
+
+- *Markierung* unter der Überschrift *Fernsteuerung*: welche Farben die Leiste anbietet, *Gelb*, *Türkis* und *Orange*; zunächst nur *Gelb*.
 - Mit welchen Texten die Leiste verbunden ist, steht beim [Text](text.html) unter *Textmarkierungen*; dort steht auch
   der *Markierungsmodus*.
-- Die Reiter für Position und Größe.
+- *Maximalbreite setzen*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
+
+### Zusätzlich im Erweiterten Modus
+
+- *Relevant für "Presentation Complete"*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html); unten zunächst 10 Bildpunkte *Abstand*.
+- Einen Reiter *Gestaltung* hat die Textmarkierung nicht.
 
 ## Was die Kodierung bekommt
 

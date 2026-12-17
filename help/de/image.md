@@ -12,19 +12,24 @@ gewählt; ist sie groß, schlägt der Editor vor, sie zu verkleinern.
 
 ![Das Eigenschaftenfeld eines Bilds](image-editor.png "Die Einstellungen eines Bilds im Erweiterten Modus, mit der Lupe.")
 
-## Wichtige Einstellungen
+## Einstellungen
 
 ### Im einfachen Modus
 
-- Der Name der Datei und *Medienquelle ändern*, um ein anderes Bild zu laden.
+- *Ursprünglicher Dateiname*: der Name der geladenen Datei. *Medienquelle ändern* lädt ein anderes Bild.
+- *Bild verkleinern* und *Maximalbreite setzen*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
 
 ### Zusätzlich im Erweiterten Modus
 
 - *Alternativtext*: eine Beschreibung für Testpersonen, die das Bild nicht sehen. Vorbelegt ist „Bild nicht gefunden“.
-- *Skalieren*: Das Bild passt sich der Größe des Elements an.
-- *Lupe* mit *Größe der Lupe* und *Vergrößerungsfaktor*.
-- *Vollbildansicht erlauben*.
-- Die Reiter für Position und Größe.
+- *Skalieren*: Mit dem Haken wird das Bild auf die Größe des Elements gebracht, auch vergrößert; ohne ihn wird es
+  höchstens so groß wie die Datei. Das Seitenverhältnis bleibt.
+- *Lupe*: Über dem Bild zeigt eine Lupe, die dem Mauszeiger folgt, die Stelle vergrößert. Dazu gehören *Größe der
+  Lupe in px*, zunächst 100, und *Vergrößerungsfaktor* von 1 bis 3, zunächst 1,5.
+- *Vollbildansicht erlauben*: Ein Klick auf das Bild zeigt es im Vollbild.
+- *Relevant für "Presentation Complete"*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html); unten zunächst 15 Bildpunkte *Abstand*.
+- Einen Reiter *Gestaltung* hat das Bild nicht.
 
 ## Was die Kodierung bekommt
 

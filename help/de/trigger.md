@@ -12,14 +12,25 @@ etwa ein Textabschnitt hervorgehoben, wenn die Testperson bis zu einer Frage gel
 Im Editor ist der Auslöser als Feld auf der Seite zu sehen, damit er sich verschieben lässt; im Player ist er
 unsichtbar.
 
-## Wichtige Einstellungen
+## Einstellungen
 
-- *Aktion* mit *Aktionsparameter*:
+### Im einfachen Modus
+
+Angelegt wird ein Auslöser nur im Erweiterten Modus. Ein vorhandener zeigt im einfachen Modus nur seine *ID* und
+*Maximalbreite setzen* (siehe [Eigenschaftenfeld](properties-panel.html)).
+
+### Zusätzlich im Erweiterten Modus
+
+- *Aktion* mit *Aktionsparameter*, zunächst *keine*:
   - *Textabschnitt hervorheben*: ein Abschnitt, der im Text dafür ausgezeichnet ist (siehe
     [Texte bearbeiten](text-editing.html)).
-  - *Hervorhebungen ausblenden*: nimmt alle Hervorhebungen zurück.
-  - *Zustandsvariable ändern*: eine [*Zustandsvariable*](state-variables.html) der Aufgabe bekommt einen Wert.
-- Die Position auf der Seite: Sie bestimmt, wann der Auslöser ins Bild kommt.
+  - *Hervorhebungen ausblenden*: nimmt alle Hervorhebungen zurück; einen Aktionsparameter gibt es dafür nicht.
+  - *Zustandsvariable ändern*: Die [*Zustandsvariable*](state-variables.html) mit der gewählten *ID* bekommt den
+    *Wert*. Gibt es noch keine, steht dort *Bitte zuerst Zustandsvariablen anlegen*.
+- *Relevant für "Presentation Complete"*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Position & Maße*: nur die Lage auf der Seite, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben; sie
+  bestimmt, wann der Auslöser ins Bild kommt. *Dimensionen* und *Z-Index* hat der Auslöser nicht.
+- Einen Reiter *Gestaltung* hat der Auslöser nicht.
 
 ## Was die Kodierung bekommt
 

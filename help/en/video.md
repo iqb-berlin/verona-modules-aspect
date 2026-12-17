@@ -11,19 +11,27 @@ chosen.
 
 A video shows the first frame of the film with a control bar below it, as for the [audio](audio.html).
 
-## Important settings
+## Settings
 
 ### In the simple mode
 
-- The name of the file and *Medienquelle ändern* (change media source).
+- *Ursprünglicher Dateiname* (original file name): the name of the loaded file. *Medienquelle ändern* (change media
+  source) loads another.
+- *Maximalbreite setzen* (set maximum width), as described in the [properties panel](properties-panel.html).
 
 ### In addition in the expert mode
 
-- *Medienoptionen anpassen* (adjust media options): the same tabs *Erscheinungsbild* and *Verhalten*
-  as for the [audio](audio.html), such as *Maximale Anzahl der Durchläufe* (maximum number of
-  runs).
-- *Skalieren* (scale): the film adapts to the size of the element.
-- The tabs for position, size and styling.
+- *Skalieren* (scale): with the tick the video fills the element; without it, it keeps its own size.
+- *Medienoptionen anpassen* (adjust media options): the same window with the tabs *Erscheinungsbild* and *Verhalten*
+  (appearance, behaviour) as for the [audio](audio.html), such as *Maximale Anzahl der Durchläufe* (maximum number of
+  runs). For a video the picture under *Alternativer Startknopf* (alternative start button) stands in the middle of
+  the film and is only visible as long as the film can be started.
+- *Relevant für "Presentation Complete"* (relevant for presentation complete), as described in the
+  [properties panel](properties-panel.html).
+- *Position & Maße* (position and size) as described in the [properties panel](properties-panel.html); 15 pixels
+  *Abstand* (margin) at the bottom at first.
+- *Gestaltung* (styling): only *Hintergrundfarbe* (background colour), the colour of the control bar, #f1f1f1 at
+  first.
 
 ## What the coding receives
 

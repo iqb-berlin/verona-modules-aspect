@@ -13,21 +13,25 @@ second click takes the strike-through back.
 
 ![The properties panel](spell-correct-editor.png "The settings of the element.")
 
-## Important settings
+## Settings
 
 ### In the simple mode
 
-An existing element shows *ID*, *Beschriftung* (label) and *Schreibschutz* (read-only) in the simple mode. The
-*Beschriftung* is the word to be corrected.
+An existing element shows in the simple mode:
+
+- *ID*.
+- *Beschriftung* (label): the word to be corrected.
+- *Schreibschutz* (read-only) and *Maximalbreite setzen* (set maximum width) as described in the
+  [properties panel](properties-panel.html). With *Schreibschutz* the word cannot be clicked.
 
 ### In addition in the expert mode
 
-- *Tastatur* (keyboard) and *Eingabehilfe* (input help) as for the [text field](text-field.html). Unlike there,
-  *Tastatur einblenden* (show keyboard), *Betriebssystem-Tastatur unterbinden* (suppress the system keyboard) and
-  *Tastatur mit Eingabehilfe erweitern* (add the input help to the keyboard) are preset: in the player an on-screen
-  keyboard appears for writing.
-- *Pflichtfeld* (required) with *Warnmeldung* (warning message).
-- The tabs for position, size and styling.
+- *Pflichtfeld* (required) with *Warnmeldung* (warning message) and *Relevant für "Presentation Complete"* (relevant
+  for presentation complete) as described in the [properties panel](properties-panel.html).
+- *Tastatur* (keyboard) and *Eingabehilfe* (input aid) as for the [text field](text-field.html) (see [input aids and keyboards](input-assistance.html)).
+- *Position & Maße* (position and size) as described in the [properties panel](properties-panel.html).
+- *Gestaltung* (styling): *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Fett*, *Kursiv*, *Unterstrichen*
+  (background colour, font colour, font size, bold, italic, underlined). The element has no *Zeilenhöhe* (line height).
 
 ## What the coding receives
 

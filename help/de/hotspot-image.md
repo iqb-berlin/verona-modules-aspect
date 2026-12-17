@@ -15,29 +15,44 @@ Die Bildbereiche gibt es nur im Erweiterten Modus, in der Gruppe *Auswahl*. Beim
 
 Unter *Bereiche* wird mit dem Plus ein Bereich angelegt und mit dem Schraubenschlüssel bearbeitet.
 
-## Wichtige Einstellungen
+## Einstellungen
 
 ### Im einfachen Modus
 
-Vorhandene Bildbereiche zeigen im einfachen Modus *ID*, *Schreibschutz*, das Bild und die Liste der *Bereiche*.
+Vorhandene Bildbereiche zeigen im einfachen Modus:
+
+- *ID*: der Name, unter dem die Kodierung die Antwort findet.
+- *Ursprünglicher Dateiname* des Bilds. *Medienquelle ändern* lädt ein anderes Bild; die Bereiche bleiben dabei, wo
+  sie sind.
+- *Schreibschutz*: Kein Bereich lässt sich anklicken.
+- *Bereiche*: Das Plus legt einen Bereich an, zunächst ein Rechteck von 20 × 20 Pixeln nahe der linken oberen Ecke.
+  Der Schraubenschlüssel öffnet seinen Dialog, das Kreuz entfernt ihn, Ziehen ändert die Reihenfolge.
+- *Maximalbreite setzen* mit *Maximalbreite* und *Bild verkleinern*, wie im [Eigenschaftenfeld](properties-panel.html)
+  beschrieben.
 
 Jeder Bereich hat in seinem Dialog:
 
 - *Abstand von oben*, *Abstand von links*, *Bereichsbreite* und *Bereichshöhe*, in Pixeln auf dem Bild.
-- *Bereichsform*: Rechteck, Ellipse oder Dreieck, dazu eine *Drehung*.
-- *Rahmenbreite* und *Füllfarbe (bei Aktivierung)*.
+- *Bereichsform*: Ellipse, Rechteck oder Dreieck, dazu eine *Drehung* in Grad.
+- *Rahmenbreite* und *Rahmenfarbe*: die Linie um den Bereich, die auch die Testperson sieht. Mit *Rahmenbreite* 0 ist
+  ein Bereich unsichtbar, solange er nicht gewählt ist.
+- *Füllfarbe (bei Aktivierung)*: die Farbe, die ein gewählter Bereich annimmt; zunächst Schwarz.
 - *Aktivierter Bereich*: Der Bereich ist zu Beginn gewählt.
 - *Schreibgeschützt*: Der Bereich lässt sich nicht anklicken.
 
 ### Zusätzlich im Erweiterten Modus
 
-- *Pflichtfeld* mit *Warnmeldung*.
-- Die Reiter für Position und Größe.
+- *Pflichtfeld* mit *Warnmeldung* und *Relevant für "Presentation Complete"*, wie im
+  [Eigenschaftenfeld](properties-panel.html) beschrieben. Als Pflichtfeld gelten die Bildbereiche als beantwortet,
+  sobald mindestens ein Bereich gewählt ist.
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html).
+- Einen Reiter *Gestaltung* haben die Bildbereiche nicht.
 
 ## Was die Kodierung bekommt
 
 Eine Variable unter der ID mit einem Wert je Bereich, in der Reihenfolge der Liste: wahr (gewählt) oder falsch. Die
-Werte sind in der Kodierung nach Form und Nummer der Bereiche beschriftet, etwa „Rectangle(0)“ für das erste Rechteck.
+Werte sind in der Kodierung nach Form und Nummer der Bereiche beschriftet, etwa „Rectangle(0)“, wenn der erste Bereich ein Rechteck ist; die Nummer ist der Platz in
+der Liste der Bereiche, von 0 an gezählt.
 
 ## Typische Fehler
 

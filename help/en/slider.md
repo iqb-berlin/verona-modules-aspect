@@ -12,20 +12,36 @@ The slider exists in expert mode only, in the group *Auswahl* (choice).
 
 ![The properties panel of the slider](slider-editor.png "The settings of the slider.")
 
-## Important settings
+## Settings
 
 ### In simple mode
 
-A slider that exists shows in simple mode *ID*, *Beschriftung* (label), *Schreibschutz* (read-only), *Minimalwert*
-(minimum), *Maximalwert* (maximum) and *Vorbelegung* (preset).
+A slider that exists shows in simple mode:
+
+- *ID*: the name under which the coding finds the answer.
+- *Beschriftung* (label): a text above the slider; empty at first.
+- *Schreibschutz* (read-only): the knob cannot be moved.
+- *Minimalwert* and *Maximalwert* (minimum, maximum): the smallest and the largest number that can be set, 0 and 100
+  at first.
+- *Vorbelegung* (preset): the number the knob stands on at the start; empty at first.
+- *Maximalbreite setzen* (set maximum width) with *Maximalbreite* (maximum width), as described in the
+  [properties panel](properties-panel.html).
 
 ### In expert mode as well
 
-- *Zeige Start- und Endwert* (show start and end value): the two limits at the ends of the bar.
-- *Zahlenstrahl-Modus* (number line mode): the bar is drawn as a number line.
-- *Zeige gewählten Wert* (show the chosen value): the number set stands at the knob.
-- *Pflichtfeld* (required) with *Warnmeldung* (warning).
-- The tabs for position, size and styling.
+- *Zeige Start- und Endwert* (show start and end value): *Minimalwert* and *Maximalwert* stand at the ends of the bar;
+  on at first.
+- *Zahlenstrahl-Modus* (number line mode): the bar is drawn as a number line with an arrowhead and marks at both ends,
+  the knob as a narrow rectangle.
+- *Zeige gewählten Wert* (show the chosen value): while it is moved, the knob shows the number set.
+- *Pflichtfeld* (required) with *Warnmeldung* (warning message) and *Relevant für "Presentation Complete"* (relevant
+  for presentation complete), as described in the [properties panel](properties-panel.html). A slider with
+  *Pflichtfeld* counts as answered only once it stands above the *Minimalwert*; the minimum itself does not count as an
+  answer.
+- *Position & Maße* (position and size) as in the [properties panel](properties-panel.html).
+- *Gestaltung* (styling): *Hintergrundfarbe* (background colour), *Schriftfarbe* (font colour), *Schriftgröße* (font
+  size), *Zeilenhöhe* (line height) and *Fett*, *Kursiv* and *Unterstrichen* (bold, italic, underlined), for the label
+  and the numbers at the ends.
 
 ## What the coding receives
 

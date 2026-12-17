@@ -5,7 +5,7 @@
 Eine Ablegeliste ist ein Behälter für Einträge, die mit der Maus oder dem Finger gezogen werden: Wörter, Bilder oder
 Töne. Aus Ablegelisten werden Zuordnungen gebaut (Einträge aus einer Startliste in Ziellisten legen) und Sortierungen
 (Einträge innerhalb einer Liste in eine Reihenfolge bringen). Eine Ablegeliste kann auch eine Lücke in einem
-[Lückentext](cloze.html) sein.
+[Lückentext](cloze.html) sein oder in einer Zelle einer [Tabelle](table.html) stehen.
 
 Im einfachen Modus entstehen Ablegelisten mit dem *Assistent: Drag & Drop*. Er legt mit *Zuordnung*, *Zuordnung
 (2-seitig)* oder *Sortieren* einen ganzen Abschnitt an, mit Frage, Startliste und Ziellisten, die schon miteinander
@@ -22,18 +22,28 @@ verbunden sind. Im Erweiterten Modus steht die Ablegeliste außerdem einzeln in 
 
 ![Die Einstellungen einer Zielliste im Erweiterten Modus](drop-list-target-expert.png "Dieselbe Zielliste im Erweiterten Modus. Nur ein Element und Verdrängen erlauben sind eingeschaltet, wie der Assistent sie für Ziele anlegt.")
 
-## Wichtige Einstellungen
+## Einstellungen
 
 ### Im einfachen Modus
 
-Die Einträge einer Liste stehen unter *Vorbelegung*. Ein Eintrag wird über *Neue Option* angelegt; mit dem
-Schraubenschlüssel öffnet sich *Ablegelistenoption anpassen*. Dort bekommt der Eintrag seine ID und, falls gewünscht,
-ein Bild oder einen Ton.
+Die Einträge einer Liste stehen unter *Vorbelegung*, wenn eine einzelne Ablegeliste gewählt ist. Ein Eintrag wird
+über *Neue Option* angelegt, mit dem Kreuz entfernt und durch Ziehen umsortiert. Mit dem Schraubenschlüssel öffnet sich
+*Ablegelistenoption anpassen*: Dort bekommt der Eintrag seinen Text, seine *ID* und, falls gewünscht, ein Bild oder
+einen Ton. Zum Bild gehören *Bild laden*, *Bild entfernen*, *Bild verkleinern* (siehe
+[Eigenschaftenfeld](properties-panel.html)) und die *Bildposition* zum Text, *oberhalb*, *unterhalb*, *links* oder
+*rechts*; zum Ton *Audio laden*, bei einem vorhandenen *Audio ändern*, und *Audio entfernen*. Die *Vorschau* zeigt den
+Eintrag mit Text und Bild.
 
+- ***Schreibschutz***, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben. Eine *Beschriftung* hat die
+  Ablegeliste nicht.
 - ***Verbundene Ablegelisten*:** die Listen, in die Einträge *aus dieser Liste* gezogen werden dürfen. Die Verbindung
   gilt nur in diese Richtung. Damit ein Eintrag aus einer Zielliste zurück in die Startliste gezogen werden kann, muss
-  auch die Zielliste mit der Startliste verbunden sein. Der Assistent verbindet alle seine Listen miteinander.
+  auch die Zielliste mit der Startliste verbunden sein. Der Assistent verbindet alle seine Listen miteinander. *Alle
+  Auswählen* in der Auswahl verbindet die Liste mit allen anderen Ablegelisten der Aufgabe.
 - ***Ausrichtung*:** *vertikal*, *horizontal linksbündig* oder *horizontal zentriert*.
+- ***Feste Breite*** mit ***Breite***: Mit dem Haken ist die Liste genau *Breite* Bildpunkte breit, ohne ihn füllt
+  sie die Breite ihres Platzes. Dazu *Maximalbreite setzen*, wie im [Eigenschaftenfeld](properties-panel.html)
+  beschrieben. Im Erweiterten Modus stehen diese Felder im Reiter *Position & Maße*.
 
 Wie sich eine Liste beim Ziehen verhält, legt im einfachen Modus der Assistent fest, und es bleibt so:
 
@@ -57,9 +67,19 @@ Hier lässt sich das Verhalten jeder Liste einzeln ändern.
   sich ein Eintrag mehrfach verwenden.
 - ***Platzhalter anzeigen*:** An der Stelle eines herausgezogenen Eintrags bleibt ein grauer Platzhalter stehen. Diese
   Einstellung schließt *Sortierliste*, *Verdrängen erlauben* und *Elemente kopieren* aus.
+- ***Platzhalter mit Durchschrift*:** nur mit *Platzhalter anzeigen* und zunächst angekreuzt. Der Platzhalter zeigt
+  den herausgezogenen Eintrag blass; ohne den Haken bleibt er leer.
+- ***Nummerierung anzeigen*:** Vor jedem Eintrag steht seine Nummer in der Liste, 1., 2. und so fort; mit
+  ***Nummerierung bei 0 beginnen*** ab 0.
 - ***Potentielle Ablagen hervorheben*:** Während des Ziehens werden die Listen hervorgehoben, in die der Eintrag
-  gelegt werden darf.
-- ***Pflichtfeld*** mit ***Warnmeldung***: wie bei den anderen Eingabeelementen.
+  gelegt werden darf. Ihr Rahmen hat die ***Farbe der Hervorhebung***, zunächst `#006064`.
+- ***Pflichtfeld*** mit ***Warnmeldung*** und ***Relevant für "Presentation Complete"***, wie im
+  [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html). Eine einzeln angelegte Ablegeliste hat
+  zunächst eine *Mindesthöhe* von 57 Bildpunkten und eine *Breite* von 240.
+- *Gestaltung*: *Hintergrundfarbe* der Liste, zunächst `#ededed`, und *Hintergrundfarbe der Elemente* für die
+  Einträge, auch während sie gezogen werden, zunächst `#c9e0e0`; dazu *Schriftfarbe*, *Schriftgröße*, *Fett*,
+  *Kursiv* und *Unterstrichen* für die Einträge.
 
 ## Was die Kodierung bekommt
 

@@ -4,7 +4,8 @@
 
 A drop list holds items that are dragged with the mouse or a finger: words, pictures or sounds. Drop lists make up
 assignments (items are put from a start list into target lists) and orderings (items are put in an order within one
-list). A drop list can also be a gap in a [Lückentext (cloze)](cloze.html).
+list). A drop list can also be a gap in a [Lückentext (cloze)](cloze.html) or stand in a cell of a
+[table](table.html).
 
 In simple mode drop lists are made with *Assistent: Drag & Drop*. With *Zuordnung* (assignment), *Zuordnung (2-seitig)*
 (assignment, two pages) or *Sortieren* (ordering) it builds a whole section, with a question, a start list and target
@@ -21,19 +22,30 @@ the group *(Zu)Ordnung* (assignment).
 
 ![The settings of a target list in expert mode](drop-list-target-expert.png "The same target list in expert mode. Nur ein Element and Verdrängen erlauben are switched on, as the assistant sets them for targets.")
 
-## Important settings
+## Settings
 
 ### In simple mode
 
-The items of a list are under *Vorbelegung* (preset). An item is added with *Neue Option* (new option); the wrench
-opens *Ablegelistenoption anpassen* (adjust drop list option). There the item gets its ID and, if wanted, a picture or a
-sound.
+The items of a list are under *Vorbelegung* (preset) when a single drop list is selected. An item is added with *Neue
+Option* (new option), removed with the cross and reordered by dragging. The wrench opens *Ablegelistenoption anpassen*
+(adjust drop list option): there the item gets its text, its *ID* and, if wanted, a picture or a sound. The picture
+comes with *Bild laden* (load picture), *Bild entfernen* (remove picture), *Bild verkleinern* (shrink picture, see the
+[properties panel](properties-panel.html)) and the *Bildposition* (picture position) relative to the text, *oberhalb*,
+*unterhalb*, *links* or *rechts* (above, below, left, right); the sound with *Audio laden* (load audio), *Audio
+ändern* (change audio) once there is one, and *Audio entfernen* (remove audio). *Vorschau* (preview) shows the item
+with text and picture.
 
+- ***Schreibschutz*** (read-only), as described in the [properties panel](properties-panel.html). The drop list has no
+  *Beschriftung* (label).
 - ***Verbundene Ablegelisten* (connected drop lists):** the lists into which items *from this list* may be dragged.
   The connection only works in this direction. For an item to be dragged from a target list back into the start list,
   the target list has to be connected to the start list as well. The assistant connects all its lists to each other.
+  *Alle Auswählen* (select all) in the list connects the list to all other drop lists of the unit.
 - ***Ausrichtung* (alignment):** *vertikal* (vertical), *horizontal linksbündig* (horizontal, left-aligned) or
   *horizontal zentriert* (horizontal, centred).
+- ***Feste Breite*** (fixed width) with ***Breite*** (width): with the tick the list is exactly *Breite* pixels wide,
+  without it the list fills the width of its place. Besides, *Maximalbreite setzen* (set maximum width), as described
+  in the [properties panel](properties-panel.html). In expert mode these fields are in the tab *Position & Maße* (position and size).
 
 How a list behaves while items are dragged is set by the assistant in simple mode, and it stays that way:
 
@@ -57,9 +69,21 @@ Here the behaviour of every list can be changed on its own.
   item can be used more than once.
 - ***Platzhalter anzeigen* (show placeholders):** Where an item was dragged out, a grey placeholder remains. This
   setting excludes *Sortierliste*, *Verdrängen erlauben* and *Elemente kopieren*.
+- ***Platzhalter mit Durchschrift* (placeholders with carbon copy):** only with *Platzhalter anzeigen*, and ticked at
+  first. The placeholder shows the item that was dragged out, faded; without the tick it stays empty.
+- ***Nummerierung anzeigen* (show numbering):** every item has its number in the list in front of it, 1., 2. and so
+  on; with ***Nummerierung bei 0 beginnen*** (start numbering at 0) from 0.
 - ***Potentielle Ablagen hervorheben* (highlight possible targets):** While an item is dragged, the lists it may be
-  dropped into are highlighted.
-- ***Pflichtfeld*** (required) with ***Warnmeldung*** (warning message): as with the other input elements.
+  dropped into are highlighted. Their frame has the ***Farbe der Hervorhebung*** (highlight colour), `#006064` at
+  first.
+- ***Pflichtfeld*** (required) with ***Warnmeldung*** (warning message) and ***Relevant für „Presentation
+  Complete“*** (relevant for presentation complete), as described in the [properties panel](properties-panel.html).
+- *Position & Maße* (position and size) as in the [properties panel](properties-panel.html). A drop list made singly
+  has a *Mindesthöhe* (minimum height) of 57 pixels and a *Breite* of 240 at first.
+- *Gestaltung* (styling): *Hintergrundfarbe* (background colour) of the list, `#ededed` at first, and *Hintergrundfarbe
+  der Elemente* (background colour of the items) for the items, also while they are dragged, `#c9e0e0` at first; and
+  *Schriftfarbe*, *Schriftgröße*, *Fett*, *Kursiv* and *Unterstrichen* (font colour, font size, bold, italic,
+  underlined) for the items.
 
 ## What the coding receives
 

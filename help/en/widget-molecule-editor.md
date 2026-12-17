@@ -11,12 +11,25 @@ a module of its own, a widget the player calls up: in the preview from the studi
 ## What it looks like
 
 As for the [periodic table](widget-periodic-table.html), there is a button on the page that opens the molecule editor.
+Once something is drawn, the molecule appears as a picture next to the button.
 
-## Important settings
+## Settings
 
-- *Darstellungsart* (representation): *Valenzstrichformel* (valence line formula) or *Elektronenformel* (electron
-  formula).
-- The tabs for position, size and styling.
+### In the simple mode
+
+A molecule editor is made in the expert mode only. One that exists shows in the simple mode:
+
+- *Darstellungsart* (representation): *Valenzstrichformel* (valence line formula) at first, otherwise
+  *Elektronenformel* (electron formula).
+- *Maximalbreite setzen* (set maximum width), as described in the [properties panel](properties-panel.html).
+
+### In addition in the expert mode
+
+- *Relevant für "Presentation Complete"* (relevant for presentation complete), as described in the
+  [properties panel](properties-panel.html).
+- *Position & Maße* (position and size) as in the [properties panel](properties-panel.html).
+- *Gestaltung* (styling): only *Hintergrundfarbe* (background colour), `#f1f1f1` at first, and *Schriftfarbe* (font
+  colour), `#006064` at first. They colour the button and its symbol.
 
 ## What the coding receives
 

@@ -1,8 +1,8 @@
 {
   "languages": ["de", "en"],
   "sections": ["purpose", "appearance", "settings", "coding", "mistakes"],
-  "guides": ["editor", "element-bar", "properties-panel", "pages", "sections", "visibility-rules", "state-variables",
-    "element-list", "unit-settings", "text-editing", "unit-hints", "messages"],
+  "guides": ["editor", "element-bar", "properties-panel", "pages", "sections", "visibility-rules", "player-pages",
+    "state-variables", "element-list", "unit-settings", "text-editing", "unit-hints", "messages"],
   "elementGroups": [
     { "label": { "de": "Medium", "en": "Medium (media)" }, "types": ["text", "image", "audio", "video"] },
     { "label": { "de": "Eingabe", "en": "Eingabe (input)" },

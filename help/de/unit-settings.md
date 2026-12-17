@@ -8,12 +8,14 @@ Verfügung.
 - *Übersicht*: *Elementliste öffnen* zeigt alle Elemente der Aufgabe in einer Tabelle (siehe
   [Übersicht der Elemente](element-list.html)).
 - *Abschnittsnummerierung*: Mit *Nummerierung aktivieren* bekommt jeder Abschnitt eine Nummer (1., 2., …), links neben
-  dem Abschnitt; mit *vertikale Ausrichtung* steht sie darüber. Die Nummern zählen über alle Seiten weiter. Ein
-  Abschnitt, der keine Nummer bekommen soll, etwa eine Einleitung, wird im [Abschnittsmenü](sections.html) von der
-  Nummerierung ausgenommen.
+  dem Abschnitt; mit *vertikale Ausrichtung* steht sie darüber. *vertikale Ausrichtung* lässt sich erst wählen, wenn
+  die Nummerierung an ist. Die Nummern zählen über alle Seiten weiter; Abschnitte der dauerhaft sichtbaren Seite bekommen keine. Ein Abschnitt, der keine Nummer bekommen soll,
+  etwa eine Einleitung, wird im [Abschnittsmenü](sections.html) von der Nummerierung ausgenommen. Ein verborgener
+  Abschnitt behält seine Nummer; im Player fehlt sie dann in der Reihe.
 - *Navigation*: *Navigationsknopf zur nächsten Aufgabe anfügen* setzt ans Ende der letzten Seite einen Knopf, mit dem
   die Testperson zur nächsten Aufgabe weitergeht. Solange die Seiten untereinander stehen, zeigt der Editor ihn
-  am Ende der letzten Seite.
+  am Ende der letzten Seite. Im Player erscheint er erst, wenn die Aufgabe vollständig angezeigt wurde (siehe
+  [Die Aufgabe im Player](player-pages.html)).
 
 ![Die Aufgaben-Einstellungen](unit-settings-menu.png "Das Zahnrad-Menü mit aktivierter Abschnittsnummerierung.")
 

@@ -34,5 +34,6 @@ Ein Knopf liefert keinen Wert. Was er bewirkt, zeigt sich in dem, was er ändert
 
 - **Navigation doppelt.** Das Testcenter hat eigene Knöpfe zum Blättern. Ein Knopf *Nächste Aufgabe* auf der Seite
   ist nur sinnvoll, wenn das so gewollt ist.
-- **Seitennavigation ins Leere.** Wird die Zielseite gelöscht, führt der Knopf nirgendwohin. Nach dem Umbau von Seiten
-  lohnt ein Blick auf die Aktion.
+- **Seitennavigation ins Leere.** Wird die Zielseite gelöscht, nennt die Rückfrage den Knopf, und er verliert sein
+  Ziel. Werden Seiten verschoben, geteilt oder zusammengelegt, führt der Knopf weiter zu derselben Seite, auch wenn
+  sich ihre Nummer ändert.

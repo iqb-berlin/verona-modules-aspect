@@ -34,5 +34,6 @@ A button delivers no value. What it does shows in what it changes, in a state va
 
 - **Navigation twice.** The Testcenter has its own buttons for turning pages. A *Nächste Aufgabe* button on the page
   only makes sense if that is intended.
-- **Page navigation into nothing.** If the target page is deleted, the button leads nowhere. After pages have been
-  rearranged, a look at the action is worth it.
+- **Page navigation into nothing.** If the target page is deleted, the question names the button, and it loses its
+  target. If pages are moved, split or joined, the button keeps leading to the same page, even when its number
+  changes.

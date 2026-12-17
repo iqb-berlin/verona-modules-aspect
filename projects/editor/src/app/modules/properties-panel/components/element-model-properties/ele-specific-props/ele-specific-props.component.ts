@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { UIElementProperties, UIElementValue } from 'common/models/ui-element-interfaces';
 import {
@@ -22,6 +23,7 @@ export type PanelEleSpecificProperties = Pick<UIElementProperties, 'type'>;
 @Component({
   selector: 'aspect-ele-specific-props',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './ele-specific-props.component.html'
 })
 export class EleSpecificPropsComponent {

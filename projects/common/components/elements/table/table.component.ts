@@ -4,7 +4,8 @@ import {
   AfterViewChecked, ChangeDetectorRef,
   Component, ElementRef, HostListener, OnInit,
   Input, Output, EventEmitter,
-  QueryList, ViewChildren
+  QueryList, ViewChildren,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ElementComponent } from 'common/directives/element-component.directive';
 import { UIElement } from 'common/models/elements/element';
@@ -18,6 +19,7 @@ import { UIElementType } from 'common/models/ui-element-interfaces';
   selector: 'aspect-table',
   standalone: false,
   templateUrl: './table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./table.component.scss']
 })
 export class TableComponent extends CompoundElementComponent implements OnInit, AfterViewChecked {

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
@@ -21,6 +22,7 @@ import {
 @Component({
   selector: 'aspect-action-param-state-variable',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockActionParamStateVariableComponent {

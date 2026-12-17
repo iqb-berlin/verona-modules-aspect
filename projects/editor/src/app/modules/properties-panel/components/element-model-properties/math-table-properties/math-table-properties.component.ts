@@ -5,7 +5,8 @@ import {
   Input,
   Output,
   QueryList,
-  ViewChildren
+  ViewChildren,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { UnitService } from 'editor/src/app/services/unit.service';
 import {
@@ -25,6 +26,7 @@ type MathTableWritableProperty = keyof MathTableProperties | keyof VariableLayou
   selector: 'aspect-math-table-properties',
   standalone: false,
   templateUrl: './math-table-properties.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./math-table-properties.component.scss']
 })
 export class MathTablePropertiesComponent {

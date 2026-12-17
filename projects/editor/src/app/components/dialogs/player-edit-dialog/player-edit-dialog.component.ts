@@ -1,5 +1,6 @@
 import {
-  Component, Inject
+  Component, Inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
@@ -12,6 +13,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
   selector: 'aspect-player-edit-dialog',
   templateUrl: './player-edit-dialog.component.html',
   styleUrls: ['./player-edit-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PlayerEditDialogComponent {

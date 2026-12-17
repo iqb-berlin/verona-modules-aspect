@@ -1,7 +1,8 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
@@ -17,6 +18,7 @@ import {
 @Component({
   standalone: false,
   selector: 'aspect-rich-text-editor',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockRichTextEditorComponent {
@@ -28,6 +30,7 @@ class MockRichTextEditorComponent {
 @Component({
   standalone: false,
   selector: 'aspect-option-list-panel',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockOptionListPanelComponent {

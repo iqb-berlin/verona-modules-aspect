@@ -6,7 +6,7 @@ import {
   TranslateService
 } from '@ngx-translate/core';
 import { PlayerTranslateLoader } from 'player/src/app/classes/player-translate-loader';
-import { Input, Component } from '@angular/core';
+import { Input, Component, ChangeDetectionStrategy } from '@angular/core';
 import { APIService } from 'common/shared.module';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
 import { VeronaPostService } from 'player/modules/verona/services/verona-post.service';
@@ -25,6 +25,7 @@ describe('AppComponent', () => {
   @Component({
     selector: 'aspect-unit',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class UnitMenuStubComponent {

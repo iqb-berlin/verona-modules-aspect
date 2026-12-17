@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, OnInit, Output
+  Component, EventEmitter, Input, OnInit, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { InputAssistanceCustomStyle, InputAssistancePreset } from 'common/models/input-element-interfaces';
 import {
@@ -11,6 +12,7 @@ import { KeyInputLayout } from '../../configs/key-layout';
   selector: 'aspect-keypad-layout',
   templateUrl: './keypad-layout.component.html',
   styleUrls: ['./keypad-layout.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class KeypadLayoutComponent implements OnInit {

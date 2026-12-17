@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   ReactiveFormsModule, UntypedFormControl, UntypedFormGroup, Validators
 } from '@angular/forms';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import {
   TextFieldSimpleElement, TextFieldSimpleProperties
 } from 'common/models/elements/text-field-simple';
@@ -12,6 +12,7 @@ import { TextFieldSimpleComponent } from './text-field-simple.component';
 @Component({
   selector: 'aspect-cloze-child-error-message',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockClozeChildErrorMessageComponent {

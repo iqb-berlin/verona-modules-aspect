@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ElementService } from 'editor/src/app/services/element.service';
 import { ClozeElement } from 'common/models/elements/cloze';
 import { ImageElement } from 'common/models/elements/image';
@@ -37,6 +37,7 @@ import { UnitService } from 'editor/src/app/services/unit.service';
   selector: 'aspect-ui-element-toolbox',
   templateUrl: './ui-element-toolbox.component.html',
   styleUrls: ['./ui-element-toolbox.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class UiElementToolboxComponent {

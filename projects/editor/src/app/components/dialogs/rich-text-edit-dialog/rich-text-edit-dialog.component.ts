@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ClozeDocument } from 'common/models/elements/cloze';
 
@@ -6,6 +6,7 @@ import { ClozeDocument } from 'common/models/elements/cloze';
   selector: 'aspect-rich-text-edit-dialog',
   templateUrl: './rich-text-edit-dialog.component.html',
   styleUrls: ['./rich-text-edit-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class RichTextEditDialogComponent {

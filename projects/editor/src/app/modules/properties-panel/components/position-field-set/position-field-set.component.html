@@ -81,8 +81,8 @@
     {{'propertiesPanel.margin' | translate }}
     <div>
       <aspect-size-input-panel [label]="('propertiesPanel.top' | translate)"
-                               [value]="positionProperties.marginTop?.value"
-                               [unit]="positionProperties.marginTop?.unit"
+                               [value]="$safeNavigationMigration(positionProperties.marginTop?.value)"
+                               [unit]="$safeNavigationMigration(positionProperties.marginTop?.unit)"
                                [allowedUnits]="['px', '%']"
                                (valueUpdated)="updateModel.emit(
                                                  {
@@ -91,8 +91,8 @@
                                                  })">
       </aspect-size-input-panel>
       <aspect-size-input-panel [label]="('propertiesPanel.bottom' | translate)"
-                               [value]="positionProperties.marginBottom?.value"
-                               [unit]="positionProperties.marginBottom?.unit"
+                               [value]="$safeNavigationMigration(positionProperties.marginBottom?.value)"
+                               [unit]="$safeNavigationMigration(positionProperties.marginBottom?.unit)"
                                [allowedUnits]="['px', '%']"
                                (valueUpdated)="updateModel.emit(
                                                  {
@@ -101,8 +101,8 @@
                                                  })">
       </aspect-size-input-panel>
       <aspect-size-input-panel [label]="('propertiesPanel.left' | translate)"
-                               [value]="positionProperties.marginLeft?.value"
-                               [unit]="positionProperties.marginLeft?.unit"
+                               [value]="$safeNavigationMigration(positionProperties.marginLeft?.value)"
+                               [unit]="$safeNavigationMigration(positionProperties.marginLeft?.unit)"
                                [allowedUnits]="['px', '%']"
                                (valueUpdated)="updateModel.emit(
                                                  {
@@ -111,8 +111,8 @@
                                                  })">
       </aspect-size-input-panel>
       <aspect-size-input-panel [label]="('propertiesPanel.right' | translate)"
-                               [value]="positionProperties.marginRight?.value"
-                               [unit]="positionProperties.marginRight?.unit"
+                               [value]="$safeNavigationMigration(positionProperties.marginRight?.value)"
+                               [unit]="$safeNavigationMigration(positionProperties.marginRight?.unit)"
                                [allowedUnits]="['px', '%']"
                                (valueUpdated)="updateModel.emit(
                                                  {

@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, OnInit, ViewChild
+  AfterViewInit, Component, OnInit, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TetfolioElement } from 'common/models/elements/tetfolio';
 import { TetfolioComponent } from 'common/components/elements/tetfolio/tetfolio.component';
@@ -16,6 +17,7 @@ import {
   selector: 'aspect-tetfolio-group-element',
   templateUrl: './tetfolio-group-element.component.html',
   styleUrls: ['./tetfolio-group-element.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class TetfolioGroupElementComponent

@@ -1,9 +1,10 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'aspect-markable-delimiter',
   standalone: false,
   templateUrl: './markable-delimiter.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './markable-delimiter.component.scss'
 })
 export class MarkableDelimiterComponent {

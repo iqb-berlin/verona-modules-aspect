@@ -1,7 +1,8 @@
 /* eslint-disable max-classes-per-file -- the host component and the module that gives it
    its template scope belong together in this spec. */
 import {
-  Component, NgModule, Provider, TemplateRef, ViewChild
+  Component, NgModule, Provider, TemplateRef, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   ComponentFixture, TestBed, fakeAsync, tick
@@ -43,6 +44,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
       <div class="connected-content">content</div>
     </ng-template>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class OverlayHostComponent {

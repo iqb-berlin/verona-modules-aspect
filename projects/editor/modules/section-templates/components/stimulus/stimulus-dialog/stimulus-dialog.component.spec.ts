@@ -1,6 +1,8 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, EventEmitter, Output } from '@angular/core';
+import {
+  Component, EventEmitter, Output, ChangeDetectionStrategy
+} from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -17,6 +19,7 @@ import {
 @Component({
   standalone: false,
   selector: 'aspect-editor-text-stimulus',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockTextStimulusComponent {}
@@ -24,6 +27,7 @@ class MockTextStimulusComponent {}
 @Component({
   standalone: false,
   selector: 'aspect-editor-email-stimulus',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockEmailStimulusComponent {}
@@ -31,6 +35,7 @@ class MockEmailStimulusComponent {}
 @Component({
   standalone: false,
   selector: 'aspect-editor-message-stimulus',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockMessageStimulusComponent {}
@@ -38,6 +43,7 @@ class MockMessageStimulusComponent {}
 @Component({
   standalone: false,
   selector: 'aspect-editor-audio1-stimulus',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockAudio1StimulusComponent {
@@ -47,6 +53,7 @@ class MockAudio1StimulusComponent {
 @Component({
   standalone: false,
   selector: 'aspect-editor-audio2-stimulus',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockAudio2StimulusComponent {

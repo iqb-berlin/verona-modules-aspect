@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, OnInit, Output
+  Component, EventEmitter, Input, OnInit, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ARROW_KEYS, KeyInputLayout, KeyLayout } from 'player/modules/key-input/configs/key-layout';
 import { InputAssistanceCustomStyle, InputAssistancePreset } from 'common/models/input-element-interfaces';
@@ -8,6 +9,7 @@ import { InputAssistanceCustomStyle, InputAssistancePreset } from 'common/models
   selector: 'aspect-keypad',
   templateUrl: './keypad.component.html',
   styleUrls: ['./keypad.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class KeypadComponent implements OnInit {

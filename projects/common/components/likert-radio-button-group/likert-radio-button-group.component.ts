@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FormElementComponent } from 'common/directives/form-element-component.directive';
 import { LikertRowElement } from 'common/models/elements/likert-row';
 
@@ -6,6 +6,7 @@ import { LikertRowElement } from 'common/models/elements/likert-row';
   selector: 'aspect-likert-radio-button-group',
   templateUrl: './likert-radio-button-group.component.html',
   styleUrls: ['./likert-radio-button-group.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class LikertRadioButtonGroupComponent extends FormElementComponent {

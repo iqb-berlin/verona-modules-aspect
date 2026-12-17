@@ -1,6 +1,7 @@
 import {
   Component, OnInit, ViewChild,
-  ElementRef
+  ElementRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { AngularNodeViewComponent } from 'ngx-tiptap';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -10,6 +11,7 @@ import { MathFormulaMarkup } from 'common/utils/math-formula-markup';
   selector: 'aspect-nodeview-math-formula',
   standalone: false,
   templateUrl: './math-formula.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './math-formula.component.scss'
 })
 export class MathFormulaNodeviewComponent extends AngularNodeViewComponent implements OnInit {

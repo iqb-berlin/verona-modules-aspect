@@ -1,5 +1,5 @@
 // eslint-disable-next-line max-classes-per-file
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FirstLineAlignedControlDirective } from './first-line-aligned-control.directive';
@@ -27,6 +27,7 @@ import { FirstLineAlignedControlDirective } from './first-line-aligned-control.d
     .tall { display: inline-block; width: 30px; height: 42px; }
   `],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class TestHostComponent {
@@ -255,6 +256,7 @@ describe('FirstLineAlignedControlDirective', () => {
     .tall { display: inline-block; width: 30px; height: 42px; }
   `],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class GridHostComponent {

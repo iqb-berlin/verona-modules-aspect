@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { GeometryVariable } from 'common/models/geometry-interfaces';
@@ -25,6 +26,7 @@ describe('ExternalAppGroupElementComponent', () => {
   @Component({
     selector: 'aspect-geometry',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class GeometryStubComponent {

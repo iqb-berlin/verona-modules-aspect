@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, QueryList, ViewChildren
+  AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, QueryList, ViewChildren,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -20,6 +21,7 @@ import { EditorSection } from 'editor/src/app/models/editor-section';
   selector: 'aspect-editor-section-view',
   standalone: false,
   templateUrl: './section.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./section.component.scss']
 })
 export class SectionComponent implements AfterViewInit, OnDestroy {

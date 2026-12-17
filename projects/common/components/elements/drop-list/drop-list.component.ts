@@ -2,7 +2,8 @@ import {
   Component, Input, OnDestroy, OnInit,
   ComponentRef, ElementRef,
   ChangeDetectorRef,
-  ViewChildren, QueryList
+  ViewChildren, QueryList,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
@@ -17,6 +18,7 @@ import { DragOperatorService } from 'common/services/drag-operator.service';
   selector: 'aspect-drop-list',
   templateUrl: './drop-list.component.html',
   styleUrls: ['./drop-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class DropListComponent extends FormElementComponent implements OnInit, OnDestroy {

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
@@ -13,7 +14,12 @@ import {
   MarkingPanelPropertiesComponent
 } from './marking-panel-properties.component';
 
-@Component({ selector: 'aspect-highlight-properties', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-highlight-properties',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ''
+})
 class MockHighlightPropertiesComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Input() disabled!: boolean;

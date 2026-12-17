@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TableProperties } from 'common/models/elements/table';
 import { StickyHeaderProperties } from 'common/models/ui-element-interfaces';
@@ -21,6 +22,7 @@ export type PanelStickyHeaderProperties =
   selector: 'aspect-sticky-header-properties',
   templateUrl: './sticky-header-properties.component.html',
   styleUrls: ['./sticky-header-properties.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class StickyHeaderPropertiesComponent {

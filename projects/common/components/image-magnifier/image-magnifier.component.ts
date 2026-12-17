@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, HostListener, Input, Output
+  Component, EventEmitter, HostListener, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ValueChangeElement } from 'common/models/input-element-interfaces';
 
@@ -7,6 +8,7 @@ import { ValueChangeElement } from 'common/models/input-element-interfaces';
   selector: 'aspect-image-magnifier',
   templateUrl: './image-magnifier.component.html',
   styleUrls: ['./image-magnifier.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ImageMagnifierComponent {

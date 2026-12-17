@@ -4,10 +4,10 @@
   <mat-form-field appearance="fill">
     <mat-label>{{'propertiesPanel.width' | translate }}</mat-label>
     <input matInput type="number" min="0" aspectNumberField required #widthGeometryField="aspectNumberField"
-           [ngModel]="combinedProperties.dimensions?.width"
+           [ngModel]="$safeNavigationMigration(combinedProperties.dimensions?.width)"
            (numberChange)="commitDimension('width', $event)">
     <mat-error>{{ widthGeometryField.errorText }}</mat-error>
-    @if (combinedProperties.dimensions?.width === null) {
+    @if ($safeNavigationMigration(combinedProperties.dimensions?.width) === null) {
       <aspect-merged-marker matSuffix></aspect-merged-marker>
     }
   </mat-form-field>
@@ -16,10 +16,10 @@
       {{'propertiesPanel.height' | translate }}
     </mat-label>
     <input matInput type="number" min="0" aspectNumberField required #heightField="aspectNumberField"
-           [ngModel]="combinedProperties.dimensions?.height"
+           [ngModel]="$safeNavigationMigration(combinedProperties.dimensions?.height)"
            (numberChange)="commitDimension('height', $event)">
     <mat-error>{{ heightField.errorText }}</mat-error>
-    @if (combinedProperties.dimensions?.height === null) {
+    @if ($safeNavigationMigration(combinedProperties.dimensions?.height) === null) {
       <aspect-merged-marker matSuffix></aspect-merged-marker>
     }
   </mat-form-field>

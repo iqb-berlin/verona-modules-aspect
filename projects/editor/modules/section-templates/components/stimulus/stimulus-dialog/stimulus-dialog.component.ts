@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import {
   EmailStimulusComponent
@@ -19,6 +19,7 @@ import {
 @Component({
   standalone: false,
   selector: 'aspect-editor-stimulus-wizard-dialog',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './stimulus-dialog.component.html'
 })
 export class StimulusWizardDialogComponent {

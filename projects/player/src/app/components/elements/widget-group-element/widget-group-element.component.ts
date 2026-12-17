@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, OnDestroy, OnInit, ViewChild
+  AfterViewInit, Component, OnDestroy, OnInit, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ElementComponent } from 'common/directives/element-component.directive';
 import { VeronaPostService } from 'player/modules/verona/services/verona-post.service';
@@ -22,6 +23,7 @@ import { ElementModelElementCodeMappingService } from '../../../services/element
   selector: 'aspect-widget-group-element',
   templateUrl: './widget-group-element.component.html',
   styleUrls: ['./widget-group-element.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class WidgetGroupElementComponent

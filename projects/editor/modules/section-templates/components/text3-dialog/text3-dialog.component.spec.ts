@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -13,6 +14,7 @@ import {
 @Component({
   standalone: false,
   selector: 'aspect-rich-text-editor',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockRichTextEditorComponent {

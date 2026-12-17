@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Page } from 'common/models/page';
@@ -8,6 +8,7 @@ import { PrintLayoutComponent } from 'player/modules/print/components/print-layo
 @Component({
   selector: 'aspect-print-page',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockPrintPageComponent {

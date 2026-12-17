@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ClozeProperties } from 'common/models/elements/cloze';
 import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-properties';
 import { ElementService } from 'editor/src/app/services/element.service';
@@ -12,6 +12,7 @@ import { ElementService } from 'editor/src/app/services/element.service';
   selector: 'aspect-cloze-properties',
   templateUrl: './cloze-properties.component.html',
   styleUrls: ['./cloze-properties.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ClozePropertiesComponent {

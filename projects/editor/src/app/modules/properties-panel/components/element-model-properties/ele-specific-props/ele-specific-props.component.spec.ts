@@ -1,7 +1,8 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
@@ -15,79 +16,120 @@ import {
   EleSpecificPropsComponent
 } from './ele-specific-props.component';
 
-@Component({ selector: 'aspect-math-field-props', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-math-field-props', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockMathFieldPropsComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
-@Component({ selector: 'aspect-border-properties', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-border-properties', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockBorderPropertiesComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
-@Component({ selector: 'aspect-math-table-properties', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-math-table-properties',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ''
+})
 class MockMathTablePropertiesComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
-@Component({ selector: 'aspect-button-properties', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-button-properties', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockButtonPropertiesComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
-@Component({ selector: 'aspect-drop-list-properties', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-drop-list-properties',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ''
+})
 class MockDropListPropertiesComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
-@Component({ selector: 'aspect-geometry-props', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-geometry-props', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockGeometryPropsComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
-@Component({ selector: 'aspect-hotspot-props', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-hotspot-props', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockHotspotPropsComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
-@Component({ selector: 'aspect-slider-properties', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-slider-properties', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockSliderPropertiesComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
-@Component({ selector: 'aspect-text-props', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-text-props', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockTextPropsComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
-@Component({ selector: 'aspect-marking-panel-properties', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-marking-panel-properties',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ''
+})
 class MockMarkingPanelPropertiesComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
-@Component({ selector: 'aspect-table-properties', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-table-properties', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockTablePropertiesComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
-@Component({ selector: 'aspect-widget-periodic-table-properties', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-widget-periodic-table-properties',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ''
+})
 class MockWidgetPeriodicTablePropertiesComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();
 }
 
-@Component({ selector: 'aspect-widget-molecule-editor-properties', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-widget-molecule-editor-properties',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ''
+})
 class MockWidgetMoleculeEditorPropertiesComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Output() updateModel = new EventEmitter<{ property: string; value: UIElementValue }>();

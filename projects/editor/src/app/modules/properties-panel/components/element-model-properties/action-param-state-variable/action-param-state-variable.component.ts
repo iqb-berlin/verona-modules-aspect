@@ -1,11 +1,13 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { StateVariable } from 'common/models/state-variable';
 
 @Component({
   selector: 'aspect-action-param-state-variable',
   templateUrl: './action-param-state-variable.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ActionParamStateVariableComponent {

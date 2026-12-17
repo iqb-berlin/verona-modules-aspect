@@ -1,5 +1,6 @@
 import {
-  ChangeDetectorRef, Component, Input, OnDestroy, OnInit
+  ChangeDetectorRef, Component, Input, OnDestroy, OnInit,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   PlayerConfig,
@@ -40,6 +41,7 @@ import { ElementTypeService } from 'player/src/app/services/element-type.service
   selector: 'aspect-unit',
   templateUrl: './unit.component.html',
   styleUrls: ['./unit.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class UnitComponent implements OnInit, OnDestroy {

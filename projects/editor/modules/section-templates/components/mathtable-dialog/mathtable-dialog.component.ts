@@ -1,11 +1,13 @@
 import {
-  Component, ElementRef, QueryList, ViewChildren
+  Component, ElementRef, QueryList, ViewChildren,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 @Component({
   standalone: false,
   selector: 'aspect-editor-mathtable-wizard-dialog',
   templateUrl: './mathtable-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./mathtable-dialog.component.scss']
 })
 export class MathTableWizardDialogComponent {

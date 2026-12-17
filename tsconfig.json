@@ -2,7 +2,7 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": "./",
+    "rootDir": "./",
     "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,
     "strict": true,
@@ -10,7 +10,6 @@
     "noFallthroughCasesInSwitch": false,
     "sourceMap": true,
     "declaration": false,
-    "downlevelIteration": true,
     "experimentalDecorators": true,
     "moduleResolution": "bundler",
     "importHelpers": true,
@@ -28,6 +27,9 @@
       ],
       "player/*": [
         "./projects/player/*"
+      ],
+      "test-data/*": [
+        "./test-data/*"
       ]
     },
     "useDefineForClassFields": false

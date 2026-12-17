@@ -1,6 +1,7 @@
 /* eslint-disable max-classes-per-file */
 import {
-  Component, Input, Pipe, PipeTransform
+  Component, Input, Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
@@ -19,6 +20,7 @@ import { PrintSectionComponent } from './print-section.component';
 @Component({
   selector: 'aspect-print-element',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockPrintElementComponent {

@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { UIElementValue } from 'common/models/ui-element-interfaces';
 import { WidgetMoleculeEditorProperties } from 'common/models/elements/widget-molecule-editor';
@@ -8,6 +9,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
 @Component({
   selector: 'aspect-widget-molecule-editor-properties',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './widget-molecule-editor-properties.component.html'
 })
 export class WidgetMoleculeEditorPropertiesComponent {

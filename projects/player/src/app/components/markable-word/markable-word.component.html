@@ -2,18 +2,18 @@
       [class.is-active]="!!(markColor && markColor !== 'none')"
       [class.is-selected-yellow]="markColor === 'yellow' &&
                                   markingRange?.value?.first === id &&
-                                  markingRange?.value?.second === null"
+                                  $safeNavigationMigration(markingRange?.value?.second) === null"
       [class.is-selected-turquoise]="markColor === 'turquoise' &&
                                      markingRange?.value?.first === id &&
-                                     markingRange?.value?.second === null"
+                                     $safeNavigationMigration(markingRange?.value?.second) === null"
       [class.is-selected-orange]="markColor === 'orange' &&
                                   markingRange?.value?.first === id &&
-                                  markingRange?.value?.second === null"
+                                  $safeNavigationMigration(markingRange?.value?.second) === null"
       [class.is-selected-delete]="markColor === 'delete' &&
                                   markingRange?.value?.first === id &&
-                                  markingRange?.value?.second === null"
+                                  $safeNavigationMigration(markingRange?.value?.second) === null"
       [style.background-color]="markingRange?.value?.first === id &&
-                                markingRange?.value?.second === null ? null : color"
+                                $safeNavigationMigration(markingRange?.value?.second) === null ? null : color"
       (click)="onWordClick()">{{text}}</span>
 
 

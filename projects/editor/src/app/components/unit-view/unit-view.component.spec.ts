@@ -1,6 +1,7 @@
 // eslint-disable-next-line max-classes-per-file
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   ComponentFixture, TestBed, fakeAsync, tick
@@ -30,13 +31,19 @@ import { SelectionService } from 'editor/src/app/services/selection.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
 import { By } from '@angular/platform-browser';
 
-@Component({ selector: 'aspect-ui-element-toolbox', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-ui-element-toolbox', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockUiElementToolboxComponent {}
 
-@Component({ selector: 'aspect-element-properties', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-element-properties', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockElementPropertiesPanelComponent {}
 
-@Component({ selector: 'aspect-editor-page-view', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-editor-page-view', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockPageViewComponent {
   @Input() page!: EditorPage;
   @Input() pageIndex!: number;
@@ -45,7 +52,12 @@ class MockPageViewComponent {
   @Output() pagesChanged = new EventEmitter<void>();
 }
 
-@Component({ selector: 'aspect-unit-view-page-menu', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-unit-view-page-menu',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ''
+})
 class MockPageMenuComponent {
   @Input() page!: EditorPage;
   @Input() pageIndex!: number;

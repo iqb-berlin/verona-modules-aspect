@@ -1,5 +1,6 @@
 import {
-  Component, Input, Output, EventEmitter, ElementRef
+  Component, Input, Output, EventEmitter, ElementRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Page } from 'common/models/page';
 import { PagingMode } from 'player/modules/verona/models/verona';
@@ -11,6 +12,7 @@ import { NavigationService } from 'player/src/app/services/navigation.service';
   selector: 'aspect-page',
   templateUrl: './page.component.html',
   styleUrls: ['./page.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 

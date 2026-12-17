@@ -1,5 +1,6 @@
 import {
-  Component, Input, Output, EventEmitter
+  Component, Input, Output, EventEmitter,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { WidgetMoleculeEditorElement } from 'common/models/elements/widget-molecule-editor';
 import { WidgetMoleculeEditorCall } from 'common/models/widget-interfaces';
@@ -9,6 +10,7 @@ import { ElementComponent } from 'common/directives/element-component.directive'
   selector: 'aspect-widget-molecule-editor',
   templateUrl: './widget-molecule-editor.component.html',
   styleUrls: ['./widget-molecule-editor.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class WidgetMoleculeEditorComponent extends ElementComponent {

@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, ApplicationRef, Component, OnDestroy, OnInit, Renderer2, ViewChild
+  AfterViewInit, ApplicationRef, Component, OnDestroy, OnInit, Renderer2, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntil } from 'rxjs/operators';
 import { ElementComponent } from 'common/directives/element-component.directive';
@@ -55,6 +56,7 @@ import { DeviceService } from '../../../services/device.service';
   selector: 'aspect-compound-group-element',
   templateUrl: './compound-group-element.component.html',
   styleUrls: ['./compound-group-element.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class CompoundGroupElementComponent extends TextInputGroupDirective implements OnInit, AfterViewInit, OnDestroy {

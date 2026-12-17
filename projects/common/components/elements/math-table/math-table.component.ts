@@ -2,7 +2,8 @@ import {
   MathTableCell, MathTableElement, MathTableRow
 } from 'common/models/elements/math-table';
 import {
-  Component, ElementRef, EventEmitter, Input, OnInit, Output, QueryList, ViewChildren
+  Component, ElementRef, EventEmitter, Input, OnInit, Output, QueryList, ViewChildren,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ElementComponent } from 'common/directives/element-component.directive';
 import { ValueChangeElement } from 'common/models/input-element-interfaces';
@@ -11,6 +12,7 @@ import { ValueChangeElement } from 'common/models/input-element-interfaces';
   selector: 'aspect-math-table',
   templateUrl: './math-table.component.html',
   styleUrls: ['./math-table.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class MathTableComponent extends ElementComponent implements OnInit {

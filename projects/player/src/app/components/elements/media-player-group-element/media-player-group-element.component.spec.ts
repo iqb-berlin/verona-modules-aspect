@@ -1,6 +1,7 @@
 /* eslint-disable max-classes-per-file */
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   ComponentFixture, fakeAsync, TestBed, tick
@@ -23,6 +24,7 @@ import { MediaPlayerGroupElementComponent } from './media-player-group-element.c
 @Component({
   selector: 'aspect-audio',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class AudioStubComponent extends ElementComponent {
@@ -40,6 +42,7 @@ class AudioStubComponent extends ElementComponent {
 @Component({
   selector: 'aspect-video',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class VideoStubComponent extends ElementComponent {

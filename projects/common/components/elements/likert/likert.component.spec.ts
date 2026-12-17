@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { LikertElement, LikertProperties } from 'common/models/elements/likert';
 import {
   LikertRowElement, LikertRowProperties
@@ -21,6 +21,7 @@ import { LikertComponent } from './likert.component';
 @Component({
   selector: 'aspect-text-image-panel',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockTextImagePanelComponent {

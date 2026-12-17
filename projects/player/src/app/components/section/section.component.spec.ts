@@ -1,6 +1,7 @@
 /* eslint-disable max-classes-per-file */
 import {
-  Component, Input, Pipe, PipeTransform
+  Component, Input, Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialogModule } from '@angular/material/dialog';
@@ -28,6 +29,7 @@ class MockMeasurePipe implements PipeTransform {
 @Component({
   selector: 'aspect-element-group-selection',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockElementGroupSelectionComponent {

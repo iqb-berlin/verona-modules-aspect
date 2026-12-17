@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { LikertRowElement } from 'common/models/elements/likert-row';
 import { TextLabel } from 'common/models/label-interfaces';
@@ -10,6 +10,7 @@ import { IDService } from 'editor/src/app/services/id.service';
   selector: 'aspect-likert-row-edit-dialog',
   templateUrl: './likert-row-edit-dialog.component.html',
   styleUrls: ['./likert-row-edit-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class LikertRowEditDialogComponent {

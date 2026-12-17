@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interfaces';
 import { PropertyGroupGenerators } from 'common/models/elements/property-group-interfaces';
 import { DragImageComponent } from './drag-image.component';
@@ -10,6 +10,7 @@ import { DragImageComponent } from './drag-image.component';
   /* A height of its own, so that the layout tests can tell stretched from centred -- a label that fills
      its box measures the same either way -- and the `align-self` the real panel asks its parent for. */
   styles: [':host { display: block; height: 20px; align-self: center; }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockTextImagePanelComponent {

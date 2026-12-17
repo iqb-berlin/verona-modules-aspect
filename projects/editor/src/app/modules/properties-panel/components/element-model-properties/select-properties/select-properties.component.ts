@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   RadioButtonGroupComplexProperties
@@ -39,6 +40,7 @@ export type PanelSelectProperties =
 @Component({
   selector: 'aspect-select-properties',
   templateUrl: './select-properties.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class SelectPropertiesComponent {

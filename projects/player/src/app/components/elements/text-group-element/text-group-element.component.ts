@@ -5,7 +5,8 @@ import {
   OnDestroy,
   OnInit,
   Renderer2,
-  ViewChild
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TextComponent } from 'common/components/elements/text/text.component';
 import { TextElement } from 'common/models/elements/text';
@@ -26,6 +27,7 @@ import { ElementModelElementCodeMappingService } from '../../../services/element
   selector: 'aspect-text-group-element',
   templateUrl: './text-group-element.component.html',
   styleUrls: ['./text-group-element.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class TextGroupElementComponent extends ElementGroupDirective implements OnInit, AfterViewInit, OnDestroy {

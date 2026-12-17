@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TextAreaProperties } from 'common/models/elements/text-area';
 import { MultiLineTextProperties } from 'common/models/input-element-interfaces';
@@ -30,6 +31,7 @@ export type PanelMultiLineTextProperties =
   selector: 'aspect-multi-line-text-properties',
   templateUrl: './multi-line-text-properties.component.html',
   styleUrls: ['./multi-line-text-properties.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class MultiLineTextPropertiesComponent {

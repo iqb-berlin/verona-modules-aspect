@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TextElement } from 'common/models/elements/text';
 import { MarkingPanelElement } from 'common/models/elements/marking-panel';
@@ -9,6 +10,7 @@ import { MarkingData } from 'common/models/marking-data';
   selector: 'aspect-text-marking-bar',
   templateUrl: './text-marking-bar.component.html',
   styleUrls: ['./text-marking-bar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class TextMarkingBarComponent {

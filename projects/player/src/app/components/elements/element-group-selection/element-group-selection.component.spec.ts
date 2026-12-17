@@ -1,6 +1,6 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UIElement } from 'common/models/elements/element';
 import { ClozeElement } from 'common/models/elements/cloze';
 import { ImageElement } from 'common/models/elements/image';
@@ -17,6 +17,7 @@ describe('ElementGroupSelectionComponent', () => {
   @Component({
     selector: 'aspect-text-group-element',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class ElementTextGroupStubComponent {
@@ -27,6 +28,7 @@ describe('ElementGroupSelectionComponent', () => {
   @Component({
     selector: 'aspect-input-group-element',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class ElementInputGroupStubComponent {
@@ -37,6 +39,7 @@ describe('ElementGroupSelectionComponent', () => {
   @Component({
     selector: 'aspect-text-input-group-element',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class ElementTextInputGroupStubComponent {
@@ -47,6 +50,7 @@ describe('ElementGroupSelectionComponent', () => {
   @Component({
     selector: 'aspect-media-player-group-element',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class ElementMediaPlayerGroupStubComponent {
@@ -57,6 +61,7 @@ describe('ElementGroupSelectionComponent', () => {
   @Component({
     selector: 'aspect-compound-group-element',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class ElementCompoundGroupComponent {
@@ -67,6 +72,7 @@ describe('ElementGroupSelectionComponent', () => {
   @Component({
     selector: 'aspect-base-group-element',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class ElementBaseGroupComponent {
@@ -77,6 +83,7 @@ describe('ElementGroupSelectionComponent', () => {
   @Component({
     selector: 'aspect-interactive-group-element',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class ElementInteractiveGroupComponent {
@@ -87,6 +94,7 @@ describe('ElementGroupSelectionComponent', () => {
   @Component({
     selector: 'aspect-action-group-element',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class ElementActionGroupComponent {
@@ -97,6 +105,7 @@ describe('ElementGroupSelectionComponent', () => {
   @Component({
     selector: 'aspect-external-app-group-element',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class ElementExternalAppGroupStubComponent {
@@ -107,6 +116,7 @@ describe('ElementGroupSelectionComponent', () => {
   @Component({
     selector: 'aspect-widget-group-element',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class ElementWidgetGroupStubComponent {
@@ -117,6 +127,7 @@ describe('ElementGroupSelectionComponent', () => {
   @Component({
     selector: 'aspect-tetfolio-group-element',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class ElementTetfolioGroupStubComponent {

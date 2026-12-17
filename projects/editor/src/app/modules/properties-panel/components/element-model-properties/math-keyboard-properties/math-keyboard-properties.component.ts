@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   MATH_KEYBOARD_PRESETS, MathKeyboardPreset, MathKeyboardProperties
@@ -21,6 +22,7 @@ import { UnitService } from 'editor/src/app/services/unit.service';
   selector: 'aspect-math-keyboard-properties',
   templateUrl: './math-keyboard-properties.component.html',
   styleUrls: ['./math-keyboard-properties.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class MathKeyboardPropertiesComponent {

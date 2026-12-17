@@ -1,6 +1,7 @@
 /* eslint-disable max-classes-per-file */
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
@@ -17,6 +18,7 @@ import { TextGroupElementComponent } from './text-group-element.component';
 @Component({
   selector: 'aspect-text',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class TextStubComponent extends ElementComponent {
@@ -32,6 +34,7 @@ class TextStubComponent extends ElementComponent {
 @Component({
   selector: 'aspect-floating-marking-bar',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockFloatingMarkingBarComponent {

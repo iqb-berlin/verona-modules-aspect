@@ -1,6 +1,7 @@
 import {
   ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, QueryList, ViewChild,
-  ViewChildren
+  ViewChildren,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TextAreaMathElement, TextAreaMath } from 'common/models/elements/text-area-math';
 import { AreaSegmentComponent } from 'common/components/area-segment/area-segment.component';
@@ -17,6 +18,7 @@ import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.di
     '[class.height-limited]':
       'dynamicallyPositioned && !elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight'
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class TextAreaMathComponent extends TextInputComponent implements OnInit {

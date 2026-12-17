@@ -1,5 +1,7 @@
 /* eslint-disable max-classes-per-file */
-import { Component, Input, Type } from '@angular/core';
+import {
+  Component, Input, Type, ChangeDetectionStrategy
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule, UntypedFormGroup } from '@angular/forms';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
@@ -24,43 +26,57 @@ import { UnitStateService } from 'player/src/app/services/unit-state.service';
 import { InputGroupElementComponent } from './input-group-element.component';
 
 /* The child element components are replaced by stubs that still offer domElement and elementModel. */
-@Component({ selector: 'aspect-checkbox', template: '', standalone: false })
+@Component({
+  selector: 'aspect-checkbox', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class CheckboxStubComponent extends ElementComponent {
   @Input() elementModel!: CheckboxElement;
   @Input() parentForm!: UntypedFormGroup;
 }
 
-@Component({ selector: 'aspect-slider', template: '', standalone: false })
+@Component({
+  selector: 'aspect-slider', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class SliderStubComponent extends ElementComponent {
   @Input() elementModel!: SliderElement;
   @Input() parentForm!: UntypedFormGroup;
 }
 
-@Component({ selector: 'aspect-drop-list', template: '', standalone: false })
+@Component({
+  selector: 'aspect-drop-list', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class DropListStubComponent extends ElementComponent {
   @Input() elementModel!: DropListElement;
   @Input() parentForm!: UntypedFormGroup;
 }
 
-@Component({ selector: 'aspect-radio-button-group', template: '', standalone: false })
+@Component({
+  selector: 'aspect-radio-button-group', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class RadioStubComponent extends ElementComponent {
   @Input() elementModel!: RadioButtonGroupElement;
   @Input() parentForm!: UntypedFormGroup;
 }
 
-@Component({ selector: 'aspect-radio-group-images', template: '', standalone: false })
+@Component({
+  selector: 'aspect-radio-group-images', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class RadioImagesStubComponent extends ElementComponent {
   @Input() elementModel!: RadioButtonGroupComplexElement;
   @Input() parentForm!: UntypedFormGroup;
 }
 
-@Component({ selector: 'aspect-hotspot-image', template: '', standalone: false })
+@Component({
+  selector: 'aspect-hotspot-image', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class HotspotImageStubComponent extends ElementComponent {
   @Input() elementModel!: HotspotImageElement;
   @Input() parentForm!: UntypedFormGroup;
 }
 
-@Component({ selector: 'aspect-dropdown', template: '', standalone: false })
+@Component({
+  selector: 'aspect-dropdown', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class DropdownStubComponent extends ElementComponent {
   @Input() elementModel!: DropdownElement;
   @Input() parentForm!: UntypedFormGroup;

@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, OnDestroy, Output
+  Component, EventEmitter, Input, OnDestroy, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -12,6 +13,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   selector: 'aspect-button-properties',
   standalone: false,
   templateUrl: './button-properties.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./button-properties.component.scss']
 })
 export class ButtonPropertiesComponent implements OnDestroy {

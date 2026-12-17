@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { environment } from 'common/environment';
 import { TetfolioElement } from 'common/models/elements/tetfolio';
 import { CastPipe } from 'player/src/app/pipes/cast.pipe';
@@ -14,6 +14,7 @@ describe('TetfolioGroupElementComponent', () => {
   @Component({
     selector: 'aspect-tetfolio',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class TetfolioStubComponent {

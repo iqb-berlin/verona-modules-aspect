@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   VisibilityRule, VisibilityRuleOperators, VisibilityRuleOperatorsWithoutValue
@@ -10,6 +11,7 @@ import { VisibilityRuleTarget, VisibilityRuleTargets } from 'editor/src/app/util
   selector: 'aspect-visibility-rule-editor',
   templateUrl: './visibility-rule-editor.component.html',
   styleUrls: ['./visibility-rule-editor.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class VisibilityRuleEditorComponent {

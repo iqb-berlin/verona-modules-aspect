@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ImageElement } from 'common/models/elements/image';
 import { ValueChangeElement } from 'common/models/input-element-interfaces';
@@ -9,6 +10,7 @@ import { ElementComponent } from 'common/directives/element-component.directive'
   selector: 'aspect-image',
   templateUrl: './image.component.html',
   styleUrls: ['./image.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ImageComponent extends ElementComponent {

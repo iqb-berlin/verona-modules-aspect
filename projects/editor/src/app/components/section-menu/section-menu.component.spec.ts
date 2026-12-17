@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
@@ -41,7 +42,9 @@ import { SectionService } from 'editor/src/app/services/section.service';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
 
-@Component({ selector: 'aspect-size-input-panel', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-size-input-panel', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockSizeInputPanelComponent {
   @Input() min: number | null = null;
   @Input() label!: string;

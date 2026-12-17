@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { DropdownElement } from 'common/models/elements/dropdown';
 import { FormElementComponent } from 'common/directives/form-element-component.directive';
 
@@ -6,6 +6,7 @@ import { FormElementComponent } from 'common/directives/form-element-component.d
   selector: 'aspect-dropdown',
   templateUrl: './dropdown.component.html',
   styleUrls: ['./dropdown.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class DropdownComponent extends FormElementComponent {

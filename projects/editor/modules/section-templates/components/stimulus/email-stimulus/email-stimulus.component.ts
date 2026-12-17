@@ -1,10 +1,11 @@
 import { EmailStimulusOptions } from 'editor/modules/section-templates/models/stimulus-interfaces';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   standalone: false,
   selector: 'aspect-editor-email-stimulus',
   templateUrl: './email-stimulus.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./email-stimulus.component.scss']
 })
 export class EmailStimulusComponent {

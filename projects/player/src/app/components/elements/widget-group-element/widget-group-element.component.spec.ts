@@ -1,6 +1,6 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CastPipe } from 'player/src/app/pipes/cast.pipe';
 import { WidgetPeriodicTableElement } from 'common/models/elements/widget-periodic-table';
 import { VeronaPostService } from 'player/modules/verona/services/verona-post.service';
@@ -16,6 +16,7 @@ describe('WidgetGroupElementComponent', () => {
   @Component({
     selector: 'aspect-widget-periodic-table',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class WidgetPeriodicTableStubComponent {

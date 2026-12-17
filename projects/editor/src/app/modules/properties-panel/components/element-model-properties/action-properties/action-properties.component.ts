@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ButtonAction, UnitNavParam } from 'common/models/elements/button';
 import { TriggerAction } from 'common/models/elements/trigger';
@@ -31,6 +32,7 @@ export const TRIGGER_ACTIONS: readonly TriggerAction[] =
 @Component({
   selector: 'aspect-action-properties',
   templateUrl: './action-properties.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 

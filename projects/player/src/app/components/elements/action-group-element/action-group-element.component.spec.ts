@@ -1,6 +1,7 @@
 /* eslint-disable max-classes-per-file */
 import {
-  Component, Directive, EventEmitter, Input, Output, Pipe, PipeTransform
+  Component, Directive, EventEmitter, Input, Output, Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   ComponentFixture, fakeAsync, TestBed, tick
@@ -33,6 +34,7 @@ class MockIsEnabledNavigationTarget implements PipeTransform {
 @Component({
   selector: 'aspect-button',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class ButtonStubComponent extends ElementComponent {
@@ -43,6 +45,7 @@ class ButtonStubComponent extends ElementComponent {
 @Component({
   selector: 'aspect-trigger',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class TriggerStubComponent extends ElementComponent {

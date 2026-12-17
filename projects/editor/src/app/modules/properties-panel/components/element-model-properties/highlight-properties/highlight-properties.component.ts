@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { HighlightableProperties } from 'common/models/ui-element-interfaces';
 import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-properties';
@@ -7,6 +8,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
 @Component({
   selector: 'aspect-highlight-properties',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './highlight-properties.component.html'
 })
 

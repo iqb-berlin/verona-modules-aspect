@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SliderElement } from 'common/models/elements/slider';
 import { FormElementComponent } from 'common/directives/form-element-component.directive';
 
@@ -6,6 +6,7 @@ import { FormElementComponent } from 'common/directives/form-element-component.d
   selector: 'aspect-slider',
   templateUrl: './slider.component.html',
   styleUrls: ['./slider.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class SliderComponent extends FormElementComponent {

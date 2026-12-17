@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { RadioButtonGroupComplexElement } from 'common/models/elements/radio-button-group-complex';
 import { FormElementComponent } from 'common/directives/form-element-component.directive';
 import { RichTextStart } from 'common/utils/rich-text-start';
@@ -7,6 +7,7 @@ import { RichTextStart } from 'common/utils/rich-text-start';
   selector: 'aspect-radio-group-images',
   templateUrl: './radio-group-images.component.html',
   styleUrls: ['./radio-group-images.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class RadioGroupImagesComponent extends FormElementComponent {

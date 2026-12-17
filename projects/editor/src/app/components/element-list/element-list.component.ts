@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { UIElement } from 'common/models/elements/element';
 
@@ -7,6 +8,7 @@ import { UIElement } from 'common/models/elements/element';
   selector: 'aspect-element-list',
   standalone: false,
   templateUrl: './element-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./element-list.component.scss']
 })
 export class ElementListComponent {

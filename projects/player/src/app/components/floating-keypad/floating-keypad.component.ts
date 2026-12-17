@@ -1,5 +1,6 @@
 import {
-  Component, Input, OnChanges, SimpleChanges
+  Component, Input, OnChanges, SimpleChanges,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ConnectedPosition, Overlay, RepositionScrollStrategy } from '@angular/cdk/overlay';
 import { UIElementType } from 'common/models/ui-element-interfaces';
@@ -9,6 +10,7 @@ import { KeypadService } from '../../services/keypad.service';
   selector: 'aspect-floating-keypad',
   templateUrl: './floating-keypad.component.html',
   styleUrls: ['./floating-keypad.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class FloatingKeypadComponent implements OnChanges {

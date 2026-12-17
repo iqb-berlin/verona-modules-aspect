@@ -2,7 +2,8 @@ import {
   Component,
   EventEmitter,
   Input,
-  Output
+  Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { DialogService } from 'editor/src/app/services/dialog.service';
@@ -21,6 +22,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
 @Component({
   selector: 'aspect-options-field-set',
   templateUrl: './options-field-set.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class OptionsFieldSetComponent {

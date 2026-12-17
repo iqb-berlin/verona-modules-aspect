@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { VideoElement } from 'common/models/elements/video';
 import { MediaPlayerElementComponent } from 'common/directives/media-player-element-component.directive';
@@ -8,6 +9,7 @@ import { MediaPlayerElementComponent } from 'common/directives/media-player-elem
   selector: 'aspect-video',
   templateUrl: './video.component.html',
   styleUrls: ['./video.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class VideoComponent extends MediaPlayerElementComponent {

@@ -1,5 +1,6 @@
 import {
-  OnInit, OnChanges, OnDestroy, Component, EventEmitter, Input, Output
+  OnInit, OnChanges, OnDestroy, Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   BehaviorSubject,
@@ -13,6 +14,7 @@ import { ValueChangeElement } from 'common/models/input-element-interfaces';
   selector: 'aspect-media-player-control-bar',
   templateUrl: './media-player-control-bar.component.html',
   styleUrls: ['./media-player-control-bar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDestroy {

@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ButtonElement, ButtonEvent } from 'common/models/elements/button';
 import { ElementComponent } from 'common/directives/element-component.directive';
@@ -8,6 +9,7 @@ import { ElementComponent } from 'common/directives/element-component.directive'
   selector: 'aspect-button',
   templateUrl: './button.component.html',
   styleUrls: ['./button.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ButtonComponent extends ElementComponent {

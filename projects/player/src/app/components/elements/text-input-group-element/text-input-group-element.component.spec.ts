@@ -1,6 +1,7 @@
 /* eslint-disable max-classes-per-file */
 import {
-  Component, EventEmitter, Input, Output, Type
+  Component, EventEmitter, Input, Output, Type,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule, UntypedFormGroup } from '@angular/forms';
@@ -22,7 +23,9 @@ import { UnitStateService } from 'player/src/app/services/unit-state.service';
 import { TextInputGroupElementComponent } from './text-input-group-element.component';
 
 /* The child element components are replaced by stubs that still offer domElement and elementModel. */
-@Component({ selector: 'aspect-text-field', template: '', standalone: false })
+@Component({
+  selector: 'aspect-text-field', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class TextFieldStubComponent extends ElementComponent {
   @Input() elementModel!: TextFieldElement;
   @Input() parentForm!: UntypedFormGroup;
@@ -34,7 +37,9 @@ class TextFieldStubComponent extends ElementComponent {
   @Output() focusChanged = new EventEmitter<{ inputElement: HTMLElement; focused: boolean }>();
 }
 
-@Component({ selector: 'aspect-text-area', template: '', standalone: false })
+@Component({
+  selector: 'aspect-text-area', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class TextAreaStubComponent extends ElementComponent {
   @Input() elementModel!: TextAreaElement;
   @Input() parentForm!: UntypedFormGroup;
@@ -42,7 +47,9 @@ class TextAreaStubComponent extends ElementComponent {
   @Output() focusChanged = new EventEmitter<unknown>();
 }
 
-@Component({ selector: 'aspect-spell-correct', template: '', standalone: false })
+@Component({
+  selector: 'aspect-spell-correct', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class SpellCorrectStubComponent extends ElementComponent {
   @Input() elementModel!: SpellCorrectElement;
   @Input() parentForm!: UntypedFormGroup;
@@ -50,7 +57,9 @@ class SpellCorrectStubComponent extends ElementComponent {
   @Output() focusChanged = new EventEmitter<unknown>();
 }
 
-@Component({ selector: 'aspect-text-area-math', template: '', standalone: false })
+@Component({
+  selector: 'aspect-text-area-math', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class TextAreaMathStubComponent extends ElementComponent {
   @Input() elementModel!: TextAreaMathElement;
   @Input() parentForm!: UntypedFormGroup;
@@ -58,14 +67,18 @@ class TextAreaMathStubComponent extends ElementComponent {
   @Output() focusChanged = new EventEmitter<unknown>();
 }
 
-@Component({ selector: 'aspect-math-field', template: '', standalone: false })
+@Component({
+  selector: 'aspect-math-field', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class MathFieldStubComponent extends ElementComponent {
   @Input() elementModel!: MathFieldElement;
   @Input() parentForm!: UntypedFormGroup;
   @Output() focusChanged = new EventEmitter<unknown>();
 }
 
-@Component({ selector: 'aspect-floating-keypad', template: '', standalone: false })
+@Component({
+  selector: 'aspect-floating-keypad', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class MockFloatingKeypadComponent {
   @Input() isKeypadOpen!: boolean;
 }

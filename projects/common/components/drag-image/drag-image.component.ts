@@ -1,4 +1,6 @@
-import { ChangeDetectorRef, Component, Input } from '@angular/core';
+import {
+  ChangeDetectorRef, Component, Input, ChangeDetectionStrategy
+} from '@angular/core';
 import { DropListProperties } from 'common/models/elements/drop-list';
 import { DragNDropValueObject } from 'common/models/label-interfaces';
 
@@ -6,6 +8,7 @@ import { DragNDropValueObject } from 'common/models/label-interfaces';
   selector: 'aspect-drag-image',
   templateUrl: './drag-image.component.html',
   styleUrls: ['./drag-image.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class DragImageComponent {

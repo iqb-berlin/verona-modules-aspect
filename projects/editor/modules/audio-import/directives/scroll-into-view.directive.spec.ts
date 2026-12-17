@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ScrollIntoViewDirective } from './scroll-into-view.directive';
 
 @Component({
   template: '@if (shown) { <div class="host" aspectScrollIntoView></div> }',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class TestHostComponent {

@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, Renderer2
+  AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, Renderer2,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   BehaviorSubject, debounceTime, fromEvent, Subject, Subscription
@@ -23,6 +24,7 @@ declare const GGBApplet: GeoGebraAppletConstructor;
   selector: 'aspect-geometry',
   templateUrl: './geometry.component.html',
   styleUrls: ['./geometry.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class GeometryComponent extends ElementComponent implements AfterViewInit, OnDestroy {

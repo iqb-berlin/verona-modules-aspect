@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { DimensionProperties } from 'common/models/elements/property-group-interfaces';
 import { UIElementProperties } from 'common/models/ui-element-interfaces';
@@ -30,6 +30,7 @@ export type PanelStandardDimensionProperties = Pick<UIElementProperties, 'dimens
   selector: 'aspect-standard-dimension-properties',
   templateUrl: './standard-dimension-properties.component.html',
   styleUrls: ['./standard-dimension-properties.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class StandardDimensionPropertiesComponent {

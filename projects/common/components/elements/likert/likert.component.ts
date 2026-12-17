@@ -1,5 +1,6 @@
 import {
-  Component, Input, QueryList, ViewChildren
+  Component, Input, QueryList, ViewChildren,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CompoundElementComponent } from 'common/directives/compound-element.directive';
 import { ElementComponent } from 'common/directives/element-component.directive';
@@ -12,6 +13,7 @@ import {
   selector: 'aspect-likert',
   templateUrl: './likert.component.html',
   styleUrls: ['./likert.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class LikertComponent extends CompoundElementComponent {

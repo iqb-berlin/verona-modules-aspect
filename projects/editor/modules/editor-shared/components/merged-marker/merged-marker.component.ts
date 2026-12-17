@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Marks a field whose selected elements disagree about the value.
@@ -45,6 +45,7 @@ import { Component } from '@angular/core';
   selector: 'aspect-merged-marker',
   templateUrl: './merged-marker.component.html',
   styleUrls: ['./merged-marker.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class MergedMarkerComponent {}

@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ReferenceList, SectionLocation } from 'editor/src/app/classes/reference-manager';
 import { UIElement } from 'common/models/elements/element';
@@ -16,6 +16,7 @@ interface DeleteConfirmationData {
   selector: 'aspect-confirmation-dialog',
   templateUrl: './delete-confirmation-dialog.component.html',
   styleUrls: ['./delete-confirmation-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class DeleteConfirmationDialogComponent {

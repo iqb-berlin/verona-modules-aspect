@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TooltipPosition } from 'common/models/ui-element-interfaces';
 
@@ -6,6 +6,7 @@ import { TooltipPosition } from 'common/models/ui-element-interfaces';
   selector: 'aspect-tooltip-properties-dialog',
   templateUrl: './tooltip-properties-dialog.component.html',
   styleUrls: ['./tooltip-properties-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class TooltipPropertiesDialogComponent {

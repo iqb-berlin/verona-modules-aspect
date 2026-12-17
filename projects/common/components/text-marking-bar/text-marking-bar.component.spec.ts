@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
@@ -10,6 +11,7 @@ import { TextMarkingBarComponent } from './text-marking-bar.component';
 @Component({
   selector: 'aspect-text-marking-button',
   template: '<button type="button">M</button>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockTextMarkingButtonComponent {

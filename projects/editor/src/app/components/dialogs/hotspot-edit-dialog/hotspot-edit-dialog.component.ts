@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { Hotspot } from 'common/models/elements/hotspot-image';
@@ -8,6 +8,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
   selector: 'aspect-hotspot-edit-dialog',
   templateUrl: './hotspot-edit-dialog.component.html',
   styleUrls: ['./hotspot-edit-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class HotspotEditDialogComponent {

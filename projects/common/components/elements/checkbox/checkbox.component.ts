@@ -1,4 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import {
+  Component, Input, OnInit, ChangeDetectionStrategy
+} from '@angular/core';
 import { CheckboxElement } from 'common/models/elements/checkbox';
 import { FormElementComponent } from 'common/directives/form-element-component.directive';
 
@@ -6,6 +8,7 @@ import { FormElementComponent } from 'common/directives/form-element-component.d
   selector: 'aspect-checkbox',
   templateUrl: './checkbox.component.html',
   styleUrls: ['./checkbox.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class CheckboxComponent extends FormElementComponent implements OnInit {

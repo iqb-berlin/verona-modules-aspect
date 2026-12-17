@@ -7,7 +7,8 @@ import { ArrayIncludesPipe } from 'common/pipes/array-includes.pipe';
 import { MathFormulaPipe } from 'common/pipes/math-formula.pipe';
 import { ClozeLinePartsPipe } from 'common/pipes/cloze-line-parts.pipe';
 import {
-  Component, Input, Output, EventEmitter
+  Component, Input, Output, EventEmitter,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { UntypedFormGroup } from '@angular/forms';
@@ -21,6 +22,7 @@ import { ClozeComponent } from './cloze.component';
 @Component({
   selector: 'aspect-compound-child-overlay',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockClozeChildOverlayComponent {

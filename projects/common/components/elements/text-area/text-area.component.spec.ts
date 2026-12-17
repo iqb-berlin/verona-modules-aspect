@@ -4,7 +4,8 @@ import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angu
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import {
-  Component, Directive, EventEmitter, Input, Output, Pipe, PipeTransform
+  Component, Directive, EventEmitter, Input, Output, Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -15,6 +16,7 @@ import { TextAreaComponent } from './text-area.component';
 @Component({
   selector: 'aspect-cloze-child-error-message',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockClozeChildErrorMessageComponent {

@@ -1,5 +1,6 @@
 import {
-  Component, Input
+  Component, Input,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interfaces';
 import { AudioPlayerService } from 'common/services/audio-player.service';
@@ -11,6 +12,7 @@ import { AudioPlayerService } from 'common/services/audio-player.service';
   host: {
     '[class.is-playing]': 'audioPlayerService.playingPanel === this'
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class TextImagePanelComponent {

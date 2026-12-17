@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import {
   ComponentFixture, fakeAsync, TestBed, tick
 } from '@angular/core/testing';
@@ -13,6 +13,7 @@ import { ScrollToIndexDirective } from './scroll-to-index.directive';
  */
 @Component({
   template: '<div id="page" aspectScrollToIndex></div>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class TestComponent {}

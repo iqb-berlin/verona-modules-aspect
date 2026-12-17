@@ -2,7 +2,8 @@ import {
   ComponentFixture, fakeAsync, TestBed, tick
 } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -25,7 +26,9 @@ import {
   OptionsFieldSetComponent
 } from './options-field-set.component';
 
-@Component({ selector: 'aspect-option-list-panel', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-option-list-panel', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockOptionListPanelComponent {
   @Input() title: string | undefined;
   @Input() textFieldLabel!: string;

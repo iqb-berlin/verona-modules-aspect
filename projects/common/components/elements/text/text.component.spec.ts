@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TextElement, TextProperties } from 'common/models/elements/text';
 import { MarkingData } from 'common/models/marking-data';
@@ -11,6 +12,7 @@ import { TextComponent } from './text.component';
 @Component({
   selector: 'aspect-text-marking-bar',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockTextMarkingBarComponent {

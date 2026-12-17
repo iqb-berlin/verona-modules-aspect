@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import {
@@ -12,6 +12,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   standalone: false,
   selector: 'aspect-editor-droplist-wizard-dialog',
   templateUrl: './droplist-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './droplist-dialog.component.scss'
 })
 export class DroplistWizardDialogComponent {

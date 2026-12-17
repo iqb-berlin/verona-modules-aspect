@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChildren
+  Component, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChildren,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -14,6 +15,7 @@ import { EditorPage } from 'editor/src/app/models/editor-page';
   selector: 'aspect-editor-page-view',
   templateUrl: './page-view.component.html',
   styleUrls: ['./page-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PageViewComponent implements OnInit, OnDestroy {

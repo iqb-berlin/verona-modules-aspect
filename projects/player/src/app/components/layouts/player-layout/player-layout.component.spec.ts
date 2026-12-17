@@ -4,7 +4,9 @@ import {
 } from '@angular/core/testing';
 import { AlwaysVisiblePagePipe } from 'player/src/app/pipes/always-visible-page.pipe';
 import { ScrollPagesPipe } from 'common/pipes/scroll-pages.pipe';
-import { Component, Directive, Input } from '@angular/core';
+import {
+  Component, Directive, Input, ChangeDetectionStrategy
+} from '@angular/core';
 import { Page } from 'common/models/page';
 import { APIService } from 'common/shared.module';
 import { PagingMode } from 'player/modules/verona/models/verona';
@@ -37,6 +39,7 @@ describe('PlayerLayoutComponent', () => {
   @Component({
     selector: 'aspect-pages-layout',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class PagesLayoutStubComponent {
@@ -51,6 +54,7 @@ describe('PlayerLayoutComponent', () => {
   @Component({
     selector: 'aspect-math-keyboard-container',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class MockMathKeyboardContainerComponent {}

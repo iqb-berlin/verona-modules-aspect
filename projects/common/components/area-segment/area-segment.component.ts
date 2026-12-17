@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output, ViewChild
+  Component, EventEmitter, Input, Output, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   AreaTextInputComponent
@@ -12,6 +13,7 @@ import { MathKeyboardPreset } from 'common/models/input-element-interfaces';
   selector: 'aspect-text-area-math-segment',
   templateUrl: './area-segment.component.html',
   styleUrls: ['./area-segment.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class AreaSegmentComponent {

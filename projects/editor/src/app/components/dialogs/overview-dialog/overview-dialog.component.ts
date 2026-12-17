@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, ViewChild
+  AfterViewInit, Component, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
@@ -16,6 +17,7 @@ import { IDEditDialogComponent } from 'editor/src/app/components/dialogs/id-edit
   selector: 'aspect-overview-dialog',
   standalone: false,
   templateUrl: './overview-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './overview-dialog.component.scss'
 })
 export class OverviewDialogComponent implements AfterViewInit {

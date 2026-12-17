@@ -10,7 +10,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { OverlayModule } from '@angular/cdk/overlay';
 import {
   Component, Input, Output, EventEmitter, forwardRef,
-  Pipe, PipeTransform
+  Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { RangeSelectionService } from 'common/services/range-selection.service';
@@ -22,6 +23,7 @@ import { TextAreaMathComponent } from './text-area-math.component';
   selector: 'aspect-text-area-math-segment',
   template: '',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [{ provide: AreaSegmentComponent, useExisting: forwardRef(() => MockAreaSegmentComponent) }]
 })
 class MockAreaSegmentComponent {

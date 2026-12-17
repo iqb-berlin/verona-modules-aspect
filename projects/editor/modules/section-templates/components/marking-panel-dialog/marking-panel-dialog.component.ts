@@ -1,10 +1,11 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 @Component({
   standalone: false,
   selector: 'aspect-editor-text2-wizard-dialog',
   templateUrl: './marking-panel-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./marking-panel-dialog.component.scss']
 })
 export class MarkingPanelDialogComponent {

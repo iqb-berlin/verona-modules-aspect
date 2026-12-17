@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { DialogService } from 'editor/src/app/services/dialog.service';
@@ -9,6 +10,7 @@ import { Label } from 'common/models/label-interfaces';
   selector: 'aspect-option-list-panel',
   standalone: false,
   templateUrl: './option-list-panel.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./option-list-panel.component.scss']
 })
 export class OptionListPanelComponent {

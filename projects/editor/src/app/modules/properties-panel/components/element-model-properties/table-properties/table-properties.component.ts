@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, OnDestroy, OnInit, Output
+  Component, EventEmitter, Input, OnDestroy, OnInit, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ElementService } from 'editor/src/app/services/element.service';
 import { MessageService } from 'editor/src/app/services/message.service';
@@ -15,6 +16,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
   selector: 'aspect-table-properties',
   standalone: false,
   templateUrl: './table-properties.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./table-properties.component.scss']
 })
 export class TablePropertiesComponent implements OnInit, OnDestroy {

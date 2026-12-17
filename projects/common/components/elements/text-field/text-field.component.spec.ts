@@ -6,7 +6,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import {
-  Component, Input, Pipe, PipeTransform
+  Component, Input, Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TextFieldElement, TextFieldProperties } from 'common/models/elements/text-field';
 import { InputElement } from 'common/models/elements/element';
@@ -15,6 +16,7 @@ import { TextFieldComponent } from './text-field.component';
 @Component({
   selector: 'aspect-cloze-child-error-message',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockClozeChildErrorMessageComponent {

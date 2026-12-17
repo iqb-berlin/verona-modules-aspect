@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { VisibilityRuleOperators, VisibilityRuleOperatorsWithoutValue } from 'common/models/visibility-rule';
 import { VisibilityRuleAnswerKind, VisibilityRuleTargets } from 'editor/src/app/utils/visibility-rule-targets';
 
@@ -24,6 +24,7 @@ interface HelpRow {
   selector: 'aspect-visibility-rules-help',
   templateUrl: './visibility-rules-help.component.html',
   styleUrls: ['./visibility-rules-help.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class VisibilityRulesHelpComponent {

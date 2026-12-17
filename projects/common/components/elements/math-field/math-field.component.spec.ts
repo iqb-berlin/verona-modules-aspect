@@ -4,7 +4,8 @@ import { MathFieldElement } from 'common/models/elements/math-field';
 import { UntypedFormControl, UntypedFormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import {
-  Component, Input, Output, EventEmitter, Pipe, PipeTransform
+  Component, Input, Output, EventEmitter, Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { PropertyGroupGenerators } from 'common/models/elements/property-group-interfaces';
 import { MathfieldElement } from 'mathlive';
@@ -17,6 +18,7 @@ import { MathFieldComponent } from './math-field.component';
 @Component({
   selector: 'aspect-math-input',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockMathInputComponent {

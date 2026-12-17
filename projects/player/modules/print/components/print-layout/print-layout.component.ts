@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Page } from 'common/models/page';
 import { PrintMode } from 'player/modules/verona/models/verona';
 
@@ -6,6 +6,7 @@ import { PrintMode } from 'player/modules/verona/models/verona';
   selector: 'aspect-print-layout',
   templateUrl: './print-layout.component.html',
   styleUrl: './print-layout.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PrintLayoutComponent {

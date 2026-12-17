@@ -1,5 +1,7 @@
 // eslint-disable-next-line max-classes-per-file
-import { Component, Directive, Input } from '@angular/core';
+import {
+  Component, Directive, Input, ChangeDetectionStrategy
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -11,7 +13,9 @@ interface StubElementModel {
   dimensions: { width: number; height: number };
 }
 
-@Component({ selector: 'aspect-dropdown', template: '', standalone: false })
+@Component({
+  selector: 'aspect-dropdown', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class MockDropdownComponent {
   @Input() elementModel!: StubElementModel;
   @Input() clozeContext!: boolean;

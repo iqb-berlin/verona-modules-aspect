@@ -1,5 +1,6 @@
 import {
-  Component, ElementRef, EventEmitter, Input, Output, QueryList, ViewChild, ViewChildren
+  Component, ElementRef, EventEmitter, Input, Output, QueryList, ViewChild, ViewChildren,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Section } from 'common/models/section';
 import { UnitService } from 'editor/src/app/services/unit.service';
@@ -11,6 +12,7 @@ import { UIElementType } from 'common/models/ui-element-interfaces';
   selector: 'aspect-editor-static-section',
   standalone: false,
   templateUrl: './static-section.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./static-section.component.scss']
 })
 export class StaticSectionComponent {

@@ -1,6 +1,7 @@
 /* eslint-disable max-classes-per-file */
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   ComponentFixture, fakeAsync, TestBed, tick
@@ -38,6 +39,7 @@ import {
 @Component({
   selector: 'aspect-likert',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class LikertStubComponent extends ElementComponent {
@@ -49,6 +51,7 @@ class LikertStubComponent extends ElementComponent {
 @Component({
   selector: 'aspect-cloze',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class ClozeStubComponent extends ElementComponent {
@@ -60,6 +63,7 @@ class ClozeStubComponent extends ElementComponent {
 @Component({
   selector: 'aspect-table',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class TableStubComponent extends ElementComponent {
@@ -75,6 +79,7 @@ class TableStubComponent extends ElementComponent {
 @Component({
   selector: 'aspect-floating-keypad',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockFloatingKeypadComponent {

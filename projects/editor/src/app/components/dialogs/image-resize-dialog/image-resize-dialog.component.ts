@@ -1,5 +1,6 @@
 import {
-  Component, Inject, OnDestroy, OnInit
+  Component, Inject, OnDestroy, OnInit,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
@@ -20,6 +21,7 @@ const ESTIMATE_DELAY = 300;
   selector: 'aspect-image-resize-dialog',
   templateUrl: './image-resize-dialog.component.html',
   styleUrls: ['./image-resize-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ImageResizeDialogComponent implements OnInit, OnDestroy {

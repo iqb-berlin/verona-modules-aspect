@@ -1,11 +1,14 @@
 import { Audio1StimulusOptions } from 'editor/modules/section-templates/models/stimulus-interfaces';
-import { Component, EventEmitter, Output } from '@angular/core';
+import {
+  Component, EventEmitter, Output, ChangeDetectionStrategy
+} from '@angular/core';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 
 @Component({
   standalone: false,
   selector: 'aspect-editor-audio1-stimulus',
   templateUrl: './audio1-stimulus.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./audio1-stimulus.component.scss']
 })
 export class Audio1StimulusComponent {

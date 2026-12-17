@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { VerticalButtonAlignmentProperties } from 'common/models/ui-element-interfaces';
 import { CheckboxProperties } from 'common/models/elements/checkbox';
@@ -17,6 +18,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
   selector: 'aspect-button-alignment-properties',
   templateUrl: './button-alignment-properties.component.html',
   styleUrls: ['./button-alignment-properties.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ButtonAlignmentPropertiesComponent {

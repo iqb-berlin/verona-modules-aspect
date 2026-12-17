@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ImageProperties } from 'common/models/elements/image';
 import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-properties';
@@ -8,6 +9,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
   selector: 'aspect-image-properties',
   templateUrl: './image-properties.component.html',
   styleUrls: ['./image-properties.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ImagePropertiesComponent {

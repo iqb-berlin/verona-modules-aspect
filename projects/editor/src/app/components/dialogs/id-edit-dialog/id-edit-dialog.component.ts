@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import {
   AbstractControl, FormControl,
@@ -10,6 +10,7 @@ import { IDService } from 'editor/src/app/services/id.service';
 @Component({
   selector: 'aspect-id-edit-dialog',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './id-edit-dialog.component.html'
 })
 export class IDEditDialogComponent {

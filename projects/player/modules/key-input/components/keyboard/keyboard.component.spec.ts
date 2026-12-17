@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { KeyboardComponent } from 'player/modules/key-input/components/keyboard/keyboard.component';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { KeyLayout } from 'player/modules/key-input/configs/key-layout';
 import { GetAlternativeKeyPipe } from 'player/modules/key-input/pipes/get-alternative-key.pipe';
@@ -14,6 +14,7 @@ describe('KeyboardComponent', () => {
   @Component({
     selector: 'aspect-keyboard-key',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class KeyboardKeyComponent {

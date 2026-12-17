@@ -1,4 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import {
+  Component, Input, OnInit, ChangeDetectionStrategy
+} from '@angular/core';
 import { Section } from 'common/models/section';
 import { SectionCounter } from 'common/utils/section-counter';
 import { PrintMode } from 'player/modules/verona/models/verona';
@@ -7,6 +9,7 @@ import { PrintMode } from 'player/modules/verona/models/verona';
   selector: 'aspect-print-section',
   templateUrl: './print-section.component.html',
   styleUrls: ['./print-section.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PrintSectionComponent implements OnInit {

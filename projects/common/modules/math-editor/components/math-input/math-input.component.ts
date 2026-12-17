@@ -11,7 +11,8 @@ import {
   OnInit,
   Output,
   SimpleChanges,
-  ViewChild
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MacroDefinition, MathfieldElement, ParseMode } from 'mathlive';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
@@ -34,6 +35,7 @@ import { MathliveModel } from 'common/modules/math-editor/utils/mathlive-model';
   host: {
     '[class.height-limited]': 'heightLimited'
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class MathInputComponent implements OnInit, OnChanges, OnDestroy {

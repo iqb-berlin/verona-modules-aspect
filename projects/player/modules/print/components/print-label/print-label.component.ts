@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ElementComponent } from 'common/directives/element-component.directive';
 import { ConnectedPosition, Overlay, RepositionScrollStrategy } from '@angular/cdk/overlay';
 
@@ -6,6 +6,7 @@ import { ConnectedPosition, Overlay, RepositionScrollStrategy } from '@angular/c
   selector: 'aspect-print-label',
   templateUrl: './print-label.component.html',
   styleUrl: './print-label.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PrintLabelComponent {

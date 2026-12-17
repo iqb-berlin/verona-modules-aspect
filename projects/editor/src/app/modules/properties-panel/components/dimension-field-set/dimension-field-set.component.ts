@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { DimensionProperties, PositionProperties } from 'common/models/elements/property-group-interfaces';
@@ -11,6 +11,7 @@ import {
 @Component({
   selector: 'aspect-dimension-field-set',
   templateUrl: './dimension-field-set.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 

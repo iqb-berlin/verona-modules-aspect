@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CheckboxProperties } from 'common/models/elements/checkbox';
 import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-properties';
@@ -20,6 +21,7 @@ import { UnitService } from 'editor/src/app/services/unit.service';
   selector: 'aspect-checkbox-properties',
   templateUrl: './checkbox-properties.component.html',
   styleUrls: ['./checkbox-properties.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class CheckboxPropertiesComponent {

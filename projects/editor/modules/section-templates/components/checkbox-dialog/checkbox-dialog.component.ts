@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { FileService } from 'common/services/file.service';
 import { DialogService } from 'editor/src/app/services/dialog.service';
@@ -7,6 +7,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   standalone: false,
   selector: 'aspect-editor-checkbox-wizard-dialog',
   templateUrl: './checkbox-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./checkbox-dialog.component.scss']
 })
 export class CheckboxWizardDialogComponent {

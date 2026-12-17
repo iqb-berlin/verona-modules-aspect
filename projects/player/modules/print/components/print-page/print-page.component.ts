@@ -1,5 +1,6 @@
 import {
-  Component, Input
+  Component, Input,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Page } from 'common/models/page';
 import { PagingMode, PrintMode } from 'player/modules/verona/models/verona';
@@ -8,6 +9,7 @@ import { PagingMode, PrintMode } from 'player/modules/verona/models/verona';
   selector: 'aspect-print-page',
   templateUrl: './print-page.component.html',
   styleUrls: ['./print-page.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 

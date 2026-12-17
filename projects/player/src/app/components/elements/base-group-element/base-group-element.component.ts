@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, OnInit, ViewChild, ViewContainerRef
+  AfterViewInit, Component, OnInit, ViewChild, ViewContainerRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ComponentRegistry } from 'common/utils/component-registry';
 import { ElementComponent } from 'common/directives/element-component.directive';
@@ -10,6 +11,7 @@ import { ElementGroupDirective } from '../../../directives/element-group.directi
   selector: 'aspect-base-group-element',
   templateUrl: './base-group-element.component.html',
   styleUrls: ['./base-group-element.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class BaseGroupElementComponent extends ElementGroupDirective implements OnInit, AfterViewInit {

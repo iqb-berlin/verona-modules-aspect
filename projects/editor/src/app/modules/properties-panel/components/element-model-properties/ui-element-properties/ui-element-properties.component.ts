@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, OnChanges, Output, SimpleChanges
+  Component, EventEmitter, Input, OnChanges, Output, SimpleChanges,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { UIElement } from 'common/models/elements/element';
 import { MathFieldElement } from 'common/models/elements/math-field';
@@ -35,6 +36,7 @@ export type PanelUIElementProperties =
   selector: 'aspect-ui-element-properties',
   templateUrl: './ui-element-properties.component.html',
   styleUrls: ['./ui-element-properties.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class UIElementPropertiesComponent implements OnChanges {

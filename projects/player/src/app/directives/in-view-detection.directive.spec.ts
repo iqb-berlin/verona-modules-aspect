@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { InViewDetectionDirective } from './in-view-detection.directive';
@@ -10,6 +10,7 @@ import { InViewDetectionDirective } from './in-view-detection.directive';
  */
 @Component({
   template: '<div id="detection-area" aspectInViewDetection></div>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class TestComponent {}

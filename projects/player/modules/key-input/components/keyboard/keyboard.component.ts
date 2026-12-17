@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, OnInit, Output
+  Component, EventEmitter, Input, OnInit, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { KeyLayout } from 'player/modules/key-input/configs/key-layout';
 import { InputAssistancePreset } from 'common/models/input-element-interfaces';
@@ -8,6 +9,7 @@ import { InputAssistancePreset } from 'common/models/input-element-interfaces';
   selector: 'aspect-keyboard',
   templateUrl: './keyboard.component.html',
   styleUrls: ['./keyboard.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class KeyboardComponent implements OnInit {

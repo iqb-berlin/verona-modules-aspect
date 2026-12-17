@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import {
-  Component, Input, Output, EventEmitter
+  Component, Input, Output, EventEmitter,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MathKeyboardPreset } from 'common/models/input-element-interfaces';
 import {
@@ -12,6 +13,7 @@ import { AreaSegmentComponent } from './area-segment.component';
 @Component({
   selector: 'aspect-math-input',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockMathInputComponent {

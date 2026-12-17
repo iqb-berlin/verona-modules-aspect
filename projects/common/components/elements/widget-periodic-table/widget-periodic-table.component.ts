@@ -1,5 +1,6 @@
 import {
-  Component, Input, Output, EventEmitter
+  Component, Input, Output, EventEmitter,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { WidgetPeriodicTableElement } from 'common/models/elements/widget-periodic-table';
 import { WidgetPeriodicTableCall } from 'common/models/widget-interfaces';
@@ -9,6 +10,7 @@ import { ElementComponent } from 'common/directives/element-component.directive'
   selector: 'aspect-widget-periodic-table',
   templateUrl: './widget-periodic-table.component.html',
   styleUrls: ['./widget-periodic-table.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class WidgetPeriodicTableComponent extends ElementComponent {

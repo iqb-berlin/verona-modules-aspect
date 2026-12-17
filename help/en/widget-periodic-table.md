@@ -13,15 +13,28 @@ Testcenter. Selected elements appear next to the button.
 
 ![The properties panel of a periodic table](widget-periodic-table-editor.png "The settings of a periodic table.")
 
-## Important settings
+## Settings
+
+### In the simple mode
+
+A periodic table is made in the expert mode only. One that exists shows in the simple mode:
 
 - What each field shows: *Ordnungszahlen* (atomic numbers), *Elektronegativität* (electronegativity), *Mittlere
-  relative Atommasse* (mean relative atomic mass), *Elementnamen* (names) and *Elementsymbole* (symbols).
+  relative Atommasse* (mean relative atomic mass), *Elementnamen* (names) and *Elementsymbole* (symbols); at first all
+  are ticked except *Elektronegativität*.
 - *Felder nach Block einfärben (s, p, d, f)* (colour fields by block).
-- *Max. Anzahl Auswahlen* (maximum number of selections): how many elements the test taker may choose; 0 means look
-  only.
+- *Max. Anzahl Auswahlen* (maximum number of selections): how many elements the test taker may choose, 1 at first; 0
+  means look only.
 - *Schließen bei Auswahl* (close on selection): the periodic table closes as soon as something is chosen.
-- The tabs for position, size and styling.
+- *Maximalbreite setzen* (set maximum width), as described in the [properties panel](properties-panel.html).
+
+### In addition in the expert mode
+
+- *Relevant für "Presentation Complete"* (relevant for presentation complete), as described in the
+  [properties panel](properties-panel.html).
+- *Position & Maße* (position and size) as in the [properties panel](properties-panel.html).
+- *Gestaltung* (styling): only *Hintergrundfarbe* (background colour), `#f1f1f1` at first, and *Schriftfarbe* (font
+  colour), `#006064` at first. They colour the round button and its symbol.
 
 ## What the coding receives
 

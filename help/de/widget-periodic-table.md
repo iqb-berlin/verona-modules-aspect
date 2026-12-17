@@ -13,14 +13,25 @@ Testung beim Testcenter. Ausgewählte Elemente erscheinen neben dem Knopf.
 
 ![Das Eigenschaftenfeld eines Periodensystems](widget-periodic-table-editor.png "Die Einstellungen eines Periodensystems.")
 
-## Wichtige Einstellungen
+## Einstellungen
+
+### Im einfachen Modus
+
+Angelegt wird ein Periodensystem nur im Erweiterten Modus. Ein vorhandenes zeigt im einfachen Modus:
 
 - Was jedes Feld zeigt: *Ordnungszahlen*, *Elektronegativität*, *Mittlere relative Atommasse*, *Elementnamen* und
-  *Elementsymbole*.
+  *Elementsymbole*; zunächst sind alle außer *Elektronegativität* angekreuzt.
 - *Felder nach Block einfärben (s, p, d, f)*.
-- *Max. Anzahl Auswahlen*: wie viele Elemente die Testperson wählen darf; 0 heißt nur Ansehen.
+- *Max. Anzahl Auswahlen*: wie viele Elemente die Testperson wählen darf, zunächst 1; 0 heißt nur Ansehen.
 - *Schließen bei Auswahl*: Das Periodensystem schließt sich, sobald gewählt ist.
-- Die Reiter für Position, Größe und Gestaltung.
+- *Maximalbreite setzen*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
+
+### Zusätzlich im Erweiterten Modus
+
+- *Relevant für "Presentation Complete"*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html).
+- *Gestaltung*: nur *Hintergrundfarbe*, zunächst `#f1f1f1`, und *Schriftfarbe*, zunächst `#006064`. Sie färben den
+  runden Knopf und sein Symbol.
 
 ## Was die Kodierung bekommt
 

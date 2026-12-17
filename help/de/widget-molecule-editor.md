@@ -10,11 +10,23 @@ ist ein eigenes Modul, ein Widget, das der Player aufruft: in der Vorschau beim 
 ## So sieht er aus
 
 Wie beim [Periodensystem](widget-periodic-table.html) steht auf der Seite ein Knopf, der den Molekül-Editor öffnet.
+Ist etwas gezeichnet, erscheint das Molekül als Bild neben dem Knopf.
 
-## Wichtige Einstellungen
+## Einstellungen
 
-- *Darstellungsart*: *Valenzstrichformel* oder *Elektronenformel*.
-- Die Reiter für Position, Größe und Gestaltung.
+### Im einfachen Modus
+
+Angelegt wird ein Molekül-Editor nur im Erweiterten Modus. Ein vorhandener zeigt im einfachen Modus:
+
+- *Darstellungsart*: zunächst *Valenzstrichformel*, sonst *Elektronenformel*.
+- *Maximalbreite setzen*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
+
+### Zusätzlich im Erweiterten Modus
+
+- *Relevant für "Presentation Complete"*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html).
+- *Gestaltung*: nur *Hintergrundfarbe*, zunächst `#f1f1f1`, und *Schriftfarbe*, zunächst `#006064`. Sie färben den
+  Knopf und sein Symbol.
 
 ## Was die Kodierung bekommt
 

@@ -11,11 +11,16 @@ hinter den anderen Elementen.
 
 Ein Rahmen ist eine Linie um eine Fläche, auf Wunsch mit runden Ecken und einer Hintergrundfarbe.
 
-## Wichtige Einstellungen
+## Einstellungen
 
-- *Kante oben*, *Kante unten*, *Kante links* und *Kante rechts*: welche Seiten eine Linie haben.
-- Im Reiter für die Gestaltung: *Farbe*, *Stärke*, *Stil* und *Radius* der Linie, die Hintergrundfarbe.
-- Die Reiter für Position und Größe.
+- *Kante oben*, *Kante unten*, *Kante links* und *Kante rechts*: welche Seiten eine Linie haben; zunächst alle.
+- *Relevant für "Presentation Complete"*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html); der *Z-Index* ist zunächst -1, damit der
+  Rahmen hinter den anderen Elementen liegt.
+- *Gestaltung*: nur *Hintergrundfarbe*, zunächst `transparent`, und unter *Rahmen* *Radius*, *Farbe*, *Stil* und
+  *Stärke* der Linie, zunächst 0, `black`, `solid` und 1 Bildpunkt.
+- Wird eine Aufgabe mit Rahmen im einfachen Modus bearbeitet, zeigt das Eigenschaftenfeld des Rahmens nur die Kanten
+  und *Maximalbreite setzen* (siehe [Eigenschaftenfeld](properties-panel.html)).
 
 ## Was die Kodierung bekommt
 
@@ -23,5 +28,6 @@ Ein Rahmen liefert keinen Wert.
 
 ## Typische Fehler
 
-- **Der Rahmen verdeckt Elemente.** Ein neuer Rahmen liegt hinten. Wird seine Stapelreihenfolge geändert, kann er vor
-  Elementen liegen, die dann nicht mehr anklickbar sind.
+- **Der Rahmen verdeckt Elemente.** Ein neuer Rahmen liegt hinten. Bekommt er einen höheren *Z-Index* als andere
+  Elemente, liegt er vor ihnen: Eine *Hintergrundfarbe* verdeckt sie, und im Editor wählt ein Klick dort den Rahmen
+  statt der Elemente. Im Player lassen sie sich weiter bedienen.

@@ -5,7 +5,7 @@
 Optionsfelder stellen eine Frage mit mehreren Antworten, von denen genau eine gewählt wird (Multiple Choice). Wird eine
 andere Option angeklickt, ist die vorher gewählte nicht mehr gewählt.
 
-Im einfachen Modus entstehen Optionsfelder mit dem *Assistent: MC* im Reiter *Text*. Er legt die Frage als Text an und
+Im einfachen Modus entstehen Optionsfelder mit dem *Assistent: MC* und der Wahl *Text*. Er legt die Frage als Text an und
 darunter die Optionsfelder; auf Wunsch kommt ein Begründungsfeld dazu. Im Erweiterten Modus stehen die Optionsfelder
 außerdem einzeln in der Gruppe *Auswahl*. Sollen die Optionen Bilder zeigen, gibt es die
 [Optionsfelder mit Bild](radio-group-images.html).
@@ -20,24 +20,30 @@ Ziehen ändern.
 
 ![Das Eigenschaftenfeld der Optionsfelder](radio-editor.png "Die Einstellungen der Optionsfelder im einfachen Modus.")
 
-## Wichtige Einstellungen
+## Einstellungen
 
 ### Im einfachen Modus
 
 - *ID*: der Name, unter dem die Kodierung die Antwort findet.
-- *Beschriftung*: ein Text über den Optionen. Der Assistent lässt sie leer und stellt die Frage als eigenen Text
-  darüber.
+- *Beschriftung*: ein Text über den Optionen. Der Assistent setzt hier den Satzanfang ein, falls einer eingetragen
+  ist, und stellt die Frage als eigenen Text darüber.
 - *Schreibschutz*: Die Optionen werden angezeigt, lassen sich aber nicht wählen.
-- *Vorbelegung*: eine Option, die zu Beginn schon gewählt ist.
-- *Optionen*: hinzufügen, bearbeiten, entfernen, umsortieren.
-- *Ausrichtung*: die Optionen untereinander (vertikal) oder nebeneinander.
-- *Vertikale Knopfausrichtung*: wo der Knopf bei einer mehrzeiligen Option steht.
+- *Vorbelegung*: eine Option, die zu Beginn schon gewählt ist; zunächst *undefiniert*, also keine.
+- *Optionen*: Eine Option wird unter *Neue Option* eingetragen und mit dem Plus übernommen, mit dem Schraubenschlüssel
+  in einem Dialog bearbeitet, mit dem Kreuz entfernt und durch Ziehen verschoben.
+- *Ausrichtung*: die Optionen untereinander (*vertikal*, zunächst) oder nebeneinander (*horizontal*).
+- *Vertikale Knopfausrichtung*: wo der Knopf neben einer mehrzeiligen Option steht, *an der ersten Zeile* (zunächst)
+  oder *zentriert*.
+- *Maximalbreite setzen* mit *Maximalbreite*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
 
 ### Zusätzlich im Erweiterten Modus
 
 - *Nicht gewählte Optionen durchstreichen*: Nach der Wahl werden die anderen Optionen durchgestrichen.
-- *Pflichtfeld* mit *Warnmeldung*.
-- Die Reiter für Position, Größe und Gestaltung.
+- *Pflichtfeld* mit *Warnmeldung* und *Relevant für "Presentation Complete"*, wie im
+  [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html).
+- *Gestaltung*: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe* sowie *Fett*, *Kursiv* und
+  *Unterstrichen*, für die Beschriftung und die Optionen.
 
 ## Was die Kodierung bekommt
 

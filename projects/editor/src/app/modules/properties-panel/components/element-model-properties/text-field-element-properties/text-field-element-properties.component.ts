@@ -3,6 +3,7 @@ import {
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { UnitService } from 'editor/src/app/services/unit.service';
+import { SelectionService } from 'editor/src/app/services/selection.service';
 import { TextFieldProperties } from 'common/models/elements/text-field';
 import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-properties';
 
@@ -22,7 +23,8 @@ export class TextFieldElementPropertiesComponent implements OnInit, OnChanges {
 
   regexPatternFormControl!: FormControl;
 
-  constructor(public unitService: UnitService) { }
+  constructor(public unitService: UnitService,
+              public selectionService: SelectionService) { }
 
   ngOnInit(): void {
     this.regexPatternFormControl = new FormControl(this.combinedProperties.pattern);

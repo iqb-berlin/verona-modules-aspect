@@ -79,6 +79,13 @@ describe('Cloze element', { testIsolation: false }, () => {
       addClozeChildOptions(7, 'AAA', 'BBB');
     });
 
+    /* The cloze draws no label for a dropdown, and the panel offered one (#1895). */
+    it('offers no label for the dropdown in the cloze', () => {
+      cy.get('aspect-cloze').eq(7).find('aspect-compound-child-overlay').first().click();
+      cy.get('aspect-input-element-properties').should('contain', 'Schreibschutz')
+        .and('not.contain', 'Beschriftung');
+    });
+
     it('creates a cloze with a required text-field child', () => {
       createCloze('Lückentext9', 'Lückentext für Validierung', 'Eingabefeld');
       markLastClozeChildRequired('cloze-child-text-field');

@@ -45,7 +45,7 @@ A gap has the settings of its element; what is different in a cloze is described
   option is crossed out instead of coloured; with *vertikale Ausrichtung* (vertical alignment) the options stand one
   below the other instead of side by side.
 - **Klappliste (dropdown):** *Optionen* (options), *Vorbelegung* (preset) and *Deselektion erlauben* (allow
-  deselection), as in the chapter [dropdown](dropdown.html). The cloze does not show its *Beschriftung* (label).
+  deselection), as in the chapter [dropdown](dropdown.html). It has no *Beschriftung* (label) in a cloze, since the cloze shows none.
 - **Kontrollkästchen (checkbox):** *Beschriftung* (label), with *Bild statt Textbeschriftung* (picture instead of
   text label) a picture instead of the text, *Vorbelegung* (preset) and *Vertikale Knopfausrichtung* (vertical button
   alignment), as in the chapter [checkbox](checkbox.html). In a cloze, a selected word is crossed out.
@@ -68,7 +68,7 @@ A gap has the settings of its element; what is different in a cloze is described
   choice is made, the other options are crossed out. This excludes *Gewählte Option durchstreichen*.
 - **Ablegeliste (drop list):** *Nur ein Element* (only one item), *Verdrängen erlauben* (allow replacement),
   *Potentielle Ablagen hervorheben* (highlight possible targets) and the other settings of the chapter
-  [Ablegeliste](drop-list.html). In a cloze the first three are switched on.
+  [Ablegeliste](drop-list.html), except the numbering: a cloze numbers nothing. The first three are switched on.
 - **Kontrollkästchen (checkbox):** *Auswahl durchstreichen* (cross out when selected); switched off, a selected word is
   no longer crossed out.
 - **Knopf (button):** *Aktion* (action) with *Aktionsparameter* (action parameter), as in the chapter

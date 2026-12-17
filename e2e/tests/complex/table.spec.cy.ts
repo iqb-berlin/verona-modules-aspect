@@ -141,6 +141,26 @@ describe('Table element', { testIsolation: false }, () => {
     });
   });
 
+  /* Loaded again, every element in a cell has a position and dimensions from the normalizer, and the
+     panel offered them although the table reads neither. A cell draws no label for a text field (#1895). */
+  context('editor, after loading the unit again', () => {
+    before('opens an editor with the saved unit', () => {
+      cy.openEditor();
+      cy.readFile('e2e/downloads/table.json').then(unit => cy.sendEditorStartCommand(JSON.stringify(unit)));
+    });
+
+    it('offers no position tab, label or clear button for a text field in a cell', () => {
+      cy.get('aspect-table aspect-text-field').closest('.wrapper').click();
+
+      cy.get('aspect-input-element-properties').should('contain', 'Schreibschutz')
+        .and('not.contain', 'Beschriftung');
+      cy.get('aspect-ui-element-properties').should('not.contain', 'Knopf zum Leeren anzeigen');
+      cy.get('aspect-element-properties .mat-mdc-tab mat-icon')
+        .should('contain', 'build')
+        .and('not.contain', 'format_shapes');
+    });
+  });
+
   context('player', () => {
     before('opens player and loads unit', () => {
       cy.openPlayer();

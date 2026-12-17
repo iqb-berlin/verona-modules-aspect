@@ -123,6 +123,20 @@ describe('SelectionService', () => {
 
     expect(service.isCompoundChildSelected).toBe(true);
     expect(service.onlyCompoundChildrenSelected).toBe(true);
+    expect(service.onlyTableChildrenSelected).toBe(true);
+  });
+
+  /* The properties panel takes the position tab away for cells only: a gap keeps its dimensions (#1895). */
+  it('should report table children only while no gap is selected with them', () => {
+    selectAChild();
+    expect(service.onlyTableChildrenSelected).toBe(false);
+
+    const cellOverlay = new TableChildOverlay({ detectChanges: vi.fn() } as unknown as ChangeDetectorRef);
+    cellOverlay.element = new TextElement({ type: 'text', id: 'text_5', alias: 'cell_1' });
+    service.selectElement({ elementComponent: cellOverlay, multiSelect: true });
+
+    expect(service.onlyCompoundChildrenSelected).toBe(true);
+    expect(service.onlyTableChildrenSelected).toBe(false);
   });
 
   /* The dimension field set asks this one: its controls describe how an element is laid out, and an

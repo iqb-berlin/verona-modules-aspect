@@ -98,6 +98,20 @@ describe('OptionsFieldSetComponent', () => {
     fixture.detectChanges();
   });
 
+  /* The toggle button draws its options as text only, so an option with a picture showed no picture
+     (#1895). A likert draws them. */
+  it('should offer image options only where the element draws them', () => {
+    const imageButtonOffered = (type: 'likert' | 'toggle-button'): boolean => {
+      component.combinedProperties = { ...component.combinedProperties, type };
+      fixture.detectChanges();
+      return (fixture.debugElement.query(By.directive(MockOptionListPanelComponent))
+        .componentInstance as MockOptionListPanelComponent).showImageButton;
+    };
+
+    expect(imageButtonOffered('likert')).toBe(true);
+    expect(imageButtonOffered('toggle-button')).toBe(false);
+  });
+
   /* A selection whose option lists disagree merges `options` to null. The control used to render
      anyway with an empty list, and adding an option then replaced BOTH elements' lists with that one
      option - a silent wipe. (Before this branch the same path threw instead, because the spread hit

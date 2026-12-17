@@ -2,6 +2,9 @@
 
 **API documentation: [iqb-berlin.github.io/verona-modules-aspect](https://iqb-berlin.github.io/verona-modules-aspect/)**
 
+**Help for authors: [iqb-berlin.github.io/verona-modules-aspect/help](https://iqb-berlin.github.io/verona-modules-aspect/help/)**
+— how the editor is used and what each element does, in German and English, one edition per full release of the editor.
+
 Editor and player for Aspect units. Both applications share one code base and are built and
 run separately. They are meant to be used in
 [IQB-Studio](https://github.com/iqb-berlin/studio-lite) and
@@ -17,7 +20,7 @@ that file is what a host system embeds.
 | Where | What |
 | --- | --- |
 | [iqb-berlin.github.io/verona-modules-aspect](https://iqb-berlin.github.io/verona-modules-aspect/) | API documentation of everything under `projects/`, rebuilt from `develop` on every merge |
-| [`…/help/<version>/de/`](https://iqb-berlin.github.io/verona-modules-aspect/help/) | Help for authors, one chapter per element, in German and English (`…/en/`), for every release since it exists. This is the address a host such as the studio links to; the source is `help/` |
+| [`…/help/<version>/de/`](https://iqb-berlin.github.io/verona-modules-aspect/help/) | Help for authors, a chapter per element and guides to using the editor, in German and English (`…/en/`), for every release since it exists. This is the address a host such as the studio links to; the source is `help/` |
 | [`rules.md`](rules.md) | Binding conventions for this repository. Read before the first change |
 | [`docs/version-history.md`](docs/version-history.md) | Which unit definition version a released editor or player writes |
 

@@ -7,7 +7,7 @@ describe('Help: the unit in the player', () => {
   it('shows the second of three pages with both triangles', () => {
     cy.viewport(560, 420);
     cy.openPlayer();
-    cy.loadUnitWithOptions('help-player-pages.json', { pagingMode: 'buttons' });
+    cy.loadUnitWithOptions('help-player-pages.json', { pagingMode: 'BUTTONS' });
     cy.get('.next > .page-nav-button').filter(':visible').click();
     cy.contains('Wie war das Wetter am Morgen?').should('be.visible');
     cy.get('.previous > .page-nav-button').filter(':visible').should('have.length', 1);
@@ -18,7 +18,7 @@ describe('Help: the unit in the player', () => {
   it('shows the permanently visible page on the left', () => {
     cy.viewport(560, 320);
     cy.openPlayer();
-    cy.loadUnitWithOptions('help-player-pages-always-visible.json', { pagingMode: 'separate' });
+    cy.loadUnitWithOptions('help-player-pages-always-visible.json', { pagingMode: 'SEPARATE' });
     cy.contains('Ein Tag im April').should('be.visible');
     cy.contains('Wie war das Wetter am Mittag?').should('be.visible');
     cy.screenshot('player-pages-always-visible', { capture: 'viewport' });

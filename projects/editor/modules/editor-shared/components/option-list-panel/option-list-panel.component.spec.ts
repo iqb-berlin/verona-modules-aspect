@@ -94,6 +94,16 @@ describe('OptionListPanelComponent', () => {
     expect(component.itemList[1]).toEqual({ text: 'edited' });
   });
 
+  // Left is where the image of a label without a position stands (#1898).
+  it('should add an image option with the image left in local mode (#1898)', () => {
+    component.localMode = true;
+    dialogService.showLabelEditDialog.mockReturnValue(of(undefined as unknown as Label));
+
+    component.addImageOption();
+
+    expect(dialogService.showLabelEditDialog).toHaveBeenCalledWith({ text: '', imgSrc: null, imgPosition: 'left' });
+  });
+
   it('should emit itemReordered when not in local mode', () => {
     const emitted: { previousIndex: number, currentIndex: number }[] = [];
     component.itemReordered.subscribe(indices => emitted.push(indices));

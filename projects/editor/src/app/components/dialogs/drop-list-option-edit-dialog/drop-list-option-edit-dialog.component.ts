@@ -25,7 +25,9 @@ export class DropListOptionEditDialogComponent {
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: { value: DragNDropValueObject },
               private dialogService: DialogService,
-              private idService: IDService) { }
+              private idService: IDService) {
+    this.namePositionOfImage();
+  }
 
   checkAlias(alias: string): void {
     this.aliasProblem = this.problemOf(alias);
@@ -41,7 +43,16 @@ export class DropListOptionEditDialogComponent {
     if (file) {
       this.newLabel.imgSrc = file.content;
       this.newLabel.imgFileName = file.name;
+      this.namePositionOfImage();
     }
+  }
+
+  /**
+   * An image without a position stands left of the text, so the select says `left` rather than nothing
+   * (#1898). A value without an image keeps what it has.
+   */
+  private namePositionOfImage(): void {
+    if (this.newLabel.imgSrc && !this.newLabel.imgPosition) this.newLabel.imgPosition = 'left';
   }
 
   /** Sends the image that is already in the label through the compression dialog (#1378). */

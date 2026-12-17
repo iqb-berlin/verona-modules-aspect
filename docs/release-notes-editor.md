@@ -31,6 +31,8 @@ Editor
   - Im einfachen Modus erscheint kein leerer Rahmen „Kopfzeile“ mehr ([#1897](https://github.com/iqb-berlin/verona-modules-aspect/issues/1897))
 - **Tabelle**
   - Wird das Komprimieren eines Bildes für eine Zelle abgebrochen, bekommt die Zelle kein leeres Bild mehr ([#1901](https://github.com/iqb-berlin/verona-modules-aspect/issues/1901))
+- **Eingabefeld, auch im Lückentext**
+  - Mit „Minimallänge“ oder „Muster“ lässt sich die „Warnmeldung“ von „Pflichtfeld“ auch ohne „Pflichtfeld“ ändern. Der Player zeigt sie in diesem Fall bei einem leeren Feld, bisher war ihr Text dann nicht zu ändern ([#1893](https://github.com/iqb-berlin/verona-modules-aspect/issues/1893))
 
 ## 3.2.0
 ### Neue Funktionen

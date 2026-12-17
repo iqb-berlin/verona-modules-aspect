@@ -9,8 +9,9 @@ Studios, verkleinert breite Bilder; ein Klick zeigt sie in voller Größe.
 
 Eine Aufgabe entsteht im Editor und wird im Studio gespeichert. Abgespielt wird sie vom Player, in der Testung und
 vorher schon in der Vorschau des Studios. Was eine Testperson sieht und tut, zeigt deshalb erst der Player. Manche
-Einstellungen werden auch erst dort sichtbar, etwa die Bildschirmtastatur eines Formelfelds; sie lassen sich in der
-Vorschau ausprobieren.
+Einstellungen werden auch erst dort sichtbar, etwa die Formeltastatur eines Formelfelds; sie lassen sich in der
+Vorschau ausprobieren. Die Bildschirmtastatur für Text erscheint allerdings nur auf einem Tablet (siehe
+[Eingabehilfen und Tastaturen](input-assistance.html)).
 
 Der Player meldet die Antworten als Variablen, eine je Eingabeelement, unter der ID des Elements. Mit diesen Variablen
 arbeitet die Kodierung im Studio. Jedes Kapitel sagt deshalb, was die Kodierung von dem Element bekommt.
@@ -38,10 +39,12 @@ Jedes Kapitel beschreibt zuerst, was im einfachen Modus geht, und danach, was de
 - [Seiten](pages.html)
 - [Abschnitte](sections.html)
 - [Sichtbarkeit von Abschnitten](visibility-rules.html)
+- [Die Aufgabe im Player](player-pages.html)
 - [Zustandsvariablen](state-variables.html)
 - [Übersicht der Elemente](element-list.html)
 - [Aufgaben-Einstellungen und Arbeitsmodus](unit-settings.html)
 - [Texte bearbeiten](text-editing.html)
+- [Eingabehilfen und Tastaturen](input-assistance.html)
 - [Hinweise zur Aufgabe](unit-hints.html)
 - [Meldungen und Rückfragen](messages.html)
 

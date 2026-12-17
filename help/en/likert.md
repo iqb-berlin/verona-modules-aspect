@@ -20,19 +20,50 @@ a row opens its dialog.
 
 ![The dialog of a row](likert-row-dialog.png "The dialog of a row: its text, its ID, read-only and preset.")
 
-## Important settings
+## Settings
 
 ### In simple mode
 
-- On the table: the *Optionen* (options, the columns) and the *Zeilen* (rows), the labels of the table and of its first
-  column, and the width of the first column in relation to the others.
-- On each row, in its dialog: the text, the *ID*, *Schreibschutz* (read-only), the *Vorbelegung* (preset) and the
-  vertical alignment of its buttons.
+- *Beschriftung* (label): a text above the table; the assistant puts the *Satzanfang* (sentence start) here.
+  *Beschriftung (sekundär)* (secondary label): the text at the top of the first column, in the row of the options.
+- *Optionen* (options, the columns): an option is entered under *Neue Option* (new option) and taken over with the
+  plus; the picture symbol next to it opens the dialog of a new option with a picture, which is added
+  with *Speichern* (save). The wrench opens the dialog of the option with
+  its text and *Bild laden* (load picture), *Bild entfernen* (remove picture), *Bild verkleinern* (shrink picture) and
+  *Bildposition* (picture position: *oberhalb*, *unterhalb*, *links* or *rechts*, above, below, left or right of the
+  text). The cross removes an option, dragging moves it.
+- *Zeilen* (rows): the same under *Neue Zeile* (new row), with plus, picture symbol, cross and dragging; the wrench
+  opens the dialog of the row. The rows are shown only when a single options table is selected.
+- *Anteil der ersten Spalte* (share of the first column): how many times as wide the first column is as the column of
+  an option; 5 at first when made on its own, 3 from the assistant.
+- *Maximalbreite setzen* (set maximum width) with *Maximalbreite* (maximum width) and *Bild verkleinern* (shrink
+  picture), as described in the [properties panel](properties-panel.html).
+
+The dialog of a row holds:
+
+- its text, on request with a picture: *Bild laden*, *Bild entfernen*, *Bild verkleinern* and *Bildposition* as with
+  the options.
+- *ID*: the name under which the coding finds the answer of the row.
+- *Schreibschutz* (read-only): nothing can be chosen in the row.
+- *Vorbelegung* (preset): the option chosen in the row from the start; at first *undefiniert* (undefined), that is
+  none.
+- *Vertikale Knopfausrichtung* (vertical button alignment): where the buttons stand next to a text of several lines,
+  *an der ersten Zeile* (at the first line) or *zentriert* (centred, at first).
 
 ### In expert mode as well
 
-- *Haftende Kopfzeile* (sticky header): when a long table is scrolled, the row with the options stays in place.
-- The tabs for position, size and styling.
+- *Haftende Kopfzeile* (sticky header): when a long table is scrolled, the row with the options stays in place. The
+  assistant switches it on.
+- *Relevant für "Presentation Complete"* (relevant for presentation complete), as described in the
+  [properties panel](properties-panel.html).
+- *Position & Maße* (position and size) as in the [properties panel](properties-panel.html); at first the table has 35
+  pixels of *Abstand* (margin) at the bottom.
+- *Gestaltung* (styling): *Zeilenfärbung* (row colouring, on at first) colours the first, third, fifth … row in the
+  *Zeilenfarbe* (row colour, `#c9e0e0` at first); with *Färbung erster Zeile* (first row colouring) the first row gets
+  the *Farbe erster Zeile* (first row colour, `#c7f3d0` at first). Each of the two colours can only be changed with its
+  tick. Besides, *Hintergrundfarbe* (background colour, `white` at first), *Schriftfarbe* (font colour), *Schriftgröße*
+  (font size), *Zeilenhöhe* (line height, for the rows) and *Fett*, *Kursiv* and *Unterstrichen* (bold, italic,
+  underlined).
 
 ## What the coding receives
 

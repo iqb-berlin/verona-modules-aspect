@@ -8,7 +8,7 @@ and errors say that something was not taken over:
 
 | Message | What happened and what to do |
 | --- | --- |
-| *Eingabe ungültig* (invalid input) | A value was not taken over, for instance an empty required entry or a number outside what is allowed. The field shows the reason below it, such as *Keine gültige Zahl* (not a valid number), *Mindestens 0* (at least 0) or *Höchstens 100* (at most 100). The previous value applies until a valid entry is made. |
+| *Eingabe ungültig* (invalid input) | A value was not taken over, for instance an empty required entry or a number outside what is allowed. The field shows the reason below it, such as *Höchstens 100 – letzter gültiger Wert wiederhergestellt* (at most 100 – last valid value restored). The last valid value applies. As most fields take over while typing, this is often an intermediate one: typing "150" into a field limited to 100 leaves 15. |
 | *ID ist bereits vergeben* (ID already taken), *ID enthält unerlaubtes Leerzeichen* (ID contains a space), *ID enthält unerlaubte Zeichen* (ID contains characters that are not allowed) | The new ID was not taken over (rules see [properties panel](properties-panel.html)). |
 | *Die Datei konnte nicht geladen werden. Es wurde kein Element angelegt.* (the file could not be loaded; no element was made) | The file chosen for an image or video could not be read. Try again with another file. |
 | *Diese Audiodatei lässt sich nicht lesen.* (this audio file cannot be read) | The browser cannot read the chosen file as audio; nothing was loaded. Save the file again in an audio program or choose another one. |
@@ -30,7 +30,10 @@ If something else refers to what is to be deleted, the question shows a warning 
 - from a button or trigger to the [state variable](state-variables.html) it changes;
 - from a drop list to the drop lists it exchanges items with;
 - from an audio or video to another one that has to have run first;
-- from a text to the marking panels whose colours it offers.
+- from a text to the marking panels whose colours it offers;
+- from a button or trigger to the text passage it highlights; when the text is deleted, the question calls it
+  *Textbereich* (text range);
+- from a button with *Seitennavigation* (page navigation) to the page it leads to.
 
 *Löschen und Verweise entfernen* (delete and remove references) deletes and takes the references out along with it;
 they cannot be got back afterwards. If a visibility condition goes, when its section appears changes; a section
@@ -44,12 +47,12 @@ The same question comes in two further cases:
 - *Text ändern?* (change text?): an area to highlight that a button or trigger refers to was deleted in the
   [text dialog](text-editing.html). *Ändern und Verweise entfernen* (change and remove references) takes the text over.
 - *Zustandsvariablen löschen?* (delete state variables?): a state variable that something still asks about was deleted
-  in the dialog *Zustandsvariablen verwalten*. If declined, the state variables that are asked about stay; the other
+  in the dialog *Zustandsvariablen verwalten* (manage state variables). If declined, the state variables that are asked about stay; the other
   changes made in the dialog apply all the same.
 
 ## Questions when inserting a section
 
-The dialog *Seitenabschnitt einfügen* (insert section) checks the section before it is inserted:
+The dialog *Seitenabschnitt einfügen* (insert page section) checks the section before it is inserted:
 
 - *Doppelte IDs festgestellt. Weiter mit neu generierten IDs?* (duplicate IDs found; continue with new IDs?) Elements
   of the section have IDs the unit already has, for instance because the same section is inserted a second time. With

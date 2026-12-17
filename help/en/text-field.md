@@ -17,26 +17,42 @@ text field of the [cloze](cloze.html), for formulas the [formula field](math-fie
 
 ![The properties panel of a text field](text-field-editor.png "The settings of a text field in the simple mode.")
 
-## Important settings
+## Settings
 
 ### In the simple mode
 
 - *ID*: the name under which the coding finds the answer.
 - *Beschriftung* (label): a text at the field. The assistant leaves it empty and puts the question above as a text of
   its own.
-- *Schreibschutz* (read-only) and *Vorbelegung* (preset): a text that is in the field at the start.
-- *Textausrichtung* (text alignment): left, centred or right.
+- *Vorbelegung* (preset): a text that is in the field at the start and can be changed.
+- *Textausrichtung* (text alignment): the buttons *linksbündig* (left, chosen at first), *zentriert* (centred) and
+  *rechtsbündig* (right).
+- *Schreibschutz* (read-only) and *Maximalbreite setzen* (set maximum width) as described in the
+  [properties panel](properties-panel.html).
 
 ### In addition in the expert mode
 
-- *Minimallänge* (minimum length), *Maximallänge* (maximum length) and *Muster* (pattern), each with a warning message;
-  with *Eingabe auf Maximallänge begrenzen* (limit input to maximum length) nothing more can be typed.
-- *Aussehen* (appearance) of the field and *Knopf zum Leeren anzeigen* (show a button to clear).
-- *Tastatur* (keyboard): *Tastatur einblenden* (show keyboard) shows an on-screen keyboard in the player,
-  *Betriebssystem-Tastatur unterbinden* (suppress the system keyboard) suppresses the tablet's. Under *Eingabehilfe*
-  (input help) special characters are added, French ones for example.
-- *Pflichtfeld* (required) with *Warnmeldung* (warning message).
-- The tabs for position, size and styling.
+- *Pflichtfeld* (required) with *Warnmeldung* (warning message) and *Relevant für "Presentation Complete"* (relevant
+  for presentation complete) as described in the [properties panel](properties-panel.html).
+- *Aussehen* (appearance): *Umrandet* (outlined, chosen at first) shows the field with a border, *Ausgefüllt* (filled)
+  with a line below it.
+- *Minimallänge* (minimum length) with *Minimalwert Warnmeldung* (minimum warning message): if the field is left with a
+  shorter answer, the player shows the warning below it, "Eingabe zu kurz" (input too short) at first. 0 or empty
+  means no minimum length.
+- *Maximallänge* (maximum length) with *Eingabe auf Maximallänge begrenzen* (limit input to maximum length) and
+  *Maximalwert Warnmeldung* (maximum warning message): with the tick, which is set at first, nothing can be typed
+  beyond the maximum length, nor pasted. Without it the player shows the warning for a longer answer, "Eingabe zu
+  lang" (input too long) at first. 0 or empty means no limit.
+- *Muster* (pattern) with *Muster Warnmeldung* (pattern warning message): a regular expression the whole answer has to
+  match, such as `[0-9]+` for a whole number without a sign. Otherwise the player shows the warning, "Eingabe
+  entspricht nicht der Vorgabe" (input does not match the requirement) at first.
+- If the answer breaks *Minimallänge*, *Maximallänge* or *Muster*, the unit does not count as completely answered.
+- *Knopf zum Leeren anzeigen* (show a button to clear): an × at the end of the field deletes the answer.
+- *Tastatur* (keyboard) and *Eingabehilfe* (input aid): an on-screen keyboard for tablets and keys for certain
+  characters, such as digits, arithmetic signs or French special characters (see [input aids and keyboards](input-assistance.html)).
+- *Position & Maße* (position and size) as described in the [properties panel](properties-panel.html).
+- *Gestaltung* (styling): *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe* (135 at first), *Fett*,
+  *Kursiv*, *Unterstrichen* (background colour, font colour, font size, line height, bold, italic, underlined).
 
 ## What the coding receives
 

@@ -24,31 +24,62 @@ Lückentexts.
 
 ![Die Ablegeliste im Text ist gewählt](cloze-drop-list.png "Die Ablegeliste im Text ist gewählt. Das Eigenschaftenfeld zeigt, was im einfachen Modus an ihr einstellbar ist: ID, Schreibschutz, Vorbelegung, Verbundene Ablegelisten, Ausrichtung und Breite.")
 
-## Wichtige Einstellungen
+## Einstellungen
 
 Der Lückentext selbst hat nur seinen Text und dessen Gestaltung. Alles, was die Antwort betrifft, wird an der
-einzelnen Lücke eingestellt.
+einzelnen Lücke eingestellt. Eine Lücke hat die Einstellungen ihres Elements; was im Lückentext anders ist, steht hier.
 
 ### Im einfachen Modus
 
-- **Alle Lücken:** die *ID*; alle außer dem Knopf auch *Schreibschutz*.
-- **Eingabefeld:** *Vorbelegung* und die Breite.
-- **Ablegeliste:** *Vorbelegung*, *Verbundene Ablegelisten* und *Ausrichtung*. Eine Lücke-Ablegeliste nimmt von Anfang
-  an nur einen Eintrag auf; ein neu abgelegter ersetzt den vorhandenen, und der ersetzte geht in seine Liste zurück.
-  Damit überhaupt etwas in die Lücke gezogen werden kann, muss die Liste, aus der gezogen wird, die Lücke unter
-  *Verbundene Ablegelisten* führen (siehe [Ablegeliste](drop-list.html)).
-- **Optionsfeld und Klappliste:** die *Optionen*, zwischen denen gewählt wird.
-- **Knopf:** Im Lückentext ist *als Hyperlink-Text darstellen* eingeschaltet; der Knopf sieht dann aus wie ein Link.
-- **Kontrollkästchen:** Im Lückentext wird ein gewähltes Wort durchgestrichen.
+- **Lückentext:** *ID*, *Text und Elemente editieren* (siehe oben) und *Maximalbreite setzen*, wie im
+  [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- **Alle Lücken:** die *ID* und *Maximalbreite setzen*; alle außer dem Knopf auch *Schreibschutz*.
+- **Eingabefeld:** *Vorbelegung*, *Textausrichtung* (*linksbündig*, *zentriert* oder *rechtsbündig*) und *Feste
+  Breite* mit *Breite*, zunächst angekreuzt mit 150 Bildpunkten.
+- **Ablegeliste:** *Vorbelegung*, *Verbundene Ablegelisten*, *Ausrichtung* und *Feste Breite* mit *Breite*, zunächst
+  angekreuzt mit 150 Bildpunkten. Eine Lücke-Ablegeliste nimmt von Anfang an nur einen Eintrag auf; ein neu abgelegter
+  ersetzt den vorhandenen, und der ersetzte geht in seine Liste zurück. Damit überhaupt etwas in die Lücke gezogen
+  werden kann, muss die Liste, aus der gezogen wird, die Lücke unter *Verbundene Ablegelisten* führen (siehe
+  [Ablegeliste](drop-list.html)).
+- **Optionsfeld:** die *Optionen*, zwischen denen gewählt wird, und die *Vorbelegung*, eine von ihnen oder
+  *undefiniert*. Mit *Gewählte Option durchstreichen* wird die gewählte Option durchgestrichen statt farbig
+  hinterlegt; mit *vertikale Ausrichtung* stehen die Optionen untereinander statt nebeneinander.
+- **Klappliste:** *Optionen*, *Vorbelegung* und *Deselektion erlauben*, wie im Kapitel [Klappliste](dropdown.html).
+  Ihre *Beschriftung* zeigt der Lückentext nicht.
+- **Kontrollkästchen:** *Beschriftung*, mit *Bild statt Textbeschriftung* ein Bild statt des Textes, *Vorbelegung*
+  und *Vertikale Knopfausrichtung*, wie im Kapitel [Kontrollkästchen](checkbox.html). Im Lückentext wird ein
+  gewähltes Wort durchgestrichen.
+- **Knopf:** *Beschriftung*, *Darstellung* mit *Hochgestellt* und *Tiefgestellt* und *Tooltip*, wie im Kapitel [Knopf](button.html). Unter *Darstellung*
+  ist im Lückentext *Hyperlink* gewählt; der Knopf sieht dann aus wie ein Link.
 
 ### Zusätzlich im Erweiterten Modus
 
+- **Lückentext und alle Lücken:** *Relevant für "Presentation Complete"*, wie im
+  [Eigenschaftenfeld](properties-panel.html) beschrieben.
 - **Alle Eingabeelemente:** *Pflichtfeld* mit *Warnmeldung*.
-- **Eingabefeld:** *Minimallänge*, *Maximallänge* und *Muster* für die Prüfung der Eingabe, dazu *Tastatur* und
-  *Eingabehilfe*, die Bildschirmtastatur des Players.
+- **Eingabefeld:** *Minimallänge* mit *Minimalwert Warnmeldung*, *Maximallänge* mit *Eingabe auf Maximallänge
+  begrenzen* und *Maximalwert Warnmeldung* sowie *Muster* mit *Muster Warnmeldung* für die Prüfung der Eingabe: Passt
+  sie nicht, zeigt der Player an der Lücke die Warnmeldung. Mit *Eingabe auf Maximallänge begrenzen*, zunächst
+  angekreuzt, lässt sich nicht mehr eingeben, als *Maximallänge* erlaubt. Dazu *Tastatur* und *Eingabehilfe* (siehe
+  [Eingabehilfen und Tastaturen](input-assistance.html)).
+- **Optionsfeld:** *Nicht gewählte Optionen durchstreichen*: Sobald gewählt ist, werden die übrigen Optionen
+  durchgestrichen. Das schließt *Gewählte Option durchstreichen* aus.
 - **Ablegeliste:** *Nur ein Element*, *Verdrängen erlauben*, *Potentielle Ablagen hervorheben* und die übrigen
   Einstellungen aus dem Kapitel [Ablegeliste](drop-list.html). Im Lückentext sind die ersten drei eingeschaltet.
 - **Kontrollkästchen:** *Auswahl durchstreichen*; ausgeschaltet wird ein gewähltes Wort nicht mehr durchgestrichen.
+- **Knopf:** *Aktion* mit *Aktionsparameter*, wie im Kapitel [Knopf](button.html).
+- *Position & Maße* des Lückentexts wie im [Eigenschaftenfeld](properties-panel.html); *Abstand* *unten* zunächst
+  35 Bildpunkte.
+- *Gestaltung* des Lückentexts: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe*, zunächst 180, und
+  *Fett*, *Kursiv* und *Unterstrichen* für den Text.
+- *Position & Maße* einer Lücke: nur *Dimensionen*, wie im [Eigenschaftenfeld](properties-panel.html). Ohne *Feste
+  Breite* ist eine Lücke so breit wie ihr Inhalt. Zunächst haben alle Lücken eine feste *Höhe* von 30 Bildpunkten,
+  Eingabefeld und Ablegeliste auch eine feste *Breite* von 150 und die Klappliste eine *Mindestbreite* von 40.
+- *Gestaltung* einer Lücke: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Fett*, *Kursiv* und
+  *Unterstrichen*. Eingabefeld und Optionsfeld haben dazu die *Zeilenhöhe*, zunächst 100. Das Optionsfeld hat die
+  *Auswahlfarbe* der gewählten Option, zunächst `#c9e0e0`; solange *Gewählte Option durchstreichen* gesetzt ist, ist
+  sie gesperrt. Die Ablegeliste hat die *Hintergrundfarbe der Elemente*, der Knopf den *Rahmen* (siehe
+  [Ablegeliste](drop-list.html) und [Knopf](button.html)).
 
 ## Was die Kodierung bekommt
 

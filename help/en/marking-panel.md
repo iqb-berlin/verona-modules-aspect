@@ -17,12 +17,23 @@ group *Sonstige* (other).
 
 ![The section with the bar](marking-panel-section.png "Question, help symbol and marking panel as the assistant creates them; the text marked in is already on the page.")
 
-## Important settings
+## Settings
 
-- *Markierung* (marking): which colours the bar offers, *Gelb*, *Türkis* and *Orange* (yellow, turquoise, orange).
+### In the simple mode
+
+- *Markierung* (marking) under the heading *Fernsteuerung* (remote control): which colours the bar offers, *Gelb*, *Türkis* and *Orange* (yellow, turquoise, orange);
+  only *Gelb* at first.
 - Which texts the bar is connected to is set at the [text](text.html) under *Textmarkierungen* (text markings); the
   *Markierungsmodus* (marking mode) is there too.
-- The tabs for position and size.
+- *Maximalbreite setzen* (set maximum width), as described in the [properties panel](properties-panel.html).
+
+### In addition in the expert mode
+
+- *Relevant für "Presentation Complete"* (relevant for presentation complete), as described in the
+  [properties panel](properties-panel.html).
+- *Position & Maße* (position and size) as described in the [properties panel](properties-panel.html); 10 pixels
+  *Abstand* (margin) at the bottom at first.
+- The marking panel has no tab *Gestaltung* (styling).
 
 ## What the coding receives
 

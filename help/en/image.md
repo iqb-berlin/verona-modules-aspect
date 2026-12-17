@@ -12,20 +12,30 @@ chosen; if it is large, the editor offers to make it smaller.
 
 ![The properties panel of a picture](image-editor.png "The settings of a picture in the expert mode, with the magnifier.")
 
-## Important settings
+## Settings
 
 ### In the simple mode
 
-- The name of the file and *Medienquelle ändern* (change media source) to load another picture.
+- *Ursprünglicher Dateiname* (original file name): the name of the loaded file. *Medienquelle ändern* (change media
+  source) loads another picture.
+- *Bild verkleinern* (shrink picture) and *Maximalbreite setzen* (set maximum width), as described in the
+  [properties panel](properties-panel.html).
 
 ### In addition in the expert mode
 
 - *Alternativtext* (alternative text): a description for test takers who cannot see the picture. It is preset to "Bild
   nicht gefunden" (picture not found).
-- *Skalieren* (scale): the picture adapts to the size of the element.
-- *Lupe* (magnifier) with *Größe der Lupe* (size of the magnifier) and *Vergrößerungsfaktor* (zoom factor).
-- *Vollbildansicht erlauben* (allow full screen).
-- The tabs for position and size.
+- *Skalieren* (scale): with the tick the picture is brought to the size of the element, enlarged as well; without it,
+  it gets at most as large as the file. The aspect ratio stays.
+- *Lupe* (magnifier): a magnifier that follows the mouse pointer over the picture shows that spot enlarged. With it
+  come *Größe der Lupe in px* (size of the magnifier in pixels), 100 at first, and *Vergrößerungsfaktor* (zoom
+  factor) from 1 to 3, 1.5 at first.
+- *Vollbildansicht erlauben* (allow full screen): a click on the picture shows it full screen.
+- *Relevant für "Presentation Complete"* (relevant for presentation complete), as described in the
+  [properties panel](properties-panel.html).
+- *Position & Maße* (position and size) as described in the [properties panel](properties-panel.html); 15 pixels
+  *Abstand* (margin) at the bottom at first.
+- The picture has no tab *Gestaltung* (styling).
 
 ## What the coding receives
 

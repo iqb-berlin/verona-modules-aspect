@@ -5,7 +5,7 @@
 Radio buttons ask a question with several answers, of which exactly one is chosen (multiple choice). When another
 option is clicked, the one chosen before is no longer chosen.
 
-In simple mode, radio buttons are made with *Assistent: MC* (MC assistant) in its tab *Text*. It puts the question in a
+In simple mode, radio buttons are made with *Assistent: MC* (MC assistant), choosing *Text*. It puts the question in a
 text and the radio buttons below it; on request a field for a reason is added. In expert mode the radio buttons are
 also found on their own in the group *Auswahl* (choice). For options that show pictures there are the
 [Optionsfelder mit Bild (radio buttons with pictures)](radio-group-images.html).
@@ -19,25 +19,34 @@ taken over with the plus, edited with the wrench and removed with the cross; dra
 
 ![The properties panel of the radio buttons](radio-editor.png "The settings of the radio buttons in simple mode.")
 
-## Important settings
+## Settings
 
 ### In simple mode
 
 - *ID*: the name under which the coding finds the answer.
-- *Beschriftung* (label): a text above the options. The assistant leaves it empty and puts the question in a text of
-  its own above.
+- *Beschriftung* (label): a text above the options. The assistant puts the *Satzanfang* (sentence start) here if one
+  was entered, and the question in a text of its own above.
 - *Schreibschutz* (read-only): the options are shown but cannot be chosen.
-- *Vorbelegung* (preset): an option that is chosen from the start.
-- *Optionen* (options): add, edit, remove, reorder.
-- *Ausrichtung* (alignment): the options one below the other (vertical) or side by side.
-- *Vertikale Knopfausrichtung* (vertical button alignment): where the button stands next to an option of several lines.
+- *Vorbelegung* (preset): an option that is chosen from the start; at first *undefiniert* (undefined), that is none.
+- *Optionen* (options): an option is entered under *Neue Option* (new option) and taken over with the plus, edited in
+  a dialog with the wrench, removed with the cross and moved by dragging.
+- *Ausrichtung* (alignment): the options one below the other (*vertikal*, vertical, at first) or side by side
+  (*horizontal*).
+- *Vertikale Knopfausrichtung* (vertical button alignment): where the button stands next to an option of several
+  lines, *an der ersten Zeile* (at the first line, at first) or *zentriert* (centred).
+- *Maximalbreite setzen* (set maximum width) with *Maximalbreite* (maximum width), as described in the
+  [properties panel](properties-panel.html).
 
 ### In expert mode as well
 
 - *Nicht gewählte Optionen durchstreichen* (cross out the options not chosen): once one is chosen, the others are
   crossed out.
-- *Pflichtfeld* (required) with *Warnmeldung* (warning).
-- The tabs for position, size and styling.
+- *Pflichtfeld* (required) with *Warnmeldung* (warning message) and *Relevant für "Presentation Complete"* (relevant
+  for presentation complete), as described in the [properties panel](properties-panel.html).
+- *Position & Maße* (position and size) as in the [properties panel](properties-panel.html).
+- *Gestaltung* (styling): *Hintergrundfarbe* (background colour), *Schriftfarbe* (font colour), *Schriftgröße* (font
+  size), *Zeilenhöhe* (line height) and *Fett*, *Kursiv* and *Unterstrichen* (bold, italic, underlined), for the label
+  and the options.
 
 ## What the coding receives
 

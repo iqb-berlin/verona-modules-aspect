@@ -1,0 +1,62 @@
+{
+  "type": "aspect-unit-definition",
+  "version": "4.14.0",
+  "pages": [
+    {
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "text",
+              "id": "lesetext",
+              "alias": "lesetext",
+              "text": "<p><strong>Ein Tag im April</strong></p><p>Am Morgen lag Nebel über dem Feld. Gegen Mittag kam die Sonne heraus, und das Thermometer stieg auf 18 Grad. Am Abend zogen Wolken auf.</p>"
+            }
+          ]
+        }
+      ],
+      "alwaysVisible": true,
+      "alwaysVisiblePagePosition": "left",
+      "alwaysVisibleAspectRatio": 50
+    },
+    {
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "radio",
+              "id": "wetter-mittag",
+              "alias": "wetter-mittag",
+              "label": "<p>Wie war das Wetter am Mittag?</p>",
+              "options": [
+                {
+                  "text": "neblig"
+                },
+                {
+                  "text": "sonnig"
+                },
+                {
+                  "text": "bewölkt"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "text",
+              "id": "frage-abend",
+              "alias": "frage-abend",
+              "text": "<p>Was geschah am Abend?</p>"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

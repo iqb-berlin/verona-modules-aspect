@@ -14,23 +14,38 @@ single element in the group *Eingabe* (input).
 
 ![The properties panel of a formula area](text-area-math-editor.png "The settings of a formula area in the simple mode.")
 
-In the player the test taker switches between text and formula; a formula is written with the formula keyboard. This
+In the player the button *Formel einfügen* (insert formula) above the area inserts a formula at the cursor; it is
+written with the formula keyboard. This
 can be tried out in the studio's preview.
 
-## Important settings
+## Settings
 
 ### In the simple mode
 
-- *ID*, *Beschriftung* (label) and *Schreibschutz* (read-only).
-- *Zeilen* (lines): the height of the area.
+- *ID*.
+- *Beschriftung* (label): a text above the area.
+- *Zeilen* (lines, 2 at first): the height of the area. What does not fit is scrolled inside the area.
+- *Schreibschutz* (read-only) and *Maximalbreite setzen* (set maximum width) as described in the
+  [properties panel](properties-panel.html).
+
+The formula area has no *Vorbelegung* (preset).
 
 ### In addition in the expert mode
 
-- *Automatische Höhenanpassung* (automatic height): the area grows with its content.
-- The choice of formula keyboards, as for the [formula field](math-field.html).
-- *Tastatur* (keyboard) and *Eingabehilfe* (input help) for the text.
-- *Pflichtfeld* (required) with *Warnmeldung* (warning message).
-- The tabs for position, size and styling.
+- *Pflichtfeld* (required) with *Warnmeldung* (warning message) and *Relevant für "Presentation Complete"* (relevant
+  for presentation complete) as described in the [properties panel](properties-panel.html).
+- *Automatische Höhenanpassung* (automatic height): the area grows with its content; *Zeilen* gives the height at the
+  start.
+- *Formeleingabelayouts auswählen* (choose formula input layouts): which tabs the formula keyboard has, with the same
+  choice and the same four presets as for the [formula field](math-field.html). Here the editor shows a note only
+  when *Lateinische Buchstaben* (Latin letters) and *Deutsche Buchstaben* (German letters) are both chosen.
+- *Tastatur* (keyboard) and *Eingabehilfe* (input aid) for the text. In a formula the formula keyboard appears instead
+  (see [input aids and keyboards](input-assistance.html)).
+- *Position & Maße* (position and size) as described in the [properties panel](properties-panel.html). With
+  *Maximalhöhe setzen* (set maximum height) the area gets no taller than this value, and its content is scrolled
+  inside.
+- *Gestaltung* (styling): *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe* (135 at first), *Fett*,
+  *Kursiv*, *Unterstrichen* (background colour, font colour, font size, line height, bold, italic, underlined).
 
 ## What the coding receives
 

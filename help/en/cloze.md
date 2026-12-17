@@ -22,33 +22,71 @@ When a gap is clicked on the page, the properties panel shows its settings rathe
 
 ![The drop list in the text is selected](cloze-drop-list.png "The drop list in the text is selected. The properties panel shows what can be set on it in simple mode: ID, read-only, preset, connected drop lists, alignment and width.")
 
-## Important settings
+## Settings
 
 The cloze itself only has its text and the text's styling. Everything that concerns the answer is set on the single gap.
+A gap has the settings of its element; what is different in a cloze is described here.
 
 ### In simple mode
 
-- **All gaps:** the *ID*; all except the button also *Schreibschutz* (read-only).
-- **Eingabefeld (text field):** *Vorbelegung* (preset) and the width.
-- **Ablegeliste (drop list):** *Vorbelegung* (preset), *Verbundene Ablegelisten* (connected drop lists) and
-  *Ausrichtung* (alignment). A drop list in a gap takes one item only from the start; an item dropped later replaces
-  the one there, which goes back to its list. For anything to be dragged into the gap at all, the list it comes from
-  has to name the gap under *Verbundene Ablegelisten*, see [Ablegeliste](drop-list.html).
-- **Optionsfeld and Klappliste (toggle button and dropdown):** the *Optionen* (options) to choose from.
-- **Knopf (button):** In a cloze, *als Hyperlink-Text darstellen* (show as hyperlink text) is switched on; the button
-  then looks like a link.
-- **Kontrollkästchen (checkbox):** In a cloze, a selected word is crossed out.
+- **Lückentext (cloze):** *ID*, *Text und Elemente editieren* (edit text and elements, see above) and *Maximalbreite
+  setzen* (set maximum width), as described in the [properties panel](properties-panel.html).
+- **All gaps:** the *ID* and *Maximalbreite setzen*; all except the button also *Schreibschutz* (read-only).
+- **Eingabefeld (text field):** *Vorbelegung* (preset), *Textausrichtung* (text alignment: *linksbündig*, *zentriert*
+  or *rechtsbündig*, left, centred or right) and *Feste Breite* (fixed width) with *Breite* (width), ticked at first
+  with 150 pixels.
+- **Ablegeliste (drop list):** *Vorbelegung* (preset), *Verbundene Ablegelisten* (connected drop lists), *Ausrichtung*
+  (alignment) and *Feste Breite* (fixed width) with *Breite* (width), ticked at first with 150 pixels. A drop list in a
+  gap takes one item only from the start; an item dropped later replaces the one there, which goes back to its list.
+  For anything to be dragged into the gap at all, the list it comes from has to name the gap under *Verbundene
+  Ablegelisten*, see [Ablegeliste](drop-list.html).
+- **Optionsfeld (toggle button):** the *Optionen* (options) to choose from, and the *Vorbelegung* (preset), one of
+  them or *undefiniert* (undefined). With *Gewählte Option durchstreichen* (cross out the chosen option) the chosen
+  option is crossed out instead of coloured; with *vertikale Ausrichtung* (vertical alignment) the options stand one
+  below the other instead of side by side.
+- **Klappliste (dropdown):** *Optionen* (options), *Vorbelegung* (preset) and *Deselektion erlauben* (allow
+  deselection), as in the chapter [dropdown](dropdown.html). The cloze does not show its *Beschriftung* (label).
+- **Kontrollkästchen (checkbox):** *Beschriftung* (label), with *Bild statt Textbeschriftung* (picture instead of
+  text label) a picture instead of the text, *Vorbelegung* (preset) and *Vertikale Knopfausrichtung* (vertical button
+  alignment), as in the chapter [checkbox](checkbox.html). In a cloze, a selected word is crossed out.
+- **Knopf (button):** *Beschriftung* (label), *Darstellung* (presentation) with *Hochgestellt* and *Tiefgestellt*
+  (superscript, subscript), and *Tooltip*, as in the chapter
+  [button](button.html). In a cloze, *Hyperlink* is chosen under *Darstellung*; the button then looks like a link.
 
 ### In expert mode as well
 
+- **Cloze and all gaps:** *Relevant für "Presentation Complete"* (relevant for presentation complete), as described
+  in the [properties panel](properties-panel.html).
 - **All input elements:** *Pflichtfeld* (required) with *Warnmeldung* (warning message).
-- **Eingabefeld (text field):** *Minimallänge*, *Maximallänge* and *Muster* (minimum length, maximum length, pattern)
-  to check the input, and *Tastatur* (keyboard) and *Eingabehilfe* (input assistance), the player's on-screen keyboard.
+- **Eingabefeld (text field):** *Minimallänge* (minimum length) with *Minimalwert Warnmeldung* (minimum warning
+  message), *Maximallänge* (maximum length) with *Eingabe auf Maximallänge begrenzen* (limit input to maximum length)
+  and *Maximalwert Warnmeldung* (maximum warning message), and *Muster* (pattern) with *Muster Warnmeldung* (pattern
+  warning message) to check the input: if it does not fit, the player shows the warning message at the gap. With
+  *Eingabe auf Maximallänge begrenzen*, ticked at first, no more can be typed than *Maximallänge* allows. Besides,
+  *Tastatur* (keyboard) and *Eingabehilfe* (input aid, see [input aids and keyboards](input-assistance.html)).
+- **Optionsfeld (toggle button):** *Nicht gewählte Optionen durchstreichen* (cross out the options not chosen): once a
+  choice is made, the other options are crossed out. This excludes *Gewählte Option durchstreichen*.
 - **Ablegeliste (drop list):** *Nur ein Element* (only one item), *Verdrängen erlauben* (allow replacement),
   *Potentielle Ablagen hervorheben* (highlight possible targets) and the other settings of the chapter
   [Ablegeliste](drop-list.html). In a cloze the first three are switched on.
 - **Kontrollkästchen (checkbox):** *Auswahl durchstreichen* (cross out when selected); switched off, a selected word is
   no longer crossed out.
+- **Knopf (button):** *Aktion* (action) with *Aktionsparameter* (action parameter), as in the chapter
+  [button](button.html).
+- *Position & Maße* (position and size) of the cloze as in the [properties panel](properties-panel.html); *Abstand*
+  *unten* (bottom margin) 35 pixels at first.
+- *Gestaltung* (styling) of the cloze: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße* (background colour, font
+  colour, font size), *Zeilenhöhe* (line
+  height), 180 at first, and *Fett*, *Kursiv* and *Unterstrichen* (bold, italic, underlined) for the text.
+- *Position & Maße* of a gap: only *Dimensionen* (dimensions), as in the [properties panel](properties-panel.html).
+  Without *Feste Breite* a gap is as wide as its content. At first all gaps have a fixed *Höhe* (height) of 30 pixels,
+  text field and drop list a fixed *Breite* (width) of 150 as well, and the dropdown a *Mindestbreite* (minimum width)
+  of 40.
+- *Gestaltung* of a gap: *Hintergrundfarbe* (background colour), *Schriftfarbe*, *Schriftgröße*, *Fett*, *Kursiv* and
+  *Unterstrichen*. Text field and toggle button have the *Zeilenhöhe* as well, 100 at first. The toggle button has
+  the *Auswahlfarbe* (selection colour) of the chosen option, `#c9e0e0` at first; it is locked while *Gewählte Option
+  durchstreichen* is set. The drop list has the *Hintergrundfarbe der Elemente* (background colour of the items), the
+  button the *Rahmen* (border), see [Ablegeliste](drop-list.html) and [button](button.html).
 
 ## What the coding receives
 

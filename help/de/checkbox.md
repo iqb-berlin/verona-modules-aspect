@@ -25,11 +25,11 @@ Mit *Bildoptionen verwenden* zeigt jedes Kontrollkästchen ein Bild statt eines 
   eigener ID an.
 - *Beschriftung*: der Text neben dem Kästchen.
 - *Schreibschutz*: Das Kästchen lässt sich nicht an- oder abkreuzen.
-- *Bild statt Textbeschriftung* (Bildsymbol): Ein geladenes Bild steht statt des Textes neben dem Kästchen; das Feld
+- *Bild statt Textbeschriftung* (Bildsymbol): Ein geladenes Bild steht statt des Textes über dem Kästchen; das Feld
   *Beschriftung* ist dann gesperrt. Neben dem Bildsymbol erscheint *Bild verkleinern*.
 - *Vorbelegung*: *wahr* heißt, das Kästchen ist zu Beginn angekreuzt; zunächst *falsch*.
 - *Vertikale Knopfausrichtung*: wo das Kästchen neben einer mehrzeiligen Beschriftung steht, *an der ersten Zeile*
-  (zunächst) oder *zentriert*.
+  (zunächst) oder *zentriert*. Mit Bild fehlt die Einstellung, weil das Kästchen dann unter dem Bild steht.
 - *Maximalbreite setzen* mit *Maximalbreite* und *Bild verkleinern*, wie im [Eigenschaftenfeld](properties-panel.html)
   beschrieben.
 

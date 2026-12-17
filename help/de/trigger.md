@@ -16,8 +16,8 @@ unsichtbar.
 
 ### Im einfachen Modus
 
-Angelegt wird ein Auslöser nur im Erweiterten Modus. Ein vorhandener zeigt im einfachen Modus nur seine *ID* und
-*Maximalbreite setzen* (siehe [Eigenschaftenfeld](properties-panel.html)).
+Angelegt wird ein Auslöser nur im Erweiterten Modus. Ein vorhandener zeigt im einfachen Modus nur seine *ID* (siehe
+[Eigenschaftenfeld](properties-panel.html)).
 
 ### Zusätzlich im Erweiterten Modus
 

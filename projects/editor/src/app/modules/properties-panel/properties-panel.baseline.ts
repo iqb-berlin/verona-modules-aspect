@@ -3068,8 +3068,6 @@ button "propertiesPanel.deleteElement"`,
 
 --- tab "element properties" ---
 input[text] "propertiesPanel.id" = propertiesPanel.mustBeUnique (disabled)
-checkbox "propertiesPanel.maxWidthEnabled" = false
-input[number] "propertiesPanel.maxWidth" =  (disabled)
 
 --- footer ---
 button "propertiesPanel.deleteElement"`,
@@ -3078,8 +3076,6 @@ button "propertiesPanel.deleteElement"`,
 
 --- tab "element properties" ---
 input[text] "propertiesPanel.id" = trigger
-checkbox "propertiesPanel.maxWidthEnabled" = false
-input[number] "propertiesPanel.maxWidth" =  (disabled)
 
 --- footer ---
 button "propertiesPanel.deleteElement"`,

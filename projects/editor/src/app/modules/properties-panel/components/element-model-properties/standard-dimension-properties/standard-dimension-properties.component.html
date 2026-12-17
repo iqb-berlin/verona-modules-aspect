@@ -49,7 +49,7 @@
   <!-- `limitEnabledState` rather than `maxWidth !== null`: that expression is a boolean and can
        therefore never reach the box's indeterminate state, so a selection of elements with
        *different* maximum widths looked like one that has none (#1167). -->
-  @if (combinedProperties.dimensions.maxWidth !== undefined) {
+  @if (combinedProperties.dimensions.maxWidth !== undefined && combinedProperties.type !== 'trigger') {
     <aspect-merged-checkbox
       #maxWidthEnabled
       [value]="divergingProperties | limitEnabledState : 'dimensions.maxWidth' : combinedProperties.dimensions.maxWidth"

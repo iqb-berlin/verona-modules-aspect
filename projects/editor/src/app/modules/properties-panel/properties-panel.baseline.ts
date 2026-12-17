@@ -836,7 +836,6 @@ button "propertiesPanel.deleteElement"`,
 input[text] "propertiesPanel.id" = propertiesPanel.mustBeUnique (disabled)
 text "originalFileName" =  [merged]
 input[text] "propertiesPanel.appDefinition" =  (disabled) [merged]
-[propertiesPanel.geogebraHeader]
 [propertiesPanel.trackedGeogebraVariables]
 checkbox "propertiesPanel.recomputedCountsAsChanged" = indeterminate
 select "propertiesPanel.trackedVariables" = []
@@ -855,7 +854,6 @@ button "propertiesPanel.deleteElement"`,
 input[text] "propertiesPanel.id" = geometry
 text "originalFileName" = unknown
 input[text] "propertiesPanel.appDefinition" =  (disabled)
-[propertiesPanel.geogebraHeader]
 [propertiesPanel.trackedGeogebraVariables]
 checkbox "propertiesPanel.recomputedCountsAsChanged" = false
 select "propertiesPanel.trackedVariables" = []

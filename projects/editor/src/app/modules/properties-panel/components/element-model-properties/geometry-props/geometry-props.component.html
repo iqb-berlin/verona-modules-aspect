@@ -23,48 +23,50 @@
     {{ 'propertiesPanel.showAlgebraInput' | translate }}
   </aspect-merged-checkbox>
 }
-<fieldset>
-  <legend>{{ 'propertiesPanel.geogebraHeader' | translate }}</legend>
-  <aspect-merged-checkbox *ngIf="unitService.expertMode" [value]="combinedProperties.enableUndoRedo"
-                          (valueChange)="updateModel.emit({ property: 'enableUndoRedo', value: $event })">
-    {{ 'propertiesPanel.enableUndoRedo' | translate }}
-  </aspect-merged-checkbox>
-  <aspect-merged-checkbox *ngIf="unitService.expertMode" [value]="combinedProperties.enableShiftDragZoom"
-                          (valueChange)="updateModel.emit({ property: 'enableShiftDragZoom', value: $event })">
-    {{ 'propertiesPanel.enableShiftDragZoom' | translate }}
-  </aspect-merged-checkbox>
-  <aspect-merged-checkbox *ngIf="unitService.expertMode" [value]="combinedProperties.showZoomButtons"
-                          (valueChange)="updateModel.emit({ property: 'showZoomButtons', value: $event })">
-    {{ 'propertiesPanel.showZoomButtons' | translate }}
-  </aspect-merged-checkbox>
-  <aspect-merged-checkbox *ngIf="unitService.expertMode" [value]="combinedProperties.showFullscreenButton"
-                          (valueChange)="updateModel.emit({ property: 'showFullscreenButton', value: $event })">
-    {{ 'propertiesPanel.showFullscreenButton' | translate }}
-  </aspect-merged-checkbox>
-  <aspect-merged-checkbox *ngIf="unitService.expertMode" [value]="combinedProperties.showToolbar"
-                          (valueChange)="updateModel.emit({ property: 'showToolbar', value: $event })">
-    {{ 'propertiesPanel.showToolbar' | translate }}
-  </aspect-merged-checkbox>
-  @let offersImageTool = combinedProperties.customToolbar | geoGebraImageTool;
-  <!-- `dynamic` while the hint is shown: it takes two lines, which the fixed subscript would lay over the
-       fieldset's border. -->
-  <mat-form-field *ngIf="unitService.expertMode"
-                  class="wide-form-field"
-                  matTooltip="{{'propertiesPanel.customToolbarHelp' | translate }}"
-                  [subscriptSizing]="offersImageTool ? 'dynamic' : 'fixed'"
-                  appearance="fill">
-    <mat-label>{{ 'propertiesPanel.customToolbar' | translate }}</mat-label>
-    <input #customToolbarField matInput [disabled]="!combinedProperties.showToolbar"
-           [value]="combinedProperties.customToolbar"
-           (input)="updateModel.emit({ property: 'customToolbar', value: customToolbarField.value })">
-    @if (combinedProperties.customToolbar === null) {
-      <aspect-merged-marker matSuffix></aspect-merged-marker>
-    }
-    @if (offersImageTool) {
-      <mat-hint class="image-tool-hint">{{ 'propertiesPanel.customToolbarImageTool' | translate }}</mat-hint>
-    }
-  </mat-form-field>
-</fieldset>
+<!-- Everything under the header is expert mode, so the simple mode shows no empty frame either (#1897). -->
+@if (unitService.expertMode) {
+  <fieldset>
+    <legend>{{ 'propertiesPanel.geogebraHeader' | translate }}</legend>
+    <aspect-merged-checkbox [value]="combinedProperties.enableUndoRedo"
+                            (valueChange)="updateModel.emit({ property: 'enableUndoRedo', value: $event })">
+      {{ 'propertiesPanel.enableUndoRedo' | translate }}
+    </aspect-merged-checkbox>
+    <aspect-merged-checkbox [value]="combinedProperties.enableShiftDragZoom"
+                            (valueChange)="updateModel.emit({ property: 'enableShiftDragZoom', value: $event })">
+      {{ 'propertiesPanel.enableShiftDragZoom' | translate }}
+    </aspect-merged-checkbox>
+    <aspect-merged-checkbox [value]="combinedProperties.showZoomButtons"
+                            (valueChange)="updateModel.emit({ property: 'showZoomButtons', value: $event })">
+      {{ 'propertiesPanel.showZoomButtons' | translate }}
+    </aspect-merged-checkbox>
+    <aspect-merged-checkbox [value]="combinedProperties.showFullscreenButton"
+                            (valueChange)="updateModel.emit({ property: 'showFullscreenButton', value: $event })">
+      {{ 'propertiesPanel.showFullscreenButton' | translate }}
+    </aspect-merged-checkbox>
+    <aspect-merged-checkbox [value]="combinedProperties.showToolbar"
+                            (valueChange)="updateModel.emit({ property: 'showToolbar', value: $event })">
+      {{ 'propertiesPanel.showToolbar' | translate }}
+    </aspect-merged-checkbox>
+    @let offersImageTool = combinedProperties.customToolbar | geoGebraImageTool;
+    <!-- `dynamic` while the hint is shown: it takes two lines, which the fixed subscript would lay over the
+         fieldset's border. -->
+    <mat-form-field class="wide-form-field"
+                    matTooltip="{{'propertiesPanel.customToolbarHelp' | translate }}"
+                    [subscriptSizing]="offersImageTool ? 'dynamic' : 'fixed'"
+                    appearance="fill">
+      <mat-label>{{ 'propertiesPanel.customToolbar' | translate }}</mat-label>
+      <input #customToolbarField matInput [disabled]="!combinedProperties.showToolbar"
+             [value]="combinedProperties.customToolbar"
+             (input)="updateModel.emit({ property: 'customToolbar', value: customToolbarField.value })">
+      @if (combinedProperties.customToolbar === null) {
+        <aspect-merged-marker matSuffix></aspect-merged-marker>
+      }
+      @if (offersImageTool) {
+        <mat-hint class="image-tool-hint">{{ 'propertiesPanel.customToolbarImageTool' | translate }}</mat-hint>
+      }
+    </mat-form-field>
+  </fieldset>
+}
 <fieldset>
   <legend>{{ 'propertiesPanel.trackedGeogebraVariables' | translate }}</legend>
   <aspect-merged-checkbox [value]="combinedProperties.recomputedCountsAsChanged"

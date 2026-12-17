@@ -12,6 +12,25 @@ Editor
   - Der Reiter mit den Seiten heißt bei einer Seite „1 Seite“ statt „1 Seiten“ ([#1867](https://github.com/iqb-berlin/verona-modules-aspect/issues/1867))
 - **Löschen und Text ändern mit Verweisen**
   - Die Rückfrage verweist nicht mehr auf ein „Schritt rückgängig“, das es im Editor nicht gibt. Sie sagt, dass sich die Verweise, die dabei entfernt werden, nicht wiederherstellen lassen ([#1867](https://github.com/iqb-berlin/verona-modules-aspect/issues/1867))
+- **Kontrollkästchen**
+  - Ein Bild statt der Textbeschriftung lässt sich mit „Bild entfernen“ wieder herausnehmen. Danach zeigt das Kontrollkästchen wieder seine Beschriftung ([#1887](https://github.com/iqb-berlin/verona-modules-aspect/issues/1887))
+  - Mit Bild wird „Vertikale Knopfausrichtung“ nicht mehr angeboten: Das Kästchen steht dann unter dem Bild, die Einstellung wirkte nicht ([#1899](https://github.com/iqb-berlin/verona-modules-aspect/issues/1899))
+- **Auslöser**
+  - „Maximalbreite setzen“ wird nicht mehr angeboten. Der Player zeichnet den Auslöser nicht, die Maximalbreite begrenzte also nichts ([#1899](https://github.com/iqb-berlin/verona-modules-aspect/issues/1899))
+- **Lückentext**
+  - Die „Hintergrundfarbe“ wird nicht mehr angeboten, sie wirkte nicht. Ein gespeicherter Wert entfällt beim Laden ([#1882](https://github.com/iqb-berlin/verona-modules-aspect/issues/1882))
+- **Lückentext und Tabelle**
+  - Was der Player in einer Lücke oder Zelle nicht beachtet, wird dort nicht mehr angeboten: die „Beschriftung“ von Klappliste, Eingabefeld und Eingabebereich, die Nummerierung der Ablegeliste und Bilder in den Optionen des Optionsfelds. In der Tabelle fehlen außerdem „Aussehen“ bei Eingabefeld und Eingabebereich, „Knopf zum Leeren anzeigen“ beim Eingabefeld und der Reiter „Position & Maße“. Die Beschriftung eines Kontrollkästchens bleibt, denn sie geht in die Kodierung ein ([#1895](https://github.com/iqb-berlin/verona-modules-aspect/issues/1895))
+- **Ausrichtung mehrerer Elemente**
+  - Die Knöpfe für rechts und unten unter „Ausrichtung“ (Reiter „Position & Maße“) richten die rechten bzw. unteren Kanten aus. Bisher bekamen alle Elemente die größte X- bzw. Y-Position, gleich lagen damit die linken bzw. oberen Kanten ([#1883](https://github.com/iqb-berlin/verona-modules-aspect/issues/1883))
+- **Eingabehilfe**
+  - Bei „Reaktionsgleichung Chemie“ ist „Löschtaste hinzufügen“ nicht mehr angehakt, denn diese Eingabehilfe hat keine Löschtaste ([#1884](https://github.com/iqb-berlin/verona-modules-aspect/issues/1884))
+- **Aufgaben mit dauerhaft sichtbarer Seite**
+  - Die Elementliste, die Hinweise zur Aufgabe und die Rückfrage beim Löschen zählen die Seiten wie die Beschriftung über den Seiten, ohne die dauerhaft sichtbare Seite. Diese heißt dort „Dauerhaft sichtbare Seite“ ([#1896](https://github.com/iqb-berlin/verona-modules-aspect/issues/1896))
+- **Geometrie**
+  - Im einfachen Modus erscheint kein leerer Rahmen „Kopfzeile“ mehr ([#1897](https://github.com/iqb-berlin/verona-modules-aspect/issues/1897))
+- **Tabelle**
+  - Wird das Komprimieren eines Bildes für eine Zelle abgebrochen, bekommt die Zelle kein leeres Bild mehr ([#1901](https://github.com/iqb-berlin/verona-modules-aspect/issues/1901))
 
 ## 3.2.0
 ### Neue Funktionen

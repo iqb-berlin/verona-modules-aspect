@@ -26,7 +26,9 @@ Mit *Bildoptionen verwenden* zeigt jedes Kontrollkästchen ein Bild statt eines 
 - *Beschriftung*: der Text neben dem Kästchen.
 - *Schreibschutz*: Das Kästchen lässt sich nicht an- oder abkreuzen.
 - *Bild statt Textbeschriftung* (Bildsymbol): Ein geladenes Bild steht statt des Textes über dem Kästchen; das Feld
-  *Beschriftung* ist dann gesperrt. Neben dem Bildsymbol erscheint *Bild verkleinern*.
+  *Beschriftung* ist dann gesperrt. Neben dem Bildsymbol erscheinen *Bild verkleinern* und *Bild entfernen*. Mit
+  *Bild entfernen* wird das Bild wieder herausgenommen; das Kästchen zeigt dann wieder seine Beschriftung, die beim
+  Bild erhalten geblieben ist. In die Kodierung geht die Beschriftung auch mit Bild ein.
 - *Vorbelegung*: *wahr* heißt, das Kästchen ist zu Beginn angekreuzt; zunächst *falsch*.
 - *Vertikale Knopfausrichtung*: wo das Kästchen neben einer mehrzeiligen Beschriftung steht, *an der ersten Zeile*
   (zunächst) oder *zentriert*. Mit Bild fehlt die Einstellung, weil das Kästchen dann unter dem Bild steht.

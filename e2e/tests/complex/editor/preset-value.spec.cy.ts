@@ -1,4 +1,4 @@
-import { addElementHover, setCheckbox } from '../../util';
+import { addElementHover, setCheckbox, switchToPositionTab } from '../../util';
 
 /* Some elements show their preset on the canvas through their form control alone, and the editor filled that control
    once, when it drew the element: a preset chosen in the panel stayed invisible until the editor was opened anew. In a
@@ -218,5 +218,33 @@ describe('A math field preset that ends in text, entered as LaTeX (#1726)', () =
     cy.get('aspect-preset-value-properties').contains('mat-button-toggle', 'Text')
       .should('have.class', 'mat-button-toggle-checked');
     cy.get('mat-dialog-container').should('not.exist');
+  });
+});
+
+/* The preset field of the panel stands in text mode, and leaving its tab takes it out of the page. MathLive then
+   answers 'math' for its mode, which the mode switch read while Angular checked it: NG0100 and the editor's error
+   dialog (#1906). The unit of the player's keyboard tests brings the fields where it happened. */
+describe('Leaving the tab of a math field preset in text mode (#1906)', () => {
+  beforeEach(() => {
+    cy.viewport(1300, 900);
+    cy.openEditor();
+    cy.document().then(doc => doc.documentElement.style.setProperty('scrollbar-gutter', 'stable'));
+    cy.fixture('math-keyboard-mode.json').then(keyboardUnit => cy.sendEditorStartCommand(JSON.stringify(keyboardUnit)));
+  });
+
+  it('opens the position tab without an error', () => {
+    cy.window().then(win => cy.spy(win.console, 'error').as('consoleError'));
+    // The preset of math-field_lines ends in text; the panel keeps its math input, in text mode, for the next field.
+    cy.get('aspect-editor-page-view aspect-math-field').eq(3).click({ force: true });
+    cy.get('aspect-preset-value-properties').contains('.mat-button-toggle-checked', 'Text');
+    cy.get('aspect-editor-page-view aspect-math-field').first().click({ force: true });
+    cy.get('aspect-preset-value-properties').contains('.mat-button-toggle-checked', 'Text');
+
+    switchToPositionTab();
+    // The error came as the first tab was taken down, after the tab change itself had finished.
+    cy.get('aspect-preset-value-properties').should('not.exist');
+
+    cy.contains('Unerwarteter Fehler').should('not.exist');
+    cy.get('@consoleError').should('not.have.been.calledWithMatch', /NG0100/);
   });
 });

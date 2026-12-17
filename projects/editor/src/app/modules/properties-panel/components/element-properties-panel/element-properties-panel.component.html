@@ -21,7 +21,8 @@
         </aspect-ui-element-properties>
       </mat-tab>
 
-      @if (unitService.expertMode &&
+      <!--A table places its elements in the cell its dialog chose and reads neither position nor size (#1895).-->
+      @if (unitService.expertMode && !selectionService.onlyTableChildrenSelected &&
         ((combinedProperties.position | hasAnyProperty) || (combinedProperties.dimensions | hasAnyProperty))) {
         <mat-tab>
           <ng-template mat-tab-label>

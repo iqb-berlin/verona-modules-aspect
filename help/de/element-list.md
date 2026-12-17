@@ -7,6 +7,9 @@ Element für *Presentation Complete* zählt. Sie hilft, eine längere Aufgabe zu
 bevor die Kodierung angelegt wird. Geöffnet wird sie im Zahnrad-Menü [*Aufgaben-Einstellungen*](unit-settings.html)
 mit *Elementliste öffnen*.
 
+Die Seiten sind gezählt wie über den Seiten im Editor: Eine dauerhaft sichtbare Seite zählt nicht mit und steht als
+*Dauerhaft sichtbare Seite* in der Liste.
+
 Die Elemente eines einzelnen Abschnitts zeigt auch das Listen-Symbol im [Abschnittsmenü](sections.html).
 
 ![Die Übersicht der Elemente](element-list.png "Die Übersicht einer kleinen Aufgabe mit zwei Seiten.")

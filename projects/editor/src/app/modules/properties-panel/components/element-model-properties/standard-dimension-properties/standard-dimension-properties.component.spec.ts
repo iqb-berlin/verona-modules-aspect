@@ -100,6 +100,15 @@ describe('StandardDimensionPropertiesComponent', () => {
     expect(labels().some(label => label.includes('propertiesPanel.isWidthFixed'))).toBe(false);
   });
 
+  /* The player draws no trigger, so a maximum width for it limits nothing (#1899). */
+  it('should offer no maximum width for a trigger', () => {
+    select('trigger');
+    component.combinedProperties = { ...component.combinedProperties, type: 'trigger' };
+    fixture.detectChanges();
+
+    expect(labels().some(label => label.includes('propertiesPanel.maxWidthEnabled'))).toBe(false);
+  });
+
   it('should offer the fixed width pair for a drop list', () => {
     expect(labels().some(label => label.includes('propertiesPanel.isWidthFixed'))).toBe(true);
     expect(numberFields().length).toBe(2);

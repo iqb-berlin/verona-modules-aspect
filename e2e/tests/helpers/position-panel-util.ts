@@ -19,16 +19,21 @@ export const POSITION = {
     height: 100,
     zIndex: 5
   },
+  /** Of different sizes, so that lining up the far edges and lining up the positions come apart (#1883). */
   alignA: {
     alias: 'ausgerichtetA',
     x: 100,
     y: 50,
+    width: 100,
+    height: 40,
     label: 'BOX A'
   },
   alignB: {
     alias: 'ausgerichtetB',
     x: 200,
     y: 150,
+    width: 300,
+    height: 80,
     label: 'BOX B'
   },
   grid: {
@@ -168,6 +173,15 @@ export function lastSectionStaticBox(index: number): Cypress.Chainable<JQuery<HT
   return insertedElementInSection('last', index).parent();
 }
 
+/** The box of the text with this content in the last section. By content rather than by index: the
+    section orders its elements by position, and aligning can change that order. */
+export function lastSectionStaticBoxOf(label: string): Cypress.Chainable<JQuery<HTMLElement>> {
+  return cy.get('aspect-editor-section-view').last()
+    .contains('aspect-text', label)
+    .closest('.aspect-inserted-element')
+    .parent();
+}
+
 export function staticDimensionBox(): Cypress.Chainable<JQuery<HTMLElement>> {
   return insertedElementInSection('first');
 }
@@ -211,6 +225,8 @@ export function addPositionedText(element: typeof POSITION.alignA): void {
   setSelectedTextContent(element.label);
   setDimensionValue('X Position', element.x);
   setDimensionValue('Y Position', element.y);
+  setDimensionValue('Breite', element.width);
+  setDimensionValue('Höhe', element.height);
 }
 
 export function selectStaticText(): void {

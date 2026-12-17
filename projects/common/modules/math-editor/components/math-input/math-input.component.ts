@@ -171,8 +171,11 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
   /** Whether a change made in text mode is under way, see `onModeChange`. */
   private textInputUnderway = false;
 
-  /** The mode the switch shows: the last one the field went into, see `onModeChange`. */
-  private modeShown: ParseMode = 'math';
+  /** The mode the switch shows: the last one the field went into, see `onModeChange`. The switch reads it
+      rather than the field's `mode`: a field taken out of the page, as the properties panel's is when its tab
+      is left, has forgotten its mode and answers 'math', which changed the switch while it was being checked
+      (NG0100, #1906). */
+  modeShown: ParseMode = 'math';
 
   /** Whether the deletion under way removes a selection, see `removeEmptyLines`. */
   private selectionDeleted = false;

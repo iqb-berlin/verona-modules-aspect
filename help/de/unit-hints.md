@@ -7,8 +7,9 @@ den Reitern ein Warnsymbol mit der Zahl der offenen Punkte. Ein Klick darauf öf
 Hat der Editor beim Laden nur etwas repariert und ist nichts mehr offen, steht dort ein Info-Symbol ohne Zahl. Gibt es
 keine Hinweise, fehlt das Symbol.
 
-Der Dialog ordnet die Hinweise nach ihrer Art. Bei jedem Eintrag steht, wo er sich findet; *Zum Element* und *Zum
-Abschnitt* schließen den Dialog und wählen die Stelle, damit sie gleich berichtigt werden kann.
+Der Dialog ordnet die Hinweise nach ihrer Art. Bei jedem Eintrag steht, wo er sich findet, mit den Seiten gezählt wie
+über den Seiten im Editor; eine dauerhaft sichtbare Seite zählt nicht mit und wird beim Namen genannt. *Zum Element*
+und *Zum Abschnitt* schließen den Dialog und wählen die Stelle, damit sie gleich berichtigt werden kann.
 
 ![Der Dialog Hinweise zur Aufgabe](unit-hints-dialog.png "Zwei ungültige Variablennamen in einer erfundenen Aufgabe.")
 

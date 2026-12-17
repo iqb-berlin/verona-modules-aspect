@@ -15,6 +15,7 @@ import {
   MergedCheckboxComponent
 } from 'editor/src/app/modules/properties-panel/components/merged-checkbox/merged-checkbox.component';
 import { UnitService } from 'editor/src/app/services/unit.service';
+import { SelectionService } from 'editor/src/app/services/selection.service';
 import { NumberFieldDirective } from 'editor/modules/editor-shared/directives/number-field.directive';
 import {
   TextFieldElementPropertiesComponent
@@ -25,11 +26,13 @@ describe('TextFieldElementPropertiesComponent', () => {
   let fixture: ComponentFixture<TextFieldElementPropertiesComponent>;
   let emitted: { property: string; value: unknown }[];
   let unitServiceMock: { expertMode: boolean };
+  let selectionServiceMock: { onlyTableChildrenSelected: boolean };
 
   const blurEvent = (value: string): FocusEvent => ({ target: { value } } as unknown as FocusEvent);
 
   beforeEach(async () => {
     unitServiceMock = { expertMode: true };
+    selectionServiceMock = { onlyTableChildrenSelected: false };
 
     await TestBed.configureTestingModule({
       declarations: [TextFieldElementPropertiesComponent, MergedCheckboxComponent, NumberFieldDirective],
@@ -47,7 +50,8 @@ describe('TextFieldElementPropertiesComponent', () => {
         TranslateModule.forRoot()
       ],
       providers: [
-        { provide: UnitService, useValue: unitServiceMock as unknown as UnitService }
+        { provide: UnitService, useValue: unitServiceMock as unknown as UnitService },
+        { provide: SelectionService, useValue: selectionServiceMock as unknown as SelectionService }
       ]
     }).compileComponents();
 
@@ -98,6 +102,20 @@ describe('TextFieldElementPropertiesComponent', () => {
 
     expect(emitted).toEqual([]);
     expect(component.regexPatternFormControl.errors).toEqual({ invalidPattern: true });
+  });
+
+  /* In a table cell the field is drawn without a form field: no appearance, no clear button (#1895). */
+  it('should offer neither appearance nor clear button for a text field in a table cell', () => {
+    const offered = (): string => fixture.nativeElement.textContent as string;
+    expect(offered()).toContain('propertiesPanel.appearance');
+    expect(offered()).toContain('propertiesPanel.clearable');
+
+    selectionServiceMock.onlyTableChildrenSelected = true;
+    component.combinedProperties = { ...component.combinedProperties };
+    fixture.detectChanges();
+
+    expect(offered()).not.toContain('propertiesPanel.appearance');
+    expect(offered()).not.toContain('propertiesPanel.clearable');
   });
 
   it('should emit the selected text alignment', () => {

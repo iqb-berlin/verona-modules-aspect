@@ -5,6 +5,7 @@ import { CheckboxProperties } from 'common/models/elements/checkbox';
 import { InputElementProperties } from 'common/models/input-element-interfaces';
 import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-properties';
 import { UnitService } from 'editor/src/app/services/unit.service';
+import { SelectionService } from 'editor/src/app/services/selection.service';
 
 /**
  * The properties every input element has, plus the checkbox's `imgSrc`.
@@ -30,5 +31,6 @@ export class InputElementPropertiesComponent {
       isInputValid?: boolean | null
     }>();
 
-  constructor(public unitService: UnitService) { }
+  constructor(public unitService: UnitService,
+              public selectionService: SelectionService) { }
 }

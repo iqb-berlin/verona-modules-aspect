@@ -1,4 +1,6 @@
-import { addElement, setPreferencesElement, setCheckbox } from '../util';
+import {
+  addElement, setPreferencesElement, setCheckbox, uploadFile
+} from '../util';
 
 describe('Checkbox element', { testIsolation: false }, () => {
   context('editor', () => {
@@ -95,5 +97,34 @@ describe('Checkbox element', { testIsolation: false }, () => {
         .find('mat-error')
         .contains('Dieses Kontrollkästchen muss angekreuzt werden');
     });
+  });
+});
+
+/* An image in place of the text label could only be swapped for another one, never taken out again; the
+   text label stayed in the element all the while (#1887). */
+describe('Checkbox element with an image', () => {
+  const labelField = () => cy.get('aspect-input-element-properties textarea');
+  const canvasCheckbox = () => cy.get('aspect-editor-page-view aspect-checkbox');
+
+  before('opens an editor', () => {
+    cy.openEditor();
+  });
+
+  it('takes the image out again and shows the text label', () => {
+    addElement('Kontrollkästchen');
+    labelField().clear().type('Text statt Bild');
+    cy.stubFileInput();
+    cy.get('.media-src-button').click();
+    uploadFile('446878.jpeg');
+    cy.get('aspect-image-resize-dialog').contains('button', 'Speichern').click();
+    canvasCheckbox().find('img').should('exist');
+    labelField().should('be.disabled');
+
+    cy.get('.remove-image-button').click();
+
+    canvasCheckbox().find('img').should('not.exist');
+    canvasCheckbox().should('contain', 'Text statt Bild');
+    labelField().should('be.enabled').and('have.value', 'Text statt Bild');
+    cy.get('.remove-image-button').should('not.exist');
   });
 });

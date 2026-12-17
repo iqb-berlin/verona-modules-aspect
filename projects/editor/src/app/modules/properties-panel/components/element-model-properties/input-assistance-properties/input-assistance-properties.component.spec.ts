@@ -92,6 +92,26 @@ describe('InputAssistancePropertiesComponent', () => {
     ]);
   });
 
+  /* Outside 'custom' the checkbox shows what the preset brings; the chemistry layout has no
+     backspace key, and the checkbox showed one (#1884). */
+  it('should show the backspace key checked only for presets that have one', () => {
+    const backspaceChecked = (preset: string): boolean | undefined => {
+      component.combinedProperties = {
+        ...component.combinedProperties, inputAssistancePreset: preset, hasBackspaceKey: false
+      } as unknown as CombinedProperties;
+      fixture.detectChanges();
+      const checkbox = fixture.debugElement.queryAll(By.directive(MergedCheckboxComponent))
+        .find(debugElement => (debugElement.nativeElement as HTMLElement).textContent
+          ?.includes('propertiesPanel.hasBackspaceKey'));
+      return (checkbox?.query(By.css('input[type="checkbox"]')).nativeElement as HTMLInputElement | undefined)
+        ?.checked;
+    };
+
+    expect(backspaceChecked('numbers')).toBe(true);
+    expect(backspaceChecked('french')).toBe(false);
+    expect(backspaceChecked('chemicalEquation')).toBe(false);
+  });
+
   it('should emit the custom keys of a custom preset', () => {
     component.combinedProperties = {
       type: 'text-field',

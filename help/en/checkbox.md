@@ -25,12 +25,15 @@ With *Bildoptionen verwenden* (use picture options) each checkbox shows a pictur
   each option.
 - *Beschriftung* (label): the text next to the box.
 - *Schreibschutz* (read-only): the box cannot be ticked or unticked.
-- *Bild statt Textbeschriftung* (picture instead of text label, the picture symbol): a picture loaded stands next to
+- *Bild statt Textbeschriftung* (picture instead of text label, the picture symbol): a picture loaded stands above
   the box instead of the text; the field *Beschriftung* is then locked. Next to the picture symbol, *Bild verkleinern*
-  (shrink picture) appears.
+  (shrink picture) and *Bild entfernen* (remove picture) appear. With *Bild entfernen* the picture is taken out again;
+  the box then shows its label once more, which was kept while the picture was there. The label goes into the coding
+  with a picture as well.
 - *Vorbelegung* (preset): *wahr* (true) means the box is ticked from the start; *falsch* (false) at first.
 - *Vertikale Knopfausrichtung* (vertical button alignment): where the box stands next to a label of several lines,
-  *an der ersten Zeile* (at the first line, at first) or *zentriert* (centred).
+  *an der ersten Zeile* (at the first line, at first) or *zentriert* (centred). With a picture the setting is not
+  offered, since the box then stands below the picture.
 - *Maximalbreite setzen* (set maximum width) with *Maximalbreite* (maximum width) and *Bild verkleinern* (shrink
   picture), as described in the [properties panel](properties-panel.html).
 

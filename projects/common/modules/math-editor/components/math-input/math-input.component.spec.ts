@@ -297,6 +297,26 @@ describe('MathInputComponent', () => {
     });
   });
 
+  /* The properties panel takes its field out of the page when its tab is left. MathLive forgets the mode of a field
+     off the page and answers 'math', and the switch, bound to that answer, changed while Angular checked it: NG0100
+     and the editor's error dialog (#1906). */
+  it('should keep showing Text while a field in text mode is off the page', async () => {
+    const textFixture = TestBed.createComponent(MathInputComponent);
+    textFixture.componentInstance.value = 'y\\text{ Antwort}';
+    textFixture.componentInstance.enableModeSwitch = true;
+    textFixture.detectChanges();
+    await nextTurn();
+    textFixture.detectChanges();
+    const checkedLabel = (): string | undefined => (textFixture.nativeElement as HTMLElement)
+      .querySelector('.mat-button-toggle-checked')?.textContent?.trim();
+    expect(checkedLabel()).toBe('Text');
+
+    textFixture.componentInstance.mathFieldElement.remove();
+    textFixture.detectChanges();
+
+    expect(checkedLabel()).toBe('Text');
+  });
+
   it('should update the readonly state of the math field on input changes', () => {
     expect(component.mathFieldElement.readOnly).toBe(false);
     component.ngOnChanges({

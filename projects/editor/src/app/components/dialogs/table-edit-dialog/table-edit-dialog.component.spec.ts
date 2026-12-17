@@ -18,6 +18,7 @@ import { DropListElement } from 'common/models/elements/drop-list';
 import { UIElementType } from 'common/models/ui-element-interfaces';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
 import { DialogService } from 'editor/src/app/services/dialog.service';
+import { FileService } from 'common/services/file.service';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { IDService } from 'editor/src/app/services/id.service';
 import {
@@ -200,6 +201,21 @@ describe('TableEditDialogComponent', () => {
     expect(newElement.gridRow).toBe(2);
     expect(newElement.gridColumn).toBe(3);
     expect(tableMock.refresh).toHaveBeenCalled();
+  });
+
+  /* Cancelling the compression created an image without a picture; on the page it creates nothing (#1901). */
+  it('should add no image when its compression is cancelled', async () => {
+    const tableMock = useTableMockAsViewChild();
+    vi.spyOn(FileService, 'getRawFile').mockResolvedValue(new File([''], 'bild.png', { type: 'image/png' }));
+    vi.spyOn(FileService, 'readFileAsText').mockResolvedValue('data:image/png;base64,');
+    vi.spyOn(FileService, 'isResizable').mockReturnValue(true);
+    dialogService.showImageResizeDialog.mockReturnValue(of(undefined));
+
+    await component.addElement({ elementType: 'image', row: 0, col: 0 });
+
+    expect(component.newTable.elements).toEqual([]);
+    expect(idService.getAndRegisterNewID).not.toHaveBeenCalled();
+    expect(tableMock.refresh).not.toHaveBeenCalled();
   });
 
   it('should strip position and dimension properties from new elements', async () => {

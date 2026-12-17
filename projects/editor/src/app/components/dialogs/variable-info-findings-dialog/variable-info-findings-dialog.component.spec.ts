@@ -27,6 +27,7 @@ import { VariableInfoIssue, VariableInfoIssueCode } from 'editor/src/app/utils/v
 import {
   VariableInfoFindingsDialogComponent
 } from 'editor/src/app/components/dialogs/variable-info-findings-dialog/variable-info-findings-dialog.component';
+import { PageNumberPipe } from 'editor/src/app/pipes/page-number.pipe';
 
 @Component({
   selector: 'aspect-element-list',
@@ -132,7 +133,7 @@ describe('VariableInfoFindingsDialogComponent', () => {
     dialogRef = createSpyObj<MatDialogRef<VariableInfoFindingsDialogComponent>>(['close']);
 
     await TestBed.configureTestingModule({
-      declarations: [VariableInfoFindingsDialogComponent, MockElementListComponent],
+      declarations: [VariableInfoFindingsDialogComponent, MockElementListComponent, PageNumberPipe],
       imports: [MatDialogModule, MatButtonModule, MatIconModule, TranslateModule.forRoot()],
       providers: [
         { provide: UnitService, useValue: unitService },

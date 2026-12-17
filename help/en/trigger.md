@@ -15,8 +15,8 @@ In the editor the trigger shows as a field on the page so that it can be moved; 
 
 ### In the simple mode
 
-A trigger is made in the expert mode only. One that exists shows only its *ID* and *Maximalbreite setzen* (set maximum
-width) in the simple mode (see [properties panel](properties-panel.html)).
+A trigger is made in the expert mode only. One that exists shows only its *ID* in the simple mode (see
+[properties panel](properties-panel.html)).
 
 ### In addition in the expert mode
 

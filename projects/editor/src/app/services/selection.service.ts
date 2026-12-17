@@ -50,6 +50,12 @@ export class SelectionService {
    */
   onlyCompoundChildrenSelected: boolean = false;
   /**
+   * Whether the selection is nothing but elements in table cells. The table places them in the cell
+   * chosen in its own dialog and reads neither their position nor their size, so the properties panel
+   * offers no *Position & Maße* for them. A cloze gap keeps the tab: its dimensions take effect (#1895).
+   */
+  onlyTableChildrenSelected: boolean = false;
+  /**
    * Whether the selection is laid out by a grid, which is what decides between the two sets of
    * position and size controls in the properties panel.
    *
@@ -129,6 +135,8 @@ export class SelectionService {
     this.isCompoundChildSelected = compoundChildren.length > 0;
     this.onlyCompoundChildrenSelected = compoundChildren.length > 0 &&
       compoundChildren.length === this.selectedElementComponents.length;
+    this.onlyTableChildrenSelected = this.onlyCompoundChildrenSelected &&
+      compoundChildren.every(overlayComponent => overlayComponent instanceof TableChildOverlay);
     /* Asked of the overlay by its section, not by its class: a compound child overlay has none, and
        keying on the class would tie this service to the overlay implementation. */
     const knownSections = this.selectedElementComponents

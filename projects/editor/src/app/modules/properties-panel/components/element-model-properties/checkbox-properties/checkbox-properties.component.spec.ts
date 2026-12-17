@@ -177,6 +177,26 @@ describe('CheckboxPropertiesComponent', () => {
     });
   });
 
+  /* Without it the image could only be swapped for another one, never taken out again (#1887). */
+  describe('the remove button', () => {
+    const removeButton = () => fixture.debugElement.query(By.css('.remove-image-button'));
+
+    it('should stay away while the checkbox has no image', () => {
+      expect(removeButton()).toBeNull();
+    });
+
+    it('should take the image out, leaving no image behind', () => {
+      component.combinedProperties = { type: 'checkbox', imgSrc: 'data:image/png;base64,abc' };
+      fixture.detectChanges();
+      const emitted: { property: string; value: unknown }[] = [];
+      component.updateModel.subscribe(update => emitted.push(update));
+
+      (removeButton().nativeElement as HTMLButtonElement).click();
+
+      expect(emitted).toEqual([{ property: 'imgSrc', value: null }]);
+    });
+  });
+
   it('should emit the compressed image', async () => {
     component.combinedProperties = { type: 'checkbox', imgSrc: 'data:image/png;base64,gross' };
     const emitted: { property: string; value: unknown }[] = [];

@@ -13,20 +13,31 @@ Den Schieberegler gibt es nur im Erweiterten Modus, in der Gruppe *Auswahl*.
 
 ![Das Eigenschaftenfeld des Schiebereglers](slider-editor.png "Die Einstellungen des Schiebereglers.")
 
-## Wichtige Einstellungen
+## Einstellungen
 
 ### Im einfachen Modus
 
-Ein vorhandener Schieberegler zeigt im einfachen Modus *ID*, *Beschriftung*, *Schreibschutz*, *Minimalwert*,
-*Maximalwert* und *Vorbelegung*.
+Ein vorhandener Schieberegler zeigt im einfachen Modus:
+
+- *ID*: der Name, unter dem die Kodierung die Antwort findet.
+- *Beschriftung*: ein Text über dem Regler; zunächst leer.
+- *Schreibschutz*: Der Knopf lässt sich nicht verschieben.
+- *Minimalwert* und *Maximalwert*: die kleinste und die größte einstellbare Zahl, zunächst 0 und 100.
+- *Vorbelegung*: die Zahl, auf der der Knopf zu Beginn steht; zunächst leer.
+- *Maximalbreite setzen* mit *Maximalbreite*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
 
 ### Zusätzlich im Erweiterten Modus
 
-- *Zeige Start- und Endwert*: die beiden Grenzen an den Enden des Balkens.
-- *Zahlenstrahl-Modus*: Der Balken wird als Zahlenstrahl gezeichnet.
-- *Zeige gewählten Wert*: Die eingestellte Zahl steht am Knopf.
-- *Pflichtfeld* mit *Warnmeldung*.
-- Die Reiter für Position, Größe und Gestaltung.
+- *Zeige Start- und Endwert*: *Minimalwert* und *Maximalwert* stehen an den Enden des Balkens; zunächst an.
+- *Zahlenstrahl-Modus*: Der Balken wird als Zahlenstrahl mit Pfeilspitze und Marken an beiden Enden gezeichnet, der
+  Knopf als schmales Rechteck.
+- *Zeige gewählten Wert*: Beim Verschieben zeigt der Knopf die eingestellte Zahl.
+- *Pflichtfeld* mit *Warnmeldung* und *Relevant für "Presentation Complete"*, wie im
+  [Eigenschaftenfeld](properties-panel.html) beschrieben. Ein Schieberegler mit *Pflichtfeld* gilt erst als
+  beantwortet, wenn er über dem *Minimalwert* steht; der Minimalwert selbst zählt nicht als Antwort.
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html).
+- *Gestaltung*: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe* sowie *Fett*, *Kursiv* und
+  *Unterstrichen*, für die Beschriftung und die Zahlen an den Enden.
 
 ## Was die Kodierung bekommt
 

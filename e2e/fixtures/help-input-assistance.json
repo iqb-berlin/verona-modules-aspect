@@ -1,0 +1,21 @@
+{
+  "type": "aspect-unit-definition",
+  "version": "4.14.0",
+  "pages": [
+    {
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "text-field",
+              "id": "schwester",
+              "alias": "schwester",
+              "label": "Wie heißt „Schwester“ auf Französisch?",
+              "inputAssistancePreset": "french"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

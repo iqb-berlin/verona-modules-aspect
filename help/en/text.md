@@ -14,22 +14,31 @@ in the group *Medium* of the elements.
 
 ![The properties panel of a text](text-editor.png "The settings of a text in the simple mode.")
 
-## Important settings
+## Settings
 
 ### In the simple mode
 
-- *Text*: *Text bearbeiten* (edit text) opens a window in which the text is written and formatted (see
-  [editing texts](text-editing.html)).
-- *Anzahl der Spalten* (number of columns): the text runs in several columns as in a newspaper.
+- *Text*: *Text bearbeiten* (edit text, the pencil) or a click on the text above it opens a window in which the text
+  is written and formatted (see [editing texts](text-editing.html)).
+- *Anzahl der Spalten* (number of columns): the text runs in several columns as in a newspaper; 1 at first.
 - *Markierung* (marking): with *Gelb*, *Türkis* and *Orange* (yellow, turquoise, orange) the test taker may mark
-  passages in these colours. The *Markierungsmodus* (marking mode) decides what a marking covers: a free *Auswahl*
-  (selection), a whole *Wort* (word) or a *Bereich* (range) of words. *Textmarkierungen* (text markings) connects the
-  text with a [Textmarkierung](marking-panel.html) whose buttons offer the colours.
+  passages in these colours; the colours are in a bar above the text. The *Markierungsmodus* (marking mode) decides
+  what a marking covers: a free *Auswahl* (selection), a whole *Wort* (word) or a *Bereich* (range) of words.
+  *Textmarkierungen* (text markings) connects the text with a [Textmarkierung](marking-panel.html) whose buttons offer
+  the colours.
+- *Maximalbreite setzen* (set maximum width), as described in the [properties panel](properties-panel.html).
 
 ### In addition in the expert mode
 
-- *Farbauswahl-Popup* (colour pop-up): the colours appear at the marked passage instead of on the buttons.
-- The tabs for position, size and styling.
+- *Farbauswahl-Popup* (colour pop-up), only with the *Markierungsmodus* *Auswahl*: if no colour is chosen in the bar,
+  the colours also appear right at a passage once it has been selected.
+- *Relevant für "Presentation Complete"* (relevant for presentation complete), as described in the
+  [properties panel](properties-panel.html).
+- *Position & Maße* (position and size) as described in the [properties panel](properties-panel.html); 10 pixels
+  *Abstand* (margin) at the bottom at first.
+- *Gestaltung* (styling): *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe*, *Fett*, *Kursiv* and
+  *Unterstrichen* (background colour, font colour, font size, line height, bold, italic, underlined) for the whole
+  text, as described in the [properties panel](properties-panel.html).
 
 ## What the coding receives
 

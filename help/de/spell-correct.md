@@ -13,20 +13,25 @@ Schreibweise eingetragen. Ein zweiter Klick nimmt das Durchstreichen zurück.
 
 ![Das Eigenschaftenfeld](spell-correct-editor.png "Die Einstellungen des Elements.")
 
-## Wichtige Einstellungen
+## Einstellungen
 
 ### Im einfachen Modus
 
-Ein vorhandenes Element zeigt im einfachen Modus *ID*, *Beschriftung* und *Schreibschutz*. Die *Beschriftung* ist das
-Wort, das korrigiert werden soll.
+Ein vorhandenes Element zeigt im einfachen Modus:
+
+- *ID*.
+- *Beschriftung*: das Wort, das korrigiert werden soll.
+- *Schreibschutz* und *Maximalbreite setzen* wie im [Eigenschaftenfeld](properties-panel.html) beschrieben. Mit
+  *Schreibschutz* lässt sich das Wort nicht anklicken.
 
 ### Zusätzlich im Erweiterten Modus
 
-- *Tastatur* und *Eingabehilfe* wie beim [Eingabefeld](text-field.html). Anders als dort sind *Tastatur einblenden*,
-  *Betriebssystem-Tastatur unterbinden* und *Tastatur mit Eingabehilfe erweitern* vorbelegt: Im Player erscheint zum
-  Schreiben eine Bildschirmtastatur.
-- *Pflichtfeld* mit *Warnmeldung*.
-- Die Reiter für Position, Größe und Gestaltung.
+- *Pflichtfeld* mit *Warnmeldung* und *Relevant für "Presentation Complete"* wie im
+  [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Tastatur* und *Eingabehilfe* wie beim [Eingabefeld](text-field.html) (siehe [Eingabehilfen und Tastaturen](input-assistance.html)).
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html).
+- *Gestaltung*: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Fett*, *Kursiv*, *Unterstrichen*. Eine
+  *Zeilenhöhe* hat das Element nicht.
 
 ## Was die Kodierung bekommt
 

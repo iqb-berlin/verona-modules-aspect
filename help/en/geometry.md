@@ -14,24 +14,41 @@ expert mode, *Geometrie* is in the group *Sonstige* (other).
 
 ![The assistant for GeoGebra](geometry-assistant.png "Assistent: GeoGebra with a question, before a file is chosen.")
 
-## Important settings
+## Settings
 
 ### In the simple mode
 
-- The GeoGebra file and *Medienquelle ändern* (change media source) to load another.
+- *Ursprünglicher Dateiname* (original file name): the name of the loaded GeoGebra file.
+- *GGB-Definition* (GGB definition): the construction as text, for reading only. The pencil beside it opens a window
+  in which *GGB-Datei hochladen* (upload GGB file) loads another file; under *Base64 Repräsentation einfügen* (paste
+  Base64 representation) a construction copied in GeoGebra as Base64 text is pasted instead.
 - *Ergebnisvariablen* (result variables): which objects of the construction the coding receives. *Bekannte Variablen*
   (known variables) are those already in the file; *Erwartete Variablen* (expected variables) are entered by name
   when the test taker only creates them. With *„Wert geändert“ des Elements für die Variablen übernehmen* (take over
   the element's "value changed" for the variables) a variable counts as changed as soon as the construction has been
   changed.
+- *Breite* and *Höhe* (width, height): the size of the construction in pixels, 600 by 400 at first.
+- *Maximalbreite setzen* (set maximum width), as described in the [properties panel](properties-panel.html).
 
 ### In addition in the expert mode
 
-- *Zurücksetzen-Knopf anzeigen* (show reset button) and *Eingabezeile anzeigen* (show input bar).
+- *Zurücksetzen-Knopf anzeigen* (show reset button), on at first: above the construction stands the button *neu
+  anfangen* (start again), which sets it back to its initial state.
+- *Eingabezeile anzeigen* (show input bar): GeoGebra's input bar, in which commands are typed.
 - Under *Kopfzeile* (header): *Schritt rückgängig/wiederherstellen* (undo/redo), *Bewegen und Zoom erlauben* (allow
-  moving and zooming), *Zoom-Knöpfe anzeigen* (zoom buttons), *Vollbild-Knopf anzeigen* (full screen button),
-  *Werkzeugleiste anzeigen* (show toolbar) and *Anpassung Werkzeugleiste* (customise toolbar).
-- The tabs for position and size.
+  moving and zooming the drawing area), *Zoom-Knöpfe anzeigen* (zoom buttons), *Vollbild-Knopf anzeigen* (full screen
+  button) and *Werkzeugleiste anzeigen* (show toolbar); at first only *Schritt rückgängig/wiederherstellen* and
+  *Werkzeugleiste anzeigen* are on.
+- *Anpassung Werkzeugleiste* (customise toolbar), only with *Werkzeugleiste anzeigen*: which tools the toolbar offers,
+  by their numbers from GeoGebra. The player never offers the tool *Bild* (picture, 26); if it is in the field, a hint
+  below says so.
+- *Relevant für "Presentation Complete"* (relevant for presentation complete), as described in the
+  [properties panel](properties-panel.html).
+- *Position & Maße* (position and size) as described in the [properties panel](properties-panel.html). *Breite* and
+  *Höhe* stand there instead of in the first tab, and the construction always has that size, even without *Feste
+  Breite* (fixed width). In a section with dynamic layout, however, *Breite* can only be changed there with *Feste
+  Breite*.
+- The geometry has no tab *Gestaltung* (styling).
 
 ## What the coding receives
 

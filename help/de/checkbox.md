@@ -17,22 +17,31 @@ Mit *Bildoptionen verwenden* zeigt jedes Kontrollkästchen ein Bild statt eines 
 
 ![Das Eigenschaftenfeld eines Kontrollkästchens](checkbox-editor.png "Die Einstellungen eines Kontrollkästchens im einfachen Modus.")
 
-## Wichtige Einstellungen
+## Einstellungen
 
 ### Im einfachen Modus
 
 - *ID*: der Name, unter dem die Kodierung die Antwort findet. Der Assistent legt je Option ein Kontrollkästchen mit
   eigener ID an.
-- *Beschriftung*: der Text neben dem Kästchen; mit dem Bildknopf darunter wird ein Bild statt des Textes gezeigt.
-- *Schreibschutz*.
-- *Vorbelegung*: *wahr* heißt, das Kästchen ist zu Beginn angekreuzt.
-- *Vertikale Knopfausrichtung*: wo das Kästchen bei mehrzeiliger Beschriftung steht.
+- *Beschriftung*: der Text neben dem Kästchen.
+- *Schreibschutz*: Das Kästchen lässt sich nicht an- oder abkreuzen.
+- *Bild statt Textbeschriftung* (Bildsymbol): Ein geladenes Bild steht statt des Textes neben dem Kästchen; das Feld
+  *Beschriftung* ist dann gesperrt. Neben dem Bildsymbol erscheint *Bild verkleinern*.
+- *Vorbelegung*: *wahr* heißt, das Kästchen ist zu Beginn angekreuzt; zunächst *falsch*.
+- *Vertikale Knopfausrichtung*: wo das Kästchen neben einer mehrzeiligen Beschriftung steht, *an der ersten Zeile*
+  (zunächst) oder *zentriert*.
+- *Maximalbreite setzen* mit *Maximalbreite* und *Bild verkleinern*, wie im [Eigenschaftenfeld](properties-panel.html)
+  beschrieben.
 
 ### Zusätzlich im Erweiterten Modus
 
 - *Auswahl durchstreichen*: Bei einem angekreuzten Kontrollkästchen wird die Beschriftung durchgestrichen.
-- *Pflichtfeld* mit *Warnmeldung*.
-- Die Reiter für Position, Größe und Gestaltung.
+- *Pflichtfeld* mit *Warnmeldung* und *Relevant für "Presentation Complete"*, wie im
+  [Eigenschaftenfeld](properties-panel.html) beschrieben. Ein Kontrollkästchen als Pflichtfeld gilt erst als
+  beantwortet, wenn es angekreuzt ist.
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html).
+- *Gestaltung*: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße* sowie *Fett*, *Kursiv* und *Unterstrichen*. Eine
+  *Zeilenhöhe* gibt es hier nicht.
 
 ## Was die Kodierung bekommt
 

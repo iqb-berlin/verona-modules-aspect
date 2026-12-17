@@ -1,0 +1,59 @@
+{
+  "type": "aspect-unit-definition",
+  "version": "4.14.0",
+  "pages": [
+    {
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "text",
+              "id": "einleitung",
+              "alias": "einleitung",
+              "text": "<p><strong>Das Wetter beobachten</strong></p><p>Auf den nächsten Seiten geht es um das Wetter an einem Tag im April.</p>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "radio",
+              "id": "wetter-morgen",
+              "alias": "wetter-morgen",
+              "label": "<p>Wie war das Wetter am Morgen?</p>",
+              "options": [
+                {
+                  "text": "sonnig"
+                },
+                {
+                  "text": "bewölkt"
+                },
+                {
+                  "text": "regnerisch"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sections": [
+        {
+          "elements": [
+            {
+              "type": "text",
+              "id": "frage-mittag",
+              "alias": "frage-mittag",
+              "text": "<p>Wie warm war es am Mittag?</p>"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

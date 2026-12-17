@@ -17,22 +17,33 @@ With *Bildoptionen verwenden* (use picture options) each checkbox shows a pictur
 
 ![The properties panel of a checkbox](checkbox-editor.png "The settings of a checkbox in simple mode.")
 
-## Important settings
+## Settings
 
 ### In simple mode
 
 - *ID*: the name under which the coding finds the answer. The assistant makes one checkbox with an ID of its own for
   each option.
-- *Beschriftung* (label): the text next to the box; with the picture button below it a picture is shown instead.
-- *Schreibschutz* (read-only).
-- *Vorbelegung* (preset): *wahr* (true) means the box is ticked from the start.
-- *Vertikale Knopfausrichtung* (vertical button alignment): where the box stands next to a label of several lines.
+- *Beschriftung* (label): the text next to the box.
+- *Schreibschutz* (read-only): the box cannot be ticked or unticked.
+- *Bild statt Textbeschriftung* (picture instead of text label, the picture symbol): a picture loaded stands next to
+  the box instead of the text; the field *Beschriftung* is then locked. Next to the picture symbol, *Bild verkleinern*
+  (shrink picture) appears.
+- *Vorbelegung* (preset): *wahr* (true) means the box is ticked from the start; *falsch* (false) at first.
+- *Vertikale Knopfausrichtung* (vertical button alignment): where the box stands next to a label of several lines,
+  *an der ersten Zeile* (at the first line, at first) or *zentriert* (centred).
+- *Maximalbreite setzen* (set maximum width) with *Maximalbreite* (maximum width) and *Bild verkleinern* (shrink
+  picture), as described in the [properties panel](properties-panel.html).
 
 ### In expert mode as well
 
 - *Auswahl durchstreichen* (cross out the choice): when the checkbox is ticked, its label is crossed out.
-- *Pflichtfeld* (required) with *Warnmeldung* (warning).
-- The tabs for position, size and styling.
+- *Pflichtfeld* (required) with *Warnmeldung* (warning message) and *Relevant für "Presentation Complete"* (relevant
+  for presentation complete), as described in the [properties panel](properties-panel.html). A required checkbox
+  counts as answered only once it is ticked.
+- *Position & Maße* (position and size) as in the [properties panel](properties-panel.html).
+- *Gestaltung* (styling): *Hintergrundfarbe* (background colour), *Schriftfarbe* (font colour), *Schriftgröße* (font
+  size) and *Fett*, *Kursiv* and *Unterstrichen* (bold, italic, underlined). There is no *Zeilenhöhe* (line height)
+  here.
 
 ## What the coding receives
 

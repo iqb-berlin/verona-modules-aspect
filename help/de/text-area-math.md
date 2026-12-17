@@ -13,23 +13,35 @@ verwenden* gewählt ist. Im Erweiterten Modus steht er einzeln in der Gruppe *Ei
 
 ![Das Eigenschaftenfeld eines Formelbereichs](text-area-math-editor.png "Die Einstellungen eines Formelbereichs im einfachen Modus.")
 
-Im Player schaltet die Testperson zwischen Text und Formel um; eine Formel wird mit der Formeltastatur geschrieben.
+Im Player fügt der Knopf *Formel einfügen* über dem Bereich an der Schreibmarke eine Formel ein; sie wird mit der
+Formeltastatur geschrieben.
 Das lässt sich in der Vorschau des Studios ausprobieren.
 
-## Wichtige Einstellungen
+## Einstellungen
 
 ### Im einfachen Modus
 
-- *ID*, *Beschriftung* und *Schreibschutz*.
-- *Zeilen*: die Höhe des Bereichs.
+- *ID*.
+- *Beschriftung*: ein Text über dem Bereich.
+- *Zeilen* (zunächst 2): die Höhe des Bereichs. Was nicht hineinpasst, wird im Bereich gescrollt.
+- *Schreibschutz* und *Maximalbreite setzen* wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
+
+Eine *Vorbelegung* hat der Formelbereich nicht.
 
 ### Zusätzlich im Erweiterten Modus
 
-- *Automatische Höhenanpassung*: Der Bereich wächst mit dem Inhalt.
-- Die Auswahl der Formeltastaturen, wie beim [Formelfeld](math-field.html).
-- *Tastatur* und *Eingabehilfe* für den Text.
-- *Pflichtfeld* mit *Warnmeldung*.
-- Die Reiter für Position, Größe und Gestaltung.
+- *Pflichtfeld* mit *Warnmeldung* und *Relevant für "Presentation Complete"* wie im
+  [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Automatische Höhenanpassung*: Der Bereich wächst mit dem Inhalt; *Zeilen* gibt die Höhe zu Beginn.
+- *Formeleingabelayouts auswählen*: welche Reiter die Formeltastatur hat, mit derselben Auswahl und denselben vier
+  Vorgaben wie beim [Formelfeld](math-field.html). Einen Hinweis zeigt der Editor hier nur, wenn *Lateinische
+  Buchstaben* und *Deutsche Buchstaben* zugleich gewählt sind.
+- *Tastatur* und *Eingabehilfe* für den Text. In einer Formel erscheint stattdessen die Formeltastatur (siehe
+  [Eingabehilfen und Tastaturen](input-assistance.html)).
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html). Mit *Maximalhöhe setzen* wird der Bereich
+  nicht höher als dieser Wert, und sein Inhalt wird darin gescrollt.
+- *Gestaltung*: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe* (zunächst 135), *Fett*, *Kursiv*,
+  *Unterstrichen*.
 
 ## Was die Kodierung bekommt
 

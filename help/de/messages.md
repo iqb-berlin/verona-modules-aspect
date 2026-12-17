@@ -8,7 +8,7 @@ Kurze Meldungen erscheinen unten am Bildschirm und verschwinden nach einigen Sek
 
 | Meldung | Was geschehen ist und was zu tun ist |
 | --- | --- |
-| *Eingabe ungültig* | Ein Wert wurde nicht übernommen, etwa eine leere Pflichtangabe oder eine Zahl außerhalb des Erlaubten. Das Feld zeigt darunter den Grund, etwa *Keine gültige Zahl*, *Mindestens 0* oder *Höchstens 100*. Es gilt der vorige Wert, bis eine gültige Eingabe kommt. |
+| *Eingabe ungültig* | Ein Wert wurde nicht übernommen, etwa eine leere Pflichtangabe oder eine Zahl außerhalb des Erlaubten. Das Feld zeigt darunter den Grund, etwa *Höchstens 100 – letzter gültiger Wert wiederhergestellt*. Es gilt der letzte gültige Wert. Da die meisten Felder schon beim Tippen übernehmen, ist das oft ein Zwischenstand: Wird in ein Feld bis 100 „150“ getippt, bleibt 15. |
 | *ID ist bereits vergeben*, *ID enthält unerlaubtes Leerzeichen*, *ID enthält unerlaubte Zeichen* | Die neue ID wurde nicht übernommen (Regeln siehe [Eigenschaftenfeld](properties-panel.html)). |
 | *Die Datei konnte nicht geladen werden. Es wurde kein Element angelegt.* | Die gewählte Datei für ein Bild, Audio oder Video ließ sich nicht lesen. Mit einer anderen Datei erneut versuchen. |
 | *Dieses Bild ließ sich nicht verkleinern* | Die Bilddaten lassen sich nicht lesen. Das Bild in einem Grafikprogramm neu speichern und erneut hochladen. |
@@ -27,7 +27,10 @@ Stelle, die betroffen ist. Verweise gibt es:
 - von einem Knopf oder Auslöser auf die [Zustandsvariable](state-variables.html), die er ändert;
 - von einer Ablegeliste auf die Ablegelisten, mit denen sie Einträge tauscht;
 - von einem Audio oder Video auf ein anderes, das vorher gelaufen sein muss;
-- von einem Text auf die Textmarkierungen, deren Farben er anbietet.
+- von einem Text auf die Textmarkierungen, deren Farben er anbietet;
+- von einem Knopf oder Auslöser auf den Textabschnitt, den er hervorhebt; beim Löschen des Texts nennt die Rückfrage
+  ihn *Textbereich*;
+- von einem Knopf mit *Seitennavigation* auf die Seite, zu der er führt.
 
 *Löschen und Verweise entfernen* löscht und nimmt die Verweise mit heraus; sie lassen sich danach nicht zurückholen.
 Fällt eine Sichtbarkeitsbedingung weg, ändert sich, wann ihr Abschnitt erscheint; ein Abschnitt ohne Bedingungen ist

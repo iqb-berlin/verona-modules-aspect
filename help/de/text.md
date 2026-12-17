@@ -13,22 +13,27 @@ Texterschließung erlauben* das Markieren. Im Erweiterten Modus steht *Text* in 
 
 ![Das Eigenschaftenfeld eines Texts](text-editor.png "Die Einstellungen eines Texts im einfachen Modus.")
 
-## Wichtige Einstellungen
+## Einstellungen
 
 ### Im einfachen Modus
 
-- *Text*: Mit *Text bearbeiten* wird ein Fenster geöffnet, in dem der Text geschrieben und gestaltet wird (siehe
-  [Texte bearbeiten](text-editing.html)).
-- *Anzahl der Spalten*: Der Text läuft in mehreren Spalten wie in einer Zeitung.
-- *Markierung*: Mit *Gelb*, *Türkis* und *Orange* darf die Testperson Stellen in diesen Farben markieren. Der
-  *Markierungsmodus* bestimmt, was eine Markierung erfasst: eine freie *Auswahl*, ein ganzes *Wort* oder einen
-  *Bereich* von Wörtern. *Textmarkierungen* verbindet den Text mit einer [Textmarkierung](marking-panel.html), deren
-  Knöpfe die Farben anbieten.
+- *Text*: Mit *Text bearbeiten* (Stift) oder einem Klick auf den Text darüber wird ein Fenster geöffnet, in dem der
+  Text geschrieben und gestaltet wird (siehe [Texte bearbeiten](text-editing.html)).
+- *Anzahl der Spalten*: Der Text läuft in mehreren Spalten wie in einer Zeitung; zunächst 1.
+- *Markierung*: Mit *Gelb*, *Türkis* und *Orange* darf die Testperson Stellen in diesen Farben markieren; die Farben
+  stehen in einer Leiste über dem Text. Der *Markierungsmodus* bestimmt, was eine Markierung erfasst: eine freie
+  *Auswahl*, ein ganzes *Wort* oder einen *Bereich* von Wörtern. *Textmarkierungen* verbindet den Text mit einer
+  [Textmarkierung](marking-panel.html), deren Knöpfe die Farben anbieten.
+- *Maximalbreite setzen*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
 
 ### Zusätzlich im Erweiterten Modus
 
-- *Farbauswahl-Popup*: Die Farben erscheinen an der markierten Stelle statt an den Knöpfen.
-- Die Reiter für Position, Größe und Gestaltung.
+- *Farbauswahl-Popup*, nur im *Markierungsmodus* *Auswahl*: Ist in der Leiste keine Farbe gewählt, erscheinen die
+  Farben nach dem Auswählen einer Stelle zusätzlich direkt an ihr.
+- *Relevant für "Presentation Complete"*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
+- *Position & Maße* wie im [Eigenschaftenfeld](properties-panel.html); unten zunächst 10 Bildpunkte *Abstand*.
+- *Gestaltung*: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe*, *Fett*, *Kursiv* und
+  *Unterstrichen* für den ganzen Text, wie im [Eigenschaftenfeld](properties-panel.html).
 
 ## Was die Kodierung bekommt
 

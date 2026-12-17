@@ -40,6 +40,7 @@ Every chapter first describes what simple mode offers, then what expert mode add
 - [Pages](pages.html)
 - [Sections](sections.html)
 - [Visibility of sections](visibility-rules.html)
+- [The unit in the player](player-pages.html)
 - [State variables](state-variables.html)
 - [Overview of the elements](element-list.html)
 - [Unit settings and working mode](unit-settings.html)

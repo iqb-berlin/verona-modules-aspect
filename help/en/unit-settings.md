@@ -8,11 +8,13 @@ The cog above the page opens the settings that apply to the whole unit. They are
   [overview of the elements](element-list.html)).
 - *Abschnittsnummerierung* (section numbering): with *Nummerierung aktivieren* (enable numbering) every section gets a
   number (1., 2., …), to the left of the section; with *vertikale Ausrichtung* (vertical alignment) it stands above.
-  The numbers keep counting across all pages. A section that is to get no number, such as an introduction, is excluded
-  from numbering in the [section menu](sections.html).
+  *vertikale Ausrichtung* can be chosen only once numbering is on. The numbers keep counting across all pages; sections on the permanently visible page get none. A
+  section that is to get no number, such as an introduction, is excluded from numbering in the
+  [section menu](sections.html). A hidden section keeps its number; in the player it is then missing from the row.
 - *Navigation*: *Navigationsknopf zur nächsten Aufgabe anfügen* (add a button to the next unit) puts a button at the
   end of the last page with which the test taker moves on to the next unit. While the pages stand one below the other,
-  the editor shows it at the end of the last page.
+  the editor shows it at the end of the last page. In the player it appears only once the unit has been presented
+  completely (see [the unit in the player](player-pages.html)).
 
 ![The unit settings](unit-settings-menu.png "The cog menu with section numbering switched on.")
 

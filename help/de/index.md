@@ -38,6 +38,7 @@ Jedes Kapitel beschreibt zuerst, was im einfachen Modus geht, und danach, was de
 - [Seiten](pages.html)
 - [Abschnitte](sections.html)
 - [Sichtbarkeit von Abschnitten](visibility-rules.html)
+- [Die Aufgabe im Player](player-pages.html)
 - [Zustandsvariablen](state-variables.html)
 - [Übersicht der Elemente](element-list.html)
 - [Aufgaben-Einstellungen und Arbeitsmodus](unit-settings.html)

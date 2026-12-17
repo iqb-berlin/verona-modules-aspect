@@ -1,4 +1,6 @@
-import { addElement, setCheckbox, switchToPositionTab } from '../util';
+import {
+  addElement, setCheckbox, switchToPositionTab, uploadFile
+} from '../util';
 import {
   createTable,
   openTableEditDialog,
@@ -97,6 +99,21 @@ describe('Table element', { testIsolation: false }, () => {
       addTableCellElement('Eingabebereich', 2, 2);
 
       saveTableEditDialog();
+    });
+
+    /* Cancelling the compression put an image without a picture into the cell; on the page it adds
+       nothing (#1901). The table is still selected from the step above. */
+    it('adds no image to a cell when its compression is cancelled', () => {
+      openTableEditDialog();
+      cy.stubFileInput();
+      addTableCellElement('Bild', 1, 3);
+      uploadFile('446878.jpeg');
+      cy.get('aspect-image-resize-dialog').contains('button', 'Abbrechen').click();
+      cy.get('aspect-image-resize-dialog').should('not.exist');
+      saveTableEditDialog();
+
+      cy.get('aspect-table').last().find('aspect-text-area').should('exist');
+      cy.get('aspect-table').last().find('aspect-image').should('not.exist');
     });
 
     it('sets a background colour on the table text-area', () => {

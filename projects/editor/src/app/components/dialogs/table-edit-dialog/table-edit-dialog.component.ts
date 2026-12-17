@@ -86,9 +86,9 @@ export class TableEditDialogComponent implements OnDestroy {
       const base64 = await FileService.readFileAsText(file, true);
       if (FileService.isResizable(file.type)) {
         const options = await firstValueFrom(this.dialogService.showImageResizeDialog(base64, {}));
-        if (options) {
-          (extraProps as ImageProperties).src = await FileService.scaleImage(base64, options);
-        }
+        // Cancelled: no image in the cell, as on the page (ElementService), rather than one without a picture (#1901).
+        if (!options) return;
+        (extraProps as ImageProperties).src = await FileService.scaleImage(base64, options);
       } else {
         (extraProps as ImageProperties).src = base64;
       }

@@ -319,6 +319,11 @@ export class ElementService {
    * updateElementsPositionProperty. updateElementsProperty would end up in UIElement.setProperty,
    * which writes this[property] - allowed by the index signature, but it puts a stray xPosition on
    * the element itself and leaves position.xPosition alone, so alignment did nothing at all.
+   *
+   * Right and bottom line up the far edges: every element moves so that its own right (bottom) edge
+   * meets the one furthest out, which takes a value of its own for each element. They took the largest
+   * xPosition (yPosition) instead from 5269a5f40 (2021) on, which lined up the left (top) edges again
+   * and showed only with elements of different widths (heights) (#1883).
    */
   alignElements(elements: PositionedUIElement[], alignmentDirection: 'left' | 'right' | 'top' | 'bottom'): void {
     switch (alignmentDirection) {
@@ -329,13 +334,11 @@ export class ElementService {
           Math.min(...elements.map(element => element.position.xPosition))
         );
         break;
-      case 'right':
-        this.updateElementsPositionProperty(
-          elements,
-          'xPosition',
-          Math.max(...elements.map(element => element.position.xPosition))
-        );
+      case 'right': {
+        const rightEdge = Math.max(...elements.map(element => element.position.xPosition + element.dimensions.width));
+        this.writePositionProperty(elements, 'xPosition', element => rightEdge - element.dimensions.width);
         break;
+      }
       case 'top':
         this.updateElementsPositionProperty(
           elements,
@@ -343,13 +346,11 @@ export class ElementService {
           Math.min(...elements.map(element => element.position.yPosition))
         );
         break;
-      case 'bottom':
-        this.updateElementsPositionProperty(
-          elements,
-          'yPosition',
-          Math.max(...elements.map(element => element.position.yPosition))
-        );
+      case 'bottom': {
+        const bottomEdge = Math.max(...elements.map(element => element.position.yPosition + element.dimensions.height));
+        this.writePositionProperty(elements, 'yPosition', element => bottomEdge - element.dimensions.height);
         break;
+      }
       // no default
     }
   }
@@ -487,14 +488,19 @@ export class ElementService {
   updateElementsPositionProperty(elements: UIElement[],
                                  property: keyof PositionProperties,
                                  value: UIElementValue): void {
-    elements.forEach(element => {
-      /* Its own copy for every element, as in updateElementsProperty: the four margins are the only
-         object-valued members of the group, and one value handed to a selection would leave them all
-         holding the same Measurement. The first writer that changes such an object in place -- rather
-         than replacing it, which is what every writer does today -- would move the margin of every
-         element that happened to be selected with it (#1193). */
-      element.setPositionProperty(property, copyPlainData(value));
-    });
+    /* Its own copy for every element, as in updateElementsProperty: the four margins are the only
+       object-valued members of the group, and one value handed to a selection would leave them all
+       holding the same Measurement. The first writer that changes such an object in place -- rather
+       than replacing it, which is what every writer does today -- would move the margin of every
+       element that happened to be selected with it (#1193). */
+    this.writePositionProperty(elements, property, () => copyPlainData(value));
+  }
+
+  /** Writes a value of its own into each element and reports the change once, as one step for the selection. */
+  private writePositionProperty<T extends UIElement>(elements: T[],
+                                                     property: keyof PositionProperties,
+                                                     valueOf: (element: T) => UIElementValue): void {
+    elements.forEach(element => element.setPositionProperty(property, valueOf(element)));
     this.reorderSectionsOfElements(elements);
     this.unitService.elementPropertyUpdated.next();
     this.unitService.updateUnitDefinition();

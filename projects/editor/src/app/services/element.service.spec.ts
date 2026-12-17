@@ -440,14 +440,30 @@ describe('ElementService', () => {
     expect(rightElement.position.xPosition).toBe(10);
   });
 
-  it('should align elements to the lowest y position', () => {
-    const topElement = createPositionedElement('frame_top', 0, 5);
-    const bottomElement = createPositionedElement('frame_bottom', 0, 25);
+  /* Right and bottom line up the far edges. Taking the largest xPosition (yPosition) lined up the
+     left (top) edges instead, which elements of the same size do not show (#1883). */
+  it('should align elements to the rightmost right edge', () => {
+    const narrowElement = createPositionedElement('frame_narrow', 20, 0);
+    const wideElement = createPositionedElement('frame_wide', 200, 0);
+    narrowElement.setDimensionsProperty('width', 100);
+    wideElement.setDimensionsProperty('width', 300);
 
-    service.alignElements([topElement, bottomElement], 'bottom');
+    service.alignElements([narrowElement, wideElement], 'right');
 
-    expect(topElement.position.yPosition).toBe(25);
-    expect(bottomElement.position.yPosition).toBe(25);
+    expect(narrowElement.position.xPosition).toBe(400);
+    expect(wideElement.position.xPosition).toBe(200);
+  });
+
+  it('should align elements to the lowest bottom edge', () => {
+    const tallElement = createPositionedElement('frame_tall', 0, 5);
+    const flatElement = createPositionedElement('frame_flat', 0, 25);
+    tallElement.setDimensionsProperty('height', 40);
+    flatElement.setDimensionsProperty('height', 10);
+
+    service.alignElements([tallElement, flatElement], 'bottom');
+
+    expect(tallElement.position.yPosition).toBe(5);
+    expect(flatElement.position.yPosition).toBe(35);
   });
 
   it('should align elements to the topmost y position', () => {

@@ -56,8 +56,10 @@
           @for (row of rows; track row.finding.origin) {
             <tr class="finding-row" [class.finding-row-id-only]="!row.finding.holdsBackList">
               @if (row.finding.origin.location; as location) {
-                <td class="findings-cell">{{ 'variableInfoFindings.location' | translate:
-                       { page: location.pageIndex + 1, section: location.sectionIndex + 1 } }}</td>
+                @let pageNumber = location.pageIndex | pageNumber: unitService.unit.pages;
+                <td class="findings-cell">{{ (pageNumber === null ? 'variableInfoFindings.locationOnAlwaysVisiblePage' : 'variableInfoFindings.location')
+                     | translate:
+                       { page: pageNumber, section: location.sectionIndex + 1 } }}</td>
                 <td class="findings-cell">
                   {{ 'toolbox.' + location.element.type | translate }} <i>{{ location.element.alias }}</i>
                 </td>
@@ -119,8 +121,10 @@
         <tbody>
           @for (duplicate of duplicateItemNames; track duplicate.item) {
             <tr class="duplicate-item-name-row">
-              <td class="findings-cell">{{ 'variableInfoFindings.location' | translate:
-                     { page: duplicate.location.pageIndex + 1, section: duplicate.location.sectionIndex + 1 } }}</td>
+              @let pageNumber = duplicate.location.pageIndex | pageNumber: unitService.unit.pages;
+              <td class="findings-cell">{{ (pageNumber === null ? 'variableInfoFindings.locationOnAlwaysVisiblePage' : 'variableInfoFindings.location')
+                   | translate:
+                     { page: pageNumber, section: duplicate.location.sectionIndex + 1 } }}</td>
               <td class="findings-cell">
                 {{ 'toolbox.' + duplicate.location.element.type | translate }} <i>{{ duplicate.location.element.alias }}</i>
               </td>
@@ -155,8 +159,10 @@
         <tbody>
           @for (rules of rulesIntoNothing; track rules.location.section) {
             <tr class="rules-into-nothing-row">
-              <td class="findings-cell">{{ 'variableInfoFindings.location' | translate:
-                     { page: rules.location.pageIndex + 1, section: rules.location.sectionIndex + 1 } }}</td>
+              @let pageNumber = rules.location.pageIndex | pageNumber: unitService.unit.pages;
+              <td class="findings-cell">{{ (pageNumber === null ? 'variableInfoFindings.locationOnAlwaysVisiblePage' : 'variableInfoFindings.location')
+                   | translate:
+                     { page: pageNumber, section: rules.location.sectionIndex + 1 } }}</td>
               <td class="findings-cell rule-targets">
                 <!-- A rule saved before anything was chosen asks for nothing at all; it is never fulfilled either. -->
                 @for (targetID of rules.targetIDs; track targetID) {
@@ -200,8 +206,10 @@
           @for (hint of loadErrors; track hint.error) {
             <tr class="load-error-row">
               @if (hint.location; as location) {
-                <td class="findings-cell">{{ 'variableInfoFindings.location' | translate:
-                       { page: location.pageIndex + 1, section: location.sectionIndex + 1 } }}</td>
+                @let pageNumber = location.pageIndex | pageNumber: unitService.unit.pages;
+                <td class="findings-cell">{{ (pageNumber === null ? 'variableInfoFindings.locationOnAlwaysVisiblePage' : 'variableInfoFindings.location')
+                     | translate:
+                       { page: pageNumber, section: location.sectionIndex + 1 } }}</td>
                 <td class="findings-cell">
                   {{ 'toolbox.' + location.element.type | translate }} <i>{{ location.element.alias }}</i>
                 </td>

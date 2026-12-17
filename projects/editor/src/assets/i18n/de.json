@@ -57,6 +57,7 @@
   "referenceList": {
     "referencesTo": "Verweise auf",
     "visibilityRuleOf": "Sichtbarkeitsbedingung von Seite {{page}}, Abschnitt {{section}}",
+    "visibilityRuleOnAlwaysVisiblePage": "Sichtbarkeitsbedingung der dauerhaft sichtbaren Seite, Abschnitt {{section}}",
     "visibilityRuleHint": "Fällt eine Sichtbarkeitsbedingung weg, ändert sich, wann der Abschnitt erscheint; ein Abschnitt ohne Bedingungen ist immer sichtbar.",
     "textAnchor": "Textbereich „{{id}}“",
     "sectionLocation": "Seite {{page}}, Abschnitt {{section}}"
@@ -817,6 +818,7 @@
       "reason": "Grund"
     },
     "location": "Seite {{page}}, Abschnitt {{section}}",
+    "locationOnAlwaysVisiblePage": "Dauerhaft sichtbare Seite, Abschnitt {{section}}",
     "code": {
       "EMPTY_IDENTIFIER": "Der Name ist leer.",
       "INVALID_CHARACTERS": "Der Name enthält unerlaubte Zeichen (erlaubt: a-z, A-Z, 0-9, _, -).",

@@ -105,3 +105,38 @@ describe('The delete confirmation with a permanently visible page', () => {
     cy.get('mat-dialog-container').should('contain.text', 'Dauerhaft sichtbare Seite löschen?');
   });
 });
+
+/* The lists of the editor count the pages as the label above each page does, without the permanently visible page,
+   and call that page by its name. The element list called the first counted page "2" (#1896). */
+describe('The element list with a permanently visible page', () => {
+  const button = (alias: string) => ({
+    type: 'button',
+    id: `button_${alias}`,
+    alias,
+    label: alias,
+    action: null,
+    actionParam: null,
+    position: {
+      gridColumn: 1, gridColumnRange: 1, gridRow: 1, gridRowRange: 1
+    }
+  });
+
+  before(() => {
+    cy.viewport(1300, 900);
+    cy.openEditor();
+    cy.sendEditorStartCommand(JSON.stringify({
+      ...unit,
+      pages: [{ ...page([button('am_rand')]), alwaysVisible: true }, page([button('erste_seite')]), page()]
+    }));
+  });
+
+  it('counts the pages as the editor labels them', () => {
+    cy.get('button').find('mat-icon').contains('settings').click({ force: true });
+    cy.get('.cdk-overlay-pane').contains('Elementliste öffnen').click({ force: true });
+
+    cy.get('mat-dialog-container').contains('td', 'erste_seite').closest('tr').find('td').eq(1)
+      .invoke('text').should('match', /^\s*1\s*$/);
+    cy.get('mat-dialog-container').contains('td', 'am_rand').closest('tr').find('td').eq(1)
+      .should('contain.text', 'Dauerhaft sichtbare Seite');
+  });
+});

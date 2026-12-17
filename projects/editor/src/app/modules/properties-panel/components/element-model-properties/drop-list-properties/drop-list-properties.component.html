@@ -97,18 +97,23 @@
     {{'propertiesPanel.permanentPlaceholdersCC' | translate }}
   </aspect-merged-checkbox>
 
-  <aspect-merged-checkbox *ngIf="unitService.expertMode && combinedProperties.showNumbering !== undefined"
-                          [value]="combinedProperties.showNumbering"
-                          (valueChange)="updateModel.emit({ property: 'showNumbering', value: $event })">
-    {{'propertiesPanel.showNumbering' | translate }}
-  </aspect-merged-checkbox>
+  <!--A drop list in a gap or a cell is drawn without numbers (`clozeContext`, #1895).-->
+  @if (unitService.expertMode && combinedProperties.showNumbering !== undefined &&
+       !selectionService.onlyCompoundChildrenSelected) {
+    <aspect-merged-checkbox [value]="combinedProperties.showNumbering"
+                            (valueChange)="updateModel.emit({ property: 'showNumbering', value: $event })">
+      {{'propertiesPanel.showNumbering' | translate }}
+    </aspect-merged-checkbox>
+  }
 
-  <aspect-merged-checkbox *ngIf="unitService.expertMode && combinedProperties.startNumberingAtZero !== undefined"
-                          [disabled]="!combinedProperties.showNumbering"
-                          [value]="combinedProperties.startNumberingAtZero"
-                          (valueChange)="updateModel.emit({ property: 'startNumberingAtZero', value: $event })">
-    {{'propertiesPanel.startNumberingAtZero' | translate }}
-  </aspect-merged-checkbox>
+  @if (unitService.expertMode && combinedProperties.startNumberingAtZero !== undefined &&
+       !selectionService.onlyCompoundChildrenSelected) {
+    <aspect-merged-checkbox [disabled]="!combinedProperties.showNumbering"
+                            [value]="combinedProperties.startNumberingAtZero"
+                            (valueChange)="updateModel.emit({ property: 'startNumberingAtZero', value: $event })">
+      {{'propertiesPanel.startNumberingAtZero' | translate }}
+    </aspect-merged-checkbox>
+  }
 
   <aspect-merged-checkbox *ngIf="unitService.expertMode && combinedProperties.highlightReceivingDropList !== undefined"
                           [value]="combinedProperties.highlightReceivingDropList"

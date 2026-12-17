@@ -8,7 +8,6 @@ import {
   ClozeChildOverlayComponent
 } from 'common/components/cloze-child-overlay/cloze-child-overlay.component';
 
-// TODO background color implementieren
 @Component({
   selector: 'aspect-cloze',
   templateUrl: './cloze.component.html',

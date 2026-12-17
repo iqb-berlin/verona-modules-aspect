@@ -7,6 +7,9 @@ The overview lists all elements of the unit in a table: *Seite* (page), *Abschni
 instance whether all IDs say what they stand for, before the coding is set up. It is opened in the cog menu
 [*Aufgaben-Einstellungen*](unit-settings.html) (unit settings) with *Elementliste öffnen* (open element list).
 
+The pages are counted as above the pages in the editor: a permanently visible page is not counted and appears in the
+list as *Dauerhaft sichtbare Seite* (permanently visible page).
+
 The elements of a single section are also shown by the list symbol in the [section menu](sections.html).
 
 ![The overview of the elements](element-list.png "The overview of a small unit with two pages.")

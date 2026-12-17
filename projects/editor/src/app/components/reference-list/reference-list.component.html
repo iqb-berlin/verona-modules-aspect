@@ -16,9 +16,10 @@
       @for (location of refGroup.sections; track location.section) {
         <mat-list-item class="referring-section">
           <mat-icon matListItemIcon>visibility</mat-icon>
+          @let pageNumber = location.pageIndex | pageNumber: unitService.unit.pages;
           <div matListItemTitle>
-            {{ 'referenceList.visibilityRuleOf' | translate:
-               { page: location.pageIndex + 1, section: location.sectionIndex + 1 } }}
+            {{ (pageNumber === null ? 'referenceList.visibilityRuleOnAlwaysVisiblePage' : 'referenceList.visibilityRuleOf')
+               | translate: { page: pageNumber, section: location.sectionIndex + 1 } }}
           </div>
           @if (navigable) {
             <button mat-stroked-button matListItemMeta class="go-to-section" (click)="goToSection.emit(location)">

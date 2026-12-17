@@ -22,7 +22,11 @@ In the simple mode, *Tabelle* is in the group *Verbund* (compound); in the exper
   it out again. With *Kopfzeile anzeigen* (show header row) the header rows stand above: the pencil
   *Kopfzelle bearbeiten* (edit header cell) opens the text of a header cell for editing, *Weitere Kopfzeile
   hinzufügen* (add another header row) and *Kopfzeile entfernen* (remove header row) change their number. *Speichern*
-  (save) takes it over. The settings of an element in a cell are made in the properties panel as usual. A drop list in
+  (save) takes it over. The settings of an element in a cell are made in the properties panel as usual,
+  without what the cell does not show: text field and text area have no *Beschriftung* (label) and no *Aussehen*
+  (appearance), the text field has no *Knopf zum Leeren anzeigen* (show clear button), the drop list no numbering, and
+  there is no *Position & Maße* (position and size) tab, since the cell is chosen under *Elemente anpassen*. The
+  *Beschriftung* of a checkbox stays: the cell does not show it, but it goes into the coding. A drop list in
   a cell has *Nur ein Element* (only one item), *Verdrängen erlauben* (allow replacement) and *Potentielle Ablagen
   hervorheben* (highlight possible targets) switched on at first (see [drop list](drop-list.html)).
 - *Zeilen* and *Spalten* (rows and columns): *Anzahl der Zeilen* and *Anzahl der Spalten* (number of rows, columns),

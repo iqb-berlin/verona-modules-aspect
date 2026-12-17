@@ -17,6 +17,7 @@ import {
   staticAbsoluteBox,
   staticDimensionBox,
   lastSectionStaticBox,
+  lastSectionStaticBoxOf,
   dynamicButtonOverlay,
   buttonDimensionBox,
   clickAlignIcon,
@@ -87,8 +88,8 @@ describe('Position Panel', { testIsolation: false }, () => {
 
       cy.contains('Ausrichtung').should('be.visible');
 
-      /* Horizontal buttons both set CSS left (there is no CSS right).
-         Left → alignA.x, right → alignB.x. Vertical both set CSS top: top → alignA.y, bottom → alignB.y. */
+      /* Left and top take the smallest position. Right and bottom line up the far edges, so each box
+         gets a position of its own: its edge minus its own width or height (#1883). */
       clickAlignIcon('align_horizontal_left');
       lastSectionStaticBox(0).should('have.css', 'left', px(POSITION.alignA.x));
       lastSectionStaticBox(1).should('have.css', 'left', px(POSITION.alignA.x));
@@ -109,15 +110,17 @@ describe('Position Panel', { testIsolation: false }, () => {
       setDimensionValue('Y Position', POSITION.alignB.y);
       multiSelectLastSectionTexts();
 
-      /* The click is the toolbar button, not BOX B. BOX B already sits at alignB.x, so it
-         stays. BOX A moves from alignA.x to that same left edge. */
+      /* BOX B reaches furthest right and furthest down, so it stays where it is. BOX A moves until its
+         right and bottom edges meet those of BOX B. */
+      const rightEdge = POSITION.alignB.x + POSITION.alignB.width;
+      const bottomEdge = POSITION.alignB.y + POSITION.alignB.height;
       clickAlignIcon('align_horizontal_right');
-      lastSectionStaticBox(0).should('have.css', 'left', px(POSITION.alignB.x));
-      lastSectionStaticBox(1).should('have.css', 'left', px(POSITION.alignB.x));
+      lastSectionStaticBoxOf(POSITION.alignA.label).should('have.css', 'left', px(rightEdge - POSITION.alignA.width));
+      lastSectionStaticBoxOf(POSITION.alignB.label).should('have.css', 'left', px(POSITION.alignB.x));
 
       clickAlignIcon('align_vertical_bottom');
-      lastSectionStaticBox(0).should('have.css', 'top', px(POSITION.alignB.y));
-      lastSectionStaticBox(1).should('have.css', 'top', px(POSITION.alignB.y));
+      lastSectionStaticBoxOf(POSITION.alignA.label).should('have.css', 'top', px(bottomEdge - POSITION.alignA.height));
+      lastSectionStaticBoxOf(POSITION.alignB.label).should('have.css', 'top', px(POSITION.alignB.y));
     });
 
     it('should position an element dynamically (grid)', () => {
@@ -226,10 +229,11 @@ describe('Position Panel', { testIsolation: false }, () => {
         .should('have.css', 'z-index', `${POSITION.static.zIndex}`);
     });
 
+    /* Aligned right and bottom, BOX A ends where BOX B ends (#1883). */
     it('should keep the aligned positions', () => {
       playerGroup(POSITION.alignA.alias)
-        .should('have.css', 'left', px(POSITION.alignB.x))
-        .should('have.css', 'top', px(POSITION.alignB.y));
+        .should('have.css', 'left', px(POSITION.alignB.x + POSITION.alignB.width - POSITION.alignA.width))
+        .should('have.css', 'top', px(POSITION.alignB.y + POSITION.alignB.height - POSITION.alignA.height));
       playerGroup(POSITION.alignB.alias)
         .should('have.css', 'left', px(POSITION.alignB.x))
         .should('have.css', 'top', px(POSITION.alignB.y));

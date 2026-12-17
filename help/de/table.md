@@ -22,7 +22,10 @@ Im einfachen Modus steht *Tabelle* in der Gruppe *Verbund*; im Erweiterten Modus
   Element nimmt es wieder heraus. Mit *Kopfzeile anzeigen* stehen darüber die Kopfzeilen: Der Stift
   *Kopfzelle bearbeiten* öffnet den Text einer Kopfzelle zum Bearbeiten, *Weitere Kopfzeile hinzufügen* und *Kopfzeile
   entfernen* ändern ihre Zahl. Übernommen wird mit *Speichern*. Die Einstellungen eines Elements in einer Zelle werden
-  wie sonst im Eigenschaftenfeld vorgenommen. Eine Ablegeliste hat in einer Zelle zunächst *Nur ein Element*,
+  wie sonst im Eigenschaftenfeld vorgenommen, ohne das, was die Zelle nicht zeigt: Eingabefeld und Eingabebereich haben
+  keine *Beschriftung* und kein *Aussehen*, das Eingabefeld keinen *Knopf zum Leeren anzeigen*, die Ablegeliste keine
+  Nummerierung, und den Reiter *Position & Maße* gibt es nicht, denn die Zelle wird unter *Elemente anpassen* gewählt.
+  Die *Beschriftung* eines Kontrollkästchens bleibt: Die Zelle zeigt sie nicht, sie geht aber in die Kodierung ein. Eine Ablegeliste hat in einer Zelle zunächst *Nur ein Element*,
   *Verdrängen erlauben* und *Potentielle Ablagen hervorheben* eingeschaltet (siehe [Ablegeliste](drop-list.html)).
 - *Zeilen* und *Spalten*: *Anzahl der Zeilen* und *Anzahl der Spalten*, dazu für jede Zeile eine *Höhe* und für jede
   Spalte eine *Breite*, jeweils mit der *Einheit* *Anteile* oder *Bildpunkte*. *Anteile* teilen den Platz, den die

@@ -1,4 +1,6 @@
-import { addElement, setCheckbox, switchToPositionTab } from '../util';
+import {
+  addElement, setCheckbox, switchToPositionTab, uploadFile
+} from '../util';
 import {
   createTable,
   openTableEditDialog,
@@ -99,6 +101,21 @@ describe('Table element', { testIsolation: false }, () => {
       saveTableEditDialog();
     });
 
+    /* Cancelling the compression put an image without a picture into the cell; on the page it adds
+       nothing (#1901). The table is still selected from the step above. */
+    it('adds no image to a cell when its compression is cancelled', () => {
+      openTableEditDialog();
+      cy.stubFileInput();
+      addTableCellElement('Bild', 1, 3);
+      uploadFile('446878.jpeg');
+      cy.get('aspect-image-resize-dialog').contains('button', 'Abbrechen').click();
+      cy.get('aspect-image-resize-dialog').should('not.exist');
+      saveTableEditDialog();
+
+      cy.get('aspect-table').last().find('aspect-text-area').should('exist');
+      cy.get('aspect-table').last().find('aspect-image').should('not.exist');
+    });
+
     it('sets a background colour on the table text-area', () => {
       // Select the text-area child element on the canvas and switch to the styling tab
       cy.get('aspect-table aspect-text-area').closest('.wrapper').click();
@@ -138,6 +155,26 @@ describe('Table element', { testIsolation: false }, () => {
 
     after('saves unit definition', () => {
       cy.saveUnit('e2e/downloads/table.json');
+    });
+  });
+
+  /* Loaded again, every element in a cell has a position and dimensions from the normalizer, and the
+     panel offered them although the table reads neither. A cell draws no label for a text field (#1895). */
+  context('editor, after loading the unit again', () => {
+    before('opens an editor with the saved unit', () => {
+      cy.openEditor();
+      cy.readFile('e2e/downloads/table.json').then(unit => cy.sendEditorStartCommand(JSON.stringify(unit)));
+    });
+
+    it('offers no position tab, label or clear button for a text field in a cell', () => {
+      cy.get('aspect-table aspect-text-field').closest('.wrapper').click();
+
+      cy.get('aspect-input-element-properties').should('contain', 'Schreibschutz')
+        .and('not.contain', 'Beschriftung');
+      cy.get('aspect-ui-element-properties').should('not.contain', 'Knopf zum Leeren anzeigen');
+      cy.get('aspect-element-properties .mat-mdc-tab mat-icon')
+        .should('contain', 'build')
+        .and('not.contain', 'format_shapes');
     });
   });
 

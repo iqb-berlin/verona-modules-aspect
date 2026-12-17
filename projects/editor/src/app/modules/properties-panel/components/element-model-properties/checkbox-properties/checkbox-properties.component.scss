@@ -12,7 +12,8 @@
    The gap sits on the buttons rather than on the row, which is empty for a selection whose `imgSrc`
    merges away: a row carrying the margin would leave an empty 10px band behind. */
 .media-src-button,
-.compress-image-button {
+.compress-image-button,
+.remove-image-button {
   margin-bottom: 10px;
 }
 

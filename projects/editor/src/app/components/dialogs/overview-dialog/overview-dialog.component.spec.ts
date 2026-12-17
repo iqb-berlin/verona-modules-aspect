@@ -21,6 +21,7 @@ import { ElementService } from 'editor/src/app/services/element.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
 import { IDEditDialogComponent } from 'editor/src/app/components/dialogs/id-edit-dialog/id-edit-dialog.component';
 import { OverviewDialogComponent } from 'editor/src/app/components/dialogs/overview-dialog/overview-dialog.component';
+import { PageNumberPipe } from 'editor/src/app/pipes/page-number.pipe';
 
 describe('OverviewDialogComponent', () => {
   let component: OverviewDialogComponent;
@@ -70,7 +71,7 @@ describe('OverviewDialogComponent', () => {
     matDialog.open.mockReturnValue({ afterClosed: () => of('neuer_alias') });
 
     await TestBed.configureTestingModule({
-      declarations: [OverviewDialogComponent],
+      declarations: [OverviewDialogComponent, PageNumberPipe],
       imports: [
         CommonModule,
         FormsModule,

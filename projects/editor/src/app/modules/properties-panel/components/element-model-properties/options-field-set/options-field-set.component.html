@@ -28,8 +28,10 @@
     lists disagree merges to null, and then there is nothing to append to - offering the control
     would let one added option replace both lists.-->
 @if (combinedProperties.options != null) {
+  <!--The toggle button, which exists only in a cloze, draws its options as text only (#1895).-->
   <aspect-option-list-panel
-    [showImageButton]="combinedProperties.type !== 'dropdown' && combinedProperties.type !== 'radio'"
+    [showImageButton]="combinedProperties.type !== 'dropdown' && combinedProperties.type !== 'radio' &&
+                       combinedProperties.type !== 'toggle-button'"
     [title]="'propertiesPanel.options'"
     [textFieldLabel]="'newOption'"
     [itemList]="combinedProperties.options"

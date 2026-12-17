@@ -23,6 +23,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
 import { ElementService } from 'editor/src/app/services/element.service';
 import { IDService } from 'editor/src/app/services/id.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
+import { SelectionService } from 'editor/src/app/services/selection.service';
 import {
   MergedMarkerComponent
 } from 'editor/modules/editor-shared/components/merged-marker/merged-marker.component';
@@ -49,6 +50,7 @@ describe('DropListPropertiesComponent', () => {
   let component: DropListPropertiesComponent;
   let fixture: ComponentFixture<DropListPropertiesComponent>;
   let elementService: SpyObj<ElementService>;
+  let selectionServiceMock: { onlyCompoundChildrenSelected: boolean };
   let dialogService: SpyObj<DialogService>;
   let idService: SpyObj<IDService>;
   let emitted: { property: string; value: unknown }[];
@@ -61,6 +63,7 @@ describe('DropListPropertiesComponent', () => {
     elementService = createSpyObj<ElementService>(['updateDropListValueObject']);
     dialogService = createSpyObj<DialogService>(['showDropListOptionEditDialog']);
     idService = createSpyObj<IDService>(['getAndRegisterNewIDs', 'unregister']);
+    selectionServiceMock = { onlyCompoundChildrenSelected: false };
     const unitServiceMock = {
       expertMode: true,
       getAllDropListElementIDs: () => []
@@ -87,6 +90,7 @@ describe('DropListPropertiesComponent', () => {
       ],
       providers: [
         { provide: UnitService, useValue: unitServiceMock },
+        { provide: SelectionService, useValue: selectionServiceMock },
         { provide: ElementService, useValue: elementService },
         { provide: DialogService, useValue: dialogService },
         { provide: IDService, useValue: idService }
@@ -115,6 +119,18 @@ describe('DropListPropertiesComponent', () => {
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
+  });
+
+  /* A drop list in a gap or a table cell is drawn without numbers (#1895). */
+  it('should offer no numbering for a drop list in a cloze or table', () => {
+    expect(fixture.nativeElement.textContent).toContain('propertiesPanel.showNumbering');
+
+    selectionServiceMock.onlyCompoundChildrenSelected = true;
+    component.combinedProperties = { ...component.combinedProperties };
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).not.toContain('propertiesPanel.showNumbering');
+    expect(fixture.nativeElement.textContent).not.toContain('propertiesPanel.startNumberingAtZero');
   });
 
   // A selection of drop lists whose preset items disagree merges `value` to null. An empty list with

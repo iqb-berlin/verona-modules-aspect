@@ -21,9 +21,10 @@ import { SelectionService } from 'editor/src/app/services/selection.service';
  *
  * Which of them appear comes from `PANEL_SECTIONS`: width and height for the geometry element,
  * the fixed-width pair for the drop list and the simple text field. The maximum width is offered
- * to every type and therefore has no section of its own.
+ * to every type but the trigger, which the player does not draw (#1899), and therefore has no
+ * section of its own.
  */
-export type PanelStandardDimensionProperties = Pick<UIElementProperties, 'dimensions'>;
+export type PanelStandardDimensionProperties = Pick<UIElementProperties, 'dimensions' | 'type'>;
 
 @Component({
   selector: 'aspect-standard-dimension-properties',

@@ -353,7 +353,6 @@ input[number] "propertiesPanel.width" = 180
 input[number] "propertiesPanel.height" = 200
 
 --- tab "styling" ---
-input[text] "propertiesPanel.backgroundColor" = transparent
 input[text] "propertiesPanel.fontColor" = #000000
 input[number] "propertiesPanel.fontSize" = 20
 input[number] "propertiesPanel.lineHeight" = 180
@@ -387,7 +386,6 @@ button "align_vertical_top"
 button "align_vertical_bottom"
 
 --- tab "styling" ---
-input[text] "propertiesPanel.backgroundColor" =  [merged]
 input[text] "propertiesPanel.fontColor" =  [merged]
 input[number] "propertiesPanel.fontSize" =  [merged]
 input[number] "propertiesPanel.lineHeight" =  [merged]
@@ -840,7 +838,6 @@ button "propertiesPanel.deleteElement"`,
 input[text] "propertiesPanel.id" = propertiesPanel.mustBeUnique (disabled)
 text "originalFileName" =  [merged]
 input[text] "propertiesPanel.appDefinition" =  (disabled) [merged]
-[propertiesPanel.geogebraHeader]
 [propertiesPanel.trackedGeogebraVariables]
 checkbox "propertiesPanel.recomputedCountsAsChanged" = indeterminate
 select "propertiesPanel.trackedVariables" = []
@@ -859,7 +856,6 @@ button "propertiesPanel.deleteElement"`,
 input[text] "propertiesPanel.id" = geometry
 text "originalFileName" = unknown
 input[text] "propertiesPanel.appDefinition" =  (disabled)
-[propertiesPanel.geogebraHeader]
 [propertiesPanel.trackedGeogebraVariables]
 checkbox "propertiesPanel.recomputedCountsAsChanged" = false
 select "propertiesPanel.trackedVariables" = []
@@ -3074,8 +3070,6 @@ button "propertiesPanel.deleteElement"`,
 
 --- tab "element properties" ---
 input[text] "propertiesPanel.id" = propertiesPanel.mustBeUnique (disabled)
-checkbox "propertiesPanel.maxWidthEnabled" = false
-input[number] "propertiesPanel.maxWidth" =  (disabled)
 
 --- footer ---
 button "propertiesPanel.deleteElement"`,
@@ -3084,8 +3078,6 @@ button "propertiesPanel.deleteElement"`,
 
 --- tab "element properties" ---
 input[text] "propertiesPanel.id" = trigger
-checkbox "propertiesPanel.maxWidthEnabled" = false
-input[number] "propertiesPanel.maxWidth" =  (disabled)
 
 --- footer ---
 button "propertiesPanel.deleteElement"`,

@@ -3,6 +3,7 @@ import {
 } from '@angular/core';
 import { UIElement } from 'common/models/elements/element';
 import { ReferenceList, SectionLocation } from 'editor/src/app/classes/reference-manager';
+import { UnitService } from 'editor/src/app/services/unit.service';
 
 @Component({
   selector: 'aspect-reference-list',
@@ -16,4 +17,6 @@ export class ReferenceListComponent {
   @Input() navigable: boolean = false;
   @Output() goToElement = new EventEmitter<UIElement>();
   @Output() goToSection = new EventEmitter<SectionLocation>();
+
+  constructor(public unitService: UnitService) { }
 }

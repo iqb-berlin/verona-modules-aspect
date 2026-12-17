@@ -106,6 +106,7 @@ import {
 } from 'editor/src/app/components/dialogs/image-resize-dialog/image-resize-dialog.component';
 import { SupportsQualityPipe } from 'editor/src/app/pipes/supports-quality.pipe';
 import { MoveSectionUpAllowedPipe } from 'editor/src/app/pipes/move-section-up-allowed.pipe';
+import { PageNumberPipe } from 'editor/src/app/pipes/page-number.pipe';
 import { VisibilityRuleKindPipe } from 'editor/src/app/pipes/visibility-rule-kind.pipe';
 import { VisibilityRuleOperatorOfferedPipe } from 'editor/src/app/pipes/visibility-rule-operator-offered.pipe';
 import { VisibilityRuleTakesValuePipe } from 'editor/src/app/pipes/visibility-rule-takes-value.pipe';
@@ -191,6 +192,7 @@ export const myCustomTooltipDefaults: MatTooltipDefaultOptions = {
     ImageResizeDialogComponent,
     SupportsQualityPipe,
     MoveSectionUpAllowedPipe,
+    PageNumberPipe,
     VisibilityRuleKindPipe,
     VisibilityRuleOperatorOfferedPipe,
     VisibilityRuleTakesValuePipe,

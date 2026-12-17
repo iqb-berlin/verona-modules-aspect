@@ -74,6 +74,7 @@ describe('ElementPropertiesPanelComponent', () => {
   let messageService: SpyObj<MessageService>;
   let selectedElements: BehaviorSubject<UIElement[]>;
   let elementPropertyUpdated: Subject<void>;
+  let selectionServiceMock: SelectionService;
 
   const buttonElement = {
     type: 'button', id: 'btn1', alias: 'Btn1', label: 'Click'
@@ -89,10 +90,11 @@ describe('ElementPropertiesPanelComponent', () => {
     );
     messageService = createSpyObj<MessageService>(['showWarning', 'showError']);
     selectedElements = new BehaviorSubject<UIElement[]>([]);
-    const selectionServiceMock = {
+    selectionServiceMock = {
       selectedElements: selectedElements.asObservable(),
       selectedElementComponents: [],
-      isCompoundChildSelected: false
+      isCompoundChildSelected: false,
+      onlyTableChildrenSelected: false
     } as unknown as SelectionService;
     elementPropertyUpdated = new Subject<void>();
     const unitServiceMock = {
@@ -137,6 +139,22 @@ describe('ElementPropertiesPanelComponent', () => {
   it('should show a placeholder message when no element is selected', () => {
     expect(fixture.nativeElement.querySelector('.no-selection')?.textContent)
       .toContain('propertiesPanel.noElementSelected');
+  });
+
+  /* A table places its elements in the cell chosen in its dialog and reads neither their position nor
+     their size; after a reload the normalizer has given them both, and the tab offered them (#1895). */
+  it('should offer no position tab for elements in table cells', () => {
+    const tabCount = (): number => {
+      selectedElements.next([{
+        type: 'text-field', id: 'tf1', alias: 'Tf1', position: { gridRow: null }, dimensions: { width: 180 }
+      } as unknown as UIElement]);
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelectorAll('[role="tab"]').length;
+    };
+
+    expect(tabCount()).toBe(2);
+    selectionServiceMock.onlyTableChildrenSelected = true;
+    expect(tabCount()).toBe(1);
   });
 
   it('should keep the id list when a single element is selected', () => {

@@ -9,6 +9,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
 import { IDService } from 'editor/src/app/services/id.service';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
+import { SelectionService } from 'editor/src/app/services/selection.service';
 import { ElementService } from 'editor/src/app/services/element.service';
 import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interfaces';
 
@@ -28,6 +29,7 @@ export class DropListPropertiesComponent {
   @ViewChild('selectConnectedLists') selectConnected!: MatSelect;
 
   constructor(public unitService: UnitService,
+              public selectionService: SelectionService,
               private elementService: ElementService,
               private dialogService: DialogService,
               private idService: IDService) { }

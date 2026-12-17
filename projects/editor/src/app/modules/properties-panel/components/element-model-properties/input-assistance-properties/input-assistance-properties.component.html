@@ -151,15 +151,18 @@
     {{'propertiesPanel.hasArrowKeys' | translate }}
   </aspect-merged-checkbox>
 
-  <aspect-merged-checkbox *ngIf="combinedProperties.inputAssistancePreset !== null &&
-                                 combinedProperties.hasBackspaceKey !== undefined"
-                          [disabled]="combinedProperties.inputAssistancePreset !== 'custom'"
-                          [value]="combinedProperties.inputAssistancePreset === 'custom' ?
-                                      combinedProperties.hasBackspaceKey :
-                                      combinedProperties.inputAssistancePreset !== 'french'"
-                          (valueChange)="updateModel.emit({ property: 'hasBackspaceKey', value: $event })">
-    {{'propertiesPanel.hasBackspaceKey' | translate }}
-  </aspect-merged-checkbox>
+  <!--Outside 'custom' the checkbox only shows whether the preset brings a backspace key of its own:
+      all but the French and the chemistry layout do (KeyLayout in the player, #1884).-->
+  @if (combinedProperties.inputAssistancePreset !== null && combinedProperties.hasBackspaceKey !== undefined) {
+    <aspect-merged-checkbox [disabled]="combinedProperties.inputAssistancePreset !== 'custom'"
+                            [value]="combinedProperties.inputAssistancePreset === 'custom' ?
+                                        combinedProperties.hasBackspaceKey :
+                                        combinedProperties.inputAssistancePreset !== 'french' &&
+                                        combinedProperties.inputAssistancePreset !== 'chemicalEquation'"
+                            (valueChange)="updateModel.emit({ property: 'hasBackspaceKey', value: $event })">
+      {{'propertiesPanel.hasBackspaceKey' | translate }}
+    </aspect-merged-checkbox>
+  }
 
   <aspect-merged-checkbox *ngIf="combinedProperties.type === 'text-area' &&
                                  combinedProperties.inputAssistancePreset !== null &&

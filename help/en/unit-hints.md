@@ -7,7 +7,8 @@ number of open points appears above the page beside the tabs. A click on it open
 (unit hints). If the editor only repaired something while loading and nothing is open any more, an info symbol without
 a number is shown. Without hints there is no symbol.
 
-The dialog sorts the hints by kind. Every entry says where it is found; *Zum Element* (go to element) and *Zum
+The dialog sorts the hints by kind. Every entry says where it is found, with the pages counted as above the pages in
+the editor; a permanently visible page is not counted and is called by its name. *Zum Element* (go to element) and *Zum
 Abschnitt* (go to section) close the dialog and select the place, so that it can be corrected straight away.
 
 ![The dialog Hinweise zur Aufgabe](unit-hints-dialog.png "Two invalid variable names in an invented unit.")

@@ -45,7 +45,7 @@ einzelnen Lücke eingestellt. Eine Lücke hat die Einstellungen ihres Elements; 
   *undefiniert*. Mit *Gewählte Option durchstreichen* wird die gewählte Option durchgestrichen statt farbig
   hinterlegt; mit *vertikale Ausrichtung* stehen die Optionen untereinander statt nebeneinander.
 - **Klappliste:** *Optionen*, *Vorbelegung* und *Deselektion erlauben*, wie im Kapitel [Klappliste](dropdown.html).
-  Ihre *Beschriftung* zeigt der Lückentext nicht.
+  Eine *Beschriftung* hat sie im Lückentext nicht, weil er keine zeigt.
 - **Kontrollkästchen:** *Beschriftung*, mit *Bild statt Textbeschriftung* ein Bild statt des Textes, *Vorbelegung*
   und *Vertikale Knopfausrichtung*, wie im Kapitel [Kontrollkästchen](checkbox.html). Im Lückentext wird ein
   gewähltes Wort durchgestrichen.
@@ -65,13 +65,14 @@ einzelnen Lücke eingestellt. Eine Lücke hat die Einstellungen ihres Elements; 
 - **Optionsfeld:** *Nicht gewählte Optionen durchstreichen*: Sobald gewählt ist, werden die übrigen Optionen
   durchgestrichen. Das schließt *Gewählte Option durchstreichen* aus.
 - **Ablegeliste:** *Nur ein Element*, *Verdrängen erlauben*, *Potentielle Ablagen hervorheben* und die übrigen
-  Einstellungen aus dem Kapitel [Ablegeliste](drop-list.html). Im Lückentext sind die ersten drei eingeschaltet.
+  Einstellungen aus dem Kapitel [Ablegeliste](drop-list.html), außer der Nummerierung: Im Lückentext wird nicht
+  nummeriert. Die ersten drei sind eingeschaltet.
 - **Kontrollkästchen:** *Auswahl durchstreichen*; ausgeschaltet wird ein gewähltes Wort nicht mehr durchgestrichen.
 - **Knopf:** *Aktion* mit *Aktionsparameter*, wie im Kapitel [Knopf](button.html).
 - *Position & Maße* des Lückentexts wie im [Eigenschaftenfeld](properties-panel.html); *Abstand* *unten* zunächst
   35 Bildpunkte.
-- *Gestaltung* des Lückentexts: *Hintergrundfarbe*, *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe*, zunächst 180, und
-  *Fett*, *Kursiv* und *Unterstrichen* für den Text.
+- *Gestaltung* des Lückentexts: *Schriftfarbe*, *Schriftgröße*, *Zeilenhöhe*, zunächst 180, und *Fett*, *Kursiv* und
+  *Unterstrichen* für den Text.
 - *Position & Maße* einer Lücke: nur *Dimensionen*, wie im [Eigenschaftenfeld](properties-panel.html). Ohne *Feste
   Breite* ist eine Lücke so breit wie ihr Inhalt. Zunächst haben alle Lücken eine feste *Höhe* von 30 Bildpunkten,
   Eingabefeld und Ablegeliste auch eine feste *Breite* von 150 und die Klappliste eine *Mindestbreite* von 40.

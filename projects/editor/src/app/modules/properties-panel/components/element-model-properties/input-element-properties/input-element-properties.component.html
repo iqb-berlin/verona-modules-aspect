@@ -1,18 +1,23 @@
 <fieldset class="fx-column-start-stretch">
   <legend>{{ 'propertiesPanel.inputElement' | translate }}</legend>
-  <!-- DropList label is unused -->
-  <mat-form-field *ngIf="combinedProperties.label !== undefined"
-                  appearance="fill">
-    <mat-label>{{'propertiesPanel.label' | translate }}</mat-label>
-    <textarea #labelField matInput type="text"
-              [value]="combinedProperties.label"
-              [disabled]="!!combinedProperties.imgSrc"
-              (input)="updateModel.emit({ property: 'label', value: labelField.value })">
-        </textarea>
-    @if (combinedProperties.label === null) {
-      <aspect-merged-marker matSuffix></aspect-merged-marker>
-    }
-  </mat-form-field>
+  <!--A gap or a cell draws no label for a dropdown, a text field or a text area. A checkbox keeps it: the
+      coding reads it there as well (#1895). Children of different types merge their type to null; the label
+      stays then, as one of them may be a checkbox, and on the others it changes nothing.-->
+  @if (combinedProperties.label !== undefined &&
+       (combinedProperties.type === 'checkbox' || combinedProperties.type === null ||
+        !selectionService.onlyCompoundChildrenSelected)) {
+    <mat-form-field appearance="fill">
+      <mat-label>{{'propertiesPanel.label' | translate }}</mat-label>
+      <textarea #labelField matInput type="text"
+                [value]="combinedProperties.label"
+                [disabled]="!!combinedProperties.imgSrc"
+                (input)="updateModel.emit({ property: 'label', value: labelField.value })">
+          </textarea>
+      @if (combinedProperties.label === null) {
+        <aspect-merged-marker matSuffix></aspect-merged-marker>
+      }
+    </mat-form-field>
+  }
 
   <aspect-merged-checkbox [value]="combinedProperties.readOnly"
                           (valueChange)="updateModel.emit({ property: 'readOnly', value: $event })">

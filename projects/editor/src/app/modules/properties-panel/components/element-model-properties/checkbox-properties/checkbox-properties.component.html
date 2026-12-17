@@ -1,6 +1,6 @@
-<!--The two round buttons share a row: stacked, the second one cost the panel a button's height plus
+<!--The round buttons share a row: stacked, each further one cost the panel a button's height plus
     its gap without showing anything a row does not (#1436). The row centres them, so a checkbox
-    without an image -- which has the first button and not the second -- looks as it did.-->
+    without an image -- which has the first button and not the others -- looks as it did.-->
 <div class="media-buttons">
   @if (combinedProperties.imgSrc !== undefined) {
     <button class="media-src-button"
@@ -21,6 +21,14 @@
             [matTooltipPosition]="'right'"
             (click)="compressImgSrc()">
       <mat-icon>compress</mat-icon>
+    </button>
+
+    <!--The way back to the text label, which stayed in the element while the image was shown (#1887).-->
+    <button class="remove-image-button"
+            mat-fab color="primary"
+            [matTooltip]="'removeImage' | translate" [matTooltipPosition]="'right'"
+            (click)="removeImgSrc()">
+      <mat-icon>hide_image</mat-icon>
     </button>
   }
 </div>

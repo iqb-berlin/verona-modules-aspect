@@ -64,6 +64,13 @@ describe('ButtonAlignmentPropertiesComponent', () => {
     expect(field()).toBeNull();
   });
 
+  /* With a picture the box sits under it, and the alignment is not read (#1899). */
+  it('should hide itself for a checkbox with a picture', () => {
+    component.combinedProperties = { verticalButtonAlignment: 'auto', imgSrc: 'data:image/png;base64,' };
+    fixture.detectChanges();
+    expect(field()).toBeNull();
+  });
+
   /* A divergent selection merges to null, which has to keep the field visible and mark it (#1138). */
   it('should stay visible and marked when the selected elements disagree', () => {
     component.combinedProperties = { verticalButtonAlignment: null };

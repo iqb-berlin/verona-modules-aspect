@@ -20,20 +20,25 @@
   </fieldset>
 }
 
-<mat-form-field *ngIf="unitService.expertMode && combinedProperties.appearance !== undefined" appearance="fill">
-  <mat-label>{{'propertiesPanel.appearance' | translate }}</mat-label>
-  <mat-select [value]="combinedProperties.appearance"
-              (selectionChange)="updateModel.emit({ property: 'appearance', value: $event.value })">
-    <mat-option *ngFor="let option of [{displayValue: 'fill', value: 'fill'},
-                                     {displayValue: 'outline', value: 'outline'}]"
-                [value]="option.value">
-      {{'propertiesPanel.' + option.displayValue | translate}}
-    </mat-option>
-  </mat-select>
-  @if (combinedProperties.appearance === null) {
-    <aspect-merged-marker matSuffix></aspect-merged-marker>
-  }
-</mat-form-field>
+<!--A text field or text area in a table cell is drawn without a form field: no appearance, no clear button (#1895).-->
+@if (unitService.expertMode && combinedProperties.appearance !== undefined &&
+     !selectionService.onlyTableChildrenSelected) {
+  <mat-form-field appearance="fill">
+    <mat-label>{{'propertiesPanel.appearance' | translate }}</mat-label>
+    <mat-select [value]="combinedProperties.appearance"
+                (selectionChange)="updateModel.emit({ property: 'appearance', value: $event.value })">
+      @for (option of [{displayValue: 'fill', value: 'fill'}, {displayValue: 'outline', value: 'outline'}];
+            track option.value) {
+        <mat-option [value]="option.value">
+          {{'propertiesPanel.' + option.displayValue | translate}}
+        </mat-option>
+      }
+    </mat-select>
+    @if (combinedProperties.appearance === null) {
+      <aspect-merged-marker matSuffix></aspect-merged-marker>
+    }
+  </mat-form-field>
+}
 
 <ng-container *ngIf="unitService.expertMode && combinedProperties.minLength !== undefined">
   <mat-form-field class="wide-form-field" appearance="fill">
@@ -104,8 +109,10 @@
   </mat-form-field>
 </ng-container>
 
-<aspect-merged-checkbox *ngIf="unitService.expertMode && combinedProperties.clearable !== undefined"
-                        [value]="combinedProperties.clearable"
-                        (valueChange)="updateModel.emit({ property: 'clearable', value: $event })">
-  {{'propertiesPanel.clearable' | translate }}
-</aspect-merged-checkbox>
+@if (unitService.expertMode && combinedProperties.clearable !== undefined &&
+     !selectionService.onlyTableChildrenSelected) {
+  <aspect-merged-checkbox [value]="combinedProperties.clearable"
+                          (valueChange)="updateModel.emit({ property: 'clearable', value: $event })">
+    {{'propertiesPanel.clearable' | translate }}
+  </aspect-merged-checkbox>
+}

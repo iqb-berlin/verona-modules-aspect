@@ -36,6 +36,12 @@ export class CheckboxPropertiesComponent {
     }
   }
 
+  /** Takes the image out again: the checkbox shows its text label, which the image never replaced in
+      the element, and the coding read all along (#1887). */
+  removeImgSrc(): void {
+    this.updateModel.emit({ property: 'imgSrc', value: null });
+  }
+
   /** Sends the image that is already there through the compression dialog (#1378). */
   async compressImgSrc(): Promise<void> {
     const compressed = await this.dialogService.compressEmbeddedImage(this.combinedProperties.imgSrc as string);

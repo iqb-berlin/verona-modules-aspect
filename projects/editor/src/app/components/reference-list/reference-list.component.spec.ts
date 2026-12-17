@@ -11,6 +11,7 @@ import { Section } from 'common/models/section';
 import { UIElement } from 'common/models/elements/element';
 import { ReferenceList } from 'editor/src/app/classes/reference-manager';
 import { ReferenceListComponent } from 'editor/src/app/components/reference-list/reference-list.component';
+import { PageNumberPipe } from 'editor/src/app/pipes/page-number.pipe';
 
 @Component({
   selector: 'aspect-element-list',
@@ -33,7 +34,7 @@ describe('ReferenceListComponent', () => {
   let fixture: ComponentFixture<ReferenceListComponent>;
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ReferenceListComponent, MockElementListComponent],
+      declarations: [ReferenceListComponent, MockElementListComponent, PageNumberPipe],
       imports: [CommonModule, MatIconModule, MatListModule, TranslateModule.forRoot()]
     }).compileComponents();
 

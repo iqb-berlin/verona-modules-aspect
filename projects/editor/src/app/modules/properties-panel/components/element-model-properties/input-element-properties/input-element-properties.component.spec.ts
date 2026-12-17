@@ -5,6 +5,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslateModule } from '@ngx-translate/core';
 import { UnitService } from 'editor/src/app/services/unit.service';
+import { SelectionService } from 'editor/src/app/services/selection.service';
+import { UIElementType } from 'common/models/ui-element-interfaces';
 import {
   MergedCheckboxComponent
 } from 'editor/src/app/modules/properties-panel/components/merged-checkbox/merged-checkbox.component';
@@ -17,9 +19,11 @@ describe('InputElementPropertiesComponent', () => {
   let fixture: ComponentFixture<InputElementPropertiesComponent>;
   let emitted: { property: string; value: unknown }[];
   let unitServiceMock: { expertMode: boolean };
+  let selectionServiceMock: { onlyCompoundChildrenSelected: boolean };
 
   beforeEach(async () => {
     unitServiceMock = { expertMode: true };
+    selectionServiceMock = { onlyCompoundChildrenSelected: false };
 
     await TestBed.configureTestingModule({
       declarations: [InputElementPropertiesComponent, MergedCheckboxComponent],
@@ -31,7 +35,8 @@ describe('InputElementPropertiesComponent', () => {
         TranslateModule.forRoot()
       ],
       providers: [
-        { provide: UnitService, useValue: unitServiceMock as unknown as UnitService }
+        { provide: UnitService, useValue: unitServiceMock as unknown as UnitService },
+        { provide: SelectionService, useValue: selectionServiceMock as unknown as SelectionService }
       ]
     }).compileComponents();
 
@@ -51,6 +56,24 @@ describe('InputElementPropertiesComponent', () => {
   it('should render the current label', () => {
     const labelInput = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
     expect(labelInput.value).toBe('Frage 1');
+  });
+
+  /* A gap or a cell draws no label for a dropdown, a text field or a text area; the checkbox's label
+     goes into its coding there as well (#1895). */
+  it('should offer a label for a child of a cloze or table only to a checkbox', () => {
+    const labelShownFor = (type: UIElementType | null): boolean => {
+      component.combinedProperties = { ...component.combinedProperties, type };
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('textarea') !== null;
+    };
+
+    expect(labelShownFor('dropdown')).toBe(true);
+    selectionServiceMock.onlyCompoundChildrenSelected = true;
+    expect(labelShownFor('dropdown')).toBe(false);
+    expect(labelShownFor('text-field')).toBe(false);
+    expect(labelShownFor('checkbox')).toBe(true);
+    // Children of different types, one of which may be a checkbox.
+    expect(labelShownFor(null)).toBe(true);
   });
 
   it('should emit the edited label', () => {

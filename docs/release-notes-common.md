@@ -3,6 +3,7 @@ Allgemein
 ## next
 ### Änderungen
 - Ohne Auswirkung auf die Bedienung: Update auf Angular 22 und TypeScript 6.0 ([#1787](https://github.com/iqb-berlin/verona-modules-aspect/issues/1787))
+- Ohne Auswirkung auf die Bedienung: Update auf ngx-tiptap 15 ([#1902](https://github.com/iqb-berlin/verona-modules-aspect/issues/1902))
 
 ### Fehlerbehebungen
 - **Eingabefeld**

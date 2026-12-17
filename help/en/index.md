@@ -12,7 +12,8 @@ brackets.
 
 A unit is made in the editor and stored in the studio. It is played by the player, in the assessment and before that in
 the studio's preview. What a test taker sees and does is therefore shown by the player only. Some settings only become
-visible there as well, such as the on-screen keyboard of a formula field; they can be tried out in the preview.
+visible there as well, such as the formula keyboard of a formula field; they can be tried out in the preview. The
+on-screen keyboard for text, however, appears only on a tablet (see [input aids and keyboards](input-assistance.html)).
 
 The player reports the answers as variables, one for each input element, under the element's ID. The coding in the
 studio works with these variables, which is why every chapter says what the coding receives from the element.
@@ -45,6 +46,7 @@ Every chapter first describes what simple mode offers, then what expert mode add
 - [Overview of the elements](element-list.html)
 - [Unit settings and working mode](unit-settings.html)
 - [Editing texts](text-editing.html)
+- [Input aids and keyboards](input-assistance.html)
 - [Unit hints](unit-hints.html)
 - [Messages and questions](messages.html)
 

@@ -7,7 +7,7 @@ select elements in it, as the answer to a question about a noble gas for example
 
 *Periodensystem* exists in the expert mode, in the group *Widgets*. On the page there is a round button; the periodic
 table itself is a module of its own, a widget the player calls up: in the preview from the studio, in the test from the
-Testcenter. Selected elements appear next to the button.
+Testcenter; on the editor's canvas the button opens nothing. Selected elements appear next to the button.
 
 ## What it looks like
 

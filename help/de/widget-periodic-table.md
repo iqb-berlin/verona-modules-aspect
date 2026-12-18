@@ -7,7 +7,8 @@ darin Elemente aus, etwa als Antwort auf die Frage nach einem Edelgas.
 
 *Periodensystem* gibt es im Erweiterten Modus, in der Gruppe *Widgets*. Auf der Seite steht ein runder Knopf; das
 Periodensystem selbst ist ein eigenes Modul, ein Widget, das der Player aufruft: in der Vorschau beim Studio, in der
-Testung beim Testcenter. Ausgewählte Elemente erscheinen neben dem Knopf.
+Testung beim Testcenter; auf der Arbeitsfläche des Editors öffnet der Knopf nichts. Ausgewählte Elemente erscheinen
+neben dem Knopf.
 
 ## So sieht es aus
 

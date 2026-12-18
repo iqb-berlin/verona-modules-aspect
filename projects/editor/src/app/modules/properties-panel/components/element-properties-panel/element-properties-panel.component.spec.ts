@@ -157,6 +157,21 @@ describe('ElementPropertiesPanelComponent', () => {
     expect(tabCount()).toBe(1);
   });
 
+  /* A periodic table or a molecule editor only calls its widget, which nothing on the canvas opens - with interaction
+     allowed, a click showed the tooltip and nothing else. A selection with another element keeps the checkbox, which
+     acts on that one (#1964). */
+  it('should offer element interaction only for a selection that has more than widgets', () => {
+    const offersInteraction = (types: string[]): boolean => {
+      selectedElements.next(types.map((type, index) => ({ type, id: `e${index}`, alias: `E${index}` }) as UIElement));
+      fixture.detectChanges();
+      return Array.from(fixture.nativeElement.querySelectorAll('mat-checkbox') as NodeListOf<HTMLElement>)
+        .some(checkbox => checkbox.textContent?.includes('propertiesPanel.setElementInteractionEnabled'));
+    };
+
+    expect(offersInteraction(['widget-periodic-table', 'widget-molecule-editor'])).toBe(false);
+    expect(offersInteraction(['widget-periodic-table', 'button'])).toBe(true);
+  });
+
   it('should keep the id list when a single element is selected', () => {
     selectedElements.next([buttonElement]);
     fixture.detectChanges();

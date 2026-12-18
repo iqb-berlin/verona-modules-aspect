@@ -6,7 +6,8 @@ In the molecule editor the test taker draws a molecule from atoms and bonds, the
 example.
 
 *Molekül-Editor* exists in the expert mode, in the group *Widgets*. On the page there is a button; the editor itself is
-a module of its own, a widget the player calls up: in the preview from the studio, in the test from the Testcenter.
+a module of its own, a widget the player calls up: in the preview from the studio, in the test from the Testcenter. On
+the editor's canvas the button opens nothing.
 
 ## What it looks like
 

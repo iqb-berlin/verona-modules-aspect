@@ -18,7 +18,8 @@ described in the next two sections; the chapters of the elements say which of th
 At the bottom, expert mode adds:
 
 - *Elementinteraktion erlauben* (allow element interaction): the element can be used on the canvas as in the player,
-  for instance a slider moved. Without the tick, a click only selects the element.
+  for instance a slider moved. Without the tick, a click only selects the element. The periodic table and the molecule
+  editor have no such tick: they open in the preview only.
 - *Element duplizieren* (duplicate element): makes a copy with an ID of its own. This works with a single element only.
   For a gap of a cloze and an element in a table, *Element duplizieren* and *Element löschen* are greyed out; they come
   and go in the cloze or the table itself.

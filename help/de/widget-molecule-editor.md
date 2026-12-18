@@ -6,6 +6,7 @@ Im Molekül-Editor zeichnet die Testperson ein Molekül aus Atomen und Bindungen
 
 *Molekül-Editor* gibt es im Erweiterten Modus, in der Gruppe *Widgets*. Auf der Seite steht ein Knopf; der Editor selbst
 ist ein eigenes Modul, ein Widget, das der Player aufruft: in der Vorschau beim Studio, in der Testung beim Testcenter.
+Auf der Arbeitsfläche des Editors öffnet der Knopf nichts.
 
 ## So sieht er aus
 

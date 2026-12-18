@@ -82,6 +82,17 @@ describe('TextFieldComponent', () => {
     expect(component.elementFormControl.value).toBe('');
   });
 
+  it('should keep the value of a read-only field when its clear button is clicked (#1917)', () => {
+    component.elementModel.clearable = true;
+    component.elementModel.readOnly = true;
+    component.elementFormControl.setValue('abc');
+    fixture.detectChanges();
+    const clearButton: HTMLButtonElement = fixture.nativeElement.querySelector('button[aria-label="Clear"]');
+    expect(clearButton.disabled).toBe(true);
+    clearButton.click();
+    expect(component.elementFormControl.value).toBe('abc');
+  });
+
   it('should NOT display a clear button if not clearable', () => {
     component.elementModel.clearable = false;
     fixture.detectChanges();

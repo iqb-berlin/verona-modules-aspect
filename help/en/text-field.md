@@ -47,7 +47,8 @@ text field of the [cloze](cloze.html), for formulas the [formula field](math-fie
   match, such as `[0-9]+` for a whole number without a sign. Otherwise the player shows the warning, "Eingabe
   entspricht nicht der Vorgabe" (input does not match the requirement) at first.
 - If the answer breaks *Minimallänge*, *Maximallänge* or *Muster*, the unit does not count as completely answered.
-- *Knopf zum Leeren anzeigen* (show a button to clear): an × at the end of the field deletes the answer.
+- *Knopf zum Leeren anzeigen* (show a button to clear): an × at the end of the field deletes the answer. With
+  *Schreibschutz* (read-only) on, the × is greyed out and deletes nothing.
 - *Tastatur* (keyboard) and *Eingabehilfe* (input aid): an on-screen keyboard for tablets and keys for certain
   characters, such as digits, arithmetic signs or French special characters (see [input aids and keyboards](input-assistance.html)).
 - *Position & Maße* (position and size) as described in the [properties panel](properties-panel.html).

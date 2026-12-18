@@ -144,6 +144,18 @@ describe('OverviewDialogComponent', () => {
     expect(component.availableSections.length).toBe(1);
   });
 
+  it('should drop a section from the filter that the pages chosen now do not have (#1943)', () => {
+    component.sectionFilter = [1];
+    component.updateSectionFilter();
+    component.pageFilter = [1];
+
+    component.updatePageFilter();
+
+    expect(component.sectionFilter).toEqual([]);
+    expect(component.tableData.filteredData.map(row => row.element.alias))
+      .toEqual(['text_2', 'cloze_1', 'gap_1']);
+  });
+
   it('should filter the table by section', () => {
     component.sectionFilter = [1];
 

@@ -8,6 +8,7 @@ Editor
 ### Fehlerbehebungen
 - **Übersicht der Elemente**
   - Der Knopf „Löschen“ ist ganz zu sehen, bisher war seine Beschriftung abgeschnitten. „ID ändern“ und „Löschen“ sind gleich gestaltet ([#1869](https://github.com/iqb-berlin/verona-modules-aspect/issues/1869))
+  - Ein Abschnitt im Filter, den die gewählten Seiten nicht haben, fällt beim Wechsel der Seite aus dem Filter. Bisher filterte er weiter, und die Tabelle blieb mit „Keine Daten vorhanden“ leer ([#1943](https://github.com/iqb-berlin/verona-modules-aspect/issues/1943))
 - **Seitenansicht untereinander**
   - Der Reiter mit den Seiten heißt bei einer Seite „1 Seite“ statt „1 Seiten“ ([#1867](https://github.com/iqb-berlin/verona-modules-aspect/issues/1867))
 - **Löschen und Text ändern mit Verweisen**

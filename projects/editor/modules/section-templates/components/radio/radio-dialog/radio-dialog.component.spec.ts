@@ -8,6 +8,7 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { TranslateModule } from '@ngx-translate/core';
+import { redraw } from 'common/utils/vitest-redraw';
 import { TextRadioOptions } from 'editor/modules/section-templates/models/radio-interfaces';
 import {
   TextRadioComponent
@@ -83,13 +84,13 @@ describe('RadioWizardDialogComponent', () => {
 
   it('should update validity when the child component emits a change', () => {
     component.templateVariant = 'image';
-    fixture.detectChanges();
+    redraw(fixture);
 
     expect(component.isValid).toBe(false);
     const mockChild = fixture.debugElement
       .query(By.directive(MockImageRadioComponent)).componentInstance as MockImageRadioComponent;
     mockChild.validityChange.emit(true);
-    fixture.detectChanges();
+    redraw(fixture);
 
     expect(component.isValid).toBe(true);
   });
@@ -99,11 +100,11 @@ describe('RadioWizardDialogComponent', () => {
     expect(confirmButton.disabled).toBe(true);
 
     component.templateVariant = 'text';
-    fixture.detectChanges();
+    redraw(fixture);
     expect(confirmButton.disabled).toBe(true);
 
     component.onValidityChange(true);
-    fixture.detectChanges();
+    redraw(fixture);
     expect(confirmButton.disabled).toBe(false);
   });
 

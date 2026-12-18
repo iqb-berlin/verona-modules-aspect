@@ -8,7 +8,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
   selector: 'aspect-hotspot-edit-dialog',
   templateUrl: './hotspot-edit-dialog.component.html',
   styleUrls: ['./hotspot-edit-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class HotspotEditDialogComponent {

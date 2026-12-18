@@ -7,7 +7,7 @@ import { TextRadioOptions } from 'editor/modules/section-templates/models/radio-
   standalone: false,
   selector: 'aspect-editor-textradio-stimulus',
   templateUrl: './text-radio.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./text-radio.component.scss']
 })
 export class TextRadioComponent {

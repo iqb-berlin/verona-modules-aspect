@@ -12,6 +12,7 @@ import {
   SectionInsertDialogComponent
 } from 'editor/src/app/components/dialogs/section-insert-dialog/section-insert-dialog.component';
 import { UIElement } from 'common/models/elements/element';
+import { redraw } from 'common/utils/vitest-redraw';
 
 describe('SectionInsertDialogComponent', () => {
   let component: SectionInsertDialogComponent;
@@ -64,7 +65,7 @@ describe('SectionInsertDialogComponent', () => {
         preventDefault: () => {},
         clipboardData: { getData: () => text }
       } as unknown as ClipboardEvent);
-      fixture.detectChanges();
+      redraw(fixture);
     };
 
     it('should ask for a section without a symbol', () => {

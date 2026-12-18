@@ -1,7 +1,7 @@
 import {
   Component, EventEmitter, Input, Output,
   AfterViewInit, Injector, OnDestroy, OnInit, ViewChild, ElementRef,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy, ChangeDetectorRef
 } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { AnyExtension, Editor } from '@tiptap/core';
@@ -57,7 +57,7 @@ import { ComboButtonOption } from 'editor/modules/rich-text-editor/components/co
   selector: 'aspect-rich-text-editor',
   standalone: false,
   templateUrl: './rich-text-editor.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./rich-text-editor.component.scss']
 })
 export class RichTextEditorComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -112,7 +112,8 @@ export class RichTextEditorComponent implements OnInit, AfterViewInit, OnDestroy
   private ngUnsubscribe = new Subject<void>();
 
   constructor(private injector: Injector, private dialogService: DialogService,
-              public nonBreakingSpaceVisibility: NonBreakingSpaceVisibilityService) { }
+              public nonBreakingSpaceVisibility: NonBreakingSpaceVisibilityService,
+              private changeDetectorRef: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.defaultExtensions = [
@@ -175,6 +176,10 @@ export class RichTextEditorComponent implements OnInit, AfterViewInit, OnDestroy
         handleDrop: RichTextEditorComponent.handleDropPlainText
       }
     });
+    /* The toolbar shows the state of the editor, which also changes without a click on it. ngx-tiptap asks for a
+       check when the text or the selection changes, but not when only the format for the next letter does: Ctrl+B
+       without a selection (#1903). */
+    this.editor.on('transaction', () => this.changeDetectorRef.markForCheck());
     // The current value arrives at once, so an editor opened later shows what the session switched to.
     this.nonBreakingSpaceVisibility.visible
       .pipe(takeUntil(this.ngUnsubscribe))

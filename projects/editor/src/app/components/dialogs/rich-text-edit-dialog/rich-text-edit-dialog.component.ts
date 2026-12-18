@@ -6,7 +6,7 @@ import { ClozeDocument } from 'common/models/elements/cloze';
   selector: 'aspect-rich-text-edit-dialog',
   templateUrl: './rich-text-edit-dialog.component.html',
   styleUrls: ['./rich-text-edit-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class RichTextEditDialogComponent {

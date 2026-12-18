@@ -8,7 +8,7 @@ import { VisibilityRuleTarget } from 'editor/src/app/utils/visibility-rule-targe
 @Component({
   templateUrl: './visibility-rules-dialog.component.html',
   styleUrls: ['./visibility-rules-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class VisibilityRulesDialogComponent {

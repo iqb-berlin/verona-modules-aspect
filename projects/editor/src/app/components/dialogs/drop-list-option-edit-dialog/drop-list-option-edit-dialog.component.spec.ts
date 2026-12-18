@@ -17,6 +17,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Mock } from 'vitest';
 import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interfaces';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
+import { redraw } from 'common/utils/vitest-redraw';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 import { IDService } from 'editor/src/app/services/id.service';
 import {
@@ -41,7 +42,7 @@ class MockRichTextEditorComponent {
 
 @Component({
   selector: 'aspect-text-image-panel',
-  template: '',
+  template: '<span class="shown-image">{{ label.imgSrc }}</span>',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
@@ -260,6 +261,25 @@ describe('DropListOptionEditDialogComponent', () => {
     expect(component.newLabel.imgSrc).toBe('data:image/png;base64,gross');
   });
 
+  /* Both answers arrive after the click was drawn, and nothing else redraws the dialog then (#1903). */
+  it('should show an image once it is loaded, and once it is compressed (#1903)', async () => {
+    const shownImage = () => fixture.nativeElement.querySelector('.shown-image').textContent;
+    dialogService.importImage.mockResolvedValue({ name: 'bild.png', content: 'data:image/png;base64,gross' });
+    dialogService.compressEmbeddedImage.mockResolvedValue('data:image/webp;base64,klein');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    await component.loadImage();
+    fixture.detectChanges();
+    expect(shownImage()).toBe('data:image/png;base64,gross');
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await component.compressImage();
+    fixture.detectChanges();
+    expect(shownImage()).toBe('data:image/webp;base64,klein');
+  });
+
   /* Adjusting the audio that is already in the option: only the result reaches the copy under edit, and
      the file name stays (#1784). */
   it('should apply the adjusted audio to the copy and keep its file name', async () => {
@@ -295,19 +315,38 @@ describe('DropListOptionEditDialogComponent', () => {
     expect(tooltip().disabled).toBe(true);
 
     component.newLabel.audioSrc = 'data:audio/mpeg;base64,alt';
-    fixture.detectChanges();
+    redraw(fixture);
     expect(disabled()).not.toBe('true');
     expect(tooltip().disabled).toBe(true);
 
     component.newLabel.audioSrc = 'data:audio/webm;base64,alt';
-    fixture.detectChanges();
+    redraw(fixture);
     expect(disabled()).toBe('true');
     expect(tooltip().disabled).toBe(false);
     expect(tooltip().message).toBe('adjustAudioTooltip.converted');
 
     component.newLabel.audioSrc = 'https://example.org/ton.mp3';
-    fixture.detectChanges();
+    redraw(fixture);
     expect(disabled()).toBe('true');
     expect(tooltip().message).toBe('adjustAudioTooltip.unreadable');
+  });
+
+  it('should offer adjusting a loaded audio, and no more once it is adjusted (#1903)', async () => {
+    const disabled = () => fixture.nativeElement.querySelector('.adjust-audio-button').getAttribute('aria-disabled');
+    dialogService.importAudio.mockResolvedValue({ name: 'ton.mp3', content: 'data:audio/mpeg;base64,alt' });
+    dialogService.adjustEmbeddedAudio.mockResolvedValue('data:audio/webm;base64,neu');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(disabled()).toBe('true');
+
+    await component.loadAudio();
+    fixture.detectChanges();
+    expect(disabled()).not.toBe('true');
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await component.adjustAudio();
+    fixture.detectChanges();
+    expect(disabled()).toBe('true');
   });
 });

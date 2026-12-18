@@ -7,6 +7,7 @@ import { By } from '@angular/platform-browser';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslateModule } from '@ngx-translate/core';
+import { redraw } from 'common/utils/vitest-redraw';
 import {
   Text3WizardDialogComponent
 } from 'editor/modules/section-templates/components/text3-dialog/text3-dialog.component';
@@ -74,7 +75,7 @@ describe('Text3WizardDialogComponent', () => {
     component.text3 = 'three';
     component.text4 = 'four';
     component.text5 = 'five';
-    fixture.detectChanges();
+    redraw(fixture);
 
     const confirmButton = fixture.nativeElement.querySelector('div[mat-dialog-actions] button') as HTMLButtonElement;
     confirmButton.click();

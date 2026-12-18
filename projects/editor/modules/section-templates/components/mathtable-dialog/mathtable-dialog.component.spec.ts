@@ -10,6 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslateModule } from '@ngx-translate/core';
+import { redraw } from 'common/utils/vitest-redraw';
 import {
   MathTableWizardDialogComponent
 } from 'editor/modules/section-templates/components/mathtable-dialog/mathtable-dialog.component';
@@ -74,19 +75,19 @@ describe('MathTableWizardDialogComponent', () => {
     expect(confirmButton.disabled).toBe(true);
 
     component.operation = 'addition';
-    fixture.detectChanges();
+    redraw(fixture);
     expect(confirmButton.disabled).toBe(false);
   });
 
   it('should disable adding terms for multiplication with two terms', () => {
     component.operation = 'multiplication';
-    fixture.detectChanges();
+    redraw(fixture);
 
     const addButton = fixture.nativeElement.querySelector('.add-button') as HTMLButtonElement;
     expect(addButton.disabled).toBe(true);
 
     component.operation = 'addition';
-    fixture.detectChanges();
+    redraw(fixture);
     expect(addButton.disabled).toBe(false);
   });
 

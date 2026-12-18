@@ -8,6 +8,7 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { TranslateModule } from '@ngx-translate/core';
+import { redraw } from 'common/utils/vitest-redraw';
 import { EmailStimulusOptions } from 'editor/modules/section-templates/models/stimulus-interfaces';
 import {
   EmailStimulusComponent
@@ -129,11 +130,11 @@ describe('StimulusWizardDialogComponent', () => {
     expect(confirmButton.disabled).toBe(true);
 
     component.templateVariant = 'audio2';
-    fixture.detectChanges();
+    redraw(fixture);
     expect(confirmButton.disabled).toBe(true);
 
     component.onValidityChange(true);
-    fixture.detectChanges();
+    redraw(fixture);
     expect(confirmButton.disabled).toBe(false);
   });
 

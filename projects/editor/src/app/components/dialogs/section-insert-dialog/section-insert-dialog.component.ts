@@ -14,7 +14,7 @@ import { UnitService } from 'editor/src/app/services/unit.service';
 @Component({
   templateUrl: './section-insert-dialog.component.html',
   styleUrls: ['./section-insert-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class SectionInsertDialogComponent implements OnInit, OnDestroy {

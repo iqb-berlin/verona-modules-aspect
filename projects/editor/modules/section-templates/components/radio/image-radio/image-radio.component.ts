@@ -9,7 +9,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
   standalone: false,
   selector: 'aspect-editor-imageradio-stimulus',
   templateUrl: './image-radio.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./image-radio.component.scss']
 })
 export class ImageRadioComponent {

@@ -1,6 +1,6 @@
 import {
   Component, EventEmitter, Input, Output,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy, ChangeDetectorRef
 } from '@angular/core';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { DialogService } from 'editor/src/app/services/dialog.service';
@@ -10,7 +10,7 @@ import { Label } from 'common/models/label-interfaces';
   selector: 'aspect-option-list-panel',
   standalone: false,
   templateUrl: './option-list-panel.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./option-list-panel.component.scss']
 })
 export class OptionListPanelComponent {
@@ -26,7 +26,7 @@ export class OptionListPanelComponent {
   @Output() itemReordered = new EventEmitter<{ previousIndex: number, currentIndex: number }>();
   @Output() itemListUpdated = new EventEmitter<void>();
 
-  constructor(private dialogService: DialogService) {}
+  constructor(private dialogService: DialogService, private changeDetectorRef: ChangeDetectorRef) {}
 
   addListItem(text: string): void {
     if (this.localMode) {
@@ -46,6 +46,7 @@ export class OptionListPanelComponent {
           if (result) {
             this.itemList.push(result);
             this.itemListUpdated.emit();
+            this.changeDetectorRef.markForCheck();
           }
         });
     } else {
@@ -69,6 +70,7 @@ export class OptionListPanelComponent {
           if (result) {
             this.itemList[itemIndex] = result;
             this.itemListUpdated.emit();
+            this.changeDetectorRef.markForCheck();
           }
         });
     } else {

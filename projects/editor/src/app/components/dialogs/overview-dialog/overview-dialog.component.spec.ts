@@ -305,6 +305,25 @@ describe('OverviewDialogComponent', () => {
     expect(component.tableSelection).toBe('some');
   });
 
+  it('should uncheck the table header once the only selected row is deleted (#1903)', async () => {
+    const headerCheckbox = () => fixture.nativeElement.querySelector('th mat-checkbox input') as HTMLInputElement;
+    const [row] = component.tableData.data;
+    elementService.deleteElements.mockImplementation(() => {
+      firstSectionElements.splice(0, 1);
+      return Promise.resolve();
+    });
+    (fixture.nativeElement.querySelector('td mat-checkbox input') as HTMLInputElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(headerCheckbox().indeterminate).toBe(true);
+
+    await component.deleteElement(row);
+    fixture.detectChanges();
+
+    expect(headerCheckbox().indeterminate).toBe(false);
+  });
+
   /* A deletion the user declined takes nothing out of the unit, so its row is still listed and stays
      selected. */
   it('should keep the selection when nothing was deleted', async () => {
@@ -343,6 +362,18 @@ describe('OverviewDialogComponent', () => {
     expect(matDialog.open).toHaveBeenCalledWith(IDEditDialogComponent, { data: { alias: 'text_1' } });
     expect(elementService.updateElementsProperty).toHaveBeenCalledWith([element], 'alias', 'neuer_alias');
     expect(element.setProperty).not.toHaveBeenCalled();
+  });
+
+  it('should show the new alias in the table (#1903)', async () => {
+    const [{ element }] = component.tableData.data;
+    elementService.updateElementsProperty.mockImplementation(() => { element.alias = 'neuer_alias'; });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    component.editAlias(element);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('table').textContent).toContain('neuer_alias');
   });
 
   it('should write nothing when the ID edit dialog is cancelled', () => {

@@ -5,7 +5,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
   standalone: false,
   selector: 'aspect-editor-email-stimulus',
   templateUrl: './email-stimulus.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./email-stimulus.component.scss']
 })
 export class EmailStimulusComponent {

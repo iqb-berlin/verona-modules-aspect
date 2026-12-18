@@ -44,7 +44,7 @@ class MockRichTextEditorComponent {
 
 @Component({
   selector: 'aspect-text-image-panel',
-  template: '',
+  template: '<span class="shown-image">{{ label.imgSrc }}</span>',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
@@ -204,5 +204,24 @@ describe('LikertRowEditDialogComponent', () => {
     await component.compressImage();
 
     expect(component.newLikertRow.rowLabel.imgSrc).toBe('data:image/png;base64,gross');
+  });
+
+  /* Both answers arrive after the click was drawn, and nothing else redraws the dialog then (#1903). */
+  it('should show an image once it is loaded, and once it is compressed (#1903)', async () => {
+    const shownImage = () => fixture.nativeElement.querySelector('.shown-image').textContent;
+    dialogService.importImage.mockResolvedValue({ name: 'bild.png', content: 'data:image/png;base64,gross' });
+    dialogService.compressEmbeddedImage.mockResolvedValue('data:image/webp;base64,klein');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    await component.loadImage();
+    fixture.detectChanges();
+    expect(shownImage()).toBe('data:image/png;base64,gross');
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await component.compressImage();
+    fixture.detectChanges();
+    expect(shownImage()).toBe('data:image/webp;base64,klein');
   });
 });

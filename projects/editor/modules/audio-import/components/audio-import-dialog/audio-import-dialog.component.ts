@@ -1,6 +1,6 @@
 import {
   Component, Inject, OnDestroy, OnInit,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy, ChangeDetectorRef
 } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
@@ -42,7 +42,7 @@ export const WAVEFORM_COLUMNS = 200;
   selector: 'aspect-audio-import-dialog',
   templateUrl: './audio-import-dialog.component.html',
   styleUrls: ['./audio-import-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class AudioImportDialogComponent implements OnInit, OnDestroy {
@@ -101,7 +101,8 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: AudioImportDialogData,
               private messageService: MessageService,
-              private translateService: TranslateService) { }
+              private translateService: TranslateService,
+              private changeDetectorRef: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     const { decoded } = this.data;
@@ -138,6 +139,7 @@ export class AudioImportDialogComponent implements OnInit, OnDestroy {
         this.encoded = encoded;
         this.shownQuality = encoded?.quality ?? this.options.quality;
         this.encodePending = false;
+        this.changeDetectorRef.markForCheck();
       });
     this.encodeRequested.next();
   }

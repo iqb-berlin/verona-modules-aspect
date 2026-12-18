@@ -6,7 +6,7 @@ import { IDService } from 'editor/src/app/services/id.service';
 @Component({
   templateUrl: './state-variables-dialog.component.html',
   styleUrls: ['./state-variables-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class StateVariablesDialogComponent {

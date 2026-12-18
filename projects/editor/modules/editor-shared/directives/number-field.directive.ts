@@ -1,6 +1,6 @@
 import {
-  Directive, DoCheck, EventEmitter, HostListener, Inject, InjectionToken, isDevMode, OnDestroy, OnInit, Optional,
-  Output, Self
+  ChangeDetectorRef, Directive, DoCheck, EventEmitter, HostListener, Inject, InjectionToken, isDevMode, OnDestroy,
+  OnInit, Optional, Output, Self
 } from '@angular/core';
 import { NgModel, ValidationErrors } from '@angular/forms';
 import { ErrorStateMatcher } from '@angular/material/core';
@@ -130,7 +130,8 @@ export class NumberFieldDirective implements OnInit, DoCheck, OnDestroy {
               @Self() @Inject(ErrorStateMatcher) private errorStateMatcher: NumberFieldErrorStateMatcher,
               @Optional() private translateService: TranslateService | null,
               @Optional() private formField: MatFormField | null,
-              @Optional() @Inject(NUMBER_FIELD_SUBJECT_CHANGES) private subjectChanges: Observable<unknown> | null) {}
+              @Optional() @Inject(NUMBER_FIELD_SUBJECT_CHANGES) private subjectChanges: Observable<unknown> | null,
+              private changeDetectorRef: ChangeDetectorRef) {}
 
   /**
    * What the model holds, i.e. the value bound through `[ngModel]`, untouched by typing.
@@ -173,7 +174,11 @@ export class NumberFieldDirective implements OnInit, DoCheck, OnDestroy {
 
     this.subjectChanges
       ?.pipe(takeUntil(this.ngUnsubscribe))
-      .subscribe(() => this.endRefusal());
+      .subscribe(() => {
+        this.endRefusal();
+        // The next element may hold the same value; nothing else then has the view around the field drawn again.
+        this.changeDetectorRef.markForCheck();
+      });
 
     this.ngModel.update
       .pipe(takeUntil(this.ngUnsubscribe))

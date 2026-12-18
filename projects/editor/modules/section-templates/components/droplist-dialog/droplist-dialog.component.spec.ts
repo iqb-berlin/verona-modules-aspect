@@ -19,10 +19,12 @@ import { MatListModule } from '@angular/material/list';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import { FileService } from 'common/services/file.service';
 import { SpyObj, createSpyObj } from 'common/utils/vitest-spy-object';
+import { Label } from 'common/models/label-interfaces';
+import { redraw } from 'common/utils/vitest-redraw';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 import {
   DroplistWizardDialogComponent
@@ -149,7 +151,7 @@ describe('DroplistWizardDialogComponent', () => {
   it('should show an edited item as formatted text, not as its markup', () => {
     component.templateVariant = 'classic';
     component.options.options = ['<p style="margin-bottom: 0px; margin-top: 0px;">edited</p>'];
-    fixture.detectChanges();
+    redraw(fixture);
 
     const item = fixture.nativeElement.querySelector('.drop-list-option') as HTMLElement;
     expect(item.textContent).toContain('edited');
@@ -161,7 +163,7 @@ describe('DroplistWizardDialogComponent', () => {
     component.options.srcUseImages = true;
     component.srcImages = ['data:image/png;base64,abc'];
     component.options.targetLabels = ['x'];
-    fixture.detectChanges();
+    redraw(fixture);
 
     const iconsPerList = Array.from(fixture.nativeElement.querySelectorAll('.drop-list') as NodeListOf<HTMLElement>)
       .map(list => Array.from(list.querySelectorAll('mat-icon')).map(icon => icon.textContent?.trim()));
@@ -177,6 +179,48 @@ describe('DroplistWizardDialogComponent', () => {
     expect(component.options.options).toEqual(['a']);
   });
 
+  /* Every one of these answers arrives after the click was drawn (#1903). */
+  it('should show an edited item once the dialog has answered (#1903)', () => {
+    const answer = new Subject<Label>();
+    mockDialogService.showLabelEditDialog.mockReturnValue(answer);
+    component.options.options.push('a');
+    component.templateVariant = 'classic';
+    redraw(fixture);
+    component.editItem(component.options.options, 0);
+    fixture.detectChanges();
+
+    answer.next({ text: 'edited' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.drop-list-option .text-item').textContent).toBe('edited');
+  });
+
+  it('should show an image once it is read, and one once it is scaled (#1903)', async () => {
+    const shownImages = () => Array.from(
+      fixture.nativeElement.querySelectorAll('.drop-list-option img') as NodeListOf<HTMLImageElement>
+    ).map(image => image.getAttribute('src'));
+    const eventTarget = { files: [new File([''], 'test.gif')] } as unknown as HTMLInputElement;
+    vi.spyOn(FileService, 'readFileAsText').mockResolvedValue('data:image/gif;base64,abcd');
+    vi.spyOn(FileService, 'scaleImage').mockResolvedValue('data:image/png;base64,abcd');
+    const isResizable = vi.spyOn(FileService, 'isResizable').mockReturnValue(false);
+    mockDialogService.showImageResizeDialog.mockReturnValue(of({ maxWidth: 100 }));
+    component.templateVariant = '2pages';
+    component.options.srcUseImages = true;
+    redraw(fixture);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    await component.loadImage(component.srcImages, eventTarget);
+    fixture.detectChanges();
+    expect(shownImages()).toEqual(['data:image/gif;base64,abcd']);
+
+    isResizable.mockReturnValue(true);
+    await component.loadImage(component.srcImages, eventTarget);
+    await vi.waitFor(() => expect(component.srcImages.length).toBe(2));
+    fixture.detectChanges();
+    expect(shownImages()).toEqual(['data:image/gif;base64,abcd', 'data:image/png;base64,abcd']);
+  });
+
   it('should remove a list item', () => {
     component.options.targetLabels = ['x', 'y'];
     component.removeListItem(component.options.targetLabels, 0);
@@ -185,7 +229,7 @@ describe('DroplistWizardDialogComponent', () => {
 
   it('should close the dialog with variant and options on confirm', () => {
     component.templateVariant = 'sort';
-    fixture.detectChanges();
+    redraw(fixture);
 
     const confirmButton = fixture.nativeElement.querySelector('div[mat-dialog-actions] button') as HTMLButtonElement;
     confirmButton.click();
@@ -233,7 +277,7 @@ describe('DroplistWizardDialogComponent', () => {
 
     beforeEach(() => {
       component.templateVariant = '2pages';
-      fixture.detectChanges();
+      redraw(fixture);
     });
 
     it('should keep text elements out of the images and bring them back when switched off', fakeAsync(() => {

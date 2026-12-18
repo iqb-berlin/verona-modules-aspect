@@ -11,6 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslateModule } from '@ngx-translate/core';
 import { TextImageLabel } from 'common/models/label-interfaces';
+import { redraw } from 'common/utils/vitest-redraw';
 import {
   LikertWizardDialogComponent
 } from 'editor/modules/section-templates/components/likert-dialog/likert-dialog.component';
@@ -90,11 +91,11 @@ describe('LikertWizardDialogComponent', () => {
     expect(confirmButton.disabled).toBe(true);
 
     component.options.push(createLabel('option 1'));
-    fixture.detectChanges();
+    redraw(fixture);
     expect(confirmButton.disabled).toBe(true);
 
     component.rows.push(createLabel('row 1'));
-    fixture.detectChanges();
+    redraw(fixture);
     expect(confirmButton.disabled).toBe(false);
   });
 

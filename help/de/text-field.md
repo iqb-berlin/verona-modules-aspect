@@ -41,6 +41,9 @@ Formeln das [Formelfeld](math-field.html).
   Vorgabe“.
 - Verletzt die Antwort *Minimallänge*, *Maximallänge* oder *Muster*, gilt die Aufgabe nicht als vollständig
   beantwortet.
+- Mit *Minimallänge* oder *Muster* gilt ein leeres Feld auch ohne *Pflichtfeld* als nicht ausgefüllt: Der Player zeigt
+  dann die *Warnmeldung* von *Pflichtfeld*, zunächst „Eingabe erforderlich“. Deshalb lässt sie sich in diesem Fall auch
+  ohne *Pflichtfeld* ändern.
 - *Knopf zum Leeren anzeigen*: Am Ende des Felds steht ein ×, das die Antwort löscht. Bei aktivem *Schreibschutz* ist
   das × ausgegraut und löscht nichts.
 - *Tastatur* und *Eingabehilfe*: eine Bildschirmtastatur für Tablets und Tasten für bestimmte Zeichen, etwa Ziffern,

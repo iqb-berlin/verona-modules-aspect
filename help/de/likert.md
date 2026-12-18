@@ -29,7 +29,8 @@ Schraubenschlüssel neben einer Zeile ihren Dialog.
 - *Optionen* (Spalten): Eine Option wird unter *Neue Option* eingetragen und mit dem Plus übernommen; das Bildsymbol
   daneben öffnet den Dialog einer neuen Option mit Bild, angelegt wird sie mit *Speichern*. Der Schraubenschlüssel öffnet den Dialog der Option mit ihrem Text und *Bild
   laden*, *Bild entfernen*, *Bild verkleinern* und *Bildposition* (*oberhalb*, *unterhalb*, *links* oder *rechts* vom
-  Text). Das Kreuz entfernt eine Option, Ziehen verschiebt sie.
+  Text; eine Option aus dem Bildsymbol beginnt mit *links*, eine aus dem Plus mit *oberhalb*). Das Kreuz entfernt eine
+  Option, Ziehen verschiebt sie.
 - *Zeilen*: ebenso unter *Neue Zeile*, mit Plus, Bildsymbol, Kreuz und Ziehen; der Schraubenschlüssel öffnet den
   Dialog der Zeile. Die Zeilen stehen nur da, wenn eine einzelne Optionentabelle gewählt ist.
 - *Anteil der ersten Spalte*: wie viele Male so breit die erste Spalte ist wie die Spalte einer Option; einzeln

@@ -51,7 +51,8 @@ export class OptionsFieldSetComponent {
 
   addImageOption(): void {
     const selectedElements = this.selectionService.getSelectedElements() as OptionElement[];
-    const newLabel: Label = { text: '', imgSrc: null };
+    // Left is where the image of a label without a position stands (#1898).
+    const newLabel: Label = { text: '', imgSrc: null, imgPosition: 'left' };
     this.dialogService.showLabelEditDialog(newLabel)
       .subscribe((result: Label) => {
         if (result) {

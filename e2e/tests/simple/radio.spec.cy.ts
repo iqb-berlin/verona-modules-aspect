@@ -157,3 +157,27 @@ describe('Radio element', { testIsolation: false }, () => {
     });
   });
 });
+
+/* An editor of its own, so that the unit the player tests above load stays as it is. */
+describe('Radio element with images, a new option', { testIsolation: false }, () => {
+  before('opens an editor', () => {
+    cy.openEditor();
+  });
+
+  /* Left is where the image of an option without a position stands, and the dialog names it so (#1898). */
+  it('names the image position of a new option left (#1898)', () => {
+    addRadioComplexElement();
+    cy.get('aspect-option-list-panel').contains('mat-icon', 'image').click();
+    cy.get('aspect-label-edit-dialog').contains('mat-form-field', 'Bildposition').should('contain.text', 'links');
+
+    cy.stubFileInput();
+    cy.get('aspect-label-edit-dialog').contains('button', 'Bild laden').click();
+    uploadFile('test2.jpg');
+    cy.get('aspect-image-resize-dialog').contains('button', 'Speichern').click();
+    cy.get('aspect-label-edit-dialog').contains('button', 'Speichern').click();
+    cy.get('aspect-label-edit-dialog').should('not.exist');
+
+    cy.get('aspect-option-list-panel').find('.option-draggable').last().find('button').first().click();
+    cy.get('aspect-label-edit-dialog').contains('mat-form-field', 'Bildposition').should('contain.text', 'links');
+  });
+});

@@ -158,6 +158,35 @@ describe('LabelEditDialogComponent', () => {
     });
   });
 
+  /* An image without a position stands left of the text, and the select names it so (#1898). */
+  describe('with an image position missing', () => {
+    it('should name the position of an image left (#1898)', async () => {
+      await configureTestBed(
+        { text: '', imgSrc: 'data:image/png;base64,abc', imgFileName: 'bild.png' } as TextImageLabel
+      );
+
+      expect(component.newLabel.imgPosition).toBe('left');
+    });
+
+    it('should keep the position an image has', async () => {
+      await configureTestBed({
+        text: '', imgSrc: 'data:image/png;base64,abc', imgFileName: 'bild.png', imgPosition: 'right'
+      });
+
+      expect(component.newLabel.imgPosition).toBe('right');
+    });
+
+    it('should name it left once an image is loaded, not before (#1898)', async () => {
+      await configureTestBed({ text: '', imgSrc: null } as TextImageLabel);
+      expect(component.newLabel.imgPosition).toBeUndefined();
+      dialogService.importImage.mockResolvedValue({ name: 'bild.png', content: 'data:image/png;base64,abc' });
+
+      await component.loadImage();
+
+      expect(component.newLabel.imgPosition).toBe('left');
+    });
+  });
+
   describe('with a text only label', () => {
     beforeEach(async () => {
       await configureTestBed({ text: 'Nur Text' } as TextImageLabel);

@@ -17,6 +17,13 @@ function addTextFieldWithoutKeyboard(label: string, settings?: { readOnly?: bool
   setCheckbox('Tastatur einblenden', false);
 }
 
+/* The warn message of "Pflichtfeld", in the properties of the selected input element. The other warn messages carry a
+   prefix in their label, so the label has to match as a whole. */
+function requiredWarnMessageInput(): Cypress.Chainable<JQuery<HTMLElement>> {
+  return cy.get('aspect-input-element-properties').contains('mat-label', /^\s*Warnmeldung\s*$/)
+    .closest('mat-form-field').find('input');
+}
+
 describe('Text field element', { testIsolation: false }, () => {
   context('editor', () => {
     before('opens an editor', () => {
@@ -36,7 +43,10 @@ describe('Text field element', { testIsolation: false }, () => {
 
     it('creates a text field with a minimum length of 3 characters (Page 1)', () => {
       addTextFieldWithoutKeyboard('Minimallänge 3');
+      requiredWarnMessageInput().should('be.disabled');
       setPreferences({ minLength: 3 });
+      // The player requires the empty field now and shows this message there (#1893).
+      requiredWarnMessageInput().should('be.enabled');
     });
 
     it('creates a text field with a maximum length of 10 characters (Page 1)', () => {
@@ -51,7 +61,11 @@ describe('Text field element', { testIsolation: false }, () => {
 
     it('creates a text field that accepts only the pattern 1[a-z]000 (Page 1)', () => {
       addTextFieldWithoutKeyboard('1[a-z]000 Muster');
+      requiredWarnMessageInput().should('be.disabled');
       setRegexPattern('1[a-z]000');
+      // The pattern is taken over when its field is left.
+      cy.focused().blur();
+      requiredWarnMessageInput().should('be.enabled');
     });
 
     // ── Page 2: customized keypad ─────────────────────────────────────────────

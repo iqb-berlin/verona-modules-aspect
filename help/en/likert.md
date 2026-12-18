@@ -31,7 +31,8 @@ a row opens its dialog.
   with *Speichern* (save). The wrench opens the dialog of the option with
   its text and *Bild laden* (load picture), *Bild entfernen* (remove picture), *Bild verkleinern* (shrink picture) and
   *Bildposition* (picture position: *oberhalb*, *unterhalb*, *links* or *rechts*, above, below, left or right of the
-  text). The cross removes an option, dragging moves it.
+  text; an option from the picture symbol starts with *links*, one from the plus with *oberhalb*). The cross removes an
+  option, dragging moves it.
 - *Zeilen* (rows): the same under *Neue Zeile* (new row), with plus, picture symbol, cross and dragging; the wrench
   opens the dialog of the row. The rows are shown only when a single options table is selected.
 - *Anteil der ersten Spalte* (share of the first column): how many times as wide the first column is as the column of

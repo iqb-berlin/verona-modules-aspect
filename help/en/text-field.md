@@ -47,6 +47,9 @@ text field of the [cloze](cloze.html), for formulas the [formula field](math-fie
   match, such as `[0-9]+` for a whole number without a sign. Otherwise the player shows the warning, "Eingabe
   entspricht nicht der Vorgabe" (input does not match the requirement) at first.
 - If the answer breaks *Minimallänge*, *Maximallänge* or *Muster*, the unit does not count as completely answered.
+- With *Minimallänge* or *Muster*, an empty field counts as not filled in even without *Pflichtfeld*: the player then
+  shows the *Warnmeldung* of *Pflichtfeld*, "Eingabe erforderlich" (input required) at first. That is why it can be
+  changed in this case without *Pflichtfeld* as well.
 - *Knopf zum Leeren anzeigen* (show a button to clear): an × at the end of the field deletes the answer. With
   *Schreibschutz* (read-only) on, the × is greyed out and deletes nothing.
 - *Tastatur* (keyboard) and *Eingabehilfe* (input aid): an on-screen keyboard for tablets and keys for certain

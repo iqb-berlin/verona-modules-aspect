@@ -1,8 +1,12 @@
 import { IDService } from 'editor/src/app/services/id.service';
-import { SortTemplateOptions } from 'editor/modules/section-templates/models/droplist-interfaces';
+import {
+  SortTemplateOptions, TwoPageTemplateOptions
+} from 'editor/modules/section-templates/models/droplist-interfaces';
 import { TextElement } from 'common/models/elements/text';
 import { DropListElement } from 'common/models/elements/drop-list';
-import { createSortlistSection } from 'editor/modules/section-templates/utils/droplist-builders';
+import {
+  createSortlistSection, createTwopageSection
+} from 'editor/modules/section-templates/utils/droplist-builders';
 
 describe('droplist-builders', () => {
   describe('createSortlistSection', () => {
@@ -45,6 +49,34 @@ describe('droplist-builders', () => {
       expect(dropList.isSortList).toBe(true);
       expect(dropList.showNumbering).toBe(true);
       expect(dropList.value.length).toBe(2);
+    });
+  });
+
+  describe('createTwopageSection', () => {
+    const twoPageOptions = (srcUseImages: boolean): TwoPageTemplateOptions => ({
+      text1: '<p>Ordne zu.</p>',
+      headingSourceList: '<p>Bilder</p>',
+      options: ['data:image/png;base64,abc'],
+      optionWidth: 'medium',
+      text2: '<p>Seite 2</p>',
+      text3: '<p>Ziele</p>',
+      headingTargetLists: '<p>Ziele</p>',
+      targetLabels: ['Ziel'],
+      labelsBelow: false,
+      targetListAlignment: 'row',
+      srcUseImages,
+      imageSize: 'medium',
+      targetUseImages: false
+    });
+    const startValue = (srcUseImages: boolean) => {
+      const [startSection] = createTwopageSection(twoPageOptions(srcUseImages), new IDService());
+      return (startSection.getAllElements('drop-list')[0] as DropListElement).value[0];
+    };
+
+    /* Left is where the image of a value without a position stands, and the dialog names it so (#1898). */
+    it('should place the images of the values left, and leave text values without a position (#1898)', () => {
+      expect(startValue(true).imgPosition).toBe('left');
+      expect(startValue(false).imgPosition).toBeUndefined();
     });
   });
 });

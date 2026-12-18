@@ -41,6 +41,6 @@ Unter der ID das gezeichnete Molekül als JSON (Format `CHEM_MOLECULE`).
   Player-Datei; ob sie da ist, zeigt ein Probelauf vor der Testung.
 - **Eine Kodierung, die nur eine Zeichnung erkennt.** Dasselbe Molekül lässt sich unterschiedlich anordnen. Die
   Kodierung sollte Atome und Bindungen prüfen, nicht die Lage.
-- **Das Molekül ist nicht zu sehen.** Bei freier Anordnung reichen die zunächst 60 Pixel Höhe nur für den Knopf. Das
-  Bild braucht je nach Zeichnung mehr als 120 Pixel; ist das Element niedriger, steht es erst nach Scrollen im Element
-  da.
+- **Das Molekül ist nicht zu sehen.** Bei freier Anordnung reichen die zunächst 60 Pixel Höhe nur für den Knopf. Mit dem
+  Bild braucht das Element 60 Pixel und dazu die Höhe des Bildes, die von der Zeichnung abhängt; ist das Element
+  niedriger, steht es erst nach Scrollen im Element da.

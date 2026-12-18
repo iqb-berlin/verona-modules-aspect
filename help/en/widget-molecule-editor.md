@@ -45,5 +45,5 @@ Under the ID the molecule drawn, as JSON (format `CHEM_MOLECULE`).
 - **A coding that only recognises one drawing.** The same molecule can be arranged in different ways. The coding should
   check atoms and bonds, not the layout.
 - **The molecule cannot be seen.** In free layout the 60 pixels of height the element starts with are enough for the
-  button only. The picture needs more than 120 pixels, depending on the drawing; if the element is lower, it only shows
-  after scrolling inside the element.
+  button only. With the picture the element needs 60 pixels plus the height of the picture, which depends on the
+  drawing; if the element is lower, it only shows after scrolling inside the element.

@@ -45,9 +45,10 @@ Symbole der gewählten Elemente als Text, durch Leerzeichen getrennt (Format `CH
 
 - **Zum Nachschlagen gedacht, aber Auswahl erlaubt.** Soll die Testperson nur nachsehen, gehört *Max. Anzahl Auswahlen*
   auf 0.
-- **Die Auswahl ist nicht zu sehen.** Bei freier Anordnung reichen die zunächst 60 Pixel Höhe nur für den Knopf. Eine
-  Reihe gewählter Elemente braucht etwa 120 Pixel; ist das Element niedriger, steht die Auswahl erst nach Scrollen im
-  Element da.
+- **Die Auswahl ist nicht zu sehen.** Bei freier Anordnung reichen die zunächst 60 Pixel Höhe nur für den Knopf. Mit
+  einer Reihe gewählter Elemente braucht das Element etwa 120 Pixel, mit jeder weiteren etwa 60 mehr; bei der
+  Startbreite von 180 Pixeln stehen zwei Felder in einer Reihe. Ist das Element niedriger, steht die Auswahl erst nach
+  Scrollen im Element da.
 - **Das Widget fehlt dort, wo der Player läuft.** Das Periodensystem ist ein eigenes Modul; fehlt es, öffnet der Knopf
   nichts. Ob es im Studio da ist, zeigt die Vorschau. Fehlt es dort, kann es nur die Administration des Studios unter
   *Systemverwaltung → Widgets* hochladen. Im Testcenter gehört die Widget-Datei in den Arbeitsbereich, wie die

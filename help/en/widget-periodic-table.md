@@ -48,7 +48,8 @@ chosen elements as text under the ID, separated by spaces (format `CHEM_ELEMENT_
 - **Meant for looking up, but selection allowed.** If the test taker is only to look, *Max. Anzahl Auswahlen* belongs at
   0.
 - **The selection cannot be seen.** In free layout the 60 pixels of height the element starts with are enough for the
-  button only. A row of chosen elements needs about 120 pixels; if the element is lower, the selection only shows after
+  button only. With one row of chosen elements the element needs about 120 pixels, with each further row about 60 more;
+  at the starting width of 180 pixels two fields stand in a row. If the element is lower, the selection only shows after
   scrolling inside the element.
 - **The widget is missing where the player runs.** The periodic table is a module of its own; without it the button
   opens nothing. Whether the studio has it is shown by the preview. If it is missing there, only the administration of

@@ -26,6 +26,9 @@ import {
 } from 'editor/modules/editor-shared/directives/number-field-bad-input.directive';
 import { NumberFieldDirective } from 'editor/modules/editor-shared/directives/number-field.directive';
 import {
+  NumberFieldWholeNumberDirective
+} from 'editor/modules/editor-shared/directives/number-field-whole-number.directive';
+import {
   TablePropertiesComponent
 } from './table-properties.component';
 
@@ -55,7 +58,7 @@ describe('TablePropertiesComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         TablePropertiesComponent, MockSizeInputPanelComponent, MergedCheckboxComponent,
-        NumberFieldDirective, NumberFieldBadInputDirective
+        NumberFieldDirective, NumberFieldBadInputDirective, NumberFieldWholeNumberDirective
       ],
       imports: [
         CommonModule,
@@ -236,6 +239,16 @@ describe('TablePropertiesComponent', () => {
        gone, silently and with no message (#1164). */
     it('should refuse an emptied count rather than drop every row', async () => {
       await edit(rowCount(), '');
+
+      expect(emitted).toEqual([]);
+      expect(messageService.showError).toHaveBeenCalledWith('inputInvalid');
+      expect(rowCount().value).toBe('2');
+    });
+
+    /* Raising the count to a fraction asked for `Array(0.5)` more tracks, which throws: the error prompt came up, and
+       the box went on showing a count that was never applied. Refused, it is not a full row either (#1967). */
+    it('should refuse a fractional count, and say it is not a count', async () => {
+      await edit(rowCount(), '2.5');
 
       expect(emitted).toEqual([]);
       expect(messageService.showError).toHaveBeenCalledWith('inputInvalid');

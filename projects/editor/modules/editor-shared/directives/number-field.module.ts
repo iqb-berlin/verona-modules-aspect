@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { NumberFieldDirective } from './number-field.directive';
 import { NumberFieldBadInputDirective } from './number-field-bad-input.directive';
+import { NumberFieldWholeNumberDirective } from './number-field-whole-number.directive';
 
 /**
  * A module of its own so the directive has one owner and can be pulled into a spec's own host
@@ -11,7 +12,7 @@ import { NumberFieldBadInputDirective } from './number-field-bad-input.directive
  * neither of them.
  */
 @NgModule({
-  declarations: [NumberFieldDirective, NumberFieldBadInputDirective],
-  exports: [NumberFieldDirective, NumberFieldBadInputDirective]
+  declarations: [NumberFieldDirective, NumberFieldBadInputDirective, NumberFieldWholeNumberDirective],
+  exports: [NumberFieldDirective, NumberFieldBadInputDirective, NumberFieldWholeNumberDirective]
 })
 export class NumberFieldModule {}

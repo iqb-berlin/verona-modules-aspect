@@ -45,9 +45,16 @@ Editor
 - **Bedingungen zur Sichtbarkeit**
   - Ein „Muster“, das kein regulärer Ausdruck ist, steht unter dem „Wert“ als „Kein gültiges Muster“, auch in einer schon gespeicherten Bedingung. Im Player erschien ein Abschnitt mit einem solchen Muster sofort oder nie ([#1927](https://github.com/iqb-berlin/verona-modules-aspect/issues/1927))
   - Die Tabelle der Hilfe im Dialog nennt für Eingabefeld, Eingabebereich und Wort korrigieren als „ist beantwortet“ „mehr als Leerzeichen“ statt „nicht leer“ ([#1947](https://github.com/iqb-berlin/verona-modules-aspect/issues/1947))
+  - Ein Periodensystem, in dem sich nichts auswählen lässt, wird für eine neue Bedingung nicht mehr angeboten. Es meldet nie eine Bearbeitung, „wurde bearbeitet“ traf also nie zu ([#1959](https://github.com/iqb-berlin/verona-modules-aspect/issues/1959))
 - **Zustandsvariablen**
   - Eine ID aus `section-` und zwei Zahlen, etwa `section-0-1`, wird abgelehnt. Unter ihr merkt sich der Player, dass ein Abschnitt gezeigt wurde, und eine Zustandsvariable dieses Namens ließ den Abschnitt beim Fortsetzen der Aufgabe wieder verschwinden. Eine Meldung unter der ID ist ganz zu lesen, auch die zu unerlaubten Zeichen; ihre zweite Zeile verschwand bisher hinter dem Knopf + ([#1926](https://github.com/iqb-berlin/verona-modules-aspect/issues/1926))
   - „Speichern“ ist gesperrt, solange eine eingegebene ID beanstandet ist. Bisher wurde die letzte zulässige Zwischenstufe gespeichert, aus „Lösung“ etwa „L“ ([#1939](https://github.com/iqb-berlin/verona-modules-aspect/issues/1939))
+- **Periodensystem**
+  - „Max. Anzahl Auswahlen“ nimmt nur ganze Zahlen an; unter dem Feld steht sonst „Nur ganze Zahlen“ ([#1958](https://github.com/iqb-berlin/verona-modules-aspect/issues/1958))
+- **Periodensystem, Molekül-Editor**
+  - „Elementinteraktion erlauben“ gilt nicht mehr für sie: Sind nur sie ausgewählt, wird er nicht angeboten, neben anderen Elementen wirkt er nur auf diese. Beide öffnen sich nur in der Vorschau, auf der Arbeitsfläche tat ein Klick auf den Knopf nichts ([#1964](https://github.com/iqb-berlin/verona-modules-aspect/issues/1964))
+- **Felder für Anzahlen und Stellen im Raster**
+  - Die Anzahl der Zeilen und Spalten in Abschnitt und Tabelle, Zeile, Spalte, Zeilen- und Spaltenspanne und Z-Index eines Elements, die Anzahl der Spalten von Text und Lückentext, Minimal- und Maximallänge, Zeilen und erwartete Zeichenanzahl, die Durchläufe von Audio und Video sowie in den Assistenten Bilder je Zeile, Anzahl Antwortfelder und erwartete Zeichenanzahl nehmen nur ganze Zahlen an. Bisher führte etwa eine Zeilenzahl von 2,5 zu einer Fehlermeldung, und ein Element in Zeile 2,5 stand an anderer Stelle als eingestellt ([#1967](https://github.com/iqb-berlin/verona-modules-aspect/issues/1967))
 
 ## 3.2.0
 ### Neue Funktionen

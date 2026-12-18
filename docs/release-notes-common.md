@@ -4,6 +4,8 @@ Allgemein
 ### Fehlerbehebungen
 - **Eingabefeld**
   - Bei Schreibschutz ist der Knopf zum Leeren ausgegraut und löscht nichts. Bisher ließ sich der Wert im Player über × löschen, auch eine Vorbelegung oder eine wiederhergestellte Antwort ([#1917](https://github.com/iqb-berlin/verona-modules-aspect/issues/1917))
+- **Periodensystem**
+  - Eine gespeicherte „Max. Anzahl Auswahlen“ zwischen 0 und 1, etwa 0,5, gilt wie 0: Das Periodensystem ist nur zum Nachschlagen da, der Editor gibt für die Kodierung keinen Wert an, und der Player nimmt keine Antwort an. So liest das Periodensystem selbst den Wert und bietet keine Auswahl an; bisher kündigte der Editor eine Antwort an, die nie kam ([#1958](https://github.com/iqb-berlin/verona-modules-aspect/issues/1958))
 
 ## editor/3.2.0+player/3.2.0
 ### Neue Funktionen

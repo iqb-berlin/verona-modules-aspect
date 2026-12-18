@@ -6,11 +6,12 @@ Im Molekül-Editor zeichnet die Testperson ein Molekül aus Atomen und Bindungen
 
 *Molekül-Editor* gibt es im Erweiterten Modus, in der Gruppe *Widgets*. Auf der Seite steht ein Knopf; der Editor selbst
 ist ein eigenes Modul, ein Widget, das der Player aufruft: in der Vorschau beim Studio, in der Testung beim Testcenter.
+Auf der Arbeitsfläche des Editors öffnet der Knopf nichts.
 
 ## So sieht er aus
 
 Wie beim [Periodensystem](widget-periodic-table.html) steht auf der Seite ein Knopf, der den Molekül-Editor öffnet.
-Ist etwas gezeichnet, erscheint das Molekül als Bild neben dem Knopf.
+Ist etwas gezeichnet, erscheint das Molekül als Bild unter dem Knopf.
 
 ## Einstellungen
 
@@ -40,3 +41,6 @@ Unter der ID das gezeichnete Molekül als JSON (Format `CHEM_MOLECULE`).
   Player-Datei; ob sie da ist, zeigt ein Probelauf vor der Testung.
 - **Eine Kodierung, die nur eine Zeichnung erkennt.** Dasselbe Molekül lässt sich unterschiedlich anordnen. Die
   Kodierung sollte Atome und Bindungen prüfen, nicht die Lage.
+- **Das Molekül ist nicht zu sehen.** Bei freier Anordnung reichen die zunächst 60 Pixel Höhe nur für den Knopf. Mit dem
+  Bild braucht das Element 60 Pixel und dazu die Höhe des Bildes, die von der Zeichnung abhängt; ist das Element
+  niedriger, steht es erst nach Scrollen im Element da.

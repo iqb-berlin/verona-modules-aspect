@@ -21,7 +21,8 @@ Papierkorb daneben fällt sie weg. Eine Bedingung besteht aus drei Teilen:
 
 Gibt es weder ein Element, nach dem eine Bedingung fragen kann, noch eine Zustandsvariable, steht im Dialog nur
 *Bitte zuerst Elemente oder Zustandsvariablen anlegen*. Nicht fragen kann eine Bedingung nach Knöpfen, Auslösern,
-Rahmen und Textmarkierungen, nach einem Text nur, wenn sich in ihm markieren lässt, und nach einem Bild nur mit Lupe.
+Rahmen und Textmarkierungen, nach einem Text nur, wenn sich in ihm markieren lässt, nach einem Bild nur mit Lupe und
+nach einem Periodensystem nur, wenn sich darin etwas auswählen lässt.
 
 Was verglichen wird, hängt vom Element ab: bei einem Eingabefeld der Text, bei Optionsfeldern die Nummer der gewählten
 Option, bei Audio und Video die Zahl der Durchläufe. Das Fragezeichen oben rechts im Dialog öffnet eine Tabelle dazu,

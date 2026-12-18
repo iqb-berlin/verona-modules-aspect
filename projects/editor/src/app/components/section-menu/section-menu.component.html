@@ -93,7 +93,8 @@
 
             <mat-form-field appearance="outline">
               <mat-label>{{'section-menu.rowCount' | translate }}</mat-label>
-              <input matInput type="number" min="1" required aspectNumberField #rowCountField="aspectNumberField"
+              <input matInput type="number" min="1" required aspectNumberField aspectWholeNumber
+                     #rowCountField="aspectNumberField"
                      [ngModel]="section.gridRowSizes.length"
                      (click)="$any($event).stopPropagation()"
                      (numberChange)="commitCount('gridRowSizes', $event)"
@@ -121,7 +122,7 @@
           @if (!section.autoColumnSize) {
             <mat-form-field appearance="outline">
               <mat-label>{{'section-menu.columnCount' | translate }}</mat-label>
-              <input matInput type="number" min="1" required aspectNumberField
+              <input matInput type="number" min="1" required aspectNumberField aspectWholeNumber
                      #columnCountField="aspectNumberField"
                      [ngModel]="section.gridColumnSizes.length"
                      (click)="$any($event).stopPropagation()"

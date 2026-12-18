@@ -13,11 +13,18 @@ import { PositionProperties } from 'common/models/elements/property-group-interf
 import { ElementOverlay } from 'editor/src/app/directives/element-overlay.directive';
 import { ElementService } from 'editor/src/app/services/element.service';
 import { SectionService } from 'editor/src/app/services/section.service';
-import { UIElementValue } from 'common/models/ui-element-interfaces';
+import { UIElementType, UIElementValue } from 'common/models/ui-element-interfaces';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
 
 export type CombinedProperties = UIElement & { idList?: string[] };
+
+/**
+ * Elements whose only interaction is a button that calls a widget. The widget opens in the player alone - in the
+ * preview, in the test - and nothing on the canvas answers the call, so letting them be used there showed no more
+ * than the button's tooltip (#1964).
+ */
+const WITHOUT_CANVAS_INTERACTION: UIElementType[] = ['widget-periodic-table', 'widget-molecule-editor'];
 
 @Component({
   selector: 'aspect-element-properties',
@@ -48,6 +55,8 @@ export class ElementPropertiesPanelComponent implements OnInit, OnDestroy {
 
   interactionEnabled = false;
   interactionIndeterminate = false;
+  /** Whether the selection holds more than the widgets "allow element interaction" leaves out (#1964). */
+  interactionOffered = true;
   /** Keeps a merge that keeps failing from reporting itself once per unit-wide property update. */
   private mergeFailureReported = false;
 
@@ -73,18 +82,16 @@ export class ElementPropertiesPanelComponent implements OnInit, OnDestroy {
         (selectedElements: UIElement[]) => {
           this.selectedElements = selectedElements;
           this.refreshCombinedProperties();
+          this.interactionOffered = selectedElements
+            .some(element => !WITHOUT_CANVAS_INTERACTION.includes(element.type));
 
-          const elementOverlays = this.selectionService.selectedElementComponents
-            .filter((component): component is ElementOverlay => component instanceof ElementOverlay);
+          const elementOverlays = this.interactiveOverlays();
 
           this.interactionEnabled = elementOverlays
             .reduce((accumulator: boolean, elementOverlay) => elementOverlay.isInteractionEnabled(), false);
 
-          this.interactionIndeterminate = (this.selectionService.selectedElementComponents.length > 1) &&
-            (elementOverlays.reduce<boolean | undefined>((accumulator, elementOverlay) => {
-              if (!accumulator) return elementOverlay.isInteractionEnabled();
-              return accumulator !== elementOverlay.isInteractionEnabled();
-            }, undefined) ?? false);
+          const states = elementOverlays.map(elementOverlay => elementOverlay.isInteractionEnabled());
+          this.interactionIndeterminate = states.includes(true) && states.includes(false);
         }
       );
   }
@@ -235,9 +242,17 @@ export class ElementPropertiesPanelComponent implements OnInit, OnDestroy {
   }
 
   setElementInteractionEnabled(isEnabled: boolean): void {
-    this.selectionService.selectedElementComponents.forEach(elementOverlay => {
-      if (elementOverlay instanceof ElementOverlay) elementOverlay.setInteractionEnabled(isEnabled);
-    });
+    this.interactiveOverlays().forEach(elementOverlay => elementOverlay.setInteractionEnabled(isEnabled));
+  }
+
+  /**
+   * The overlays the checkbox reads and switches. A widget's is left out even beside other elements: switched on
+   * with them, it kept interaction once selected alone, where the checkbox is not offered to switch it off (#1964).
+   */
+  private interactiveOverlays(): ElementOverlay[] {
+    return this.selectionService.selectedElementComponents
+      .filter((component): component is ElementOverlay => component instanceof ElementOverlay &&
+        !WITHOUT_CANVAS_INTERACTION.includes(component.element.type));
   }
 
   deleteElement(): void {

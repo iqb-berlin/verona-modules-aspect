@@ -134,19 +134,36 @@ export class DropListElement extends InputElement implements DropListProperties 
     }];
   }
 
+  /**
+   * What the list can hold: its own items, and those of every list they can be dragged in from, directly or on
+   * through other lists (#1925). A list that takes back only what came from it -- with `copyOnDrop` or
+   * `permanentPlaceholders` -- lets no other item in, so none reaches it or passes through it
+   * (`DropLogic.checkAddForeignItemToCopyOrCCList`).
+   */
   private getVariableInfoValues(dropLists: DropListElement[]): VariableValue[] {
-    const valueDropLists = dropLists.filter(dropList => dropList.connectedTo.includes(this.id));
-    if (valueDropLists.length || this.isSortingList()) {
-      return [this, ...valueDropLists]
-        .map(dropList => dropList.value as DragNDropValueObject[])
-        .flat()
-        .map(option => ({ value: option.alias, label: InputElement.stripHTML(option.text) }));
-    }
-    return [];
+    return [this, ...this.findSourceLists(dropLists)]
+      .map(dropList => dropList.value as DragNDropValueObject[])
+      .flat()
+      .map(option => ({ value: option.alias, label: InputElement.stripHTML(option.text) }));
   }
 
-  private isSortingList(): boolean {
-    return (!this.connectedTo.length && (this.value as DragNDropValueObject[]).length > 1);
+  private findSourceLists(dropLists: DropListElement[]): DropListElement[] {
+    const found = new Set<string>([this.id]);
+    const sources: DropListElement[] = [];
+    const targets: DropListElement[] = [this];
+    while (targets.length) {
+      const target = targets.shift() as DropListElement;
+      if (!target.copyOnDrop && !target.permanentPlaceholders) {
+        dropLists
+          .filter(dropList => !found.has(dropList.id) && dropList.connectedTo.includes(target.id))
+          .forEach(dropList => {
+            found.add(dropList.id);
+            sources.push(dropList);
+            targets.push(dropList);
+          });
+      }
+    }
+    return sources;
   }
 
   /** The values carry ids of their own, which a copy must not inherit - `registerValueIDs()` assigns

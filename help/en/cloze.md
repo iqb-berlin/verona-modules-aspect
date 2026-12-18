@@ -40,10 +40,11 @@ A gap has the settings of its element; what is different in a cloze is described
   gap takes one item only from the start; an item dropped later replaces the one there, which goes back to its list.
   For anything to be dragged into the gap at all, the list it comes from has to name the gap under *Verbundene
   Ablegelisten*, see [Ablegeliste](drop-list.html).
-- **Optionsfeld (toggle button):** the *Optionen* (options) to choose from, and the *Vorbelegung* (preset), one of
-  them or *undefiniert* (undefined). With *Gewählte Option durchstreichen* (cross out the chosen option) the chosen
-  option is crossed out instead of coloured; with *vertikale Ausrichtung* (vertical alignment) the options stand one
-  below the other instead of side by side.
+- **Optionsfeld (toggle button):** the *Optionen* (options) to choose from, and the *Vorbelegung* (preset), one of them
+  or *undefiniert* (undefined). The preset belongs to its option: moved, the option takes it along; removed, it takes it
+  away. With *Gewählte Option durchstreichen* (cross out the chosen option) the chosen option is crossed out instead of
+  coloured; with *vertikale Ausrichtung* (vertical alignment) the options stand one below the other instead of side by
+  side.
 - **Klappliste (dropdown):** *Optionen* (options), *Vorbelegung* (preset) and *Deselektion erlauben* (allow
   deselection), as in the chapter [dropdown](dropdown.html). It has no *Beschriftung* (label) in a cloze, since the cloze shows none.
 - **Kontrollkästchen (checkbox):** *Beschriftung* (label), with *Bild statt Textbeschriftung* (picture instead of
@@ -61,10 +62,12 @@ A gap has the settings of its element; what is different in a cloze is described
 - **Eingabefeld (text field):** *Minimallänge* (minimum length) with *Minimalwert Warnmeldung* (minimum warning
   message), *Maximallänge* (maximum length) with *Eingabe auf Maximallänge begrenzen* (limit input to maximum length)
   and *Maximalwert Warnmeldung* (maximum warning message), and *Muster* (pattern) with *Muster Warnmeldung* (pattern
-  warning message) to check the input: if it does not fit, the player shows the warning message at the gap. With
+  warning message) to check the input: if it does not fit, the player shows the warning message at the gap.
+  Alternatives in *Muster* go in brackets, as described for the [text field](text-field.html). With
   *Minimallänge* or *Muster*, an empty gap counts as not filled in even without *Pflichtfeld*, and the player shows
   the *Warnmeldung* of *Pflichtfeld*; it can then be changed without *Pflichtfeld* as well. With
-  *Eingabe auf Maximallänge begrenzen*, ticked at first, no more can be typed than *Maximallänge* allows. Besides,
+  *Eingabe auf Maximallänge begrenzen*, ticked at first, no more can be typed, pasted or dragged in than *Maximallänge*
+  allows. Besides,
   *Tastatur* (keyboard) and *Eingabehilfe* (input aid, see [input aids and keyboards](input-assistance.html)).
 - **Optionsfeld (toggle button):** *Nicht gewählte Optionen durchstreichen* (cross out the options not chosen): once a
   choice is made, the other options are crossed out. This excludes *Gewählte Option durchstreichen*.

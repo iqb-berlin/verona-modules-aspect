@@ -5,6 +5,22 @@ Player
 - **Schnittstelle zur Testumgebung**
   - Der Player folgt der Player-Spezifikation 7.0 und läuft deshalb nur in einer Testumgebung, die diese Version kennt: im Studio ab Version 22.0.0 und in der Kodierbox ab Version 2.0.0-beta.4, im Testcenter noch nicht. Die Werte für Blättermodus, Druckmodus, Fortschritt und Navigation stehen in Großbuchstaben (etwa `CONCAT_SCROLL`, `COMPLETE`, `NEXT`), die Metadaten gehen als Text, der Zeitstempel als Datum, und die Meldung über den Fensterfokus entfällt. Gespeicherte Aufgaben ändern sich nicht ([#1623](https://github.com/iqb-berlin/verona-modules-aspect/issues/1623))
 
+### Fehlerbehebungen
+- **Eingabefeld, Lückentext, Tabelle**
+  - Ist die Eingabe auf die Maximallänge begrenzt, wirken Tab, Pos1, Ende, Eingabe- und Escape-Taste sowie Tastenkürzel mit Strg oder Cmd auch in einem fast oder ganz vollen Feld. Bisher zählte der Player den Namen der Taste als Text: Bei einer Maximallänge von 3 führte Tab schon nach dem ersten Zeichen nicht mehr aus dem Feld ([#1928](https://github.com/iqb-berlin/verona-modules-aspect/issues/1928))
+  - Text lässt sich nicht mehr über die Maximallänge hinaus in das Feld ziehen. Passt er nicht hinein, bleibt er, wo er war ([#1940](https://github.com/iqb-berlin/verona-modules-aspect/issues/1940))
+- **Eingabehilfe**
+  - In ein Feld mit *Bearbeitung anderer Zeichen verhindern* lässt sich kein Text mehr ziehen, so wie sich keiner einfügen lässt ([#1940](https://github.com/iqb-berlin/verona-modules-aspect/issues/1940))
+- **Gespeicherter Bearbeitungsstand**
+  - Lässt sich der gespeicherte Stand einer Aufgabe nicht lesen, zeigt der Player die Aufgabe nicht mehr hinter der Fehlermeldung an und meldet keinen Stand an die Testumgebung. Bisher meldete er einen neuen, ohne die gespeicherten Antworten und oft mit vollständigem Fortschritt, und die Testumgebung konnte damit den gespeicherten überschreiben ([#1929](https://github.com/iqb-berlin/verona-modules-aspect/issues/1929))
+- **Klappliste**
+  - Hat die Testperson eine vorbelegte Auswahl abgewählt, bleibt die Klappliste beim Fortsetzen der Aufgabe leer. Bisher stand wieder die Vorbelegung da, während als Antwort kein Wert gemeldet wurde ([#1922](https://github.com/iqb-berlin/verona-modules-aspect/issues/1922))
+  - Eine Klappliste, deren Vorbelegung hinter der letzten Option liegt, bleibt leer und meldet keine Antwort. Bisher blieb die ganze Aufgabe leer. So eine Vorbelegung blieb im Editor zurück, wenn die vorbelegte Option entfernt wurde ([#1923](https://github.com/iqb-berlin/verona-modules-aspect/issues/1923))
+- **Optionsfelder, Bild-Optionsfeld, Optionentabelle, Optionsfeld im Lückentext**
+  - Eine Vorbelegung hinter der letzten Option zählt als keine: Es ist keine Option gewählt, es wird keine Antwort gemeldet, und mit *Pflichtfeld* muss eine Option gewählt werden. Bisher wurde die Vorbelegung als Antwort gemeldet, obwohl keine Option gewählt war, und ein Pflichtfeld galt als beantwortet. So eine Vorbelegung blieb im Editor zurück, wenn die vorbelegte Option entfernt wurde ([#1956](https://github.com/iqb-berlin/verona-modules-aspect/issues/1956))
+- **Periodensystem, Molekül-Editor**
+  - Wird der Knopf erneut gedrückt, solange das Widget noch offen ist, übernimmt der Player dessen Antwort trotzdem. Bisher ging sie verloren, wenn die Testumgebung das Widget nicht modal öffnet, wie das Testcenter ab Version 19.1 ([#1938](https://github.com/iqb-berlin/verona-modules-aspect/issues/1938))
+
 ## 3.2.0
 ### Neue Funktionen
 - **Bedingungen zur Sichtbarkeit**

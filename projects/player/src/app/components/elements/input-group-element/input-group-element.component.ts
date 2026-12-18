@@ -51,8 +51,8 @@ export class InputGroupElementComponent extends ElementFormGroupDirective implem
     this.registerAtUnitStateService(
       this.elementModel.id,
       this.elementModel.alias,
-      ElementModelElementCodeMappingService
-        .mapToElementCodeValue((this.elementModel as InputElement).value, this.elementModel.type),
+      ElementModelElementCodeMappingService.mapToElementCodeValue(
+        ElementModelElementCodeMappingService.presetOf(this.elementModel), this.elementModel.type),
       this.elementComponent,
       this.pageIndex
     );

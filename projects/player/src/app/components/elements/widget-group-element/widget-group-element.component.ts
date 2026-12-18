@@ -66,10 +66,18 @@ export class WidgetGroupElementComponent
       this.pageIndex);
   }
 
+  /**
+   * Calls the widget, under the call id still open if the last call has had no answer yet. A host need not
+   * show the widget modally -- the test center does not since 19.1 -- so the button can be pressed again
+   * while the widget is open, and the host answers the call it opened the widget for. With a new id per
+   * press, that answer was dropped (#1938). The id stays one of this element's own, so an answer to the call
+   * of another widget element still does not land here (#1085); once an answer has come, the next call gets
+   * a new one.
+   */
   applyWidgetCall(
     event: WidgetPeriodicTableCall | WidgetMoleculeEditorCall, widgetType: WidgetType
   ): void {
-    this.currentCallId = `${this.elementModel.alias}-${crypto.randomUUID()}`;
+    this.currentCallId ??= `${this.elementModel.alias}-${crypto.randomUUID()}`;
     this.sendWidgetCallEvent(event, widgetType);
     this.subscribeToWidgetReturn();
   }

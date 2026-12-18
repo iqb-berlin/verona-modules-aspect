@@ -30,7 +30,9 @@
               [style.font-weight]="elementModel.styling.bold ? 'bold' : ''"
               [style.font-style]="elementModel.styling.italic ? 'italic' : ''"
               [style.--value-text-decoration]="elementModel.styling.underline ? 'underline' : 'none'">
-    <mat-select-trigger [innerHTML]="elementFormControl.value !== null && elementFormControl.value !== undefined ?
+    <!--A preset past the end of the list, which removing its option left behind until #1923, shows nothing rather
+        than stopping the unit from loading.-->
+    <mat-select-trigger [innerHTML]="elementModel.options[elementFormControl.value]?.text != null ?
                                      (elementModel.options[elementFormControl.value].text | safeResourceHTML) :
                                      ''">
     </mat-select-trigger>

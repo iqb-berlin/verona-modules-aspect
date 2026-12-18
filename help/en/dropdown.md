@@ -26,7 +26,8 @@ A dropdown that exists, as a gap for instance, shows in simple mode:
 - *Beschriftung* (label): a dropdown standing on its own shows this text as long as nothing is chosen, and afterwards
   small above the chosen option.
 - *Schreibschutz* (read-only): the dropdown shows its choice but cannot be opened.
-- *Vorbelegung* (preset): an option that is chosen from the start; at first *undefiniert* (undefined), that is none.
+- *Vorbelegung* (preset): an option that is chosen from the start; at first *undefiniert* (undefined), that is none. It
+  belongs to its option: moved, the option takes the preset along; removed, it takes it away.
 - *Optionen* (options): an option is entered under *Neue Option* (new option) and taken over with the plus, edited in
   a dialog with the wrench, removed with the cross and moved by dragging.
 - *Deselektion erlauben* (allow deselection): the list begins with an empty entry, with which the test taker takes the

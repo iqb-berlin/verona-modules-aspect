@@ -115,6 +115,14 @@ describe('LikertRowEditDialogComponent', () => {
   const getSaveButton = (): HTMLButtonElement => fixture.nativeElement
     .querySelector('.mat-mdc-dialog-actions button') as HTMLButtonElement;
 
+  /* Removing the preset column left a row preset past the end of the list until #1923, and the dialog of such a row
+     threw while drawing it. */
+  it('should open for a row whose preset is past the end of the list (#1923)', () => {
+    component.newLikertRow.value = 5;
+
+    expect(() => fixture.detectChanges()).not.toThrow();
+  });
+
   it('should edit a detached copy of the injected row', () => {
     expect(component.newLikertRow).toBeInstanceOf(LikertRowElement);
     expect(component.newLikertRow).not.toBe(row);

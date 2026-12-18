@@ -16,5 +16,6 @@ import { TextInputComponent } from 'common/directives/text-input-component.direc
 })
 export class TextFieldSimpleComponent extends TextInputComponent {
   @Output() onPaste = new EventEmitter<ClipboardEvent>();
+  @Output() onDrop = new EventEmitter<DragEvent>();
   @Input() elementModel!: TextFieldSimpleElement;
 }

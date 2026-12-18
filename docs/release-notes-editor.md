@@ -12,6 +12,8 @@ Editor
 ### Fehlerbehebungen
 - **Übersicht der Elemente**
   - Der Knopf „Löschen“ ist ganz zu sehen, bisher war seine Beschriftung abgeschnitten. „ID ändern“ und „Löschen“ sind gleich gestaltet ([#1869](https://github.com/iqb-berlin/verona-modules-aspect/issues/1869))
+  - Ein Abschnitt im Filter, den die gewählten Seiten nicht haben, fällt beim Wechsel der Seite aus dem Filter. Bisher filterte er weiter, und die Tabelle blieb mit „Keine Daten vorhanden“ leer ([#1943](https://github.com/iqb-berlin/verona-modules-aspect/issues/1943))
+  - Ein Klick auf eine Zeile ändert auch das Kästchen im Kopf der Tabelle. Bisher zeigte es weiter „alle“ ([#1944](https://github.com/iqb-berlin/verona-modules-aspect/issues/1944))
 - **Seitenansicht untereinander**
   - Der Reiter mit den Seiten heißt bei einer Seite „1 Seite“ statt „1 Seiten“ ([#1867](https://github.com/iqb-berlin/verona-modules-aspect/issues/1867))
 - **Löschen und Text ändern mit Verweisen**
@@ -37,8 +39,19 @@ Editor
   - Wird das Komprimieren eines Bildes für eine Zelle abgebrochen, bekommt die Zelle kein leeres Bild mehr ([#1901](https://github.com/iqb-berlin/verona-modules-aspect/issues/1901))
 - **Eingabefeld, auch im Lückentext**
   - Mit „Minimallänge“ oder „Muster“ lässt sich die „Warnmeldung“ von „Pflichtfeld“ auch ohne „Pflichtfeld“ ändern. Der Player zeigt sie in diesem Fall bei einem leeren Feld, bisher war ihr Text dann nicht zu ändern ([#1893](https://github.com/iqb-berlin/verona-modules-aspect/issues/1893))
+  - Der Tooltip am „Muster“ sagt, dass Alternativen in Klammern stehen, etwa `(ja|nein)` ([#1933](https://github.com/iqb-berlin/verona-modules-aspect/issues/1933))
 - **Optionsfelder mit Bild, Optionentabelle, Assistent Drag & Drop**
   - Eine Option aus „Option mit Bild hinzufügen“ und ein Wert mit Bild aus „Zuordnung (2-seitig)“ bekommen die „Bildposition“ „links“, so wie sie schon angezeigt wurden. Fehlt die Bildposition bei einem Bild, zeigt der Dialog „links“ statt eines leeren Felds ([#1898](https://github.com/iqb-berlin/verona-modules-aspect/issues/1898))
+- **Optionen: Klappliste, Optionsfelder, Bild-Optionsfeld, Optionentabelle, Optionsfeld im Lückentext**
+  - Wird eine Option entfernt oder verschoben, folgt ihr die „Vorbelegung“: Sie wandert mit oder entfällt. Bisher blieb sie an ihrer Stelle; nach dem Verschieben war eine andere Option vorbelegt, nach dem Entfernen wählten Optionsfelder keine Option und meldeten trotzdem eine Antwort, und eine Klappliste führte im Editor zu einem Fehlerdialog. So eine Klappliste bleibt jetzt leer ([#1923](https://github.com/iqb-berlin/verona-modules-aspect/issues/1923))
+- **Ablegeliste**
+  - Die möglichen Werte, die der Editor für die Kodierung angibt, enthalten die Einträge der Liste selbst, auch wenn nichts in sie gezogen werden kann, und die Einträge, die über eine andere Liste hineinkommen. Bisher fehlten sie, obwohl die Werte als vollständig angegeben waren ([#1925](https://github.com/iqb-berlin/verona-modules-aspect/issues/1925))
+- **Bedingungen zur Sichtbarkeit**
+  - Ein „Muster“, das kein regulärer Ausdruck ist, steht unter dem „Wert“ als „Kein gültiges Muster“, auch in einer schon gespeicherten Bedingung. Im Player erschien ein Abschnitt mit einem solchen Muster sofort oder nie ([#1927](https://github.com/iqb-berlin/verona-modules-aspect/issues/1927))
+  - Die Tabelle der Hilfe im Dialog nennt für Eingabefeld, Eingabebereich und Wort korrigieren als „ist beantwortet“ „mehr als Leerzeichen“ statt „nicht leer“ ([#1947](https://github.com/iqb-berlin/verona-modules-aspect/issues/1947))
+- **Zustandsvariablen**
+  - Eine ID aus `section-` und zwei Zahlen, etwa `section-0-1`, wird abgelehnt. Unter ihr merkt sich der Player, dass ein Abschnitt gezeigt wurde, und eine Zustandsvariable dieses Namens ließ den Abschnitt beim Fortsetzen der Aufgabe wieder verschwinden. Eine Meldung unter der ID ist ganz zu lesen, auch die zu unerlaubten Zeichen; ihre zweite Zeile verschwand bisher hinter dem Knopf + ([#1926](https://github.com/iqb-berlin/verona-modules-aspect/issues/1926))
+  - „Speichern“ ist gesperrt, solange eine eingegebene ID beanstandet ist. Bisher wurde die letzte zulässige Zwischenstufe gespeichert, aus „Lösung“ etwa „L“ ([#1939](https://github.com/iqb-berlin/verona-modules-aspect/issues/1939))
 
 ## 3.2.0
 ### Neue Funktionen

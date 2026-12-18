@@ -27,7 +27,8 @@ taken over with the plus, edited with the wrench and removed with the cross; dra
 - *Beschriftung* (label): a text above the options. The assistant puts the *Satzanfang* (sentence start) here if one
   was entered, and the question in a text of its own above.
 - *Schreibschutz* (read-only): the options are shown but cannot be chosen.
-- *Vorbelegung* (preset): an option that is chosen from the start; at first *undefiniert* (undefined), that is none.
+- *Vorbelegung* (preset): an option that is chosen from the start; at first *undefiniert* (undefined), that is none. It
+  belongs to its option: moved, the option takes the preset along; removed, it takes it away.
 - *Optionen* (options): an option is entered under *Neue Option* (new option) and taken over with the plus, edited in
   a dialog with the wrench, removed with the cross and moved by dragging.
 - *Ausrichtung* (alignment): the options one below the other (*vertikal*, vertical, at first) or side by side

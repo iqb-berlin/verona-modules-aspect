@@ -26,7 +26,8 @@ Eine vorhandene Klappliste, etwa als Lücke, zeigt im einfachen Modus:
 - *Beschriftung*: Eine einzeln stehende Klappliste zeigt diesen Text, solange nichts gewählt ist, danach klein über
   der gewählten Option.
 - *Schreibschutz*: Die Klappliste zeigt ihre Wahl, lässt sich aber nicht öffnen.
-- *Vorbelegung*: eine Option, die zu Beginn schon gewählt ist; zunächst *undefiniert*, also keine.
+- *Vorbelegung*: eine Option, die zu Beginn schon gewählt ist; zunächst *undefiniert*, also keine. Sie gehört zu ihrer
+  Option: Wird die Option verschoben, wandert die Vorbelegung mit; wird sie entfernt, entfällt die Vorbelegung.
 - *Optionen*: Eine Option wird unter *Neue Option* eingetragen und mit dem Plus übernommen, mit dem Schraubenschlüssel
   in einem Dialog bearbeitet, mit dem Kreuz entfernt und durch Ziehen verschoben.
 - *Deselektion erlauben*: Die Liste beginnt mit einem leeren Eintrag, mit dem die Testperson ihre Wahl wieder

@@ -22,7 +22,7 @@
       <mat-select [(ngModel)]="newLikertRow.value">
         <mat-select-trigger
           [innerHTML]="(newLikertRow.value !== null ?
-            '<span>' + data.options[$any(newLikertRow.value)].text + '</span>' :
+            '<span>' + (data.options[$any(newLikertRow.value)]?.text ?? '') + '</span>' :
             ('propertiesPanel.undefined' | translate)) | safeResourceHTML">
         </mat-select-trigger>
         <mat-option [value]="null">{{'propertiesPanel.undefined' | translate }}</mat-option>

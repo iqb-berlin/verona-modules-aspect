@@ -162,6 +162,35 @@ describe('InputGroupElementComponent', () => {
       .toHaveBeenCalledWith('radio_1', 'radio_1', null, component.elementComponent.domElement, 1);
   });
 
+  /* Removing the preset option left the preset past the end of the list until #1923. The dropdown shows nothing,
+     and the code registered beside it reports nothing either. */
+  it('should register a dropdown preset past the end of the list as none (#1923)', () => {
+    const elementModel = new DropdownElement({ id: 'dropdown_1', alias: 'dropdown_1', value: 2 });
+    elementModel.options = [{ text: 'A' }, { text: 'B' }];
+
+    initComponent(elementModel);
+
+    expect(unitStateService.registerElementCode)
+      .toHaveBeenCalledWith('dropdown_1', 'dropdown_1', null, component.elementComponent.domElement, 1);
+    expect(component.form.controls.dropdown_1.value).toBeNull();
+  });
+
+  /* A radio group with such a preset chose no option, but reported the preset and so satisfied *Pflichtfeld*. Now
+     it reports nothing, and a required one still asks for an answer (#1956). */
+  it('should register a radio preset past the last option as none and keep a required one unanswered (#1956)', () => {
+    const elementModel = new RadioButtonGroupElement({ id: 'radio_1', alias: 'radio_1' });
+    elementModel.options = [{ text: 'A' }, { text: 'B' }];
+    elementModel.value = 2;
+    elementModel.required = true;
+
+    initComponent(elementModel);
+
+    expect(unitStateService.registerElementCode)
+      .toHaveBeenCalledWith('radio_1', 'radio_1', null, component.elementComponent.domElement, 1);
+    expect(component.form.controls.radio_1.value).toBeNull();
+    expect(component.form.controls.radio_1.valid).toBe(false);
+  });
+
   it('should hand the form over to the element component', () => {
     initComponent(new RadioButtonGroupElement({ id: 'radio_1', alias: 'radio_1' }));
 

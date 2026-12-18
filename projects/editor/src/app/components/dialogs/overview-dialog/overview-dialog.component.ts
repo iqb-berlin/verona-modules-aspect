@@ -107,10 +107,14 @@ export class OverviewDialogComponent implements AfterViewInit {
     }
   }
 
+  /** A section the pages chosen now do not have is no longer offered, so it leaves the section filter too.
+     Filtered on it, the table stayed empty, with no option left to take it back (#1943). */
   updatePageFilter(): void {
     this.elementFilters.page = this.pageFilter;
-    this.applyFilters();
     this.updateAvailableSections();
+    this.sectionFilter = this.sectionFilter.filter(sectionIndex => sectionIndex < this.availableSections.length);
+    this.elementFilters.section = this.sectionFilter;
+    this.applyFilters();
   }
 
   updateSectionFilter() {

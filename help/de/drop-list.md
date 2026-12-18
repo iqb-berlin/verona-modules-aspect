@@ -88,8 +88,9 @@ Jede Ablegeliste liefert eine Variable unter ihrer ID. Ihr Wert ist die Liste de
 liegen, in ihrer Reihenfolge. Eine leere Liste liefert eine leere Liste.
 
 Welche Werte möglich sind, ergibt sich aus den Verbindungen: die Einträge der Liste selbst und die aller Listen, aus
-denen in sie gezogen werden darf. In der Zuordnung oben kann die Zielliste für den Wald also die IDs von Fuchs, Hai und
-Adler bekommen.
+denen in sie gezogen werden darf, auch über andere Listen hinweg. Durch eine Liste mit *Elemente kopieren* oder
+*Platzhalter anzeigen* kommt kein fremder Eintrag, weil sie nur ihre eigenen zurücknimmt. In der Zuordnung oben kann
+die Zielliste für den Wald also die IDs von Fuchs, Hai und Adler bekommen.
 
 Die ID eines Eintrags ist das, was die Kodierung sieht, nicht sein Text. Sie wird am besten vergeben, bevor die
 Kodierung im Studio angelegt wird.

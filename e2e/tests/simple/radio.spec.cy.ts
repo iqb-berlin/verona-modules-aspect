@@ -155,6 +155,28 @@ describe('Radio element', { testIsolation: false }, () => {
         .find('mat-radio-group')
         .should('have.css', 'flex-direction', 'row');
     });
+
+    /* Removing the preset option left the preset past the last option until #1923. Such a group chose nothing, but
+       the preset counted as an answer and kept *Pflichtfeld* from asking for one (#1956). */
+    it('asks for an answer in a required group whose preset is past the last option (#1956)', () => {
+      cy.readFile('e2e/downloads/radio.json').then(unit => {
+        type Element = { label?: string, options: unknown[], value: number | null };
+        const elements: Element[] = unit.pages
+          .flatMap((page: { sections: { elements: Element[] }[] }) => page.sections)
+          .flatMap((section: { elements: Element[] }) => section.elements);
+        const required = elements.find(element => element.label === 'Optionsfelder Pflichtfeld') as Element;
+        required.value = required.options.length;
+        cy.openPlayer();
+        cy.sendStartCommand({ unitDefinition: JSON.stringify(unit) });
+      });
+      cy.contains('aspect-radio-button-group', 'Optionsfelder Pflichtfeld')
+        .find('mat-radio-button input').first()
+        .focus()
+        .blur();
+      cy.contains('aspect-radio-button-group', 'Optionsfelder Pflichtfeld')
+        .find('mat-error')
+        .should('contain.text', 'Bitte eine Option auswählen');
+    });
   });
 });
 

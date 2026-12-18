@@ -8,7 +8,7 @@ import { AudioElement } from 'common/models/elements/audio';
 import { TextElement } from 'common/models/elements/text';
 import { VideoElement } from 'common/models/elements/video';
 import { ImageElement } from 'common/models/elements/image';
-import { DropdownElement } from 'common/models/elements/dropdown';
+import { LikertRowElement } from 'common/models/elements/likert-row';
 import { Hotspot, HotspotImageElement } from 'common/models/elements/hotspot-image';
 import { DragNDropValueObject } from 'common/models/label-interfaces';
 import { InputElementValue } from 'common/models/input-element-interfaces';
@@ -54,29 +54,49 @@ export class ElementModelElementCodeMappingService {
   }
 
   /**
+   * The value an input element starts with when nothing is stored: its preset. A single-choice preset past the
+   * last option the element draws is none. Removing the preset option left one behind until #1923; the dropdown
+   * could not be drawn with it, the other types chose nothing but reported it as an answer, which also satisfied
+   * *Pflichtfeld* (#1956). It is none for the form control as much as for the element code registered beside it,
+   * so that the element neither shows nor reports an answer, and a required one asks for it.
+   */
+  static presetOf(elementModel: UIElement): InputElementValue {
+    const preset = (elementModel as InputElement).value;
+    const optionCount = ElementModelElementCodeMappingService.drawnOptionCount(elementModel);
+    if (optionCount !== null && typeof preset === 'number' && preset >= optionCount) return null;
+    return preset;
+  }
+
+  /**
+   * How many options a single-choice element draws, or `null` for any other type. A likert row holds no
+   * options of its own: it draws one circle for each option of its table, counted in `columnCount`.
+   */
+  private static drawnOptionCount(elementModel: UIElement): number | null {
+    switch (elementModel.type) {
+      case 'dropdown':
+      case 'radio':
+      case 'radio-group-images':
+      case 'toggle-button':
+        return (elementModel as UIElement & { options: unknown[] }).options.length;
+      case 'likert-row':
+        return (elementModel as LikertRowElement).columnCount;
+      default:
+        return null;
+    }
+  }
+
+  /**
    * The stored value as the element component needs it, which is also how an element gets its initial
    * state: most branches fall back to the element's own value when nothing is stored. Two do not --
-   * `text-area-math` and `math-table` start from an empty list. The single-choice types treat a stored
-   * `null` like nothing stored, except the dropdown: it is the one a test taker can clear, and a cleared
-   * choice, written as `null`, stays cleared when the unit is resumed instead of bringing back the
-   * preset (#1922). The preset itself comes from `presetOf`.
+   * `text-area-math` and `math-table` start from an empty list. The single-choice types fall back to
+   * `presetOf` and treat a stored `null` like nothing stored, except the dropdown: it is the one a test
+   * taker can clear, and a cleared choice, written as `null`, stays cleared when the unit is resumed
+   * instead of bringing back the preset (#1922).
    *
    * A drop list is the case that needs the service rather than a static method: it stores only the
    * aliases of its items and gets the items themselves back from `dragNDropValueObjects`, which the
    * unit fills as it is built.
    */
-  /**
-   * The value an input element starts with when nothing is stored: its preset. A dropdown preset past the end of
-   * the list, which removing its option left behind until #1923, is none -- for the form control as much as for
-   * the element code registered beside it, so that the dropdown neither shows nor reports an answer.
-   */
-  static presetOf(elementModel: UIElement): InputElementValue {
-    const preset = (elementModel as InputElement).value;
-    if (elementModel.type === 'dropdown' && typeof preset === 'number' &&
-      preset >= (elementModel as DropdownElement).options.length) return null;
-    return preset;
-  }
-
   mapToElementModelValue(elementCodeValue: ResponseValueType | undefined, elementModel: UIElement): InputElementValue {
     switch (elementModel.type) {
       case 'text-area-math':
@@ -128,7 +148,7 @@ export class ElementModelElementCodeMappingService {
       case 'toggle-button':
       case 'likert-row':
         return elementCodeValue !== undefined && elementCodeValue !== null ?
-          elementCodeValue as number - 1 : (elementModel as InputElement).value;
+          elementCodeValue as number - 1 : ElementModelElementCodeMappingService.presetOf(elementModel);
       default:
         return elementCodeValue !== undefined ?
           elementCodeValue as InputElementValue : (elementModel as InputElement).value;

@@ -14,6 +14,7 @@ import { ButtonElement } from 'common/models/elements/button';
 import { NavigationTargetRule } from 'common/utils/navigation-target-rule';
 import { ClozeElement } from 'common/models/elements/cloze';
 import { LikertElement } from 'common/models/elements/likert';
+import { LikertRowElement } from 'common/models/elements/likert-row';
 import { TableElement, TableProperties } from 'common/models/elements/table';
 import { UIElement } from 'common/models/elements/element';
 import { DropdownElement } from 'common/models/elements/dropdown';
@@ -316,6 +317,21 @@ describe('CompoundGroupElementComponent', () => {
 
     expect(unitStateService.registerElementCode)
       .toHaveBeenCalledWith('dropdown_1', 'dropdown_1', null, child.domElement, 1);
+  });
+
+  /* The row of a likert table draws one circle for each option of its table, counted in `columnCount`. A preset past
+     them chose nothing but was reported (#1956). */
+  it('should register a likert row whose preset is past its circles as none (#1956)', () => {
+    initComponent(createTable([]));
+    const row = new LikertRowElement({ id: 'likert-row_1', alias: 'likert-row_1' });
+    row.columnCount = 2;
+    row.value = 2;
+    const child = createChild(row, {});
+
+    component.registerCompoundChildren([child]);
+
+    expect(unitStateService.registerElementCode)
+      .toHaveBeenCalledWith('likert-row_1', 'likert-row_1', null, child.domElement, 1);
   });
 
   /*

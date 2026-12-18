@@ -62,7 +62,8 @@ A gap has the settings of its element; what is different in a cloze is described
 - **Eingabefeld (text field):** *Minimallänge* (minimum length) with *Minimalwert Warnmeldung* (minimum warning
   message), *Maximallänge* (maximum length) with *Eingabe auf Maximallänge begrenzen* (limit input to maximum length)
   and *Maximalwert Warnmeldung* (maximum warning message), and *Muster* (pattern) with *Muster Warnmeldung* (pattern
-  warning message) to check the input: if it does not fit, the player shows the warning message at the gap. With
+  warning message) to check the input: if it does not fit, the player shows the warning message at the gap.
+  Alternatives in *Muster* go in brackets, as described for the [text field](text-field.html). With
   *Minimallänge* or *Muster*, an empty gap counts as not filled in even without *Pflichtfeld*, and the player shows
   the *Warnmeldung* of *Pflichtfeld*; it can then be changed without *Pflichtfeld* as well. With
   *Eingabe auf Maximallänge begrenzen*, ticked at first, no more can be typed, pasted or dragged in than *Maximallänge*

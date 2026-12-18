@@ -33,6 +33,7 @@ Editor
   - Wird das Komprimieren eines Bildes für eine Zelle abgebrochen, bekommt die Zelle kein leeres Bild mehr ([#1901](https://github.com/iqb-berlin/verona-modules-aspect/issues/1901))
 - **Eingabefeld, auch im Lückentext**
   - Mit „Minimallänge“ oder „Muster“ lässt sich die „Warnmeldung“ von „Pflichtfeld“ auch ohne „Pflichtfeld“ ändern. Der Player zeigt sie in diesem Fall bei einem leeren Feld, bisher war ihr Text dann nicht zu ändern ([#1893](https://github.com/iqb-berlin/verona-modules-aspect/issues/1893))
+  - Der Tooltip am „Muster“ sagt, dass Alternativen in Klammern stehen, etwa `(ja|nein)` ([#1933](https://github.com/iqb-berlin/verona-modules-aspect/issues/1933))
 - **Optionsfelder mit Bild, Optionentabelle, Assistent Drag & Drop**
   - Eine Option aus „Option mit Bild hinzufügen“ und ein Wert mit Bild aus „Zuordnung (2-seitig)“ bekommen die „Bildposition“ „links“, so wie sie schon angezeigt wurden. Fehlt die Bildposition bei einem Bild, zeigt der Dialog „links“ statt eines leeren Felds ([#1898](https://github.com/iqb-berlin/verona-modules-aspect/issues/1898))
 - **Optionen: Klappliste, Optionsfelder, Bild-Optionsfeld, Optionentabelle, Optionsfeld im Lückentext**

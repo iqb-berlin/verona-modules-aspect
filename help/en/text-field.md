@@ -45,7 +45,8 @@ text field of the [cloze](cloze.html), for formulas the [formula field](math-fie
   lang" (input too long) at first. 0 or empty means no limit.
 - *Muster* (pattern) with *Muster Warnmeldung* (pattern warning message): a regular expression the whole answer has to
   match, such as `[0-9]+` for a whole number without a sign. Otherwise the player shows the warning, "Eingabe
-  entspricht nicht der Vorgabe" (input does not match the requirement) at first.
+  entspricht nicht der Vorgabe" (input does not match the requirement) at first. Alternatives go in brackets, such as
+  `(ja|nein)`: without them, `ja|nein` is matched by every answer that begins with "ja" or ends with "nein".
 - If the answer breaks *Minimallänge*, *Maximallänge* or *Muster*, the unit does not count as completely answered.
 - With *Minimallänge* or *Muster*, an empty field counts as not filled in even without *Pflichtfeld*: the player then
   shows the *Warnmeldung* of *Pflichtfeld*, "Eingabe erforderlich" (input required) at first. That is why it can be

@@ -27,6 +27,9 @@ Was verglichen wird, hängt vom Element ab: bei einem Eingabefeld der Text, bei 
 Option, bei Audio und Video die Zahl der Durchläufe. Das Fragezeichen oben rechts im Dialog öffnet eine Tabelle dazu,
 und unter dem *Wert* steht ein Hinweis für das gewählte Element.
 
+*Muster* ist ein regulärer Ausdruck, dem der ganze verglichene Wert entsprechen muss. Alternativen stehen in Klammern,
+etwa `(ja|nein)`, wie beim [Eingabefeld](text-field.html) beschrieben.
+
 Sobald es eine Bedingung gibt, erscheinen darüber *Logische Verknüpfung der Bedingungen* und die weiteren
 Einstellungen. Die Verknüpfung legt fest, ob eine Bedingung genügt (*ODER*, zunächst gewählt) oder alle erfüllt sein
 müssen (*UND*).

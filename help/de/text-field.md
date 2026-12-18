@@ -38,7 +38,8 @@ Formeln das [Formelfeld](math-field.html).
   Player bei einer längeren Antwort die Warnmeldung, zunächst „Eingabe zu lang“. 0 oder leer heißt keine Begrenzung.
 - *Muster* mit *Muster Warnmeldung*: ein regulärer Ausdruck, dem die ganze Antwort entsprechen muss, etwa `[0-9]+` für
   eine ganze Zahl ohne Vorzeichen. Sonst zeigt der Player die Warnmeldung, zunächst „Eingabe entspricht nicht der
-  Vorgabe“.
+  Vorgabe“. Alternativen stehen in Klammern, etwa `(ja|nein)`: Ohne Klammern passt zu `ja|nein` jede Antwort, die mit
+  „ja“ beginnt oder mit „nein“ endet.
 - Verletzt die Antwort *Minimallänge*, *Maximallänge* oder *Muster*, gilt die Aufgabe nicht als vollständig
   beantwortet.
 - Mit *Minimallänge* oder *Muster* gilt ein leeres Feld auch ohne *Pflichtfeld* als nicht ausgefüllt: Der Player zeigt

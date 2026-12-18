@@ -60,7 +60,8 @@ einzelnen Lücke eingestellt. Eine Lücke hat die Einstellungen ihres Elements; 
 - **Alle Eingabeelemente:** *Pflichtfeld* mit *Warnmeldung*.
 - **Eingabefeld:** *Minimallänge* mit *Minimalwert Warnmeldung*, *Maximallänge* mit *Eingabe auf Maximallänge
   begrenzen* und *Maximalwert Warnmeldung* sowie *Muster* mit *Muster Warnmeldung* für die Prüfung der Eingabe: Passt
-  sie nicht, zeigt der Player an der Lücke die Warnmeldung. Mit *Minimallänge* oder *Muster* gilt eine leere Lücke auch
+  sie nicht, zeigt der Player an der Lücke die Warnmeldung. Alternativen im *Muster* stehen in Klammern, wie beim
+  [Eingabefeld](text-field.html) beschrieben. Mit *Minimallänge* oder *Muster* gilt eine leere Lücke auch
   ohne *Pflichtfeld* als nicht ausgefüllt, und der Player zeigt die *Warnmeldung* von *Pflichtfeld*; sie lässt sich
   dann auch ohne *Pflichtfeld* ändern. Mit *Eingabe auf Maximallänge begrenzen*, zunächst
   angekreuzt, lässt sich nicht mehr eingeben, einfügen oder hineinziehen, als *Maximallänge* erlaubt. Dazu *Tastatur*

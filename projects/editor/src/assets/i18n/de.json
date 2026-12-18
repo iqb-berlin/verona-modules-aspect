@@ -175,7 +175,7 @@
     "alwaysVisibleAspectRatio": "Seitenverhältnis in %"
   },
   "propertiesPanel": {
-    "patternTooltip": "Angabe als regulärer Ausdruck.",
+    "patternTooltip": "Angabe als regulärer Ausdruck. Alternativen in Klammern, etwa (ja|nein).",
     "zIndexTooltip": "Priorität beim Stapeln von Elementen. Der höhere Index erscheint vorne.",
     "term": "Term",
     "addImageOption": "Option mit Bild hinzufügen",

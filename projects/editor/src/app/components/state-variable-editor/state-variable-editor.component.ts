@@ -16,6 +16,8 @@ export class StateVariableEditorComponent implements OnInit {
   errorMessage: string = '';
   @Input() stateVariable!: StateVariable;
   @Output() stateVariableChange = new EventEmitter<StateVariable>();
+  /** Whether the alias typed last is refused. Not for an alias stored that way, which is only marked (#1939). */
+  @Output() aliasRejected = new EventEmitter<boolean>();
 
   constructor(private idService: IDService) { }
 
@@ -41,6 +43,7 @@ export class StateVariableEditorComponent implements OnInit {
       this.error = false;
       this.errorMessage = '';
     }
+    this.aliasRejected.emit(this.error);
   }
 
   /** The translation key of what is wrong with the alias, or an empty string. */

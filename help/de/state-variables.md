@@ -18,7 +18,8 @@ einen *Wert*, den sie zu Beginn hat. Für die ID gelten dieselben Regeln wie fü
 [Eigenschaftenfeld](properties-panel.html)); sie darf auch keine ID eines Elements sein. Nicht erlaubt ist außerdem eine
 ID der Form `section-` mit zwei Zahlen, etwa `section-0-1`: Unter ihr merkt sich der Player, dass ein Abschnitt schon
 gezeigt wurde; der Dialog meldet dann *ID ist dem Player vorbehalten*. Der Papierkorb löscht eine Zustandsvariable. Erst
-*Speichern* übernimmt die Änderungen, *Abbrechen* verwirft sie.
+*Speichern* übernimmt die Änderungen, *Abbrechen* verwirft sie. Solange eine eingegebene ID beanstandet ist, lässt sich
+nicht speichern; eine schon gespeicherte ID, die beanstandet wird, sperrt das Speichern nicht.
 
 ![Der Dialog Zustandsvariablen verwalten](state-variables-dialog.png "Zwei Zustandsvariablen mit ihrem Anfangswert.")
 

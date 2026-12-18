@@ -81,6 +81,16 @@ describe('StateVariableEditorComponent', () => {
     expect(component.error).toBe(false);
   });
 
+  it('should report whether the alias typed last is refused (#1939)', () => {
+    const rejected: boolean[] = [];
+    component.aliasRejected.subscribe(value => rejected.push(value));
+
+    component.checkId('Lö');
+    component.checkId('Loe');
+
+    expect(rejected).toEqual([true, false]);
+  });
+
   /* The validation area sends the author here to correct a stored alias; the editor has to say what is wrong with it
      before anything is typed (#1129). */
   describe('an alias stored that way', () => {

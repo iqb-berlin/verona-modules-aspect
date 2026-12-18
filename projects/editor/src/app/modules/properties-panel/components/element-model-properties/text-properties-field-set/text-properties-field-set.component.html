@@ -11,7 +11,8 @@
   @if (combinedProperties.columnCount !== undefined) {
     <mat-form-field appearance="fill">
       <mat-label>{{ 'propertiesPanel.columnCount' | translate }}</mat-label>
-      <input matInput type="number" min="1" required aspectNumberField #columnCountField="aspectNumberField"
+      <input matInput type="number" min="1" required aspectNumberField aspectWholeNumber
+             #columnCountField="aspectNumberField"
              [ngModel]="combinedProperties.columnCount"
              (numberChange)="updateModel.emit(
                     { property: 'columnCount', value: $event.value, isInputValid: $event.isInputValid })">

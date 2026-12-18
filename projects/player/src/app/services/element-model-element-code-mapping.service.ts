@@ -55,8 +55,10 @@ export class ElementModelElementCodeMappingService {
   /**
    * The stored value as the element component needs it, which is also how an element gets its initial
    * state: most branches fall back to the element's own value when nothing is stored. Two do not --
-   * `text-area-math` and `math-table` start from an empty list -- and the single-choice types treat a
-   * stored `null` like nothing stored, although `null` is what a cleared choice is written as.
+   * `text-area-math` and `math-table` start from an empty list. The single-choice types treat a stored
+   * `null` like nothing stored, except the dropdown: it is the one a test taker can clear, and a cleared
+   * choice, written as `null`, stays cleared when the unit is resumed instead of bringing back the
+   * preset (#1922).
    *
    * A drop list is the case that needs the service rather than a static method: it stores only the
    * aliases of its items and gets the items themselves back from `dragNDropValueObjects`, which the
@@ -104,9 +106,12 @@ export class ElementModelElementCodeMappingService {
         return elementCodeValue !== undefined ?
           elementCodeValue as boolean :
           (elementModel as ImageElement).magnifierUsed;
+      case 'dropdown':
+        if (elementCodeValue === null) return null;
+        return elementCodeValue !== undefined ?
+          elementCodeValue as number - 1 : (elementModel as InputElement).value;
       case 'radio':
       case 'radio-group-images':
-      case 'dropdown':
       case 'toggle-button':
       case 'likert-row':
         return elementCodeValue !== undefined && elementCodeValue !== null ?

@@ -12,7 +12,7 @@ the editor's canvas the button opens nothing.
 ## What it looks like
 
 As for the [periodic table](widget-periodic-table.html), there is a button on the page that opens the molecule editor.
-Once something is drawn, the molecule appears as a picture next to the button.
+Once something is drawn, the molecule appears as a picture below the button.
 
 ## Settings
 
@@ -44,3 +44,6 @@ Under the ID the molecule drawn, as JSON (format `CHEM_MOLECULE`).
   widget file belongs in the workspace, like the player file; a trial run before the test shows whether it is there.
 - **A coding that only recognises one drawing.** The same molecule can be arranged in different ways. The coding should
   check atoms and bonds, not the layout.
+- **The molecule cannot be seen.** In free layout the 60 pixels of height the element starts with are enough for the
+  button only. The picture needs more than 120 pixels, depending on the drawing; if the element is lower, it only shows
+  after scrolling inside the element.

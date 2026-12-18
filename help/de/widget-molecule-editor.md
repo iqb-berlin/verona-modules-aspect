@@ -11,7 +11,7 @@ Auf der Arbeitsfläche des Editors öffnet der Knopf nichts.
 ## So sieht er aus
 
 Wie beim [Periodensystem](widget-periodic-table.html) steht auf der Seite ein Knopf, der den Molekül-Editor öffnet.
-Ist etwas gezeichnet, erscheint das Molekül als Bild neben dem Knopf.
+Ist etwas gezeichnet, erscheint das Molekül als Bild unter dem Knopf.
 
 ## Einstellungen
 
@@ -41,3 +41,6 @@ Unter der ID das gezeichnete Molekül als JSON (Format `CHEM_MOLECULE`).
   Player-Datei; ob sie da ist, zeigt ein Probelauf vor der Testung.
 - **Eine Kodierung, die nur eine Zeichnung erkennt.** Dasselbe Molekül lässt sich unterschiedlich anordnen. Die
   Kodierung sollte Atome und Bindungen prüfen, nicht die Lage.
+- **Das Molekül ist nicht zu sehen.** Bei freier Anordnung reichen die zunächst 60 Pixel Höhe nur für den Knopf. Das
+  Bild braucht je nach Zeichnung mehr als 120 Pixel; ist das Element niedriger, steht es erst nach Scrollen im Element
+  da.

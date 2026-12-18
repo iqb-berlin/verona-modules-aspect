@@ -8,7 +8,7 @@ darin Elemente aus, etwa als Antwort auf die Frage nach einem Edelgas.
 *Periodensystem* gibt es im Erweiterten Modus, in der Gruppe *Widgets*. Auf der Seite steht ein runder Knopf; das
 Periodensystem selbst ist ein eigenes Modul, ein Widget, das der Player aufruft: in der Vorschau beim Studio, in der
 Testung beim Testcenter; auf der Arbeitsfläche des Editors öffnet der Knopf nichts. Ausgewählte Elemente erscheinen
-neben dem Knopf.
+unter dem Knopf, jedes als Feld mit seinem Symbol.
 
 ## So sieht es aus
 
@@ -21,7 +21,8 @@ neben dem Knopf.
 Angelegt wird ein Periodensystem nur im Erweiterten Modus. Ein vorhandenes zeigt im einfachen Modus:
 
 - Was jedes Feld zeigt: *Ordnungszahlen*, *Elektronegativität*, *Mittlere relative Atommasse*, *Elementnamen* und
-  *Elementsymbole*; zunächst sind alle außer *Elektronegativität* angekreuzt.
+  *Elementsymbole*; zunächst sind alle außer *Elektronegativität* angekreuzt. Das gilt für die Tabelle: Gewählte
+  Elemente zeigt die Aufgabe nach dem Speichern immer mit ihrem Symbol.
 - *Felder nach Block einfärben (s, p, d, f)*.
 - *Max. Anzahl Auswahlen*: wie viele Elemente die Testperson wählen darf, eine ganze Zahl bis 118, zunächst 1; 0 heißt
   nur Ansehen.
@@ -44,6 +45,9 @@ Symbole der gewählten Elemente als Text, durch Leerzeichen getrennt (Format `CH
 
 - **Zum Nachschlagen gedacht, aber Auswahl erlaubt.** Soll die Testperson nur nachsehen, gehört *Max. Anzahl Auswahlen*
   auf 0.
+- **Die Auswahl ist nicht zu sehen.** Bei freier Anordnung reichen die zunächst 60 Pixel Höhe nur für den Knopf. Eine
+  Reihe gewählter Elemente braucht etwa 120 Pixel; ist das Element niedriger, steht die Auswahl erst nach Scrollen im
+  Element da.
 - **Das Widget fehlt dort, wo der Player läuft.** Das Periodensystem ist ein eigenes Modul; fehlt es, öffnet der Knopf
   nichts. Ob es im Studio da ist, zeigt die Vorschau. Fehlt es dort, kann es nur die Administration des Studios unter
   *Systemverwaltung → Widgets* hochladen. Im Testcenter gehört die Widget-Datei in den Arbeitsbereich, wie die

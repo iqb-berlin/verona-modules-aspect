@@ -10,8 +10,9 @@ import { UIElementType } from 'common/models/ui-element-interfaces';
 import {
   MergedCheckboxComponent
 } from 'editor/src/app/modules/properties-panel/components/merged-checkbox/merged-checkbox.component';
+import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-properties';
 import {
-  InputElementPropertiesComponent
+  InputElementPropertiesComponent, PanelInputElementProperties
 } from './input-element-properties.component';
 
 describe('InputElementPropertiesComponent', () => {
@@ -99,6 +100,24 @@ describe('InputElementPropertiesComponent', () => {
 
     expect(fixture.nativeElement.querySelectorAll('mat-checkbox').length).toBe(1);
     expect(fixture.nativeElement.querySelectorAll('input[type="text"]').length).toBe(0);
+  });
+
+  /* The player requires an empty field with a minimum length or a pattern too, and shows this message there. */
+  it('should let the required warn message be edited with required, a minimum length or a pattern (#1893)', () => {
+    const warnMessageDisabledWith = (properties: Merged<PanelInputElementProperties>): boolean => {
+      component.combinedProperties = {
+        readOnly: false, required: false, requiredWarnMessage: 'Pflichtfeld', ...properties
+      };
+      fixture.detectChanges();
+      return (fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement).disabled;
+    };
+
+    expect(warnMessageDisabledWith({})).toBe(true);
+    // 0 and an empty pattern mean no check.
+    expect(warnMessageDisabledWith({ minLength: 0, pattern: '' })).toBe(true);
+    expect(warnMessageDisabledWith({ required: true })).toBe(false);
+    expect(warnMessageDisabledWith({ minLength: 3 })).toBe(false);
+    expect(warnMessageDisabledWith({ pattern: '[0-9]+' })).toBe(false);
   });
 
   it('should omit the label field for elements without a label', () => {

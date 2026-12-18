@@ -128,6 +128,26 @@ describe('DropListOptionEditDialogComponent', () => {
 
     expect(component.newLabel.imgSrc).toBe('data:image/png;base64,abc');
     expect(component.newLabel.imgFileName).toBe('bild.png');
+    expect(component.newLabel.imgPosition).toBe('above');
+  });
+
+  /* An image without a position stands left of the text, and the select names it so (#1898). */
+  it('should name the position of an image left when the value has none (#1898)', () => {
+    value.imgSrc = 'data:image/png;base64,abc';
+    (value as Partial<DragNDropValueObject>).imgPosition = undefined;
+
+    const dialog = TestBed.createComponent(DropListOptionEditDialogComponent).componentInstance;
+
+    expect(dialog.newLabel.imgPosition).toBe('left');
+  });
+
+  it('should name the position left when an image is loaded into a value without one (#1898)', async () => {
+    (component.newLabel as Partial<DragNDropValueObject>).imgPosition = undefined;
+    dialogService.importImage.mockResolvedValue({ name: 'bild.png', content: 'data:image/png;base64,abc' });
+
+    await component.loadImage();
+
+    expect(component.newLabel.imgPosition).toBe('left');
   });
 
   it('should keep the image untouched when the import is cancelled', async () => {

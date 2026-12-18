@@ -26,7 +26,9 @@ Eine Option mit Bild wird mit dem Bildsymbol neben *Neue Option* angelegt. Der D
   *Vertikale Knopfausrichtung* gibt es hier nicht.
 - Das Bildsymbol neben *Neue Option* (*Option mit Bild hinzufügen*) öffnet den Dialog einer neuen Option; angelegt
   wird sie mit *Speichern*. Im Dialog einer Option lädt *Bild laden* ein Bild, *Bild entfernen* nimmt es heraus, *Bild verkleinern*
-  verkleinert es, und *Bildposition* stellt es *oberhalb*, *unterhalb*, *links* oder *rechts* vom Text.
+  verkleinert es, und *Bildposition* stellt es *oberhalb*, *unterhalb*, *links* oder *rechts* vom Text. Eine Option aus
+  dem Bildsymbol beginnt mit *links*. Eine aus *Neue Option* beginnt im Eigenschaftenfeld mit *oberhalb*; im
+  Assistenten bekommt sie kein Bild.
 - *Maximalbreite setzen* mit *Maximalbreite* und *Bild verkleinern*, wie im [Eigenschaftenfeld](properties-panel.html)
   beschrieben.
 

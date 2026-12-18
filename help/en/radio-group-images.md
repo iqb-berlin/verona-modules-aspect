@@ -30,7 +30,8 @@ and, with *Bild laden* (load picture), a picture.
   the dialog of a new option; it is added with *Speichern* (save). In the dialog of an option, *Bild laden* (load picture) loads a
   picture, *Bild entfernen* (remove picture) takes it out, *Bild verkleinern* (shrink picture) shrinks it, and
   *Bildposition* (picture position) puts it *oberhalb*, *unterhalb*, *links* or *rechts* (above, below, left or right)
-  of the text.
+  of the text. An option from the picture symbol starts with *links*. One from *Neue Option* starts with *oberhalb* in
+  the properties panel; in the assistant it gets no picture.
 - *Maximalbreite setzen* (set maximum width) with *Maximalbreite* (maximum width) and *Bild verkleinern* (shrink
   picture), as described in the [properties panel](properties-panel.html).
 

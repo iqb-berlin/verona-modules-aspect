@@ -10,7 +10,7 @@ import { IDService } from 'editor/src/app/services/id.service';
   selector: 'aspect-state-variable-editor',
   templateUrl: './state-variable-editor.component.html',
   styleUrls: ['./state-variable-editor.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class StateVariableEditorComponent implements OnInit {

@@ -6,7 +6,7 @@ import { TooltipPosition } from 'common/models/ui-element-interfaces';
   selector: 'aspect-tooltip-properties-dialog',
   templateUrl: './tooltip-properties-dialog.component.html',
   styleUrls: ['./tooltip-properties-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class TooltipPropertiesDialogComponent {

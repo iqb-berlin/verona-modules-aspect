@@ -82,6 +82,17 @@ describe('Audio1StimulusComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith(true);
   }));
 
+  it('should hand the loaded audio to its row (#1903)', fakeAsync(() => {
+    dialogService.importAudio.mockResolvedValue({ name: 'audio.mp3', content: 'audio-content' });
+
+    component.changeMediaSrc();
+    flushMicrotasks();
+    fixture.detectChanges();
+
+    const audioRow = fixture.debugElement.query(By.directive(MockWizardAudioComponent));
+    expect((audioRow.componentInstance as MockWizardAudioComponent).src).toBe('audio-content');
+  }));
+
   /* `null` is a cancelled import or a failure it has already reported: the step stays incomplete. */
   it('should keep the audio source empty and the step invalid when the import hands back nothing', fakeAsync(() => {
     dialogService.importAudio.mockResolvedValue(null);

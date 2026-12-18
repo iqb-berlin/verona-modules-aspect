@@ -4,7 +4,7 @@
      [class.right]="containerPosition === 'right'"
      [style.maxWidth]="containerMaxWidth">
   <!-- The button is held down to scroll; scrolling stops when it is let go or the pointer leaves it. -->
-  @if (isVisible.value) {
+  @if (isVisible | async) {
     <button mat-fab
             class="scroll-button"
             (contextmenu)="$event.preventDefault()"

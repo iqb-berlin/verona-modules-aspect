@@ -45,7 +45,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
   selector: 'aspect-merged-marker',
   templateUrl: './merged-marker.component.html',
   styleUrls: ['./merged-marker.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class MergedMarkerComponent {}

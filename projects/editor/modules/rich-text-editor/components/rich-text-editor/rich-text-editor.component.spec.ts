@@ -30,7 +30,7 @@ describe('RichTextEditorComponent', () => {
 
     fixture = TestBed.createComponent(RichTextEditorComponent);
     component = fixture.componentInstance;
-    component.content = '';
+    fixture.componentRef.setInput('content', '');
     fixture.detectChanges();
   });
 
@@ -41,7 +41,7 @@ describe('RichTextEditorComponent', () => {
     ).map(element => element.textContent?.trim() ?? '');
 
     beforeEach(() => {
-      component.controlPanelFolded = false;
+      fixture.componentRef.setInput('controlPanelFolded', false);
       fixture.detectChanges();
     });
 
@@ -138,8 +138,8 @@ describe('RichTextEditorComponent', () => {
     const alignmentGroup = (): HTMLElement | null => fixture.nativeElement.querySelector('.text-alignment-group');
 
     beforeEach(() => {
-      component.controlPanelFolded = false;
-      component.showReducedControls = true;
+      fixture.componentRef.setInput('controlPanelFolded', false);
+      fixture.componentRef.setInput('showReducedControls', true);
     });
 
     it('should leave the alignment out by default', () => {
@@ -148,7 +148,7 @@ describe('RichTextEditorComponent', () => {
     });
 
     it('should offer the alignment when asked for it', () => {
-      component.showTextAlignment = true;
+      fixture.componentRef.setInput('showTextAlignment', true);
       fixture.detectChanges();
       expect(alignmentGroup()).not.toBeNull();
     });
@@ -239,8 +239,25 @@ describe('RichTextEditorComponent', () => {
     expect(html).not.toContain('<em');
   });
 
+  /* Bold switched on without a selection changes no text, only what the next letter will be: tiptap
+     reports that as a transaction and neither as an update nor as a new selection (#1903). */
+  it('should light the bold button at once when bold is switched on at the caret (#1903)', async () => {
+    const boldButton = () => Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLElement>)
+      .find(button => button.querySelector('mat-icon')?.textContent === 'format_bold');
+    fixture.componentRef.setInput('controlPanelFolded', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(boldButton()?.classList).not.toContain('active');
+
+    component.editor.commands.toggleBold();
+    fixture.detectChanges();
+
+    expect(boldButton()?.classList).toContain('active');
+  });
+
   it('should take the labels of the cloze buttons from translation keys', () => {
-    component.clozeMode = true;
+    fixture.componentRef.setInput('clozeMode', true);
     fixture.detectChanges();
     const labels = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.fx-row-space-around-center button'))
       .map(button => button.textContent?.replace(button.querySelector('mat-icon')?.textContent ?? '', '').trim());
@@ -265,7 +282,7 @@ describe('RichTextEditorComponent', () => {
 
     beforeEach(() => {
       component.editor.commands.setContent('<p>10&nbsp;kg</p>');
-      component.controlPanelFolded = false;
+      fixture.componentRef.setInput('controlPanelFolded', false);
       fixture.detectChanges();
     });
 
@@ -283,11 +300,11 @@ describe('RichTextEditorComponent', () => {
     });
 
     it('should offer the switch with the reduced toolbar and with the toolbar folded', () => {
-      component.showReducedControls = true;
+      fixture.componentRef.setInput('showReducedControls', true);
       fixture.detectChanges();
       expect(toggleSwitch()).not.toBeNull();
 
-      component.controlPanelFolded = true;
+      fixture.componentRef.setInput('controlPanelFolded', true);
       fixture.detectChanges();
       expect(toggleSwitch()).not.toBeNull();
     });

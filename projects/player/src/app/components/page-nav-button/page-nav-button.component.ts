@@ -7,7 +7,7 @@ import {
   selector: 'aspect-page-nav-button',
   templateUrl: './page-nav-button.component.html',
   styleUrls: ['./page-nav-button.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class PageNavButtonComponent {

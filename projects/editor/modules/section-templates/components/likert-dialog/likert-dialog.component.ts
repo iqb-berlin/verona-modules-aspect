@@ -5,7 +5,7 @@ import { TextImageLabel } from 'common/models/label-interfaces';
   standalone: false,
   selector: 'aspect-editor-likert-wizard-dialog',
   templateUrl: './likert-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./likert-dialog.component.scss']
 })
 export class LikertWizardDialogComponent {

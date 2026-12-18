@@ -15,6 +15,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
 import { FileService } from 'common/services/file.service';
+import { redraw } from 'common/utils/vitest-redraw';
 import {
   GeometryWizardDialogComponent
 } from 'editor/modules/section-templates/components/geometry-dialog/geometry-dialog.component';
@@ -83,6 +84,20 @@ describe('GeometryWizardDialogComponent', () => {
     expect(component.geometryFileName).toBe('figure.ggb');
   }));
 
+  it('should offer to confirm once the file is loaded (#1903)', fakeAsync(() => {
+    vi.spyOn(FileService, 'loadFile').mockResolvedValue({ name: 'figure.ggb', content: 'ggb-content' });
+    const confirmButton = fixture.nativeElement.querySelector('div[mat-dialog-actions] button') as HTMLButtonElement;
+    flushMicrotasks();
+    fixture.detectChanges();
+    expect(confirmButton.disabled).toBe(true);
+
+    component.changeSrc();
+    flushMicrotasks();
+    fixture.detectChanges();
+
+    expect(confirmButton.disabled).toBe(false);
+  }));
+
   // The field's value is the one binding whose expression decides between two keys, so a swapped
   // ternary would show the wrong label without any other test noticing (#1116).
   it('should name the two app definition states through their own keys', () => {
@@ -90,7 +105,7 @@ describe('GeometryWizardDialogComponent', () => {
     expect(definitionField.value).toBe('sectionTemplates.noDefinitionAvailable');
 
     component.geometryAppDefinition = 'ggb-content';
-    fixture.detectChanges();
+    redraw(fixture);
     expect(definitionField.value).toBe('sectionTemplates.definitionAvailable');
   });
 
@@ -99,7 +114,7 @@ describe('GeometryWizardDialogComponent', () => {
     expect(confirmButton.disabled).toBe(true);
 
     component.geometryAppDefinition = 'ggb-content';
-    fixture.detectChanges();
+    redraw(fixture);
     expect(confirmButton.disabled).toBe(false);
   });
 

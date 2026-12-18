@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import {
@@ -12,7 +12,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   standalone: false,
   selector: 'aspect-editor-droplist-wizard-dialog',
   templateUrl: './droplist-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './droplist-dialog.component.scss'
 })
 export class DroplistWizardDialogComponent {
@@ -24,7 +24,8 @@ export class DroplistWizardDialogComponent {
   targetImages: string[] = [];
 
   constructor(private dialogService: DialogService,
-              private dialogRef: MatDialogRef<DroplistWizardDialogComponent>) {
+              private dialogRef: MatDialogRef<DroplistWizardDialogComponent>,
+              private changeDetectorRef: ChangeDetectorRef) {
     this.options = {
       targetLabelAlignment: 'column',
       text1: '',
@@ -54,10 +55,12 @@ export class DroplistWizardDialogComponent {
           if (options) {
             const imgSrc = await FileService.scaleImage(base64, options);
             list.push(imgSrc);
+            this.changeDetectorRef.markForCheck();
           }
         });
       } else {
         list.push(base64);
+        this.changeDetectorRef.markForCheck();
       }
     }
   }
@@ -74,6 +77,7 @@ export class DroplistWizardDialogComponent {
       .subscribe((result: Label) => {
         if (result) {
           list[i] = result.text;
+          this.changeDetectorRef.markForCheck();
         }
       });
   }

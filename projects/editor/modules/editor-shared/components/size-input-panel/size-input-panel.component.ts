@@ -10,7 +10,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
   selector: 'aspect-size-input-panel',
   standalone: false,
   templateUrl: './size-input-panel.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./size-input-panel.component.scss']
 })
 export class SizeInputPanelComponent {

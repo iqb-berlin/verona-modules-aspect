@@ -12,7 +12,7 @@ describe('PageNavButtonComponent', () => {
     });
     fixture = TestBed.createComponent(PageNavButtonComponent);
     component = fixture.componentInstance;
-    component.direction = 'next';
+    fixture.componentRef.setInput('direction', 'next');
     fixture.detectChanges();
   });
 
@@ -27,7 +27,7 @@ describe('PageNavButtonComponent', () => {
   });
 
   it('should show an upwards arrow for the previous page', () => {
-    component.direction = 'previous';
+    fixture.componentRef.setInput('direction', 'previous');
 
     fixture.detectChanges();
 

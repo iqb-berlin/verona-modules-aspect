@@ -5,7 +5,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
   standalone: false,
   selector: 'aspect-editor-message-stimulus',
   templateUrl: './message-stimulus.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./message-stimulus.component.scss']
 })
 export class MessageStimulusComponent {

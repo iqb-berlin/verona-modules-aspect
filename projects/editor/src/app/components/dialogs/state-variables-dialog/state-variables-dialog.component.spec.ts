@@ -21,6 +21,7 @@ describe('StateVariablesDialogComponent', () => {
   const mockIDService = {
     getAndRegisterNewIDs: vi.fn().mockReturnValue({ id: 'v2', alias: 'v2' }),
     unregister: vi.fn(),
+    register: vi.fn(),
     isAliasAvailable: vi.fn().mockReturnValue(true)
   };
 
@@ -63,6 +64,30 @@ describe('StateVariablesDialogComponent', () => {
     component.deleteStateVariable(0);
     expect(component.stateVariables.length).toBe(0);
     expect(mockIDService.unregister).toHaveBeenCalled();
+  });
+
+  /* The editor takes every valid alias on the way, so saving with "Lö" on the screen kept "L" (#1939). */
+  it('should not let a typed alias be saved that the editor refuses (#1939)', () => {
+    const saveButton: HTMLButtonElement = fixture.nativeElement.querySelector('[mat-dialog-actions] button');
+    const type = (alias: string): void => {
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('aspect-state-variable-editor input');
+      input.value = alias;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+
+    type('Lö');
+    expect(saveButton.disabled).toBe(true);
+    type('Loesung');
+    expect(saveButton.disabled).toBe(false);
+  });
+
+  it('should not keep a deleted variable from being saved', () => {
+    component.setAliasRejected('v1', true);
+
+    component.deleteStateVariable(0);
+
+    expect(component.rejectedAliases.size).toBe(0);
   });
 
   /* The editor writes the alias into the variable it is given. On the unit's own variables a cancelled dialog

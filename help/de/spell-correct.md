@@ -3,7 +3,9 @@
 ## Wofür das Element da ist
 
 Ein Wort ist falsch geschrieben. Die Testperson klickt es an; es wird durchgestrichen, und darüber wird die richtige
-Schreibweise eingetragen. Ein zweiter Klick nimmt das Durchstreichen zurück.
+Schreibweise eingetragen. Die Schreibweise lässt sich auch ohne Klick direkt in das Feld über dem Wort schreiben; das
+Wort wird dann ebenso durchgestrichen. Ein Klick auf das durchgestrichene Wort nimmt die Korrektur zurück: Das
+Durchstreichen verschwindet, und der Eintrag wird gelöscht.
 
 *Wort korrigieren* gibt es nur im Erweiterten Modus, in der Gruppe *Eingabe*.
 
@@ -35,12 +37,13 @@ Ein vorhandenes Element zeigt im einfachen Modus:
 
 ## Was die Kodierung bekommt
 
-Eine Variable unter der ID: die eingetragene Schreibweise. Solange das Wort nicht angeklickt ist, hat die Variable
-keinen Wert. Ist es durchgestrichen, aber nichts eingetragen, ist sie ein leerer Text.
+Eine Variable unter der ID: die eingetragene Schreibweise. Solange das Wort nicht durchgestrichen ist, hat die
+Variable keinen Wert, vor dem ersten Klick ebenso wie nach einem Klick, der die Korrektur zurückgenommen hat. Ist es
+durchgestrichen, aber nichts eingetragen, ist sie ein leerer Text.
 
 ## Typische Fehler
 
-- **Nicht angeklickt und leer verwechselt.** „Kein Wert“ heißt, die Testperson hat das Wort für richtig gehalten oder
-  nicht bearbeitet; ein leerer Text heißt, sie hat es durchgestrichen, aber nichts geschrieben. Die Kodierung kann
-  beides unterscheiden.
+- **Nicht durchgestrichen und leer verwechselt.** „Kein Wert“ heißt, die Testperson hat das Wort für richtig gehalten,
+  nicht bearbeitet oder ihre Korrektur zurückgenommen; ein leerer Text heißt, sie hat es durchgestrichen, aber nichts
+  geschrieben. Die Kodierung kann beides unterscheiden.
 - **Groß- und Kleinschreibung nicht bedacht.** Die Kodierung bekommt die Schreibweise so, wie sie eingegeben wurde.

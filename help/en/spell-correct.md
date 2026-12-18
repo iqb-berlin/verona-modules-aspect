@@ -2,8 +2,10 @@
 
 ## What the element is for
 
-A word is misspelt. The test taker clicks it; it is struck through, and the correct spelling is written above it. A
-second click takes the strike-through back.
+A word is misspelt. The test taker clicks it; it is struck through, and the correct spelling is written above it. The
+spelling can also be written straight into the field above the word, without a click; the word is then struck through
+as well. A click on the struck-through word takes the correction back: the strike-through disappears, and what was
+written is deleted.
 
 *Wort korrigieren* exists in the expert mode only, in the group *Eingabe* (input).
 
@@ -35,11 +37,13 @@ An existing element shows in the simple mode:
 
 ## What the coding receives
 
-One variable under the ID: the spelling written in. As long as the word has not been clicked, the variable has no
-value. If it is struck through but nothing is written, it is an empty text.
+One variable under the ID: the spelling written in. As long as the word is not struck through, the variable has no
+value, before the first click as well as after a click that took the correction back. If it is struck through but
+nothing is written, it is an empty text.
 
 ## Typical mistakes
 
-- **Not clicked and empty confused.** "No value" means the test taker took the word for correct or did not work on it;
-  an empty text means they struck it through but wrote nothing. The coding can tell the two apart.
+- **Not struck through and empty confused.** "No value" means the test taker took the word for correct, did not work
+  on it or took their correction back; an empty text means they struck it through but wrote nothing. The coding can
+  tell the two apart.
 - **Upper and lower case not considered.** The coding receives the spelling as it was typed.

@@ -10,6 +10,10 @@ import { IDService } from 'editor/src/app/services/id.service';
 })
 export class StateVariablesDialogComponent {
   stateVariables: StateVariable[];
+  /** The ids of the variables whose typed alias is refused. Saving then took the last alias accepted on the way,
+      not the one on the screen -- "L" for "Lösung" (#1939). An alias stored that way does not count: it is only
+      marked, and the dialog stays savable, so that the other variables can still be changed (#1129). */
+  rejectedAliases = new Set<string>();
 
   constructor(
     private idService: IDService,
@@ -25,7 +29,16 @@ export class StateVariablesDialogComponent {
     this.stateVariables.push(new StateVariable(aliasID.id, aliasID.alias, ''));
   }
 
+  setAliasRejected(id: string, rejected: boolean): void {
+    if (rejected) {
+      this.rejectedAliases.add(id);
+    } else {
+      this.rejectedAliases.delete(id);
+    }
+  }
+
   deleteStateVariable(index: number) {
+    this.rejectedAliases.delete(this.stateVariables[index].id);
     this.idService.unregister(this.stateVariables[index].id, true, false);
     this.idService.unregister(this.stateVariables[index].alias, false, true);
     this.stateVariables.splice(index, 1);

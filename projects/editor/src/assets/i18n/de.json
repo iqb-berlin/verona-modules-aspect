@@ -19,6 +19,7 @@
   "bottom": "unten",
   "idTaken": "ID ist bereits vergeben",
   "idContainsInvalidCharacters": "ID enthält unerlaubte Zeichen (erlaubt: a-z, A-Z, 0-9, _, -)",
+  "stateVariableIdReserved": "ID ist dem Player vorbehalten (section-Zahl-Zahl)",
   "idContainsSpace": "ID enthält unerlaubtes Leerzeichen",
   "idEditDialog": {
     "title": "ID ändern"
@@ -105,6 +106,7 @@
     "notChanged": "wurde nicht bearbeitet",
     "contains": "Enthält",
     "pattern":  "Muster",
+    "invalidPattern": "Kein gültiges Muster",
     "minLength": "Minimale Länge",
     "maxLength": "Maximale Länge",
     "hint": {
@@ -134,7 +136,7 @@
       "none": "keine",
       "onlyChanged": "– (nur „wurde bearbeitet“)",
       "kind": {
-        "text": { "elements": "Eingabefeld, Eingabebereich, Wort korrigieren", "compared": "der eingegebene Text", "answered": "nicht leer" },
+        "text": { "elements": "Eingabefeld, Eingabebereich, Wort korrigieren", "compared": "der eingegebene Text", "answered": "mehr als Leerzeichen" },
         "mathField": { "elements": "Formelfeld", "compared": "die Formel als LaTeX, Zeilen durch Leerzeichen getrennt", "answered": "nicht leer" },
         "textAreaMath": { "elements": "Formelbereich", "compared": "Text und Formeln (als LaTeX) hintereinander", "answered": "Text oder Formel mit mehr als Leerzeichen" },
         "mathTable": { "elements": "Rechenkästchen", "compared": "die Ergebniszeile", "answered": "ein freies Kästchen ausgefüllt" },
@@ -174,7 +176,7 @@
     "alwaysVisibleAspectRatio": "Seitenverhältnis in %"
   },
   "propertiesPanel": {
-    "patternTooltip": "Angabe als regulärer Ausdruck.",
+    "patternTooltip": "Angabe als regulärer Ausdruck. Alternativen in Klammern, etwa (ja|nein).",
     "zIndexTooltip": "Priorität beim Stapeln von Elementen. Der höhere Index erscheint vorne.",
     "term": "Term",
     "addImageOption": "Option mit Bild hinzufügen",

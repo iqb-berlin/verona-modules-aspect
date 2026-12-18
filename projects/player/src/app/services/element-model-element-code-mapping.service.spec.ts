@@ -16,6 +16,7 @@ import { TextAreaElement } from 'common/models/elements/text-area';
 import { SpellCorrectElement } from 'common/models/elements/spell-correct';
 import { RadioButtonGroupElement } from 'common/models/elements/radio-button-group';
 import { RadioButtonGroupComplexElement } from 'common/models/elements/radio-button-group-complex';
+import { DropdownElement } from 'common/models/elements/dropdown';
 import { LikertRowElement } from 'common/models/elements/likert-row';
 import { ToggleButtonElement } from 'common/models/elements/toggle-button';
 import { Hotspot, HotspotImageElement } from 'common/models/elements/hotspot-image';
@@ -525,6 +526,29 @@ describe('ElementModelElementCodeMappingService', () => {
       new RadioButtonGroupComplexElement({ id: 'radio-group-images_1' });
     expect(service.mapToElementModelValue(undefined, elementModel))
       .toEqual(null);
+  });
+
+  it('should keep a cleared dropdown cleared instead of bringing back its preset (#1922)', () => {
+    const elementModel = new DropdownElement({ id: 'dropdown_1', value: 1, allowUnset: true });
+    elementModel.options = [{ text: 'A' }, { text: 'B' }, { text: 'C' }];
+    expect(service.mapToElementModelValue(null, elementModel)).toBeNull();
+    expect(service.mapToElementModelValue(undefined, elementModel)).toBe(1);
+    expect(service.mapToElementModelValue(3, elementModel)).toBe(2);
+  });
+
+  /* Removing the preset option left the preset past the end of the list until #1923. Such a dropdown shows nothing,
+     and reports nothing either. */
+  it('should take a dropdown preset past the end of the list for none (#1923)', () => {
+    const elementModel = new DropdownElement({ id: 'dropdown_1', value: 2 });
+    elementModel.options = [{ text: 'A' }, { text: 'B' }];
+    expect(service.mapToElementModelValue(undefined, elementModel)).toBeNull();
+    elementModel.value = 1;
+    expect(service.mapToElementModelValue(undefined, elementModel)).toBe(1);
+  });
+
+  it('should treat a stored null like nothing stored for a radio, whose choice cannot be cleared', () => {
+    const elementModel = new RadioButtonGroupElement({ id: 'radio_1', value: 1 });
+    expect(service.mapToElementModelValue(null, elementModel)).toBe(1);
   });
 
   it('should map an elementCode value to likert-row elementModel value', () => {

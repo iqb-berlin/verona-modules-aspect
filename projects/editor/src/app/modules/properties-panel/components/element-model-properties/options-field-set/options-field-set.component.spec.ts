@@ -14,6 +14,7 @@ import { vi } from 'vitest';
 import { LikertRowElement } from 'common/models/elements/likert-row';
 import { Label, TextImageLabel } from 'common/models/label-interfaces';
 import { OptionElement } from 'common/models/ui-element-interfaces';
+import { UIElement } from 'common/models/elements/element';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
 import { LikertRowLabelPipe } from 'editor/src/app/modules/properties-panel/pipes/likert-row-label.pipe';
 import { DialogService } from 'editor/src/app/services/dialog.service';
@@ -45,6 +46,7 @@ describe('OptionsFieldSetComponent', () => {
   let dialogService: SpyObj<DialogService>;
   let idService: SpyObj<IDService>;
   let emitted: { property: string; value: unknown }[];
+  let selection: unknown[];
 
   const selectedElement = {
     type: 'dropdown',
@@ -66,8 +68,9 @@ describe('OptionsFieldSetComponent', () => {
     elementService = createSpyObj<ElementService>(['updateElementsProperty', 'createLikertRowElement']);
     dialogService = createSpyObj<DialogService>(['showLabelEditDialog', 'showLikertRowEditDialog']);
     idService = createSpyObj<IDService>(['getAndRegisterNewIDs']);
+    selection = [selectedElement];
     const selectionServiceMock = {
-      getSelectedElements: () => [selectedElement]
+      getSelectedElements: () => selection
     } as unknown as SelectionService;
 
     await TestBed.configureTestingModule({
@@ -221,6 +224,61 @@ describe('OptionsFieldSetComponent', () => {
       property: 'options',
       value: [{ text: 'B', imgSrc: null }, { text: 'A', imgSrc: null }]
     }]);
+  });
+
+  /* The preset is the index of an option. It stayed put: after a removal it pointed past the list, which the dropdown
+     could not draw, and after a move another option was preset (#1923). */
+  describe('the preset of each selected element (#1923)', () => {
+    const presetElement = (value: number | null): UIElement => ({ type: 'dropdown', value } as unknown as UIElement);
+
+    it('should be cleared when its option is removed, and move up when an option before it is', () => {
+      const first = presetElement(0);
+      const second = presetElement(1);
+      selection = [first, second];
+
+      component.removeOption('options', 0);
+
+      expect(elementService.updateElementsProperty).toHaveBeenCalledWith([first], 'value', null);
+      expect(elementService.updateElementsProperty).toHaveBeenCalledWith([second], 'value', 0);
+    });
+
+    it('should go with its option when the option is moved', () => {
+      const first = presetElement(0);
+      const second = presetElement(1);
+      selection = [first, second];
+
+      component.moveOption('options', { previousIndex: 0, currentIndex: 1 });
+
+      expect(elementService.updateElementsProperty).toHaveBeenCalledWith([first], 'value', 1);
+      expect(elementService.updateElementsProperty).toHaveBeenCalledWith([second], 'value', 0);
+    });
+
+    /* A preset that already pointed past the list, left behind in a unit from before, belongs to no option: moved
+       along it became -1, or landed on an option nobody chose. */
+    it('should be cleared when it already pointed past the list', () => {
+      const removedFrom = presetElement(2);
+      const movedIn = presetElement(2);
+      selection = [removedFrom];
+      component.removeOption('options', 0);
+      selection = [movedIn];
+      component.moveOption('options', { previousIndex: 0, currentIndex: 0 });
+
+      expect(elementService.updateElementsProperty).toHaveBeenCalledWith([removedFrom], 'value', null);
+      expect(elementService.updateElementsProperty).toHaveBeenCalledWith([movedIn], 'value', null);
+    });
+
+    it('should follow its column in every row of an options table, and leave a row without one alone', () => {
+      const rows = [createLikertRow('row_1', 'R1'), createLikertRow('row_2', 'R2'), createLikertRow('row_3', 'R3')];
+      rows[0].value = 0;
+      rows[2].value = 1;
+      selection = [{ type: 'likert', rows }];
+
+      component.removeOption('options', 0);
+
+      expect(elementService.updateElementsProperty).toHaveBeenCalledWith([rows[0]], 'value', null);
+      expect(elementService.updateElementsProperty).toHaveBeenCalledWith([rows[2]], 'value', 0);
+      expect(elementService.updateElementsProperty).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('should replace an option with the dialog result', () => {

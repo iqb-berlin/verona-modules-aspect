@@ -144,6 +144,18 @@ describe('OverviewDialogComponent', () => {
     expect(component.availableSections.length).toBe(1);
   });
 
+  it('should drop a section from the filter that the pages chosen now do not have (#1943)', () => {
+    component.sectionFilter = [1];
+    component.updateSectionFilter();
+    component.pageFilter = [1];
+
+    component.updatePageFilter();
+
+    expect(component.sectionFilter).toEqual([]);
+    expect(component.tableData.filteredData.map(row => row.element.alias))
+      .toEqual(['text_2', 'cloze_1', 'gap_1']);
+  });
+
   it('should filter the table by section', () => {
     component.sectionFilter = [1];
 
@@ -162,6 +174,15 @@ describe('OverviewDialogComponent', () => {
 
     expect(component.elementSelection.selected.length).toBe(0);
     expect(component.tableSelection).toBe('none');
+  });
+
+  /* The header checkbox follows a click on the row, not only one on the checkbox in it (#1944). */
+  it('should update the header checkbox when a row is clicked (#1944)', () => {
+    const row: HTMLElement = fixture.nativeElement.querySelector('tr.mat-mdc-row');
+
+    row.click();
+
+    expect(component.tableSelection).toBe('some');
   });
 
   it('should report a partial selection for a single row', () => {

@@ -136,7 +136,7 @@
 
       <tr mat-header-row *matHeaderRowDef="columnsToDisplay"></tr>
       <tr mat-row *matRowDef="let row; columns: columnsToDisplay;"
-          (click)="elementSelection.toggle(row)">
+          (click)="selectRow(row)">
       </tr>
 
       <tr class="mat-row" *matNoDataRow>

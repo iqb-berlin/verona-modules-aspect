@@ -75,6 +75,42 @@ export abstract class TextInputGroupDirective extends ElementFormGroupDirective 
     }
   }
 
+  /**
+   * Holds text dragged into the field to what a paste is held to: a field restricted to its input assistance
+   * takes none, a field limited to its maximum length none that makes it longer (#1940). The drop is refused,
+   * not shortened. `dropEffect` goes to `none` first: by the HTML specification it decides whether the field
+   * the text came from deletes it. Chromium and WebKit keep it there for a cancelled drop anyway.
+   */
+  // eslint-disable-next-line class-methods-use-this
+  onDrop(event: DragEvent, elementModel: UIElement): void {
+    const inputElement = event.target as HTMLInputElement | HTMLTextAreaElement;
+    const droppedText = event.dataTransfer?.getData('text/plain') || '';
+    const restricted = !!elementModel.restrictedToInputAssistanceChars &&
+      TextInputGroupDirective.hasInputAssistance(elementModel as InputElement);
+    const tooLong = !!elementModel.isLimitedToMaxLength && !!elementModel.maxLength &&
+      (!droppedText || TextInputGroupDirective.calculateLengthAfterDrop(inputElement, droppedText,
+                                                                        event.dataTransfer?.dropEffect) >
+        (elementModel.maxLength as number));
+    if (restricted || tooLong) {
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'none';
+      event.preventDefault();
+    }
+  }
+
+  /**
+   * Text moved within the field itself leaves its length as it is: it is the field's selection, and the field
+   * still has the focus while it is dragged. WebKit reports a move with `dropEffect` `none`, so only a copy,
+   * which Chromium reports as such, counts in full. The field's selection is not replaced by a drop.
+   */
+  private static calculateLengthAfterDrop(inputElement: HTMLInputElement | HTMLTextAreaElement,
+                                          droppedText: string, dropEffect?: string): number {
+    const selectedText = inputElement.value
+      .substring(inputElement.selectionStart || 0, inputElement.selectionEnd || 0);
+    const movedWithin = inputElement.ownerDocument.activeElement === inputElement &&
+      selectedText === droppedText && dropEffect !== 'copy';
+    return inputElement.value.length + (movedWithin ? 0 : droppedText.length);
+  }
+
   private static calculateExpectedTextLength(inputElement: HTMLInputElement, newText: string): number {
     const selectionStart = inputElement.selectionStart || 0;
     const selectionEnd = inputElement.selectionEnd || 0;
@@ -218,13 +254,23 @@ export abstract class TextInputGroupDirective extends ElementFormGroupDirective 
     if ((event.inputElement instanceof HTMLInputElement) &&
       elementModel.maxLength &&
       elementModel.isLimitedToMaxLength &&
+      TextInputGroupDirective.typesCharacter(event.keyboardEvent) &&
       TextInputGroupDirective
         .calculateExpectedTextLength(
-          event.inputElement as HTMLInputElement, event.keyboardEvent.key) > (elementModel.maxLength as number) &&
-      !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp']
-        .includes(event.keyboardEvent.key)) {
+          event.inputElement as HTMLInputElement, event.keyboardEvent.key) > (elementModel.maxLength as number)) {
       event.keyboardEvent.preventDefault();
     }
+  }
+
+  /**
+   * Whether a key press writes a character into the field, the only kind the maximum length has to stop. Every
+   * other key is named by a word -- `Tab`, `Home`, `Enter`, `Dead` -- which used to be counted as text, so that a
+   * nearly full field kept the focus on Tab (#1928). A shortcut with Ctrl or Cmd writes nothing either; AltGr,
+   * which Windows reports as Ctrl and Alt together, does write one.
+   */
+  private static typesCharacter(event: KeyboardEvent): boolean {
+    if ([...event.key].length !== 1) return false;
+    return !event.metaKey && !(event.ctrlKey && !event.altKey);
   }
 
   detectHardwareKeyboard(elementModel: UIElement): void {

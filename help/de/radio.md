@@ -28,7 +28,8 @@ Ziehen ändern.
 - *Beschriftung*: ein Text über den Optionen. Der Assistent setzt hier den Satzanfang ein, falls einer eingetragen
   ist, und stellt die Frage als eigenen Text darüber.
 - *Schreibschutz*: Die Optionen werden angezeigt, lassen sich aber nicht wählen.
-- *Vorbelegung*: eine Option, die zu Beginn schon gewählt ist; zunächst *undefiniert*, also keine.
+- *Vorbelegung*: eine Option, die zu Beginn schon gewählt ist; zunächst *undefiniert*, also keine. Sie gehört zu ihrer
+  Option: Wird die Option verschoben, wandert die Vorbelegung mit; wird sie entfernt, entfällt die Vorbelegung.
 - *Optionen*: Eine Option wird unter *Neue Option* eingetragen und mit dem Plus übernommen, mit dem Schraubenschlüssel
   in einem Dialog bearbeitet, mit dem Kreuz entfernt und durch Ziehen verschoben.
 - *Ausrichtung*: die Optionen untereinander (*vertikal*, zunächst) oder nebeneinander (*horizontal*).

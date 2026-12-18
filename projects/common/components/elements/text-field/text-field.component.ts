@@ -13,6 +13,7 @@ import { TextInputComponent } from 'common/directives/text-input-component.direc
 export class TextFieldComponent extends TextInputComponent {
   @Input() elementModel!: TextFieldElement;
   @Output() onPaste = new EventEmitter<ClipboardEvent>();
+  @Output() onDrop = new EventEmitter<DragEvent>();
   @Input() tableMode: boolean = false;
 
   static override startsWithText(): boolean {

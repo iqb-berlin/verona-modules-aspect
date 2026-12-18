@@ -145,4 +145,26 @@ describe('Dropdown element', { testIsolation: false }, () => {
       .find('mat-select-trigger')
       .should('not.exist');
   });
+
+  /* The cleared preset is reported as null, and resumed with that state the dropdown showed the preset
+     again (#1922). */
+  it('keeps a cleared preset cleared when the unit is resumed', () => {
+    cy.readFile('e2e/downloads/dropdown.json').then(unit => {
+      cy.openPlayer();
+      cy.sendStartCommand({
+        unitDefinition: JSON.stringify(unit),
+        unitState: {
+          dataParts: {
+            elementCodes: JSON.stringify([
+              { id: 'dropdown_1', status: 'VALUE_CHANGED', value: 2 },
+              { id: 'dropdown_2', status: 'VALUE_CHANGED', value: null }
+            ])
+          }
+        }
+      });
+    });
+    // The first dropdown shows its stored answer, so the unit state has been taken over.
+    cy.contains('aspect-dropdown', 'Klappliste mit Optionen').find('mat-select-trigger').should('contain.text', 'BBB');
+    cy.contains('aspect-dropdown', 'Klappliste-deselection').find('mat-select-trigger').should('not.exist');
+  });
 });

@@ -80,14 +80,15 @@ const subjectChanges = new Subject<void>();
 
 /* And one inside a `mat-form-field`, which is where `required` becomes visible: the asterisk on the
    label and the red invalid state. It stands in a view like the properties panel, which says when its
-   fields begin to stand for another element. */
+   fields begin to stand for another element. It takes whole numbers only, as a count does, so that the
+   reason for a refused fraction can be read under it as well. */
 @Component({
   standalone: false,
   template: `
     <mat-form-field>
       <mat-label>Breite</mat-label>
-      <input matInput type="number" min="0" required aspectNumberField #width="aspectNumberField" [ngModel]="value"
-             [disabled]="disabled">
+      <input matInput type="number" min="0" required aspectNumberField aspectWholeNumber #width="aspectNumberField"
+             [ngModel]="value" [disabled]="disabled">
       <mat-error>{{ width.errorText }}</mat-error>
     </mat-form-field>
   `,
@@ -768,6 +769,23 @@ describe('NumberFieldDirective', () => {
         await settle();
 
         expect(errorText()).toContain('numberFieldRefused.min');
+      });
+
+      it('should refuse a fraction where only whole numbers count, and say so (#1958)', async () => {
+        formField.componentInstance.value = 10;
+        await settle();
+        await userEvent.click(box());
+        // Set rather than typed: whether the box takes a decimal point depends on the browser's locale.
+        box().value = '2.5';
+        box().dispatchEvent(new Event('input'));
+        await settle();
+        expect(errorText()).toContain('numberField.wholeNumber');
+
+        await userEvent.click(document.body);
+        await settle();
+
+        expect(box().value).toBe('10');
+        expect(errorText()).toContain('numberFieldRefused.wholeNumber');
       });
 
       it('should stop once the box is typed in again', async () => {

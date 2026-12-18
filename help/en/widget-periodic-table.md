@@ -23,8 +23,8 @@ A periodic table is made in the expert mode only. One that exists shows in the s
   relative Atommasse* (mean relative atomic mass), *Elementnamen* (names) and *Elementsymbole* (symbols); at first all
   are ticked except *Elektronegativität*.
 - *Felder nach Block einfärben (s, p, d, f)* (colour fields by block).
-- *Max. Anzahl Auswahlen* (maximum number of selections): how many elements the test taker may choose, 1 at first; 0
-  means look only.
+- *Max. Anzahl Auswahlen* (maximum number of selections): how many elements the test taker may choose, a whole number
+  up to 118, 1 at first; 0 means look only.
 - *Schließen bei Auswahl* (close on selection): the periodic table closes as soon as something is chosen.
 - *Maximalbreite setzen* (set maximum width), as described in the [properties panel](properties-panel.html).
 

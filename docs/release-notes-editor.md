@@ -48,6 +48,8 @@ Editor
 - **Zustandsvariablen**
   - Eine ID aus `section-` und zwei Zahlen, etwa `section-0-1`, wird abgelehnt. Unter ihr merkt sich der Player, dass ein Abschnitt gezeigt wurde, und eine Zustandsvariable dieses Namens ließ den Abschnitt beim Fortsetzen der Aufgabe wieder verschwinden. Eine Meldung unter der ID ist ganz zu lesen, auch die zu unerlaubten Zeichen; ihre zweite Zeile verschwand bisher hinter dem Knopf + ([#1926](https://github.com/iqb-berlin/verona-modules-aspect/issues/1926))
   - „Speichern“ ist gesperrt, solange eine eingegebene ID beanstandet ist. Bisher wurde die letzte zulässige Zwischenstufe gespeichert, aus „Lösung“ etwa „L“ ([#1939](https://github.com/iqb-berlin/verona-modules-aspect/issues/1939))
+- **Periodensystem**
+  - „Max. Anzahl Auswahlen“ nimmt nur ganze Zahlen an; unter dem Feld steht sonst „Nur ganze Zahlen“ ([#1958](https://github.com/iqb-berlin/verona-modules-aspect/issues/1958))
 
 ## 3.2.0
 ### Neue Funktionen

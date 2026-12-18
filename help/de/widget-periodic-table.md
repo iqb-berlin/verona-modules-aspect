@@ -22,7 +22,8 @@ Angelegt wird ein Periodensystem nur im Erweiterten Modus. Ein vorhandenes zeigt
 - Was jedes Feld zeigt: *Ordnungszahlen*, *Elektronegativität*, *Mittlere relative Atommasse*, *Elementnamen* und
   *Elementsymbole*; zunächst sind alle außer *Elektronegativität* angekreuzt.
 - *Felder nach Block einfärben (s, p, d, f)*.
-- *Max. Anzahl Auswahlen*: wie viele Elemente die Testperson wählen darf, zunächst 1; 0 heißt nur Ansehen.
+- *Max. Anzahl Auswahlen*: wie viele Elemente die Testperson wählen darf, eine ganze Zahl bis 118, zunächst 1; 0 heißt
+  nur Ansehen.
 - *Schließen bei Auswahl*: Das Periodensystem schließt sich, sobald gewählt ist.
 - *Maximalbreite setzen*, wie im [Eigenschaftenfeld](properties-panel.html) beschrieben.
 

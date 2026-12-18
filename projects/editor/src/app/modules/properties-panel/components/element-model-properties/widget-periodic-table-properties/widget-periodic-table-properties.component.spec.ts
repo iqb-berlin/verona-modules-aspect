@@ -14,6 +14,9 @@ import {
 } from 'editor/modules/editor-shared/directives/number-field-bad-input.directive';
 import { NumberFieldDirective } from 'editor/modules/editor-shared/directives/number-field.directive';
 import {
+  NumberFieldWholeNumberDirective
+} from 'editor/modules/editor-shared/directives/number-field-whole-number.directive';
+import {
   MergedMarkerComponent
 } from 'editor/modules/editor-shared/components/merged-marker/merged-marker.component';
 import {
@@ -29,7 +32,7 @@ describe('WidgetPeriodicTablePropertiesComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         WidgetPeriodicTablePropertiesComponent, MergedCheckboxComponent,
-        NumberFieldDirective, NumberFieldBadInputDirective,
+        NumberFieldDirective, NumberFieldBadInputDirective, NumberFieldWholeNumberDirective,
         MergedMarkerComponent
       ],
       imports: [
@@ -124,6 +127,21 @@ describe('WidgetPeriodicTablePropertiesComponent', () => {
     await fixture.whenStable();
 
     expect(emitted).toEqual([{ property: 'maxNumberOfSelections', value: 119, isInputValid: false }]);
+    expect(numberInput.value).toBe('3');
+  });
+
+  /* The widget reads the maximum with `parseInt`, so 0.5 offered no selection while the editor announced an answer
+     (#1958). */
+  it('should refuse a fraction of a selection', async () => {
+    const numberInput = fixture.nativeElement.querySelector('input[type="number"]') as HTMLInputElement;
+    numberInput.value = '0.5';
+    numberInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    numberInput.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(emitted).toEqual([{ property: 'maxNumberOfSelections', value: 0.5, isInputValid: false }]);
     expect(numberInput.value).toBe('3');
   });
 

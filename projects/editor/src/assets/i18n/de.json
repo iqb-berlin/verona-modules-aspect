@@ -19,6 +19,7 @@
   "bottom": "unten",
   "idTaken": "ID ist bereits vergeben",
   "idContainsInvalidCharacters": "ID enthält unerlaubte Zeichen (erlaubt: a-z, A-Z, 0-9, _, -)",
+  "stateVariableIdReserved": "ID ist dem Player vorbehalten (section-Zahl-Zahl)",
   "idContainsSpace": "ID enthält unerlaubtes Leerzeichen",
   "idEditDialog": {
     "title": "ID ändern"

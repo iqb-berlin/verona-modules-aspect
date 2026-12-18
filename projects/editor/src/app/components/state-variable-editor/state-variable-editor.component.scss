@@ -5,3 +5,8 @@
 .error-hint {
   color: #f44336;
 }
+
+/* The message below grows the field downwards, not sideways: no wider than the input itself. */
+.id-field {
+  width: min-content;
+}

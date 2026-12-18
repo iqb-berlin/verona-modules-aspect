@@ -13,10 +13,12 @@ State variables exist in expert mode only.
 ## Adding and editing
 
 The button *Zustandsvariable* (state variable) below the [element bar](element-bar.html) opens the dialog
-*Zustandsvariablen verwalten* (manage state variables); the number on the button says how many there are. + adds a
-state variable. Each has an *ID* and a *Wert* (value) it has at the start. The ID follows the same rules as for
-elements (see [properties panel](properties-panel.html)); it may also not be the ID of an element. The bin deletes a
-state variable. Only *Speichern* (save) takes the changes over, *Abbrechen* (cancel) discards them.
+*Zustandsvariablen verwalten* (manage state variables); the number on the button says how many there are. + adds a state
+variable. Each has an *ID* and a *Wert* (value) it has at the start. The ID follows the same rules as for elements (see
+[properties panel](properties-panel.html)); it may also not be the ID of an element. Nor is an ID of the form `section-`
+with two numbers allowed, such as `section-0-1`: under it the player remembers that a section has already been shown;
+the dialog then reports *ID ist dem Player vorbehalten* (ID is reserved for the player). The bin deletes a state
+variable. Only *Speichern* (save) takes the changes over, *Abbrechen* (cancel) discards them.
 
 ![The dialog Zustandsvariablen verwalten](state-variables-dialog.png "Two state variables with their starting value.")
 

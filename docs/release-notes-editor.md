@@ -39,6 +39,8 @@ Editor
   - Wird eine Option entfernt oder verschoben, folgt ihr die „Vorbelegung“: Sie wandert mit oder entfällt. Bisher blieb sie an ihrer Stelle; nach dem Verschieben war eine andere Option vorbelegt, nach dem Entfernen wählten Optionsfelder keine Option und meldeten trotzdem eine Antwort, und eine Klappliste führte im Editor zu einem Fehlerdialog. So eine Klappliste bleibt jetzt leer ([#1923](https://github.com/iqb-berlin/verona-modules-aspect/issues/1923))
 - **Ablegeliste**
   - Die möglichen Werte, die der Editor für die Kodierung angibt, enthalten die Einträge der Liste selbst, auch wenn nichts in sie gezogen werden kann, und die Einträge, die über eine andere Liste hineinkommen. Bisher fehlten sie, obwohl die Werte als vollständig angegeben waren ([#1925](https://github.com/iqb-berlin/verona-modules-aspect/issues/1925))
+- **Zustandsvariablen**
+  - Eine ID aus `section-` und zwei Zahlen, etwa `section-0-1`, wird abgelehnt. Unter ihr merkt sich der Player, dass ein Abschnitt gezeigt wurde, und eine Zustandsvariable dieses Namens ließ den Abschnitt beim Fortsetzen der Aufgabe wieder verschwinden. Eine Meldung unter der ID ist ganz zu lesen, auch die zu unerlaubten Zeichen; ihre zweite Zeile verschwand bisher hinter dem Knopf + ([#1926](https://github.com/iqb-berlin/verona-modules-aspect/issues/1926))
 
 ## 3.2.0
 ### Neue Funktionen

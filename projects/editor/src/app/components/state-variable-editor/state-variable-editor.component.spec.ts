@@ -70,6 +70,17 @@ describe('StateVariableEditorComponent', () => {
     expect(component.stateVariable.alias).toBe('v1');
   });
 
+  /* The player remembers under `section-<page>-<section>` that a section has been shown; a state variable of that
+     name took the memory over on resuming, and the section disappeared again (#1926). */
+  it('should refuse an alias the player keeps for itself (#1926)', () => {
+    component.checkId('section-0-1');
+
+    expect(component.errorMessage).toBe('stateVariableIdReserved');
+    expect(component.stateVariable.alias).toBe('v1');
+    component.checkId('section-0-1a');
+    expect(component.error).toBe(false);
+  });
+
   /* The validation area sends the author here to correct a stored alias; the editor has to say what is wrong with it
      before anything is typed (#1129). */
   describe('an alias stored that way', () => {
@@ -93,6 +104,12 @@ describe('StateVariableEditorComponent', () => {
 
       expect(mockIDService.isAliasAvailable).toHaveBeenCalledWith('Wert', 'Wert');
       expect(component.errorMessage).toBe('idTaken');
+    });
+
+    it('should be marked at once when the player keeps it for itself (#1926)', () => {
+      open('section-2-0');
+
+      expect(component.errorMessage).toBe('stateVariableIdReserved');
     });
 
     it('should not be marked when it is fine', () => {

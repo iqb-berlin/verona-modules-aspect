@@ -4,7 +4,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
   standalone: false,
   selector: 'aspect-editor-text2-wizard-dialog',
   templateUrl: './text3-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./text3-dialog.component.scss']
 })
 export class Text3WizardDialogComponent {

@@ -10,7 +10,7 @@ import { UnitService } from 'editor/src/app/services/unit.service';
   selector: 'aspect-reference-list',
   standalone: false,
   templateUrl: './reference-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./reference-list.component.scss']
 })
 export class ReferenceListComponent {

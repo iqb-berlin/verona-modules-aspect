@@ -5,7 +5,7 @@ import { MAT_DIALOG_DATA } from '@angular/material/dialog';
   standalone: false,
   selector: 'aspect-editor-text2-wizard-dialog',
   templateUrl: './marking-panel-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./marking-panel-dialog.component.scss']
 })
 export class MarkingPanelDialogComponent {

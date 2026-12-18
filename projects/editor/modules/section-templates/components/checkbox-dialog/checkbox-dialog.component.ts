@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { FileService } from 'common/services/file.service';
 import { DialogService } from 'editor/src/app/services/dialog.service';
@@ -7,7 +7,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   standalone: false,
   selector: 'aspect-editor-checkbox-wizard-dialog',
   templateUrl: './checkbox-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./checkbox-dialog.component.scss']
 })
 export class CheckboxWizardDialogComponent {
@@ -18,7 +18,7 @@ export class CheckboxWizardDialogComponent {
   imageOptions: string[] = [];
   useImages: boolean = false;
 
-  constructor(private dialogService: DialogService) {}
+  constructor(private dialogService: DialogService, private changeDetectorRef: ChangeDetectorRef) {}
 
   async loadImage(list: string[], eventTarget: HTMLInputElement): Promise<void> {
     const file = eventTarget.files?.[0];
@@ -29,10 +29,12 @@ export class CheckboxWizardDialogComponent {
           if (options) {
             const imgSrc = await FileService.scaleImage(base64, options);
             list.push(imgSrc);
+            this.changeDetectorRef.markForCheck();
           }
         });
       } else {
         list.push(base64);
+        this.changeDetectorRef.markForCheck();
       }
     }
   }
@@ -44,6 +46,7 @@ export class CheckboxWizardDialogComponent {
       .subscribe((result: string) => {
         if (result) {
           list[i] = result;
+          this.changeDetectorRef.markForCheck();
         }
       });
   }

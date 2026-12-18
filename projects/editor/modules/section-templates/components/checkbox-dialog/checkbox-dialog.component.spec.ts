@@ -16,9 +16,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { FileService } from 'common/services/file.service';
 import { SpyObj, createSpyObj } from 'common/utils/vitest-spy-object';
+import { redraw } from 'common/utils/vitest-redraw';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 import {
   CheckboxWizardDialogComponent
@@ -100,19 +101,19 @@ describe('CheckboxWizardDialogComponent', () => {
     ).map(icon => icon.textContent?.trim());
 
     component.textOptions = ['a'];
-    fixture.detectChanges();
+    redraw(fixture);
     expect(iconsOfFirstOption()).toEqual(['build', 'clear']);
 
     component.useImages = true;
     component.imageOptions = ['data:image/png;base64,abc'];
-    fixture.detectChanges();
+    redraw(fixture);
     expect(iconsOfFirstOption()).toEqual(['clear']);
   });
 
   it('should open the text dialog for the option whose wrench is clicked', () => {
     component.textOptions = ['a', 'b'];
     mockDialogService.showTextEditDialog.mockReturnValue(of('edited'));
-    fixture.detectChanges();
+    redraw(fixture);
 
     const wrenches = Array.from(fixture.nativeElement.querySelectorAll('.drop-list-option button') as
       NodeListOf<HTMLButtonElement>).filter(button => button.textContent?.includes('build'));
@@ -156,12 +157,52 @@ describe('CheckboxWizardDialogComponent', () => {
     expect(component.imageOptions).toEqual(['data:image/png;base64,scaled']);
   }));
 
+  /* Every one of these answers arrives after the click was drawn (#1903). */
+  it('should show an edited option once the dialog has answered (#1903)', () => {
+    const answer = new Subject<string>();
+    mockDialogService.showTextEditDialog.mockReturnValue(answer);
+    component.textOptions.push('a');
+    redraw(fixture);
+    component.editItem(component.textOptions, 0);
+    fixture.detectChanges();
+
+    answer.next('edited');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.drop-list-option .text-item').textContent).toBe('edited');
+  });
+
+  it('should show an image once it is read, and one once it is scaled (#1903)', async () => {
+    const shownImages = () => Array.from(
+      fixture.nativeElement.querySelectorAll('.drop-list-option img') as NodeListOf<HTMLImageElement>
+    ).map(image => image.getAttribute('src'));
+    const eventTarget = { files: [new File([''], 'test.gif')] } as unknown as HTMLInputElement;
+    vi.spyOn(FileService, 'readFileAsText').mockResolvedValue('data:image/gif;base64,abcd');
+    vi.spyOn(FileService, 'scaleImage').mockResolvedValue('data:image/png;base64,abcd');
+    const isResizable = vi.spyOn(FileService, 'isResizable').mockReturnValue(false);
+    mockDialogService.showImageResizeDialog.mockReturnValue(of({ maxWidth: 100 }));
+    component.useImages = true;
+    redraw(fixture);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    await component.loadImage(component.imageOptions, eventTarget);
+    fixture.detectChanges();
+    expect(shownImages()).toEqual(['data:image/gif;base64,abcd']);
+
+    isResizable.mockReturnValue(true);
+    await component.loadImage(component.imageOptions, eventTarget);
+    await vi.waitFor(() => expect(component.imageOptions.length).toBe(2));
+    fixture.detectChanges();
+    expect(shownImages()).toEqual(['data:image/gif;base64,abcd', 'data:image/png;base64,abcd']);
+  });
+
   it('should disable the confirm button until an option is present', () => {
     const confirmButton = fixture.nativeElement.querySelector('div[mat-dialog-actions] button') as HTMLButtonElement;
     expect(confirmButton.disabled).toBe(true);
 
     component.textOptions.push('option 1');
-    fixture.detectChanges();
+    redraw(fixture);
     expect(confirmButton.disabled).toBe(false);
   });
 

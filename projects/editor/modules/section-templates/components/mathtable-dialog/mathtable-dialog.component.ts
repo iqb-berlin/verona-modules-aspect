@@ -7,7 +7,7 @@ import {
   standalone: false,
   selector: 'aspect-editor-mathtable-wizard-dialog',
   templateUrl: './mathtable-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./mathtable-dialog.component.scss']
 })
 export class MathTableWizardDialogComponent {

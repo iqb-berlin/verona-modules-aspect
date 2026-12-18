@@ -11,6 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslateModule } from '@ngx-translate/core';
 import { HasTextContentPipe } from 'common/pipes/has-text-content.pipe';
+import { redraw } from 'common/utils/vitest-redraw';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 import {
   TooltipPropertiesDialogComponent
@@ -87,13 +88,13 @@ describe('TooltipPropertiesDialogComponent', () => {
 
     it('should keep save button disabled for an empty paragraph', () => {
       component.tooltipText = '<p></p>';
-      fixture.detectChanges();
+      redraw(fixture);
       expect(getSaveButton()?.disabled).toBe(true);
     });
 
     it('should enable save button for formatted tooltip text', () => {
       component.tooltipText = '<p><strong>some text</strong></p>';
-      fixture.detectChanges();
+      redraw(fixture);
       expect(getSaveButton()?.disabled).toBe(false);
     });
   });

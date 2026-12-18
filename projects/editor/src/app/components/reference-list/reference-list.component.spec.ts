@@ -46,7 +46,7 @@ describe('ReferenceListComponent', () => {
   });
 
   it('should render the given references', () => {
-    component.refs = [createReferenceList('from_input', ['ref_b', 'ref_c'])];
+    fixture.componentRef.setInput('refs', [createReferenceList('from_input', ['ref_b', 'ref_c'])]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('from_input');
@@ -57,7 +57,7 @@ describe('ReferenceListComponent', () => {
     const section = { section: new Section(), pageIndex: 0, sectionIndex: 1 };
 
     beforeEach(() => {
-      component.refs = [{ ...createReferenceList('feld', ['knopf']), sections: [section] }];
+      fixture.componentRef.setInput('refs', [{ ...createReferenceList('feld', ['knopf']), sections: [section] }]);
     });
 
     it('should offer no way anywhere unless asked to', () => {
@@ -69,7 +69,7 @@ describe('ReferenceListComponent', () => {
     });
 
     it('should pass the way to each element down and hand on the one chosen', () => {
-      component.navigable = true;
+      fixture.componentRef.setInput('navigable', true);
       const chosen = vi.fn();
       component.goToElement.subscribe(chosen);
       fixture.detectChanges();
@@ -82,7 +82,7 @@ describe('ReferenceListComponent', () => {
     });
 
     it('should offer to go to a referring section', () => {
-      component.navigable = true;
+      fixture.componentRef.setInput('navigable', true);
       const chosen = vi.fn();
       component.goToSection.subscribe(chosen);
       fixture.detectChanges();
@@ -94,7 +94,7 @@ describe('ReferenceListComponent', () => {
 
   it('should pass the references of a group down to the element list', () => {
     const referenceList = createReferenceList('from_input', ['ref_b', 'ref_c']);
-    component.refs = [referenceList];
+    fixture.componentRef.setInput('refs', [referenceList]);
     fixture.detectChanges();
 
     const elementList = fixture.debugElement.query(By.directive(MockElementListComponent));
@@ -103,10 +103,10 @@ describe('ReferenceListComponent', () => {
 
   /* A section refers through its visibility rules; it is no element, so it gets a line of its own (#1509). */
   it('should name the sections whose visibility rules refer to the target', () => {
-    component.refs = [{
+    fixture.componentRef.setInput('refs', [{
       ...createReferenceList('feld', []),
       sections: [{ section: new Section(), pageIndex: 0, sectionIndex: 1 }]
-    }];
+    }]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelectorAll('.referring-section').length).toBe(1);
@@ -117,7 +117,7 @@ describe('ReferenceListComponent', () => {
   });
 
   it('should not explain visibility rules where none refers', () => {
-    component.refs = [createReferenceList('feld', ['knopf'])];
+    fixture.componentRef.setInput('refs', [createReferenceList('feld', ['knopf'])]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.visibility-rule-hint')).toBeNull();
@@ -125,7 +125,7 @@ describe('ReferenceListComponent', () => {
 
   /* "Verweise auf Seite 2:" -- the target in bold after the words, the colon right behind it (#1520). */
   it('should introduce each group with the references to its target', () => {
-    component.refs = [createReferenceList('Seite 2', ['knopf'])];
+    fixture.componentRef.setInput('refs', [createReferenceList('Seite 2', ['knopf'])]);
     fixture.detectChanges();
 
     const groupTitle: HTMLElement = fixture.nativeElement.querySelector('.reference-group-title');
@@ -134,14 +134,14 @@ describe('ReferenceListComponent', () => {
   });
 
   it('should name a text range through its translation', () => {
-    component.refs = [{ element: { type: 'text-anchor', id: 'Hund', alias: 'Hund' }, refs: [] }];
+    fixture.componentRef.setInput('refs', [{ element: { type: 'text-anchor', id: 'Hund', alias: 'Hund' }, refs: [] }]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('referenceList.textAnchor');
   });
 
   it('should render nothing for an empty reference list', () => {
-    component.refs = [];
+    fixture.componentRef.setInput('refs', []);
     fixture.detectChanges();
 
     expect(fixture.debugElement.queryAll(By.directive(MockElementListComponent)).length).toBe(0);

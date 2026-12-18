@@ -6,7 +6,7 @@ import packageJSON from 'editor/../../package.json';
 @Component({
   standalone: false,
   templateUrl: './unexpected-error.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./unexpected-error.component.scss']
 })
 export class UnexpectedErrorComponent {

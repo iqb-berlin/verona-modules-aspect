@@ -1,6 +1,6 @@
 import {
   Component, Inject,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy, ChangeDetectorRef
 } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
@@ -13,7 +13,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
   selector: 'aspect-player-edit-dialog',
   templateUrl: './player-edit-dialog.component.html',
   styleUrls: ['./player-edit-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class PlayerEditDialogComponent {
@@ -44,7 +44,8 @@ export class PlayerEditDialogComponent {
   constructor(@Inject(MAT_DIALOG_DATA)protected data: { elementID: string, playerProps: PlayerProperties },
               private dialogService: DialogService,
               private messageService: MessageService,
-              private translateService: TranslateService) {
+              private translateService: TranslateService,
+              private changeDetectorRef: ChangeDetectorRef) {
   }
 
   async loadImage(): Promise<void> {
@@ -52,6 +53,7 @@ export class PlayerEditDialogComponent {
     if (file) {
       this.newPlayerConfig.imgSrc = file.content;
       this.newPlayerConfig.imgFileName = file.name;
+      this.changeDetectorRef.markForCheck();
     }
   }
 
@@ -66,6 +68,9 @@ export class PlayerEditDialogComponent {
    */
   async compressImage(): Promise<void> {
     const compressed = await this.dialogService.compressEmbeddedImage(this.newPlayerConfig.imgSrc as string);
-    if (compressed) this.newPlayerConfig.imgSrc = compressed;
+    if (compressed) {
+      this.newPlayerConfig.imgSrc = compressed;
+      this.changeDetectorRef.markForCheck();
+    }
   }
 }

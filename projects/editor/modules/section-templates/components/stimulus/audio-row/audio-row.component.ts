@@ -9,7 +9,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
   standalone: false,
   selector: 'aspect-editor-wizard-audio',
   templateUrl: './audio-row.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./audio-row.component.scss']
 })
 export class AudioRowComponent {

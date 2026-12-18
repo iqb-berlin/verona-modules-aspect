@@ -24,7 +24,7 @@ interface HelpRow {
   selector: 'aspect-visibility-rules-help',
   templateUrl: './visibility-rules-help.component.html',
   styleUrls: ['./visibility-rules-help.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class VisibilityRulesHelpComponent {

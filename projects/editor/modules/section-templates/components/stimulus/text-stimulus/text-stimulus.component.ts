@@ -6,7 +6,7 @@ import { CONSTANTS } from 'editor/modules/section-templates/constants';
   standalone: false,
   selector: 'aspect-editor-text-stimulus',
   templateUrl: './text-stimulus.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./text-stimulus.component.scss']
 })
 export class TextStimulusComponent {

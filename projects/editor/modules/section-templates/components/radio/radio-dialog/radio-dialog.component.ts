@@ -8,7 +8,7 @@ import {
 @Component({
   standalone: false,
   selector: 'aspect-editor-radio-wizard-dialog',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './radio-dialog.component.html'
 })
 export class RadioWizardDialogComponent {

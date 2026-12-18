@@ -14,6 +14,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TranslateModule } from '@ngx-translate/core';
 import { ImageResizeDialogData } from 'common/models/image-interfaces';
 import { FileService } from 'common/services/file.service';
+import { redraw } from 'common/utils/vitest-redraw';
 import { BytesPipe } from 'editor/modules/editor-shared/pipes/bytes.pipe';
 import { SupportsQualityPipe } from 'editor/src/app/pipes/supports-quality.pipe';
 import {
@@ -103,6 +104,26 @@ describe('ImageResizeDialogComponent', () => {
       expect(component.originalHeight).toBe(1);
       done();
     }, 200);
+  }));
+
+  /* The browser reads the picture after the dialog was drawn, so the size has to be drawn afterwards (#1903). */
+  it('should show the original dimensions once the picture is read (#1903)', fakeAsync(() => {
+    const picture = { width: 640, height: 480 } as HTMLImageElement;
+    function createPicture(): HTMLImageElement { return picture; }
+    vi.spyOn(window, 'Image').mockImplementation(createPicture);
+    vi.spyOn(FileService, 'scaleImage').mockResolvedValue('data:image/png;base64,abcd');
+    const dialog = TestBed.createComponent(ImageResizeDialogComponent);
+    const originalSize = () => dialog.nativeElement.querySelector('.original-size').textContent;
+    dialog.detectChanges();
+    tick(300);
+    dialog.detectChanges();
+    expect(originalSize()).toContain('0 x 0 px');
+
+    picture.onload?.(new Event('load'));
+    dialog.detectChanges();
+
+    expect(originalSize()).toContain('640 x 480 px');
+    tick(300);
   }));
 
   /* The unit holds the data URL itself, so its length is the space the picture takes there. The file
@@ -219,7 +240,7 @@ describe('ImageResizeDialogComponent', () => {
 
     it('should say what a second pass costs for an image that is already there', () => {
       component.data.isEmbedded = true;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(hint()).not.toBeNull();
     });
@@ -228,7 +249,7 @@ describe('ImageResizeDialogComponent', () => {
     it('should warn about pinned hotspots as soon as the image would shrink', () => {
       component.data.hasFixedOverlays = true;
       component.willResize = true;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(warning()).not.toBeNull();
     });
@@ -236,14 +257,14 @@ describe('ImageResizeDialogComponent', () => {
     it('should keep the warning away while only the quality changes', () => {
       component.data.hasFixedOverlays = true;
       component.willResize = false;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(warning()).toBeNull();
     });
 
     it('should keep the warning away for an element without hotspots', () => {
       component.willResize = true;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(warning()).toBeNull();
     });
@@ -293,7 +314,7 @@ describe('ImageResizeDialogComponent', () => {
     it('should mark a result that is bigger than what is there now', () => {
       component.originalSizeInUnit = 1000;
       component.estimatedSizeInUnit = 1500;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(readout().classList).toContain('estimated-size-larger');
       expect(readout().textContent).toContain('newSizeLarger');
@@ -305,7 +326,7 @@ describe('ImageResizeDialogComponent', () => {
       component.originalFileSize = 750;
       component.originalSizeInUnit = 1000;
       component.estimatedSizeInUnit = 900;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(readout().classList).not.toContain('estimated-size-larger');
       expect(readout().textContent).not.toContain('newSizeLarger');
@@ -397,6 +418,21 @@ describe('ImageResizeDialogComponent', () => {
       tick(300);
 
       expect(component.estimatedSizeInUnit).toBe(26);
+    }));
+
+    it('should show the estimate once the scaling has answered (#1903)', fakeAsync(() => {
+      vi.spyOn(FileService, 'scaleImage').mockResolvedValue('data:image/png;base64,abcd');
+      const readout = () => fixture.nativeElement.querySelector('.estimated-size');
+      component.updateEstimatedSize();
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+      expect(readout()).toBeNull();
+
+      tick(300);
+      fixture.detectChanges();
+
+      expect(readout()).not.toBeNull();
     }));
 
     it('should not scale before the typing has come to rest', fakeAsync(() => {

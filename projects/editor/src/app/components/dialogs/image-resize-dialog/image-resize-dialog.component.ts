@@ -1,6 +1,6 @@
 import {
   Component, Inject, OnDestroy, OnInit,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy, ChangeDetectorRef
 } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
@@ -21,7 +21,7 @@ const ESTIMATE_DELAY = 300;
   selector: 'aspect-image-resize-dialog',
   templateUrl: './image-resize-dialog.component.html',
   styleUrls: ['./image-resize-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ImageResizeDialogComponent implements OnInit, OnDestroy {
@@ -76,7 +76,8 @@ export class ImageResizeDialogComponent implements OnInit, OnDestroy {
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: ImageResizeDialogData,
               private messageService: MessageService,
-              private translateService: TranslateService) {
+              private translateService: TranslateService,
+              private changeDetectorRef: ChangeDetectorRef) {
     this.data.options.maxWidth = this.data.options.maxWidth || IMAGE_MAX_WIDTH;
     this.data.options.quality = this.data.options.quality || IMAGE_COMPRESSION_QUALITY;
   }
@@ -99,6 +100,7 @@ export class ImageResizeDialogComponent implements OnInit, OnDestroy {
       .subscribe(scaled => {
         this.estimatedSizeInUnit = scaled.length;
         this.estimatePending = false;
+        this.changeDetectorRef.markForCheck();
       });
     this.originalSizeInUnit = this.data.base64.length;
     this.originalFileSize = Math.round((this.data.base64.length * 3) / 4);
@@ -110,6 +112,7 @@ export class ImageResizeDialogComponent implements OnInit, OnDestroy {
       this.data.options.maxWidth = Math.min(this.data.options.maxWidth || IMAGE_MAX_WIDTH, img.width);
       this.data.options.maxHeight = Math.round(this.data.options.maxWidth * (img.height / img.width));
       this.updateEstimatedSize();
+      this.changeDetectorRef.markForCheck();
     };
   }
 

@@ -8,7 +8,7 @@ import { UIElement } from 'common/models/elements/element';
   selector: 'aspect-element-list',
   standalone: false,
   templateUrl: './element-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./element-list.component.scss']
 })
 export class ElementListComponent {

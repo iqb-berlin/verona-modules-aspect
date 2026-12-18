@@ -176,6 +176,15 @@ describe('OverviewDialogComponent', () => {
     expect(component.tableSelection).toBe('none');
   });
 
+  /* The header checkbox follows a click on the row, not only one on the checkbox in it (#1944). */
+  it('should update the header checkbox when a row is clicked (#1944)', () => {
+    const row: HTMLElement = fixture.nativeElement.querySelector('tr.mat-mdc-row');
+
+    row.click();
+
+    expect(component.tableSelection).toBe('some');
+  });
+
   it('should report a partial selection for a single row', () => {
     component.selectRow(component.tableData.data[0]);
 

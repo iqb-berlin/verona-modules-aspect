@@ -204,6 +204,32 @@ describe('Editor menu tests', { testIsolation: false }, () => {
       cy.get('mat-dialog-container').should('not.exist');
     });
 
+    /* The second page has one section only. Filtered on the second section of the first page, the table stayed
+       empty when the second page was chosen (#1943); a click on a row left the header checkbox at "all" (#1944). */
+    it('setting-button: drops a section the chosen page does not have from the filter, and selects by row', () => {
+      cy.get('button').find('mat-icon').contains('settings').click({ force: true });
+      cy.get('.cdk-overlay-pane').contains('Elementliste öffnen').click({ force: true });
+      cy.get('mat-dialog-container').should('be.visible').contains('Übersicht Elemente');
+
+      cy.get('mat-dialog-container').contains('mat-form-field', 'Abschnitte').find('mat-select').click();
+      cy.get('.cdk-overlay-container').contains('mat-option', '2').click({ force: true });
+      cy.get('body').type('{esc}');
+      cy.get('mat-dialog-container').contains('mat-form-field', 'Seiten').find('mat-select').click();
+      cy.get('.cdk-overlay-container').contains('mat-option', '2').click({ force: true });
+      cy.get('body').type('{esc}');
+
+      cy.get('mat-dialog-container').contains('Keine Daten vorhanden').should('not.exist');
+      cy.get('mat-dialog-container').find('tr.mat-mdc-row').should('have.length', 1);
+
+      cy.get('mat-dialog-container').find('table th mat-checkbox').first().click();
+      cy.get('mat-dialog-container').find('table th mat-checkbox input').should('be.checked');
+      cy.get('mat-dialog-container').find('tr.mat-mdc-row').first().click();
+      cy.get('mat-dialog-container').find('table th mat-checkbox input').should('not.be.checked');
+
+      cy.get('mat-dialog-container').contains('button', 'Schließen').click();
+      cy.get('mat-dialog-container').should('not.exist');
+    });
+
     it('section-menu: section insert dialog paste verification', () => {
       cy.get('aspect-section-menu').first().find('mat-icon').contains('content_paste').click({ force: true });
       cy.get('mat-dialog-container').should('be.visible').contains('Seitenabschnitt einfügen');

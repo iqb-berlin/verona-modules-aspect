@@ -20,10 +20,10 @@ describe('TextMarkingButtonComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TextMarkingButtonComponent);
     component = fixture.componentInstance;
-    component.color = '#f9f871';
-    component.mode = 'mark';
-    component.markingMode = 'selection';
-    component.isMarkingSelected = false;
+    fixture.componentRef.setInput('color', '#f9f871');
+    fixture.componentRef.setInput('mode', 'mark');
+    fixture.componentRef.setInput('markingMode', 'selection');
+    fixture.componentRef.setInput('isMarkingSelected', false);
     fixture.detectChanges();
   });
 
@@ -52,7 +52,7 @@ describe('TextMarkingButtonComponent', () => {
   });
 
   it('should pass "delete" as button type to the icon in delete mode', () => {
-    component.mode = 'delete';
+    fixture.componentRef.setInput('mode', 'delete');
     fixture.detectChanges();
     const svgComponent = fixture.debugElement
       .query(By.directive(TextMarkingButtonSvgComponent)).componentInstance;
@@ -62,7 +62,7 @@ describe('TextMarkingButtonComponent', () => {
   it('should mark the button border black only while selected', () => {
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('.marking-button');
     expect(button.style.borderColor).not.toBe('black');
-    component.isMarkingSelected = true;
+    fixture.componentRef.setInput('isMarkingSelected', true);
     fixture.detectChanges();
     expect(button.style.borderColor).toBe('black');
   });

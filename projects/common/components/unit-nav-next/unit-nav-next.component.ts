@@ -6,7 +6,7 @@ import {
   selector: 'aspect-unit-nav-next',
   standalone: false,
   templateUrl: './unit-nav-next.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./unit-nav-next.component.scss']
 })
 export class UnitNavNextComponent {

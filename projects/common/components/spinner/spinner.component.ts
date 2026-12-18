@@ -9,7 +9,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'aspect-spinner',
   templateUrl: './spinner.component.html',
   styleUrls: ['./spinner.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class SpinnerComponent implements OnInit, OnDestroy {

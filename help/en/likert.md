@@ -47,8 +47,8 @@ The dialog of a row holds:
   with *links*.
 - *ID*: the name under which the coding finds the answer of the row.
 - *Schreibschutz* (read-only): nothing can be chosen in the row.
-- *Vorbelegung* (preset): the option chosen in the row from the start; at first *undefiniert* (undefined), that is
-  none.
+- *Vorbelegung* (preset): the option chosen in the row from the start; at first *undefiniert* (undefined), that is none.
+  It belongs to its option: moved, the option takes the preset along; removed, it takes it away.
 - *Vertikale Knopfausrichtung* (vertical button alignment): where the buttons stand next to a text of several lines,
   *an der ersten Zeile* (at the first line) or *zentriert* (centred, at first).
 

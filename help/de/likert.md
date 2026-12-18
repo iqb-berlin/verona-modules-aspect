@@ -45,7 +45,8 @@ Der Dialog einer Zeile enthält:
   Assistenten mit *links*.
 - *ID*: der Name, unter dem die Kodierung die Antwort der Zeile findet.
 - *Schreibschutz*: In der Zeile lässt sich nichts wählen.
-- *Vorbelegung*: die Option, die in der Zeile zu Beginn gewählt ist; zunächst *undefiniert*, also keine.
+- *Vorbelegung*: die Option, die in der Zeile zu Beginn gewählt ist; zunächst *undefiniert*, also keine. Sie gehört zu
+  ihrer Option: Wird die Option verschoben, wandert die Vorbelegung mit; wird sie entfernt, entfällt die Vorbelegung.
 - *Vertikale Knopfausrichtung*: wo die Knöpfe neben einem mehrzeiligen Text stehen, *an der ersten Zeile* oder
   *zentriert* (zunächst).
 

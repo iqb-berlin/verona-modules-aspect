@@ -66,10 +66,11 @@ Mit einer Eingabehilfe kommen diese Einstellungen hinzu:
 - *Pfeiltasten hinzufügen*: vier Pfeiltasten, mit denen die Schreibmarke wandert.
 - *Eingabetaste hinzufügen*, nur beim Eingabebereich: eine breite Taste für eine neue Zeile.
 - *Bearbeitung anderer Zeichen verhindern*: In das Feld kommen nur die Zeichen der Eingabehilfe, auch über eine
-  echte Tastatur und die Bildschirmtastatur. Einfügen aus der Zwischenablage geht nicht. Andere Tasten einer echten Tastatur
-  wirken nicht; Rück- und Entfernen-Taste löschen, die Pfeiltasten und die Eingabetaste wirken nur, wenn sie der
-  Eingabehilfe hinzugefügt sind. Zeichen der *Vorbelegung*,
-  die nicht auf den Tasten stehen, lassen sich weder löschen noch überschreiben. So lässt sich ein Teil der Antwort vorgeben, etwa „x =“ vor einer Zahl.
+  echte Tastatur und die Bildschirmtastatur. Einfügen aus der Zwischenablage geht nicht, ebenso das Hineinziehen in
+  Eingabefeld, Lücke, Eingabebereich und Wort korrigieren. Andere Tasten einer echten Tastatur wirken nicht; Rück- und
+  Entfernen-Taste löschen, die Pfeiltasten und die Eingabetaste wirken nur, wenn sie der Eingabehilfe hinzugefügt
+  sind. Zeichen der *Vorbelegung*, die nicht auf den Tasten stehen, lassen sich weder löschen noch überschreiben. So
+  lässt sich ein Teil der Antwort vorgeben, etwa „x =“ vor einer Zahl.
 
 ![Die schwebende Eingabehilfe](input-assistance-keypad.png "Am PC: ein Eingabefeld mit der schwebenden Eingabehilfe für französische Sonderzeichen.")
 

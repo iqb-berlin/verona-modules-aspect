@@ -197,7 +197,7 @@ export class CompoundGroupElementComponent extends TextInputGroupDirective imple
           break;
         default:
           initialValue = ElementModelElementCodeMappingService
-            .mapToElementCodeValue((childModel as InputElement).value, childModel.type);
+            .mapToElementCodeValue(ElementModelElementCodeMappingService.presetOf(childModel), childModel.type);
       }
       this.registerAtUnitStateService(
         childModel.id,
@@ -220,15 +220,18 @@ export class CompoundGroupElementComponent extends TextInputGroupDirective imple
       this.manageKeyInputToggling(child as TextFieldSimpleComponent);
       this.manageOnKeyDown(child as TextFieldSimpleComponent, childModel as InputElement);
       this.manageOnPaste(child as TextFieldSimpleComponent, childModel as InputElement);
+      this.manageOnDrop(child as TextFieldSimpleComponent, childModel as InputElement);
     }
     if (childModel.type === 'text-field') {
       this.manageKeyInputToggling(child as TextFieldComponent);
       this.manageOnKeyDown(child as TextFieldComponent, childModel as InputElement);
       this.manageOnPaste(child as TextFieldSimpleComponent, childModel as InputElement);
+      this.manageOnDrop(child as TextFieldSimpleComponent, childModel as InputElement);
     }
     if (childModel.type === 'text-area') {
       this.manageKeyInputToggling(child as TextAreaComponent);
       this.manageOnKeyDown(child as TextAreaComponent, childModel as InputElement);
+      this.manageOnDrop(child as TextAreaComponent, childModel as InputElement);
       this.manageWordCount(child as TextAreaComponent);
     }
     if (childModel.type === 'button') {
@@ -355,6 +358,17 @@ export class CompoundGroupElementComponent extends TextInputGroupDirective imple
       .pipe(takeUntil(this.ngUnsubscribe))
       .subscribe(event => {
         this.onPaste(event, elementModel);
+      });
+  }
+
+  private manageOnDrop(
+    textInputComponent: TextFieldSimpleComponent | TextAreaComponent,
+    elementModel: InputElement): void {
+    textInputComponent
+      .onDrop
+      .pipe(takeUntil(this.ngUnsubscribe))
+      .subscribe(event => {
+        this.onDrop(event, elementModel);
       });
   }
 

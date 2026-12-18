@@ -31,6 +31,7 @@ import {
 import { VisibilityRuleKindPipe } from 'editor/src/app/pipes/visibility-rule-kind.pipe';
 import { VisibilityRuleOperatorOfferedPipe } from 'editor/src/app/pipes/visibility-rule-operator-offered.pipe';
 import { VisibilityRuleTakesValuePipe } from 'editor/src/app/pipes/visibility-rule-takes-value.pipe';
+import { InvalidVisibilityPatternPipe } from 'editor/src/app/pipes/invalid-visibility-pattern.pipe';
 import { VisibilityRuleTarget } from 'editor/src/app/utils/visibility-rule-targets';
 
 describe('VisibilityRulesDialogComponent', () => {
@@ -54,6 +55,7 @@ describe('VisibilityRulesDialogComponent', () => {
         VisibilityRuleEditorComponent,
         VisibilityRulesHelpComponent,
         VisibilityRuleKindPipe, VisibilityRuleOperatorOfferedPipe, VisibilityRuleTakesValuePipe,
+        InvalidVisibilityPatternPipe,
         NumberFieldDirective, NumberFieldBadInputDirective
       ],
       imports: [

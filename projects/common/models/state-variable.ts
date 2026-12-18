@@ -23,6 +23,16 @@ export class StateVariable implements StateVariableProperties {
     this.value = value;
   }
 
+  /**
+   * Whether the player keeps a variable of its own under this alias: `section-<page>-<section>`, counted from 0,
+   * remembers that a section with visibility rules has been shown (`SectionVisibilityHandlingDirective`). A state
+   * variable under the same alias takes that memory over when the unit is resumed, and a section already shown is
+   * hidden again (#1926).
+   */
+  static isReservedAlias(alias: string): boolean {
+    return /^section-\d+-\d+$/.test(alias);
+  }
+
   getVariableInfo(): VariableInfo {
     return {
       id: this.id,

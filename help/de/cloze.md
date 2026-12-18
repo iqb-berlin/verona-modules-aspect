@@ -42,8 +42,9 @@ einzelnen Lücke eingestellt. Eine Lücke hat die Einstellungen ihres Elements; 
   werden kann, muss die Liste, aus der gezogen wird, die Lücke unter *Verbundene Ablegelisten* führen (siehe
   [Ablegeliste](drop-list.html)).
 - **Optionsfeld:** die *Optionen*, zwischen denen gewählt wird, und die *Vorbelegung*, eine von ihnen oder
-  *undefiniert*. Mit *Gewählte Option durchstreichen* wird die gewählte Option durchgestrichen statt farbig
-  hinterlegt; mit *vertikale Ausrichtung* stehen die Optionen untereinander statt nebeneinander.
+  *undefiniert*. Die Vorbelegung gehört zu ihrer Option: Wird die Option verschoben, wandert sie mit; wird sie entfernt,
+  entfällt sie. Mit *Gewählte Option durchstreichen* wird die gewählte Option durchgestrichen statt farbig hinterlegt;
+  mit *vertikale Ausrichtung* stehen die Optionen untereinander statt nebeneinander.
 - **Klappliste:** *Optionen*, *Vorbelegung* und *Deselektion erlauben*, wie im Kapitel [Klappliste](dropdown.html).
   Eine *Beschriftung* hat sie im Lückentext nicht, weil er keine zeigt.
 - **Kontrollkästchen:** *Beschriftung*, mit *Bild statt Textbeschriftung* ein Bild statt des Textes, *Vorbelegung*
@@ -59,11 +60,12 @@ einzelnen Lücke eingestellt. Eine Lücke hat die Einstellungen ihres Elements; 
 - **Alle Eingabeelemente:** *Pflichtfeld* mit *Warnmeldung*.
 - **Eingabefeld:** *Minimallänge* mit *Minimalwert Warnmeldung*, *Maximallänge* mit *Eingabe auf Maximallänge
   begrenzen* und *Maximalwert Warnmeldung* sowie *Muster* mit *Muster Warnmeldung* für die Prüfung der Eingabe: Passt
-  sie nicht, zeigt der Player an der Lücke die Warnmeldung. Mit *Minimallänge* oder *Muster* gilt eine leere Lücke auch
+  sie nicht, zeigt der Player an der Lücke die Warnmeldung. Alternativen im *Muster* stehen in Klammern, wie beim
+  [Eingabefeld](text-field.html) beschrieben. Mit *Minimallänge* oder *Muster* gilt eine leere Lücke auch
   ohne *Pflichtfeld* als nicht ausgefüllt, und der Player zeigt die *Warnmeldung* von *Pflichtfeld*; sie lässt sich
   dann auch ohne *Pflichtfeld* ändern. Mit *Eingabe auf Maximallänge begrenzen*, zunächst
-  angekreuzt, lässt sich nicht mehr eingeben, als *Maximallänge* erlaubt. Dazu *Tastatur* und *Eingabehilfe* (siehe
-  [Eingabehilfen und Tastaturen](input-assistance.html)).
+  angekreuzt, lässt sich nicht mehr eingeben, einfügen oder hineinziehen, als *Maximallänge* erlaubt. Dazu *Tastatur*
+  und *Eingabehilfe* (siehe [Eingabehilfen und Tastaturen](input-assistance.html)).
 - **Optionsfeld:** *Nicht gewählte Optionen durchstreichen*: Sobald gewählt ist, werden die übrigen Optionen
   durchgestrichen. Das schließt *Gewählte Option durchstreichen* aus.
 - **Ablegeliste:** *Nur ein Element*, *Verdrängen erlauben*, *Potentielle Ablagen hervorheben* und die übrigen

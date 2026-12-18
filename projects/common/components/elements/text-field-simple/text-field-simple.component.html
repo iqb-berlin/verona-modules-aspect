@@ -22,6 +22,7 @@
        [formControl]="elementFormControl"
        [value]="elementModel.value"
        (paste)="onPaste.emit($event)"
+       (drop)="onDrop.emit($event)"
        (keydown)="onKeyDown.emit({keyboardEvent: $event, inputElement: input})"
        (focus)="focusChanged.emit({ inputElement: input, focused: true })"
        (blur)="focusChanged.emit({ inputElement: input, focused: false })">

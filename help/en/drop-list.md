@@ -93,7 +93,9 @@ Every drop list delivers a variable under its ID. Its value is the list of the I
 end, in their order. An empty list delivers an empty list.
 
 Which values are possible follows from the connections: the items of the list itself and those of all lists from which
-items may be dragged into it. In the assignment above, the target list for the forest can therefore receive the IDs of
+items may be dragged into it, also by way of other lists. No foreign item passes through a list with *Elemente
+kopieren* (copy items) or *Platzhalter anzeigen* (show placeholders), since it only takes back its own. In the
+assignment above, the target list for the forest can therefore receive the IDs of
 fox, shark and eagle.
 
 The ID of an item is what the coding sees, not its text. It is best given before the coding is set up in the studio.

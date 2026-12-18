@@ -68,11 +68,11 @@ With an input aid these settings are added:
 - *Pfeiltasten hinzufügen* (add arrow keys): four arrow keys with which the cursor moves.
 - *Eingabetaste hinzufügen* (add Enter key), only for the text area: a wide key for a new line.
 - *Bearbeitung anderer Zeichen verhindern* (prevent editing other characters): only the characters of the input aid
-  get into the field, also from a real keyboard and the on-screen keyboard. Pasting from the clipboard does not work.
-  Other keys of a real keyboard have no effect; backspace and delete remove characters, the arrow keys and the Enter
-  key only work when they are added to the input aid. Characters of
-  the *Vorbelegung* (preset) that are not on the keys can neither be deleted nor overwritten. That way part of
-  the answer can be given, such as "x =" in front of a number.
+  get into the field, also from a real keyboard and the on-screen keyboard. Pasting from the clipboard does not work,
+  nor does dragging text into a text field, a gap, a text area or a spell-correct element. Other keys of a real
+  keyboard have no effect; backspace and delete remove characters, the arrow keys and the Enter key only work when
+  they are added to the input aid. Characters of the *Vorbelegung* (preset) that are not on the keys can neither be
+  deleted nor overwritten. That way part of the answer can be given, such as "x =" in front of a number.
 
 ![The floating input aid](input-assistance-keypad.png "On a PC: a text field with the floating input aid for French special characters.")
 

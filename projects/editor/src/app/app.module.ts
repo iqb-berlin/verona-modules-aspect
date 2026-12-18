@@ -110,6 +110,7 @@ import { PageNumberPipe } from 'editor/src/app/pipes/page-number.pipe';
 import { VisibilityRuleKindPipe } from 'editor/src/app/pipes/visibility-rule-kind.pipe';
 import { VisibilityRuleOperatorOfferedPipe } from 'editor/src/app/pipes/visibility-rule-operator-offered.pipe';
 import { VisibilityRuleTakesValuePipe } from 'editor/src/app/pipes/visibility-rule-takes-value.pipe';
+import { InvalidVisibilityPatternPipe } from 'editor/src/app/pipes/invalid-visibility-pattern.pipe';
 import {
   VisibilityRulesHelpComponent
 } from 'editor/src/app/components/dialogs/visibility-rules-help/visibility-rules-help.component';
@@ -196,6 +197,7 @@ export const myCustomTooltipDefaults: MatTooltipDefaultOptions = {
     VisibilityRuleKindPipe,
     VisibilityRuleOperatorOfferedPipe,
     VisibilityRuleTakesValuePipe,
+    InvalidVisibilityPatternPipe,
     VisibilityRulesHelpComponent,
     IDEditDialogComponent,
     OverviewDialogComponent,

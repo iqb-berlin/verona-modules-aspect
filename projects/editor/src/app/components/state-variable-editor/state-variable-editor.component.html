@@ -1,5 +1,8 @@
-<div class="fx-row-start-stretch fx-gap-10">
-  <mat-form-field>
+<!-- `subscriptSizing="dynamic"`: the reserved subscript is one line, and a message below the ID takes two, whose
+     second disappeared behind the button that adds a variable (#1926). The field of the value keeps the reserved line,
+     so that the rows stay apart as before; aligned at the top, the two fields stay the same height. -->
+<div class="fx-row-start-start fx-gap-10">
+  <mat-form-field class="id-field" subscriptSizing="dynamic">
     <mat-label>{{'stateVariableId' | translate}}</mat-label>
     <input matInput #idInput [class.error]="error"
            [ngModel]="stateVariable.alias"

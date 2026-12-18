@@ -1,5 +1,10 @@
 Allgemein
 =========
+## next
+### Fehlerbehebungen
+- **Eingabefeld**
+  - Bei Schreibschutz ist der Knopf zum Leeren ausgegraut und löscht nichts. Bisher ließ sich der Wert im Player über × löschen, auch eine Vorbelegung oder eine wiederhergestellte Antwort ([#1917](https://github.com/iqb-berlin/verona-modules-aspect/issues/1917))
+
 ## editor/3.2.0+player/3.2.0
 ### Neue Funktionen
 - **Formelfeld**

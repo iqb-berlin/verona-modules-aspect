@@ -28,12 +28,14 @@
     <div matSuffix
          class="fx-row-center-baseline">
       <!--        TODO nicht zu sehen-->
-      <button *ngIf="elementModel.clearable"
-              type="button"
-              mat-icon-button aria-label="Clear"
-              (click)="elementFormControl.setValue('')">
-        <mat-icon>close</mat-icon>
-      </button>
+      @if (elementModel.clearable) {
+        <button type="button"
+                mat-icon-button aria-label="Clear"
+                [disabled]="elementModel.readOnly"
+                (click)="elementFormControl.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
     </div>
     <mat-error *ngIf="elementFormControl.errors">
       {{elementFormControl.errors | errorTransform: elementModel}}

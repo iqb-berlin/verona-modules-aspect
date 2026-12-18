@@ -10,7 +10,8 @@
     <legend>{{'section-menu.rows' | translate }}</legend>
     <mat-form-field appearance="outline">
       <mat-label>{{ 'section-menu.rowCount' | translate }}</mat-label>
-      <input matInput type="number" required [min]="maxRowIndex" aspectNumberField #rowCountField="aspectNumberField"
+      <input matInput type="number" required [min]="maxRowIndex" aspectNumberField aspectWholeNumber
+             #rowCountField="aspectNumberField"
              [ngModel]="combinedProperties.gridRowSizes.length"
              (click)="$event.stopPropagation()"
              (numberChange)="commitCount('gridRowSizes', $event)"
@@ -33,7 +34,7 @@
     <legend>{{'section-menu.columns' | translate }}</legend>
     <mat-form-field appearance="outline">
       <mat-label>{{ 'section-menu.columnCount' | translate }}</mat-label>
-      <input matInput type="number" required [min]="maxColIndex" aspectNumberField
+      <input matInput type="number" required [min]="maxColIndex" aspectNumberField aspectWholeNumber
              #columnCountField="aspectNumberField"
              [ngModel]="combinedProperties.gridColumnSizes.length"
              (click)="$event.stopPropagation()"

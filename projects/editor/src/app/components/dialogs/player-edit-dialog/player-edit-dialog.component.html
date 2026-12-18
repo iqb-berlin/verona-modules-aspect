@@ -136,7 +136,7 @@
             <mat-form-field appearance="fill">
               <mat-label>{{ 'player.minRuns' | translate }}</mat-label>
               <input matInput type="number" min="0"
-                     aspectNumberField required #minRunsField="aspectNumberField"
+                     aspectNumberField aspectWholeNumber required #minRunsField="aspectNumberField"
                      [ngModel]="newPlayerConfig.minRuns"
                      (numberChange)="commitNumber('minRuns', $event)">
               <mat-error>{{ minRunsField.errorText }}</mat-error>
@@ -145,7 +145,7 @@
             <mat-form-field appearance="fill">
               <mat-label>{{ 'player.maxRuns' | translate }}</mat-label>
               <input matInput type="number" min="0"
-                     aspectNumberField required #maxRunsField="aspectNumberField"
+                     aspectNumberField aspectWholeNumber required #maxRunsField="aspectNumberField"
                      [ngModel]="newPlayerConfig.maxRuns"
                      (numberChange)="commitNumber('maxRuns', $event)">
               <mat-error>{{ maxRunsField.errorText }}</mat-error>

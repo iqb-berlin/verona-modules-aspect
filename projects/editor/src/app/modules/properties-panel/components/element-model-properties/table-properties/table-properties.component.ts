@@ -66,16 +66,17 @@ export class TablePropertiesComponent implements OnInit, OnDestroy {
    * emptied box: an empty number input has no range underflow, so it passed as valid and the whole
    * size array was cut to nothing, silently and without a message (#1164).
    *
-   * `required` closes that, and the two refusals want different words. `min` is about this table -
-   * the row you are trying to drop still has something in it - while an empty box is simply not a
-   * count. They are told apart by the value: a box refused for being empty carries null.
+   * `required` closes that, and the refusals want different words. `min` is about this table - the
+   * row you are trying to drop still has something in it - while an empty box or a fraction is
+   * simply not a count (#1967). They are told apart by the value: a box refused for being empty
+   * carries null, one refused for a fraction carries that fraction.
    */
   commitCount(property: 'gridColumnSizes' | 'gridRowSizes',
               update: { value: number | null; isInputValid: boolean }): void {
     if (!update.isInputValid || update.value === null) {
       this.messageService.showError(this.translateService.instant(
         // eslint-disable-next-line no-nested-ternary
-        update.value === null ? 'inputInvalid' :
+        update.value === null || !Number.isInteger(update.value) ? 'inputInvalid' :
           (property === 'gridColumnSizes' ?
             'propertiesPanel.sizeArrayNotEmptyColumn' :
             'propertiesPanel.sizeArrayNotEmptyRow')

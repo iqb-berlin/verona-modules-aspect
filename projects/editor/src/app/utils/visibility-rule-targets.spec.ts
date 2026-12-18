@@ -3,6 +3,7 @@ import { ImageElement } from 'common/models/elements/image';
 import { ButtonElement } from 'common/models/elements/button';
 import { TextAreaMathElement } from 'common/models/elements/text-area-math';
 import { GeometryElement } from 'common/models/elements/geometry';
+import { WidgetPeriodicTableElement } from 'common/models/elements/widget-periodic-table';
 import { VisibilityRuleOperators } from 'common/models/visibility-rule';
 import { VisibilityRuleTargets } from './visibility-rule-targets';
 
@@ -26,6 +27,17 @@ describe('VisibilityRuleTargets', () => {
       const withMagnifier = new ImageElement({ type: 'image', id: 'i', alias: 'i' });
       withMagnifier.magnifier = true;
       expect(VisibilityRuleTargets.isOffered(withMagnifier)).toBe(true);
+    });
+
+    /* With a maximum of 0 the player takes no answer from it, so a rule asking whether it was edited never
+       held (#1959). */
+    it('should offer a periodic table only when something can be selected in it', () => {
+      const periodicTable = (maxNumberOfSelections: number) => new WidgetPeriodicTableElement({
+        type: 'widget-periodic-table', id: 'p', alias: 'p', maxNumberOfSelections
+      });
+
+      expect(VisibilityRuleTargets.isOffered(periodicTable(0))).toBe(false);
+      expect(VisibilityRuleTargets.isOffered(periodicTable(1))).toBe(true);
     });
 
     it('should offer a drawing, of which only a change can be asked', () => {

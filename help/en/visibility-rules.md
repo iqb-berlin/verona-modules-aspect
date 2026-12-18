@@ -22,8 +22,8 @@ sections). + adds a condition, the bin beside it removes it. A condition has thr
 
 If there is neither an element a condition can ask about nor a state variable, the dialog only says *Bitte zuerst
 Elemente oder Zustandsvariablen anlegen* (please create elements or state variables first). A condition cannot ask
-about buttons, triggers, frames and marking panels, about a text only when marking is possible in it, and about a
-picture only with a magnifier.
+about buttons, triggers, frames and marking panels, about a text only when marking is possible in it, about a picture
+only with a magnifier, and about a periodic table only when something can be selected in it.
 
 What is compared depends on the element: for a text field the text, for radio buttons the number of the selected
 option, for audio and video the number of runs. The question mark at the top right of the dialog opens a table on

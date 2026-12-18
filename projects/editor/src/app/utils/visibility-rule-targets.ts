@@ -1,6 +1,7 @@
 import { UIElement } from 'common/models/elements/element';
 import { TextElement } from 'common/models/elements/text';
 import { ImageElement } from 'common/models/elements/image';
+import { WidgetPeriodicTableElement } from 'common/models/elements/widget-periodic-table';
 import { VisibilityRuleOperators, VisibilityRuleTargetType } from 'common/models/visibility-rule';
 import { UIElementType } from 'common/models/ui-element-interfaces';
 
@@ -75,11 +76,15 @@ const WITHOUT_ANSWER: UIElementType[] = ['button', 'trigger', 'frame', 'marking-
  * element deleted since -- is offered every operator, as before.
  */
 export class VisibilityRuleTargets {
-  /** Whether a new rule can refer to the element: it has to report an answer that can change. */
+  /**
+   * Whether a new rule can refer to the element: it has to report an answer that can change. A periodic table that is
+   * only there to look at never does, as the player takes no answer from it (#1959).
+   */
   static isOffered(element: UIElement): boolean {
     if (WITHOUT_ANSWER.includes(element.type)) return false;
     if (element instanceof TextElement) return element.isSelectable();
     if (element instanceof ImageElement) return element.magnifier;
+    if (element instanceof WidgetPeriodicTableElement) return !element.isViewOnly();
     return KINDS[element.type] !== undefined;
   }
 

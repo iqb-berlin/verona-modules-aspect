@@ -52,12 +52,14 @@
 
     <div class="button-group fx-column-start-stretch">
       @if (unitService.expertMode) {
-        <mat-checkbox [style.align-self]="'center'"
-                      [indeterminate]="interactionIndeterminate"
-                      [checked]="interactionEnabled"
-                      (change)="setElementInteractionEnabled($event.checked)">
-          {{'propertiesPanel.setElementInteractionEnabled' | translate }}
-        </mat-checkbox>
+        @if (interactionOffered) {
+          <mat-checkbox [style.align-self]="'center'"
+                        [indeterminate]="interactionIndeterminate"
+                        [checked]="interactionEnabled"
+                        (change)="setElementInteractionEnabled($event.checked)">
+            {{'propertiesPanel.setElementInteractionEnabled' | translate }}
+          </mat-checkbox>
+        }
         <button mat-raised-button
                 [disabled]="selectedElements.length > 1 || selectionService.isCompoundChildSelected"
                 (click)="duplicateElement()">

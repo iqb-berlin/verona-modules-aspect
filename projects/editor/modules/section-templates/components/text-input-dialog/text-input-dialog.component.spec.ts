@@ -18,6 +18,9 @@ import {
   NumberFieldBadInputDirective
 } from 'editor/modules/editor-shared/directives/number-field-bad-input.directive';
 import { NumberFieldDirective } from 'editor/modules/editor-shared/directives/number-field.directive';
+import {
+  NumberFieldWholeNumberDirective
+} from 'editor/modules/editor-shared/directives/number-field-whole-number.directive';
 import { MessageService } from 'editor/src/app/services/message.service';
 import {
   InputWizardDialogComponent
@@ -54,7 +57,8 @@ describe('InputWizardDialogComponent', () => {
         InputWizardDialogComponent,
         MockRichTextEditorComponent,
         NumberFieldDirective,
-        NumberFieldBadInputDirective
+        NumberFieldBadInputDirective,
+        NumberFieldWholeNumberDirective
       ],
       imports: [
         CommonModule,
@@ -216,6 +220,18 @@ describe('InputWizardDialogComponent', () => {
 
     it('should refuse a count above the maximum and put the box back', async () => {
       await edit('12');
+
+      expect(component.answerCount).toBe(1);
+      expect(box().value).toBe('1');
+      expect(messageService.showWarning).toHaveBeenCalledTimes(1);
+    });
+
+    /* With sub-question texts, raising the count to a fraction asked for `new Array(1.5)` texts, which
+       throws (#1967). */
+    it('should refuse a fractional count', async () => {
+      component.numberingWithText = true;
+
+      await edit('2.5');
 
       expect(component.answerCount).toBe(1);
       expect(box().value).toBe('1');

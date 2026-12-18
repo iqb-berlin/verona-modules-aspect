@@ -46,6 +46,17 @@ describe('WidgetPeriodicTableElement', () => {
     expect([1, '3', 118].map(viewOnly)).toEqual([false, false, false]);
   });
 
+  /* The widget reads its maximum with `parseInt`, so a stored 0.5 offers no selection there. Read as
+     more than 0 here, the editor announced a variable that never got a value (#1958). */
+  it('should read a stored fraction by its whole part, as the widget does (#1958)', () => {
+    const viewOnly = (max: unknown): boolean => new WidgetPeriodicTableElement({
+      id: 'p1', type: 'widget-periodic-table', maxNumberOfSelections: max as number
+    }).isViewOnly();
+
+    expect([0.5, '0.5', 0.9].map(viewOnly)).toEqual([true, true, true]);
+    expect([1.5, '1.5'].map(viewOnly)).toEqual([false, false]);
+  });
+
   /* The editor loads a unit without the normalizer, so what the constructor does not copy is replaced
      by the default and written back on the next save. */
   it('should keep every stored widget setting', () => {

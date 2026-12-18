@@ -356,13 +356,15 @@ export class NumberFieldDirective implements OnInit, DoCheck, OnDestroy {
   }
 
   /**
-   * The reason, in the words of the field: what the browser could not read first, then an empty box, then the
-   * limits, which name their value. After a refusal it adds that the last valid value is back.
+   * The reason, in the words of the field: what the browser could not read first, then an empty box, then a
+   * fraction where only whole numbers count (`NumberFieldWholeNumberDirective`), then the limits, which name their
+   * value. After a refusal it adds that the last valid value is back.
    */
   private reasonOf(errors: ValidationErrors | null, refused: boolean): string {
     const group = refused ? 'numberFieldRefused' : 'numberField';
     if (errors?.badInput) return this.translate(`${group}.badInput`);
     if (errors?.required) return this.translate(`${group}.required`);
+    if (errors?.wholeNumber) return this.translate(`${group}.wholeNumber`);
     if (errors?.min) return this.translate(`${group}.min`, { min: errors.min.min });
     if (errors?.max) return this.translate(`${group}.max`, { max: errors.max.max });
     return this.translate(`${group}.invalid`);

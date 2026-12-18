@@ -31,6 +31,9 @@ import {
   NumberFieldBadInputDirective
 } from 'editor/modules/editor-shared/directives/number-field-bad-input.directive';
 import { NumberFieldDirective } from 'editor/modules/editor-shared/directives/number-field.directive';
+import {
+  NumberFieldWholeNumberDirective
+} from 'editor/modules/editor-shared/directives/number-field-whole-number.directive';
 import { MoveSectionUpAllowedPipe } from 'editor/src/app/pipes/move-section-up-allowed.pipe';
 import { SectionMenuComponent } from 'editor/src/app/components/section-menu/section-menu.component';
 import { EditorPage } from 'editor/src/app/models/editor-page';
@@ -91,7 +94,7 @@ describe('SectionMenuComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         SectionMenuComponent, MockSizeInputPanelComponent, MoveSectionUpAllowedPipe,
-        NumberFieldDirective, NumberFieldBadInputDirective
+        NumberFieldDirective, NumberFieldBadInputDirective, NumberFieldWholeNumberDirective
       ],
       imports: [
         CommonModule,
@@ -232,6 +235,16 @@ describe('SectionMenuComponent', () => {
       await edit(boxes()[1], '0');
 
       expect(sectionService.updateSectionProperty).not.toHaveBeenCalled();
+      expect(boxes()[1].value).toBe('2');
+    });
+
+    /* Raising the count to a fraction asked for `Array(0.5)` more tracks, which throws: the error prompt came up, and
+       the box went on showing a count that was never applied (#1967). */
+    it('should refuse a fractional row count', async () => {
+      await edit(boxes()[1], '2.5');
+
+      expect(sectionService.updateSectionProperty).not.toHaveBeenCalled();
+      expect(messageService.showWarning).toHaveBeenCalledTimes(1);
       expect(boxes()[1].value).toBe('2');
     });
 

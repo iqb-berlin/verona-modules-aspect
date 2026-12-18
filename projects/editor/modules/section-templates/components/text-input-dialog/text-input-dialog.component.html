@@ -7,7 +7,8 @@
 
   <h3>{{ 'sectionTemplates.answerCount' | translate }}</h3>
   <mat-form-field class="align-start">
-    <input matInput type="number" min="1" max="9" required aspectNumberField #answerCountField="aspectNumberField"
+    <input matInput type="number" min="1" max="9" required aspectNumberField aspectWholeNumber
+           #answerCountField="aspectNumberField"
            [ngModel]="answerCount"
            (numberChange)="commitAnswerCount($event)"
            (numberCommit)="applyAnswerCount()">
@@ -55,7 +56,7 @@
     } @else {
       <mat-form-field [style]="'width: 270px;'">
         <mat-label>{{ 'sectionTemplates.expectedCharsCount' | translate }}</mat-label>
-        <input matInput type="number" min="1" required aspectNumberField
+        <input matInput type="number" min="1" required aspectNumberField aspectWholeNumber
                #expectedCharsCountField="aspectNumberField"
                [ngModel]="expectedCharsCount" [disabled]="!multilineInputs"
                (numberChange)="commitExpectedCharsCount($event)">

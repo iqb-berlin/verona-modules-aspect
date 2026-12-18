@@ -32,7 +32,8 @@
      (combinedProperties.rowCount !== undefined && combinedProperties.hasDynamicRowCount === undefined)) {
   <mat-form-field class="wide-form-field" appearance="fill" [subscriptSizing]="hintSizing">
     <mat-label>{{'rows' | translate }}</mat-label>
-    <input matInput type="number" min="1" required aspectNumberField #rowCountField="aspectNumberField"
+    <input matInput type="number" min="1" required aspectNumberField aspectWholeNumber
+           #rowCountField="aspectNumberField"
            [ngModel]="combinedProperties.rowCount"
            (numberChange)="updateModel.emit(
                   { property: 'rowCount', value: $event.value, isInputValid: $event.isInputValid })">
@@ -49,7 +50,7 @@
 @if (combinedProperties.expectedCharactersCount !== undefined && combinedProperties.hasDynamicRowCount) {
   <mat-form-field class="wide-form-field" appearance="fill" [subscriptSizing]="hintSizing">
     <mat-label>{{'propertiesPanel.expectedCharactersCount' | translate }}</mat-label>
-    <input matInput type="number" min="1" required aspectNumberField
+    <input matInput type="number" min="1" required aspectNumberField aspectWholeNumber
            #expectedCharactersCountField="aspectNumberField"
            [disabled]="!!combinedProperties.hasAutoHeight"
            [ngModel]="combinedProperties.expectedCharactersCount"

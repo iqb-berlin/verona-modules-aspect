@@ -11,7 +11,7 @@ import { IsVisibleIndex } from 'player/src/app/models/is-visible-index.interface
   selector: 'aspect-page-scroll-button',
   templateUrl: './page-scroll-button.component.html',
   styleUrls: ['./page-scroll-button.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class PageScrollButtonComponent implements AfterViewInit, OnDestroy {

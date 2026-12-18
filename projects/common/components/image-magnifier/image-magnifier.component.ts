@@ -8,6 +8,8 @@ import { ValueChangeElement } from 'common/models/input-element-interfaces';
   selector: 'aspect-image-magnifier',
   templateUrl: './image-magnifier.component.html',
   styleUrls: ['./image-magnifier.component.scss'],
+  /* Not OnPush: the template reads the size of the picture from the page, and Angular is not told when that
+     changes. In the editor the glass is drawn before the picture is loaded and would stay empty (#1903). */
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })

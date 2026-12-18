@@ -136,7 +136,7 @@
       "none": "keine",
       "onlyChanged": "– (nur „wurde bearbeitet“)",
       "kind": {
-        "text": { "elements": "Eingabefeld, Eingabebereich, Wort korrigieren", "compared": "der eingegebene Text", "answered": "nicht leer" },
+        "text": { "elements": "Eingabefeld, Eingabebereich, Wort korrigieren", "compared": "der eingegebene Text", "answered": "mehr als Leerzeichen" },
         "mathField": { "elements": "Formelfeld", "compared": "die Formel als LaTeX, Zeilen durch Leerzeichen getrennt", "answered": "nicht leer" },
         "textAreaMath": { "elements": "Formelbereich", "compared": "Text und Formeln (als LaTeX) hintereinander", "answered": "Text oder Formel mit mehr als Leerzeichen" },
         "mathTable": { "elements": "Rechenkästchen", "compared": "die Ergebniszeile", "answered": "ein freies Kästchen ausgefüllt" },

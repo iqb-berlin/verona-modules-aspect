@@ -202,6 +202,8 @@ describe('OptionsFieldSetComponent', () => {
 
     component.addImageOption();
 
+    // Left is where the image of a label without a position stands (#1898).
+    expect(dialogService.showLabelEditDialog).toHaveBeenCalledWith({ text: '', imgSrc: null, imgPosition: 'left' });
     expect(elementService.updateElementsProperty).toHaveBeenCalledWith(
       [selectedElement],
       'options',

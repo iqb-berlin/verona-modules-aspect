@@ -252,6 +252,8 @@ export function createTwopageSection(
       value: options.options.map(option => ({
         text: options.srcUseImages ? '' : option,
         imgSrc: options.srcUseImages ? option : undefined,
+        // Left is where the image of a value without a position stands (#1898).
+        imgPosition: options.srcUseImages ? 'left' : undefined,
         originListID: 'id_placeholder'
       })),
       orientation: options.srcUseImages ? 'flex' : 'vertical',

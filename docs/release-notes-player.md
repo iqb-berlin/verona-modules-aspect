@@ -4,6 +4,9 @@ Player
 ### Fehlerbehebungen
 - **Eingabefeld, Lückentext, Tabelle**
   - Ist die Eingabe auf die Maximallänge begrenzt, wirken Tab, Pos1, Ende, Eingabe- und Escape-Taste sowie Tastenkürzel mit Strg oder Cmd auch in einem fast oder ganz vollen Feld. Bisher zählte der Player den Namen der Taste als Text: Bei einer Maximallänge von 3 führte Tab schon nach dem ersten Zeichen nicht mehr aus dem Feld ([#1928](https://github.com/iqb-berlin/verona-modules-aspect/issues/1928))
+  - Text lässt sich nicht mehr über die Maximallänge hinaus in das Feld ziehen. Passt er nicht hinein, bleibt er, wo er war ([#1940](https://github.com/iqb-berlin/verona-modules-aspect/issues/1940))
+- **Eingabehilfe**
+  - In ein Feld mit *Bearbeitung anderer Zeichen verhindern* lässt sich kein Text mehr ziehen, so wie sich keiner einfügen lässt ([#1940](https://github.com/iqb-berlin/verona-modules-aspect/issues/1940))
 - **Klappliste**
   - Hat die Testperson eine vorbelegte Auswahl abgewählt, bleibt die Klappliste beim Fortsetzen der Aufgabe leer. Bisher stand wieder die Vorbelegung da, während als Antwort kein Wert gemeldet wurde ([#1922](https://github.com/iqb-berlin/verona-modules-aspect/issues/1922))
   - Eine Klappliste, deren Vorbelegung hinter der letzten Option liegt, bleibt leer und meldet keine Antwort. Bisher blieb die ganze Aufgabe leer. So eine Vorbelegung blieb im Editor zurück, wenn die vorbelegte Option entfernt wurde ([#1923](https://github.com/iqb-berlin/verona-modules-aspect/issues/1923))

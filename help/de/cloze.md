@@ -63,8 +63,8 @@ einzelnen Lücke eingestellt. Eine Lücke hat die Einstellungen ihres Elements; 
   sie nicht, zeigt der Player an der Lücke die Warnmeldung. Mit *Minimallänge* oder *Muster* gilt eine leere Lücke auch
   ohne *Pflichtfeld* als nicht ausgefüllt, und der Player zeigt die *Warnmeldung* von *Pflichtfeld*; sie lässt sich
   dann auch ohne *Pflichtfeld* ändern. Mit *Eingabe auf Maximallänge begrenzen*, zunächst
-  angekreuzt, lässt sich nicht mehr eingeben, als *Maximallänge* erlaubt. Dazu *Tastatur* und *Eingabehilfe* (siehe
-  [Eingabehilfen und Tastaturen](input-assistance.html)).
+  angekreuzt, lässt sich nicht mehr eingeben, einfügen oder hineinziehen, als *Maximallänge* erlaubt. Dazu *Tastatur*
+  und *Eingabehilfe* (siehe [Eingabehilfen und Tastaturen](input-assistance.html)).
 - **Optionsfeld:** *Nicht gewählte Optionen durchstreichen*: Sobald gewählt ist, werden die übrigen Optionen
   durchgestrichen. Das schließt *Gewählte Option durchstreichen* aus.
 - **Ablegeliste:** *Nur ein Element*, *Verdrängen erlauben*, *Potentielle Ablagen hervorheben* und die übrigen

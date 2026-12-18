@@ -65,7 +65,8 @@ A gap has the settings of its element; what is different in a cloze is described
   warning message) to check the input: if it does not fit, the player shows the warning message at the gap. With
   *Minimallänge* or *Muster*, an empty gap counts as not filled in even without *Pflichtfeld*, and the player shows
   the *Warnmeldung* of *Pflichtfeld*; it can then be changed without *Pflichtfeld* as well. With
-  *Eingabe auf Maximallänge begrenzen*, ticked at first, no more can be typed than *Maximallänge* allows. Besides,
+  *Eingabe auf Maximallänge begrenzen*, ticked at first, no more can be typed, pasted or dragged in than *Maximallänge*
+  allows. Besides,
   *Tastatur* (keyboard) and *Eingabehilfe* (input aid, see [input aids and keyboards](input-assistance.html)).
 - **Optionsfeld (toggle button):** *Nicht gewählte Optionen durchstreichen* (cross out the options not chosen): once a
   choice is made, the other options are crossed out. This excludes *Gewählte Option durchstreichen*.

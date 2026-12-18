@@ -34,7 +34,7 @@ Formeln das [Formelfeld](math-field.html).
 - *Minimallänge* mit *Minimalwert Warnmeldung*: Wird das Feld mit einer kürzeren Antwort verlassen, zeigt der Player
   darunter die Warnmeldung, zunächst „Eingabe zu kurz“. 0 oder leer heißt keine Mindestlänge.
 - *Maximallänge* mit *Eingabe auf Maximallänge begrenzen* und *Maximalwert Warnmeldung*: Mit dem Haken, der zunächst
-  gesetzt ist, lässt sich über die Maximallänge hinaus nichts eingeben, auch nicht durch Einfügen. Ohne ihn zeigt der
+  gesetzt ist, lässt sich über die Maximallänge hinaus nichts eingeben, auch nicht durch Einfügen oder Hineinziehen. Ohne ihn zeigt der
   Player bei einer längeren Antwort die Warnmeldung, zunächst „Eingabe zu lang“. 0 oder leer heißt keine Begrenzung.
 - *Muster* mit *Muster Warnmeldung*: ein regulärer Ausdruck, dem die ganze Antwort entsprechen muss, etwa `[0-9]+` für
   eine ganze Zahl ohne Vorzeichen. Sonst zeigt der Player die Warnmeldung, zunächst „Eingabe entspricht nicht der

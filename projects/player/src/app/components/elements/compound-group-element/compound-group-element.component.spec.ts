@@ -22,6 +22,7 @@ import { AudioElement } from 'common/models/elements/audio';
 import { PropertyGroupGenerators } from 'common/models/elements/property-group-interfaces';
 import { TextElement } from 'common/models/elements/text';
 import { TextFieldElement } from 'common/models/elements/text-field';
+import { TextFieldSimpleElement } from 'common/models/elements/text-field-simple';
 import { MarkingPanelMarkingData } from 'common/models/marking-data';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
 import { VeronaPostService } from 'player/modules/verona/services/verona-post.service';
@@ -239,7 +240,12 @@ describe('CompoundGroupElementComponent', () => {
     initComponent(createTable([]));
     const child = createChild(new TextFieldElement({
       type: 'text-field', id: 'text-field_1', alias: 'alias_1'
-    }), { onKeyDown: new EventEmitter(), onPaste: new EventEmitter(), focusChanged: new EventEmitter() });
+    }), {
+      onKeyDown: new EventEmitter(),
+      onPaste: new EventEmitter(),
+      onDrop: new EventEmitter(),
+      focusChanged: new EventEmitter()
+    });
 
     component.registerCompoundChildren([child]);
 
@@ -252,13 +258,38 @@ describe('CompoundGroupElementComponent', () => {
     const elementModel = new TextFieldElement({ type: 'text-field', id: 'text-field_1', alias: 'text-field_1' });
     elementModel.value = 'stored';
     const child = createChild(elementModel, {
-      onKeyDown: new EventEmitter(), onPaste: new EventEmitter(), focusChanged: new EventEmitter()
+      onKeyDown: new EventEmitter(),
+      onPaste: new EventEmitter(),
+      onDrop: new EventEmitter(),
+      focusChanged: new EventEmitter()
     });
 
     component.registerCompoundChildren([child]);
 
     expect(unitStateService.registerElementCode)
       .toHaveBeenCalledWith('text-field_1', 'text-field_1', 'stored', child.domElement, 1);
+  });
+
+  /* A gap or a table cell hands its drop on to the limit the field has (#1940). */
+  it('should refuse text dropped into a child that would make it longer than its maximum length (#1940)', () => {
+    initComponent(createTable([]));
+    const elementModel = new TextFieldSimpleElement({ type: 'text-field-simple', id: 'gap_1', alias: 'gap_1' });
+    elementModel.maxLength = 3;
+    elementModel.isLimitedToMaxLength = true;
+    const onDrop = new EventEmitter<DragEvent>();
+    component.registerCompoundChildren([createChild(elementModel, {
+      onKeyDown: new EventEmitter(), onPaste: new EventEmitter(), onDrop, focusChanged: new EventEmitter()
+    })]);
+    const input = document.createElement('input');
+    input.value = 'ab';
+    const dataTransfer = new DataTransfer();
+    dataTransfer.setData('text/plain', 'xyz');
+    const event = new DragEvent('drop', { dataTransfer, cancelable: true });
+    Object.defineProperty(event, 'target', { value: input });
+
+    onDrop.emit(event);
+
+    expect(event.defaultPrevented).toBe(true);
   });
 
   it('should register a button child without a value', () => {

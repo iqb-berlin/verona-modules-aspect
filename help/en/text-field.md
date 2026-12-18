@@ -41,7 +41,7 @@ text field of the [cloze](cloze.html), for formulas the [formula field](math-fie
   means no minimum length.
 - *Maximallänge* (maximum length) with *Eingabe auf Maximallänge begrenzen* (limit input to maximum length) and
   *Maximalwert Warnmeldung* (maximum warning message): with the tick, which is set at first, nothing can be typed
-  beyond the maximum length, nor pasted. Without it the player shows the warning for a longer answer, "Eingabe zu
+  beyond the maximum length, nor pasted or dragged in. Without it the player shows the warning for a longer answer, "Eingabe zu
   lang" (input too long) at first. 0 or empty means no limit.
 - *Muster* (pattern) with *Muster Warnmeldung* (pattern warning message): a regular expression the whole answer has to
   match, such as `[0-9]+` for a whole number without a sign. Otherwise the player shows the warning, "Eingabe

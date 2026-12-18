@@ -1,5 +1,5 @@
 import {
-  Component, inject, Input, signal
+  Component, EventEmitter, inject, Input, Output, signal
 } from '@angular/core';
 import { TextAreaElement } from 'common/models/elements/text-area';
 import { TextInputComponent } from 'common/directives/text-input-component.directive';
@@ -16,6 +16,7 @@ import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.di
 })
 export class TextAreaComponent extends TextInputComponent {
   @Input() elementModel!: TextAreaElement;
+  @Output() onDrop = new EventEmitter<DragEvent>();
   dynamicRows: number = 0;
   @Input() tableMode: boolean = false;
   /** Whether the element stands in a dynamically positioned section, where alone a maximum height limits

@@ -5,6 +5,7 @@
     #elementComponent
     [parentForm]="form"
     [elementModel]="elementModel | cast: TextAreaElement"
+    (onDrop)="onDrop($event, elementModel)"
     (onKeyDown)="detectHardwareKeyboard(elementModel);"
     (focusChanged)="toggleKeyInput($event, elementComponent)">
   </aspect-text-area>
@@ -14,6 +15,7 @@
     [parentForm]="form"
     [elementModel]="elementModel | cast: TextFieldElement"
     (onPaste)="onPaste($event, elementModel)"
+    (onDrop)="onDrop($event, elementModel)"
     (onKeyDown)="detectHardwareKeyboard(elementModel); checkInputLimitation($event, elementModel)"
     (focusChanged)="toggleKeyInput($event, elementComponent)">
   </aspect-text-field>
@@ -22,6 +24,7 @@
     #elementComponent
     [parentForm]="form"
     [elementModel]="elementModel | cast: SpellCorrectElement"
+    (onDrop)="onDrop($event, elementModel)"
     (onKeyDown)="detectHardwareKeyboard(elementModel);"
     (focusChanged)="toggleKeyInput($event, elementComponent)">
   </aspect-spell-correct>

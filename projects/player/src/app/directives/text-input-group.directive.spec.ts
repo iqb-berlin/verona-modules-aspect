@@ -75,6 +75,19 @@ describe('TextInputGroupDirective', () => {
     return event;
   };
 
+  /* Dispatched on the field, as the browser does; `dropEffect` is what the browser reports for the drag. Outside
+     a drag, Chromium keeps the `dropEffect` of a DataTransfer at `none`, so the test gives it one of its own. */
+  const drop = (text: string, elementModel: TextFieldElement, dropEffect: DataTransfer['dropEffect'] = 'move'):
+  DragEvent => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.setData('text/plain', text);
+    Object.defineProperty(dataTransfer, 'dropEffect', { value: dropEffect, writable: true });
+    const event = new DragEvent('drop', { dataTransfer, cancelable: true });
+    inputElement.addEventListener('drop', dropEvent => directive.onDrop(dropEvent, elementModel), { once: true });
+    inputElement.dispatchEvent(event);
+    return event;
+  };
+
   const keyDown = (key: string, elementModel: TextFieldElement,
                    modifiers: KeyboardEventInit = {}): KeyboardEvent => {
     const keyboardEvent = new KeyboardEvent('keydown', { key, cancelable: true, ...modifiers });
@@ -228,6 +241,59 @@ describe('TextInputGroupDirective', () => {
 
   it('should block an empty paste for limited elements', () => {
     expect(paste('', createTextField(5, true)).defaultPrevented).toBe(true);
+  });
+
+  describe('dropping text into a field (#1940)', () => {
+    it('should refuse text from elsewhere that makes the field too long, and leave it where it came from', () => {
+      inputElement.value = 'x';
+
+      const event = drop('abcde', createTextField(3, true));
+
+      expect(event.defaultPrevented).toBe(true);
+      expect(event.dataTransfer?.dropEffect).toBe('none');
+    });
+
+    it('should take text from elsewhere that fits', () => {
+      inputElement.value = 'x';
+
+      expect(drop('ab', createTextField(3, true)).defaultPrevented).toBe(false);
+    });
+
+    it('should not count the field\'s own selection, which a drop from elsewhere does not replace', () => {
+      inputElement.value = 'xy';
+      inputElement.setSelectionRange(0, 2);
+
+      expect(drop('ab', createTextField(3, true)).defaultPrevented).toBe(true);
+    });
+
+    /* Dragged within the field, the text is the field's selection, and the field keeps the focus. WebKit
+       reports such a move with `dropEffect` `none`. */
+    it('should let text be moved within a full field', () => {
+      inputElement.value = 'abc';
+      inputElement.focus();
+      inputElement.setSelectionRange(0, 1);
+
+      expect(drop('a', createTextField(3, true), 'move').defaultPrevented).toBe(false);
+      expect(drop('a', createTextField(3, true), 'none').defaultPrevented).toBe(false);
+    });
+
+    it('should refuse a copy within a full field', () => {
+      inputElement.value = 'abc';
+      inputElement.focus();
+      inputElement.setSelectionRange(0, 1);
+
+      expect(drop('a', createTextField(3, true), 'copy').defaultPrevented).toBe(true);
+    });
+
+    it('should refuse any drop into a field restricted to its input assistance, as it refuses a paste', () => {
+      expect(drop(',', createRestrictedTextField()).defaultPrevented).toBe(true);
+    });
+
+    it('should take any drop into a field without limitation', () => {
+      inputElement.value = 'abcde';
+
+      expect(drop('fghij', createTextField(3, false)).defaultPrevented).toBe(false);
+    });
   });
 
   it('should block a keystroke that exceeds the maximum length', () => {

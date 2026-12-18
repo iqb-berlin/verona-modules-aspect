@@ -7,7 +7,7 @@ import {
   selector: 'aspect-keyboard-key',
   templateUrl: './keyboard-key.component.html',
   styleUrls: ['./keyboard-key.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class KeyboardKeyComponent {

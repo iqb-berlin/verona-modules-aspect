@@ -8,7 +8,7 @@ import { InputAssistancePreset } from 'common/models/input-element-interfaces';
   selector: 'aspect-keypad-key',
   templateUrl: './keypad-key.component.html',
   styleUrls: ['./keypad-key.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class KeypadKeyComponent {

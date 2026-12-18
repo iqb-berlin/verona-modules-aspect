@@ -37,7 +37,7 @@ describe('KeypadComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(KeypadComponent);
     component = fixture.componentInstance;
-    component.preset = 'numbers';
+    fixture.componentRef.setInput('preset', 'numbers');
     fixture.detectChanges();
   });
 

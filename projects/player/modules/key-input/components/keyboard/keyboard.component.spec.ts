@@ -116,8 +116,8 @@ describe('KeyboardComponent', () => {
   });
 
   it('should not show an additional row without input assistance', () => {
-    component.preset = 'french';
-    component.addInputAssistanceToKeyboard = false;
+    fixture.componentRef.setInput('preset', 'french');
+    fixture.componentRef.setInput('addInputAssistanceToKeyboard', false);
     component.ngOnInit();
     fixture.detectChanges();
 
@@ -126,8 +126,8 @@ describe('KeyboardComponent', () => {
   });
 
   it('should show the characters of the input assistance as additional row', () => {
-    component.preset = 'french';
-    component.addInputAssistanceToKeyboard = true;
+    fixture.componentRef.setInput('preset', 'french');
+    fixture.componentRef.setInput('addInputAssistanceToKeyboard', true);
 
     component.ngOnInit();
     fixture.detectChanges();
@@ -138,8 +138,8 @@ describe('KeyboardComponent', () => {
   });
 
   it('should switch the additional row to the shift characters', () => {
-    component.preset = 'french';
-    component.addInputAssistanceToKeyboard = true;
+    fixture.componentRef.setInput('preset', 'french');
+    fixture.componentRef.setInput('addInputAssistanceToKeyboard', true);
     component.ngOnInit();
 
     component.evaluateClickedKeyValue('Shift');
@@ -149,8 +149,8 @@ describe('KeyboardComponent', () => {
   });
 
   it('should keep the default characters for presets without shift layout', () => {
-    component.preset = 'numbers';
-    component.addInputAssistanceToKeyboard = true;
+    fixture.componentRef.setInput('preset', 'numbers');
+    fixture.componentRef.setInput('addInputAssistanceToKeyboard', true);
     component.ngOnInit();
     const defaultRow = [...component.additionalRow];
 

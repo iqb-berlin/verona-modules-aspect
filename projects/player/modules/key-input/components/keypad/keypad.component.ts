@@ -9,7 +9,7 @@ import { InputAssistanceCustomStyle, InputAssistancePreset } from 'common/models
   selector: 'aspect-keypad',
   templateUrl: './keypad.component.html',
   styleUrls: ['./keypad.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class KeypadComponent implements OnInit {

@@ -35,8 +35,8 @@ describe('KeypadKeyComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(KeypadKeyComponent);
     component = fixture.componentInstance;
-    component.keyStyle = 'square';
-    component.key = 'a';
+    fixture.componentRef.setInput('keyStyle', 'square');
+    fixture.componentRef.setInput('key', 'a');
     fixture.detectChanges();
   });
 
@@ -48,7 +48,7 @@ describe('KeypadKeyComponent', () => {
   });
 
   it('should render character-icon for single character keys', () => {
-    component.key = 'b';
+    fixture.componentRef.setInput('key', 'b');
     fixture.detectChanges();
     const icon = fixture.debugElement.query(By.css('character-icon'));
     expect(icon).toBeTruthy();
@@ -56,7 +56,7 @@ describe('KeypadKeyComponent', () => {
   });
 
   it('should render mat-icon for special keys', () => {
-    component.key = 'Backspace';
+    fixture.componentRef.setInput('key', 'Backspace');
     fixture.detectChanges();
     const icon = fixture.debugElement.query(By.css('mat-icon'));
     expect(icon).toBeTruthy();
@@ -64,27 +64,27 @@ describe('KeypadKeyComponent', () => {
   });
 
   it('should apply correct classes based on position and keyStyle', () => {
-    component.position = 'right';
-    component.keyStyle = 'square';
+    fixture.componentRef.setInput('position', 'right');
+    fixture.componentRef.setInput('keyStyle', 'square');
     fixture.detectChanges();
     const button = fixture.debugElement.query(By.css('button'));
     expect(button.nativeElement.classList).toContain('fixed-keypad-key');
     expect(button.nativeElement.classList).toContain('square-key');
 
-    component.keyStyle = 'round';
+    fixture.componentRef.setInput('keyStyle', 'round');
     fixture.detectChanges();
     const roundButton = fixture.debugElement.query(By.css('button'));
     expect(roundButton.nativeElement.classList).toContain('round-key');
   });
 
   it('should apply dark mode class when darkMode is true', () => {
-    component.darkMode = true;
-    component.keyStyle = 'square';
+    fixture.componentRef.setInput('darkMode', true);
+    fixture.componentRef.setInput('keyStyle', 'square');
     fixture.detectChanges();
     const button = fixture.debugElement.query(By.css('button'));
     expect(button.nativeElement.classList).toContain('square-dark-mode');
 
-    component.keyStyle = 'round';
+    fixture.componentRef.setInput('keyStyle', 'round');
     fixture.detectChanges();
     const roundButton = fixture.debugElement.query(By.css('button'));
     expect(roundButton.nativeElement.classList).toContain('round-dark-mode');

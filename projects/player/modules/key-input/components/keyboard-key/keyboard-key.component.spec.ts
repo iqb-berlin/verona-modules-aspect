@@ -20,8 +20,8 @@ describe('KeyboardKeyComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(KeyboardKeyComponent);
     component = fixture.componentInstance;
-    component.key = 'a';
-    component.alternativeKey = null;
+    fixture.componentRef.setInput('key', 'a');
+    fixture.componentRef.setInput('alternativeKey', null);
     fixture.detectChanges();
   });
 
@@ -31,7 +31,7 @@ describe('KeyboardKeyComponent', () => {
   });
 
   it('should show an alternative key next to the character', () => {
-    component.alternativeKey = 'A';
+    fixture.componentRef.setInput('alternativeKey', 'A');
 
     fixture.detectChanges();
 
@@ -39,7 +39,7 @@ describe('KeyboardKeyComponent', () => {
   });
 
   it('should mark multi character keys as control keys', () => {
-    component.key = 'Backspace';
+    fixture.componentRef.setInput('key', 'Backspace');
 
     fixture.detectChanges();
 
@@ -48,7 +48,7 @@ describe('KeyboardKeyComponent', () => {
   });
 
   it('should not mark the space key as control key', () => {
-    component.key = 'Space';
+    fixture.componentRef.setInput('key', 'Space');
 
     fixture.detectChanges();
 
@@ -56,7 +56,7 @@ describe('KeyboardKeyComponent', () => {
   });
 
   it('should mark the close key as dark control key', () => {
-    component.key = 'close';
+    fixture.componentRef.setInput('key', 'close');
 
     fixture.detectChanges();
 
@@ -65,7 +65,7 @@ describe('KeyboardKeyComponent', () => {
 
   it('should show an icon for every control key', () => {
     ['Return', 'Backspace', 'Shift', 'ShiftUp', 'Space', 'close'].forEach(key => {
-      component.key = key;
+      fixture.componentRef.setInput('key', key);
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css('.center-icon'))).toBeTruthy();

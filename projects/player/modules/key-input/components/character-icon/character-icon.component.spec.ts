@@ -22,7 +22,7 @@ describe('CharacterIconComponent', () => {
   });
 
   it('should size itself with the given size', () => {
-    component.size = 40;
+    fixture.componentRef.setInput('size', 40);
 
     fixture.detectChanges();
 

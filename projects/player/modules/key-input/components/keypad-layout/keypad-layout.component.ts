@@ -12,7 +12,7 @@ import { KeyInputLayout } from '../../configs/key-layout';
   selector: 'aspect-keypad-layout',
   templateUrl: './keypad-layout.component.html',
   styleUrls: ['./keypad-layout.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class KeypadLayoutComponent implements OnInit {

@@ -10,7 +10,7 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
     '[style.width.px]': 'size',
     '[style.height.px]': 'size'
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class CharacterIconComponent {

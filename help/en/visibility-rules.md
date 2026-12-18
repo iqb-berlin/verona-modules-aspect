@@ -30,7 +30,8 @@ option, for audio and video the number of runs. The question mark at the top rig
 this, and below the *Wert* a hint for the selected element is shown.
 
 *Muster* (pattern) is a regular expression the whole compared value has to match. Alternatives go in brackets, such as
-`(ja|nein)`, as described for the [text field](text-field.html).
+`(ja|nein)`, as described for the [text field](text-field.html). If the pattern is no regular expression, *Kein gültiges
+Muster* (not a valid pattern) is shown below the *Wert* (value).
 
 As soon as there is a condition, *Logische Verknüpfung der Bedingungen* (logical connective of the conditions) and the
 further settings appear above it. The connective decides whether one condition is enough (*ODER*, or, selected at

@@ -106,6 +106,7 @@
     "notChanged": "wurde nicht bearbeitet",
     "contains": "Enthält",
     "pattern":  "Muster",
+    "invalidPattern": "Kein gültiges Muster",
     "minLength": "Minimale Länge",
     "maxLength": "Maximale Länge",
     "hint": {

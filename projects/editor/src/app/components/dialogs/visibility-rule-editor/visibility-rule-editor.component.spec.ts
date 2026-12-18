@@ -13,6 +13,7 @@ import {
 import { VisibilityRuleKindPipe } from 'editor/src/app/pipes/visibility-rule-kind.pipe';
 import { VisibilityRuleOperatorOfferedPipe } from 'editor/src/app/pipes/visibility-rule-operator-offered.pipe';
 import { VisibilityRuleTakesValuePipe } from 'editor/src/app/pipes/visibility-rule-takes-value.pipe';
+import { InvalidVisibilityPatternPipe } from 'editor/src/app/pipes/invalid-visibility-pattern.pipe';
 
 describe('VisibilityRuleEditorComponent', () => {
   let component: VisibilityRuleEditorComponent;
@@ -23,7 +24,8 @@ describe('VisibilityRuleEditorComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         VisibilityRuleEditorComponent,
-        VisibilityRuleKindPipe, VisibilityRuleOperatorOfferedPipe, VisibilityRuleTakesValuePipe
+        VisibilityRuleKindPipe, VisibilityRuleOperatorOfferedPipe, VisibilityRuleTakesValuePipe,
+        InvalidVisibilityPatternPipe
       ],
       imports: [
         CommonModule,
@@ -57,6 +59,14 @@ describe('VisibilityRuleEditorComponent', () => {
     expect(idModel.value).toBe('checkbox_1');
     expect(operatorModel.value).toBe('=');
     expect(valueModel.value).toBe('true');
+  });
+
+  /* A pattern stored before the check is marked as soon as the dialog opens (#1927). */
+  it('should say under the value that a pattern is no regular expression (#1927)', () => {
+    component.visibilityRule = { id: 'text-field_1', operator: 'pattern', value: '[' };
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.error-hint')?.textContent).toContain('visibilityRule.invalidPattern');
   });
 
   it('should emit the updated rule when the control id changes', () => {

@@ -24,11 +24,16 @@
   </mat-form-field>
 
   @if (visibilityRule.operator | visibilityRuleTakesValue) {
+    @let invalidPattern = visibilityRule.value | invalidVisibilityPattern : visibilityRule.operator;
     <mat-form-field>
       <mat-label>{{'section.value' | translate}}</mat-label>
       <input matInput
+             [class.error]="invalidPattern"
              [(ngModel)]="visibilityRule.value"
              (ngModelChange)="visibilityRuleChange.emit(visibilityRule)">
+      @if (invalidPattern) {
+        <mat-hint class="error-hint">{{'visibilityRule.invalidPattern' | translate}}</mat-hint>
+      }
     </mat-form-field>
   }
 </div>

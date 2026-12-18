@@ -1,7 +1,10 @@
+// eslint-disable-next-line max-classes-per-file
 import {
   ComponentFixture, fakeAsync, flush, TestBed, tick
 } from '@angular/core/testing';
-import { SimpleChange } from '@angular/core';
+import {
+  ChangeDetectionStrategy, Component, NgModule, SimpleChange
+} from '@angular/core';
 import { MathfieldElement, Selector } from 'mathlive';
 import { MatButtonToggle, MatButtonToggleChange, MatButtonToggleModule } from '@angular/material/button-toggle';
 import { userEvent } from 'vitest/browser';
@@ -9,7 +12,20 @@ import { EmptyBoxRestorer } from 'common/modules/math-editor/utils/empty-box-res
 import { EmptyScriptDeletion } from 'common/modules/math-editor/utils/empty-script-deletion';
 import { ENTER_KEY } from 'common/modules/math-editor/configs/formula-keyboard-presets.config';
 import { MathFieldRowsHeightPipe } from 'common/pipes/math-field-rows-height.pipe';
+import { MathEditorModule } from 'common/modules/math-editor/math-editor.module';
 import { MathInputComponent } from './math-input.component';
+
+/* The properties panel around the preset field is OnPush and is not told of what happens in the field. */
+@Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<aspect-math-input value="x\\text{abc}" [enableModeSwitch]="true"></aspect-math-input>'
+})
+class OnPushHostComponent {}
+
+/* The compiler reads an inline template against the module its component belongs to. */
+@NgModule({ declarations: [OnPushHostComponent], imports: [MathEditorModule] })
+class OnPushHostModule {}
 
 describe('MathInputComponent', () => {
   let component: MathInputComponent;
@@ -2506,5 +2522,29 @@ describe('MathInputComponent', () => {
       tick();
       expect(emitSpy).toHaveBeenCalledTimes(1);
     }));
+  });
+});
+
+describe('MathInputComponent in an OnPush component', () => {
+  it('should show the mode of the place the cursor is moved to (#1903)', async () => {
+    await TestBed.configureTestingModule({ imports: [OnPushHostModule] }).compileComponents();
+    const hostFixture = TestBed.createComponent(OnPushHostComponent);
+    const shownMode = (): string | undefined => {
+      hostFixture.detectChanges();
+      return hostFixture.nativeElement.querySelector('.mat-button-toggle-checked')?.textContent.trim();
+    };
+    expect(shownMode()).toBe('Text');
+    await hostFixture.whenStable();
+    expect(shownMode()).toBe('Text');
+    const field: MathfieldElement = hostFixture.nativeElement.querySelector('math-field');
+
+    field.executeCommand('moveToMathfieldStart');
+    field.executeCommand('moveToNextChar');
+    expect(field.mode).toBe('math');
+    expect(shownMode()).toBe('Formel');
+
+    field.executeCommand('moveToMathfieldEnd');
+    expect(field.mode).toBe('text');
+    expect(shownMode()).toBe('Text');
   });
 });

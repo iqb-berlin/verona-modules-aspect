@@ -42,8 +42,9 @@ einzelnen Lücke eingestellt. Eine Lücke hat die Einstellungen ihres Elements; 
   werden kann, muss die Liste, aus der gezogen wird, die Lücke unter *Verbundene Ablegelisten* führen (siehe
   [Ablegeliste](drop-list.html)).
 - **Optionsfeld:** die *Optionen*, zwischen denen gewählt wird, und die *Vorbelegung*, eine von ihnen oder
-  *undefiniert*. Mit *Gewählte Option durchstreichen* wird die gewählte Option durchgestrichen statt farbig
-  hinterlegt; mit *vertikale Ausrichtung* stehen die Optionen untereinander statt nebeneinander.
+  *undefiniert*. Die Vorbelegung gehört zu ihrer Option: Wird die Option verschoben, wandert sie mit; wird sie entfernt,
+  entfällt sie. Mit *Gewählte Option durchstreichen* wird die gewählte Option durchgestrichen statt farbig hinterlegt;
+  mit *vertikale Ausrichtung* stehen die Optionen untereinander statt nebeneinander.
 - **Klappliste:** *Optionen*, *Vorbelegung* und *Deselektion erlauben*, wie im Kapitel [Klappliste](dropdown.html).
   Eine *Beschriftung* hat sie im Lückentext nicht, weil er keine zeigt.
 - **Kontrollkästchen:** *Beschriftung*, mit *Bild statt Textbeschriftung* ein Bild statt des Textes, *Vorbelegung*

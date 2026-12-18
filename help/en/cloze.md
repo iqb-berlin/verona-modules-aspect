@@ -40,10 +40,11 @@ A gap has the settings of its element; what is different in a cloze is described
   gap takes one item only from the start; an item dropped later replaces the one there, which goes back to its list.
   For anything to be dragged into the gap at all, the list it comes from has to name the gap under *Verbundene
   Ablegelisten*, see [Ablegeliste](drop-list.html).
-- **Optionsfeld (toggle button):** the *Optionen* (options) to choose from, and the *Vorbelegung* (preset), one of
-  them or *undefiniert* (undefined). With *Gewählte Option durchstreichen* (cross out the chosen option) the chosen
-  option is crossed out instead of coloured; with *vertikale Ausrichtung* (vertical alignment) the options stand one
-  below the other instead of side by side.
+- **Optionsfeld (toggle button):** the *Optionen* (options) to choose from, and the *Vorbelegung* (preset), one of them
+  or *undefiniert* (undefined). The preset belongs to its option: moved, the option takes it along; removed, it takes it
+  away. With *Gewählte Option durchstreichen* (cross out the chosen option) the chosen option is crossed out instead of
+  coloured; with *vertikale Ausrichtung* (vertical alignment) the options stand one below the other instead of side by
+  side.
 - **Klappliste (dropdown):** *Optionen* (options), *Vorbelegung* (preset) and *Deselektion erlauben* (allow
   deselection), as in the chapter [dropdown](dropdown.html). It has no *Beschriftung* (label) in a cloze, since the cloze shows none.
 - **Kontrollkästchen (checkbox):** *Beschriftung* (label), with *Bild statt Textbeschriftung* (picture instead of

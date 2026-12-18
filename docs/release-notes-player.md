@@ -4,6 +4,7 @@ Player
 ### Fehlerbehebungen
 - **Klappliste**
   - Hat die Testperson eine vorbelegte Auswahl abgewählt, bleibt die Klappliste beim Fortsetzen der Aufgabe leer. Bisher stand wieder die Vorbelegung da, während als Antwort kein Wert gemeldet wurde ([#1922](https://github.com/iqb-berlin/verona-modules-aspect/issues/1922))
+  - Eine Klappliste, deren Vorbelegung hinter der letzten Option liegt, bleibt leer und meldet keine Antwort. Bisher blieb die ganze Aufgabe leer. So eine Vorbelegung blieb im Editor zurück, wenn die vorbelegte Option entfernt wurde ([#1923](https://github.com/iqb-berlin/verona-modules-aspect/issues/1923))
 
 ## 3.2.0
 ### Neue Funktionen

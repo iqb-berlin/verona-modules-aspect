@@ -35,6 +35,8 @@ Editor
   - Mit „Minimallänge“ oder „Muster“ lässt sich die „Warnmeldung“ von „Pflichtfeld“ auch ohne „Pflichtfeld“ ändern. Der Player zeigt sie in diesem Fall bei einem leeren Feld, bisher war ihr Text dann nicht zu ändern ([#1893](https://github.com/iqb-berlin/verona-modules-aspect/issues/1893))
 - **Optionsfelder mit Bild, Optionentabelle, Assistent Drag & Drop**
   - Eine Option aus „Option mit Bild hinzufügen“ und ein Wert mit Bild aus „Zuordnung (2-seitig)“ bekommen die „Bildposition“ „links“, so wie sie schon angezeigt wurden. Fehlt die Bildposition bei einem Bild, zeigt der Dialog „links“ statt eines leeren Felds ([#1898](https://github.com/iqb-berlin/verona-modules-aspect/issues/1898))
+- **Optionen: Klappliste, Optionsfelder, Bild-Optionsfeld, Optionentabelle, Optionsfeld im Lückentext**
+  - Wird eine Option entfernt oder verschoben, folgt ihr die „Vorbelegung“: Sie wandert mit oder entfällt. Bisher blieb sie an ihrer Stelle; nach dem Verschieben war eine andere Option vorbelegt, nach dem Entfernen wählten Optionsfelder keine Option und meldeten trotzdem eine Antwort, und eine Klappliste führte im Editor zu einem Fehlerdialog. So eine Klappliste bleibt jetzt leer ([#1923](https://github.com/iqb-berlin/verona-modules-aspect/issues/1923))
 
 ## 3.2.0
 ### Neue Funktionen

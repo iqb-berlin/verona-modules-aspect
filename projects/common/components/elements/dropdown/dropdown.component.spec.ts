@@ -55,6 +55,16 @@ describe('DropdownComponent', () => {
     expect(labelElement.textContent).toContain('Test Label');
   });
 
+  /* Removing the preset option left the preset past the end of the list until #1923, and the dropdown threw while
+     drawing it: the unit did not load. Such a unit shows the dropdown empty. */
+  it('should show nothing for a preset past the end of the list (#1923)', () => {
+    component.parentForm.get('test-id')?.setValue(5);
+
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement.querySelector('.mat-mdc-select-value') as HTMLElement).textContent?.trim()).toBe('');
+  });
+
   it('should NOT display label if in clozeContext', () => {
     component.clozeContext = true;
     fixture.detectChanges();

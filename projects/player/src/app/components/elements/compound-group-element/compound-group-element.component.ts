@@ -195,7 +195,7 @@ export class CompoundGroupElementComponent extends TextInputGroupDirective imple
           break;
         default:
           initialValue = ElementModelElementCodeMappingService
-            .mapToElementCodeValue((childModel as InputElement).value, childModel.type);
+            .mapToElementCodeValue(ElementModelElementCodeMappingService.presetOf(childModel), childModel.type);
       }
       this.registerAtUnitStateService(
         childModel.id,

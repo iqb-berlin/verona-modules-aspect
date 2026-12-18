@@ -15,7 +15,8 @@ import { OptionElement } from 'common/models/ui-element-interfaces';
 import {
   LikertRowElement, LikertRowProperties
 } from 'common/models/elements/likert-row';
-import { LikertProperties } from 'common/models/elements/likert';
+import { LikertElement, LikertProperties } from 'common/models/elements/likert';
+import { UIElement } from 'common/models/elements/element';
 import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-properties';
 
 @Component({
@@ -70,11 +71,37 @@ export class OptionsFieldSetComponent {
       property,
       value: this.combinedProperties[property] as Label[]
     });
+    this.movePresets((this.combinedProperties[property] as Label[]).length + 1, preset => {
+      if (preset === optionIndex) return null;
+      return preset > optionIndex ? preset - 1 : preset;
+    });
   }
 
   moveOption(property: 'options', indices: { previousIndex: number, currentIndex: number }): void {
+    const order = (this.combinedProperties[property] as Label[]).map((_, index) => index);
+    moveItemInArray(order, indices.previousIndex, indices.currentIndex);
     moveItemInArray(this.combinedProperties[property] as Label[], indices.previousIndex, indices.currentIndex);
     this.updateModel.emit({ property, value: this.combinedProperties[property] as Label[] });
+    this.movePresets(order.length, preset => order.indexOf(preset));
+  }
+
+  /**
+   * The preset is the index of an option -- in an options table, each row has one -- and stayed where it was when
+   * the options changed: a removed option left a preset pointing past the list, which the dropdown could not draw,
+   * and after a move another option was preset (#1923). It follows its option now, and goes with it. A preset that
+   * already pointed past the list, left behind in a unit from before, belongs to no option: it is cleared rather
+   * than moved, which would turn it into -1 or onto an option nobody chose.
+   */
+  private movePresets(optionCount: number, newIndex: (preset: number) => number | null): void {
+    this.selectionService.getSelectedElements().forEach(element => {
+      const presetHolders: UIElement[] = element.type === 'likert' ? (element as LikertElement).rows : [element];
+      presetHolders.forEach(presetHolder => {
+        const preset = presetHolder.value;
+        if (typeof preset !== 'number') return;
+        const moved = preset >= 0 && preset < optionCount ? newIndex(preset) : null;
+        if (moved !== preset) this.elementService.updateElementsProperty([presetHolder], 'value', moved);
+      });
+    });
   }
 
   editOption(property: 'options', optionIndex: number): void {

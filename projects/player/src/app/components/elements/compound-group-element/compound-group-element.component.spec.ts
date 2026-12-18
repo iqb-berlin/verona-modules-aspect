@@ -16,6 +16,7 @@ import { ClozeElement } from 'common/models/elements/cloze';
 import { LikertElement } from 'common/models/elements/likert';
 import { TableElement, TableProperties } from 'common/models/elements/table';
 import { UIElement } from 'common/models/elements/element';
+import { DropdownElement } from 'common/models/elements/dropdown';
 import { ImageElement } from 'common/models/elements/image';
 import { AudioElement } from 'common/models/elements/audio';
 import { PropertyGroupGenerators } from 'common/models/elements/property-group-interfaces';
@@ -270,6 +271,20 @@ describe('CompoundGroupElementComponent', () => {
 
     expect(unitStateService.registerElementCode)
       .toHaveBeenCalledWith('button_1', 'button_1', null, child.domElement, 1);
+  });
+
+  /* A dropdown preset past the end of the list, left behind by removing its option until #1923, is no answer: in a
+     cloze as well as on its own. */
+  it('should register a dropdown child whose preset is past the end of the list as none (#1923)', () => {
+    initComponent(createTable([]));
+    const dropdown = new DropdownElement({ id: 'dropdown_1', alias: 'dropdown_1', value: 2 });
+    dropdown.options = [{ text: 'A' }, { text: 'B' }];
+    const child = createChild(dropdown, {});
+
+    component.registerCompoundChildren([child]);
+
+    expect(unitStateService.registerElementCode)
+      .toHaveBeenCalledWith('dropdown_1', 'dropdown_1', null, child.domElement, 1);
   });
 
   /*

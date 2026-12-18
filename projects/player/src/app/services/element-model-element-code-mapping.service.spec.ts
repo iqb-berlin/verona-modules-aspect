@@ -530,9 +530,20 @@ describe('ElementModelElementCodeMappingService', () => {
 
   it('should keep a cleared dropdown cleared instead of bringing back its preset (#1922)', () => {
     const elementModel = new DropdownElement({ id: 'dropdown_1', value: 1, allowUnset: true });
+    elementModel.options = [{ text: 'A' }, { text: 'B' }, { text: 'C' }];
     expect(service.mapToElementModelValue(null, elementModel)).toBeNull();
     expect(service.mapToElementModelValue(undefined, elementModel)).toBe(1);
     expect(service.mapToElementModelValue(3, elementModel)).toBe(2);
+  });
+
+  /* Removing the preset option left the preset past the end of the list until #1923. Such a dropdown shows nothing,
+     and reports nothing either. */
+  it('should take a dropdown preset past the end of the list for none (#1923)', () => {
+    const elementModel = new DropdownElement({ id: 'dropdown_1', value: 2 });
+    elementModel.options = [{ text: 'A' }, { text: 'B' }];
+    expect(service.mapToElementModelValue(undefined, elementModel)).toBeNull();
+    elementModel.value = 1;
+    expect(service.mapToElementModelValue(undefined, elementModel)).toBe(1);
   });
 
   it('should treat a stored null like nothing stored for a radio, whose choice cannot be cleared', () => {

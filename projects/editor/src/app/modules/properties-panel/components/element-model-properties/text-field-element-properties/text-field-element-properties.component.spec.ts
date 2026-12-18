@@ -11,6 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
+import { redraw } from 'common/utils/vitest-redraw';
 import {
   MergedCheckboxComponent
 } from 'editor/src/app/modules/properties-panel/components/merged-checkbox/merged-checkbox.component';
@@ -57,7 +58,7 @@ describe('TextFieldElementPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(TextFieldElementPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'text-field',
       textAlign: 'left',
       appearance: 'fill',
@@ -66,7 +67,7 @@ describe('TextFieldElementPropertiesComponent', () => {
       isLimitedToMaxLength: false,
       pattern: '[a-z]+',
       clearable: false
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -78,9 +79,9 @@ describe('TextFieldElementPropertiesComponent', () => {
 
   it('should update the pattern form control on input changes', () => {
     const previousProperties = component.combinedProperties;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'text-field', pattern: '[0-9]+'
-    };
+    });
     const changes: SimpleChanges = {
       combinedProperties: new SimpleChange(previousProperties, component.combinedProperties, false)
     };
@@ -111,7 +112,7 @@ describe('TextFieldElementPropertiesComponent', () => {
     expect(offered()).toContain('propertiesPanel.clearable');
 
     selectionServiceMock.onlyTableChildrenSelected = true;
-    component.combinedProperties = { ...component.combinedProperties };
+    fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties });
     fixture.detectChanges();
 
     expect(offered()).not.toContain('propertiesPanel.appearance');
@@ -170,7 +171,7 @@ describe('TextFieldElementPropertiesComponent', () => {
 
   it('should hide the expert mode fields in simple mode', () => {
     unitServiceMock.expertMode = false;
-    fixture.detectChanges();
+    redraw(fixture);
 
     expect(fixture.nativeElement.textContent).not.toContain('propertiesPanel.minLength');
     expect(fixture.nativeElement.textContent).not.toContain('propertiesPanel.pattern');

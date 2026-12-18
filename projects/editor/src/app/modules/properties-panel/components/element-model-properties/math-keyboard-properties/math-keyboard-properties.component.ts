@@ -22,7 +22,7 @@ import { UnitService } from 'editor/src/app/services/unit.service';
   selector: 'aspect-math-keyboard-properties',
   templateUrl: './math-keyboard-properties.component.html',
   styleUrls: ['./math-keyboard-properties.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class MathKeyboardPropertiesComponent {

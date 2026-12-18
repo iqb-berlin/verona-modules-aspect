@@ -26,7 +26,7 @@ type MathTableWritableProperty = keyof MathTableProperties | keyof VariableLayou
   selector: 'aspect-math-table-properties',
   standalone: false,
   templateUrl: './math-table-properties.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./math-table-properties.component.scss']
 })
 export class MathTablePropertiesComponent {

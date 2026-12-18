@@ -44,13 +44,13 @@ describe('ImagePropertiesComponent', () => {
 
     fixture = TestBed.createComponent(ImagePropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       scale: false,
       magnifier: true,
       allowFullscreen: false,
       magnifierSize: 100,
       magnifierZoom: 1.5
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     // `alt` is set per test below - the fixture above leaves it out so the other tests see the panel
@@ -66,7 +66,7 @@ describe('ImagePropertiesComponent', () => {
       .querySelector('input[type="text"]');
 
     it('should show the current text and emit an edit', () => {
-      component.combinedProperties = { alt: 'Ein Diagramm' };
+      fixture.componentRef.setInput('combinedProperties', { alt: 'Ein Diagramm' });
       fixture.detectChanges();
 
       const input = altInput() as HTMLInputElement;
@@ -164,9 +164,9 @@ describe('ImagePropertiesComponent', () => {
   });
 
   it('should disable the magnifier size when the magnifier is off', async () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       scale: false, magnifier: false, magnifierSize: 100, magnifierZoom: 1.5
-    };
+    });
     fixture.detectChanges();
     // NgModel applies the disabled state in a microtask
     await fixture.whenStable();

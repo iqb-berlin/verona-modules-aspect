@@ -4,6 +4,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule } from '@ngx-translate/core';
+import { redraw } from 'common/utils/vitest-redraw';
 import { UnitService } from 'editor/src/app/services/unit.service';
 import {
   MathKeyboardPresetsIncompletePipe
@@ -32,7 +33,7 @@ describe('MathKeyboardPropertiesComponent', () => {
     fixture = TestBed.createComponent(MathKeyboardPropertiesComponent);
     component = fixture.componentInstance;
     unitServiceMock.expertMode = true;
-    component.combinedProperties = { mathKeyboardPresets: ['math'] };
+    fixture.componentRef.setInput('combinedProperties', { mathKeyboardPresets: ['math'] });
     fixture.detectChanges();
   });
 
@@ -55,7 +56,7 @@ describe('MathKeyboardPropertiesComponent', () => {
   });
 
   it('should render nothing when the property is absent', () => {
-    component.combinedProperties = {};
+    fixture.componentRef.setInput('combinedProperties', {});
     fixture.detectChanges();
 
     expect(select()).toBeNull();
@@ -63,14 +64,14 @@ describe('MathKeyboardPropertiesComponent', () => {
 
   it('should render nothing outside expert mode', () => {
     unitServiceMock.expertMode = false;
-    fixture.detectChanges();
+    redraw(fixture);
 
     expect(select()).toBeNull();
   });
 
   // An empty selection is a value, not an absent property, so the control stays.
   it('should keep the control for an empty preset list', () => {
-    component.combinedProperties = { mathKeyboardPresets: [] };
+    fixture.componentRef.setInput('combinedProperties', { mathKeyboardPresets: [] });
     fixture.detectChanges();
 
     expect(select()).not.toBeNull();
@@ -82,7 +83,9 @@ describe('MathKeyboardPropertiesComponent', () => {
       .map(option => option.value);
 
     it('should warn when the Latin letters are missing, and leave every preset free', () => {
-      component.combinedProperties = { mathKeyboardPresets: ['math', 'greek'], enableModeSwitch: true };
+      fixture.componentRef.setInput('combinedProperties', {
+        mathKeyboardPresets: ['math', 'greek'], enableModeSwitch: true
+      });
       fixture.detectChanges();
 
       expect(fixture.nativeElement.textContent).toContain('formulaPreset.modeSwitchHint');
@@ -90,7 +93,9 @@ describe('MathKeyboardPropertiesComponent', () => {
     });
 
     it('should not warn when the presets of both modes are selected', () => {
-      component.combinedProperties = { mathKeyboardPresets: ['math', 'latin'], enableModeSwitch: true };
+      fixture.componentRef.setInput('combinedProperties', {
+        mathKeyboardPresets: ['math', 'latin'], enableModeSwitch: true
+      });
       fixture.detectChanges();
 
       expect(fixture.nativeElement.textContent).not.toContain('formulaPreset.modeSwitchHint');
@@ -98,7 +103,9 @@ describe('MathKeyboardPropertiesComponent', () => {
 
     // A form field shows one hint on each side, so one hint holds both warnings (#1691).
     it('should show both warnings when only the two layouts of letters are selected', () => {
-      component.combinedProperties = { mathKeyboardPresets: ['latin', 'german'], enableModeSwitch: true };
+      fixture.componentRef.setInput('combinedProperties', {
+        mathKeyboardPresets: ['latin', 'german'], enableModeSwitch: true
+      });
       fixture.detectChanges();
 
       expect(fixture.nativeElement.textContent).toContain('formulaPreset.modeSwitchHint');
@@ -109,7 +116,9 @@ describe('MathKeyboardPropertiesComponent', () => {
   /* Both letter layouts are tabs named „abc“, whether the input mode can be switched or not, so the
      warning does not depend on the switch -- the math text area, which has none, takes the same path. */
   it('should warn when the Latin and the German letters are both selected, without the switch (#1691)', () => {
-    component.combinedProperties = { mathKeyboardPresets: ['math', 'latin', 'german'], enableModeSwitch: false };
+    fixture.componentRef.setInput('combinedProperties', {
+      mathKeyboardPresets: ['math', 'latin', 'german'], enableModeSwitch: false
+    });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('formulaPreset.lettersTwiceHint');

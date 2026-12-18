@@ -7,6 +7,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslateModule } from '@ngx-translate/core';
+import { redraw } from 'common/utils/vitest-redraw';
 import {
   MergedCheckboxComponent
 } from 'editor/src/app/modules/properties-panel/components/merged-checkbox/merged-checkbox.component';
@@ -52,14 +53,14 @@ describe('SliderPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(SliderPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       minValue: 0,
       maxValue: 100,
       showValues: true,
       barStyle: false,
       thumbLabel: false,
       value: 42
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -84,7 +85,7 @@ describe('SliderPropertiesComponent', () => {
   });
 
   it('should offer no preset for an element without a minValue', () => {
-    component.combinedProperties = { value: 42 };
+    fixture.componentRef.setInput('combinedProperties', { value: 42 });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelectorAll('input[type="number"]').length).toBe(0);
@@ -146,7 +147,7 @@ describe('SliderPropertiesComponent', () => {
 
   it('should hide the expert mode checkboxes in simple mode', () => {
     unitServiceMock.expertMode = false;
-    fixture.detectChanges();
+    redraw(fixture);
 
     expect(fixture.nativeElement.querySelectorAll('mat-checkbox').length).toBe(0);
     expect(fixture.nativeElement.querySelectorAll('input[type="number"]').length).toBe(3);
@@ -162,16 +163,16 @@ describe('SliderPropertiesComponent', () => {
     ).map(field => !!field.querySelector('aspect-merged-marker'));
 
     it('should mark a diverging preset', () => {
-      component.combinedProperties = { ...component.combinedProperties, value: null };
-      component.divergingProperties = new Set(['value']);
+      fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, value: null });
+      fixture.componentRef.setInput('divergingProperties', new Set(['value']));
       fixture.detectChanges();
 
       expect(markedBoxes()[2]).toBe(true);
     });
 
     it('should not mark a preset the selection agrees is unset', () => {
-      component.combinedProperties = { ...component.combinedProperties, value: null };
-      component.divergingProperties = new Set<string>();
+      fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, value: null });
+      fixture.componentRef.setInput('divergingProperties', new Set<string>());
       fixture.detectChanges();
 
       expect(markedBoxes()[2]).toBe(false);
@@ -180,8 +181,8 @@ describe('SliderPropertiesComponent', () => {
     /* The bounds keep reading their own value: they are declared `number`, so a null there can only
        have come from the merge, and nothing about them changed. */
     it('should still mark a diverging minimum from its value alone', () => {
-      component.combinedProperties = { ...component.combinedProperties, minValue: null };
-      component.divergingProperties = new Set<string>();
+      fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, minValue: null });
+      fixture.componentRef.setInput('divergingProperties', new Set<string>());
       fixture.detectChanges();
 
       expect(markedBoxes()[0]).toBe(true);

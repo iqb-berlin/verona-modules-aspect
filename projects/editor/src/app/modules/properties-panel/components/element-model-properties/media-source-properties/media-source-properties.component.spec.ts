@@ -48,9 +48,9 @@ describe('MediaSourcePropertiesComponent', () => {
 
     fixture = TestBed.createComponent(MediaSourcePropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'audio', fileName: 'ton.mp3', src: 'data:audio/mp3;base64,abc'
-    };
+    });
     fixture.detectChanges();
   });
 
@@ -62,7 +62,7 @@ describe('MediaSourcePropertiesComponent', () => {
   /* Geometry references a file but has no src, which is why the two controls guard themselves
      separately rather than sharing one condition. */
   it('should show the file name without the source button when there is no src', () => {
-    component.combinedProperties = { type: 'geometry', fileName: 'kreis.ggb' };
+    fixture.componentRef.setInput('combinedProperties', { type: 'geometry', fileName: 'kreis.ggb' });
     fixture.detectChanges();
 
     expect(fileName()).not.toBeNull();
@@ -71,7 +71,7 @@ describe('MediaSourcePropertiesComponent', () => {
 
   // The component is bound for every element type, so both controls have to stay away otherwise.
   it('should render nothing for an element without a file', () => {
-    component.combinedProperties = { type: 'text-field' };
+    fixture.componentRef.setInput('combinedProperties', { type: 'text-field' });
     fixture.detectChanges();
 
     expect(fileName()).toBeNull();
@@ -81,7 +81,7 @@ describe('MediaSourcePropertiesComponent', () => {
   /* An element that has the property but no file yet still shows the readout - with a placeholder,
      because that is the slot the name will appear in once a file is chosen. */
   it('should show the placeholder while no file has been chosen', () => {
-    component.combinedProperties = { type: 'audio', fileName: '', src: null };
+    fixture.componentRef.setInput('combinedProperties', { type: 'audio', fileName: '', src: null });
     fixture.detectChanges();
 
     expect(fileName()).not.toBeNull();
@@ -116,9 +116,9 @@ describe('MediaSourcePropertiesComponent', () => {
   /* Replacing the file leaves the hotspots at their old coordinates just as compressing would, so
      the dialog is told about them on this way in as well (#1399). */
   it('should tell the resize dialog about the hotspots when the file is replaced', async () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'hotspot-image', fileName: 'bild.png', src: 'data:image/png;base64,abc'
-    };
+    });
     const showImageResizeDialog = vi.fn().mockReturnValue(of({ maxWidth: 100 }));
     (dialogService as unknown as { showImageResizeDialog: unknown }).showImageResizeDialog =
       showImageResizeDialog;
@@ -147,9 +147,9 @@ describe('MediaSourcePropertiesComponent', () => {
   /* The type of a selection of mixed element types merges to null, and the dialog to open follows
      from the type - so the panel does not offer the button in the first place (#1152). */
   it('should hide the source button when the element types disagree', () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: null, fileName: 'bild.png', src: 'data:image/png;base64,abc'
-    };
+    });
     fixture.detectChanges();
 
     expect(fileName()).not.toBeNull();
@@ -163,7 +163,7 @@ describe('MediaSourcePropertiesComponent', () => {
      `fileName` can (#1138). */
   describe('a selection whose files differ', () => {
     beforeEach(() => {
-      component.combinedProperties = { type: 'audio', fileName: null, src: null };
+      fixture.componentRef.setInput('combinedProperties', { type: 'audio', fileName: null, src: null });
       fixture.detectChanges();
     });
 
@@ -181,7 +181,7 @@ describe('MediaSourcePropertiesComponent', () => {
     /* Geometry names a file but keeps no src, so there is nothing for this button to replace - it
        has to stay away even though the names differ, which the readout above still reports. */
     it('should keep the button away where the element has no src at all', () => {
-      component.combinedProperties = { type: 'geometry', fileName: null };
+      fixture.componentRef.setInput('combinedProperties', { type: 'geometry', fileName: null });
       fixture.detectChanges();
 
       expect(sourceButton()).toBeNull();
@@ -194,9 +194,9 @@ describe('MediaSourcePropertiesComponent', () => {
      carry hotspots and warns about a size change on its own (#1378, #1399). */
   describe('the compress button', () => {
     it('should be offered for an image that can be scaled', () => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         type: 'image', fileName: 'bild.png', src: 'data:image/png;base64,abc'
-      };
+      });
       fixture.detectChanges();
 
       expect(compressButton()).not.toBeNull();
@@ -208,9 +208,9 @@ describe('MediaSourcePropertiesComponent', () => {
        the `disabledInteractive` way, which is aria-disabled and not the native attribute - that is
        what leaves it able to show the tooltip that names the reason. */
     it('should stay but be disabled for an image no scaler can shrink', () => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         type: 'image', fileName: 'bild.svg', src: 'data:image/svg+xml;base64,abc'
-      };
+      });
       fixture.detectChanges();
 
       expect(compressButton()).not.toBeNull();
@@ -219,25 +219,25 @@ describe('MediaSourcePropertiesComponent', () => {
     });
 
     it('should stay away for media that is not an image', () => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         type: 'audio', fileName: 'ton.mp3', src: 'data:audio/mp3;base64,abc'
-      };
+      });
       fixture.detectChanges();
 
       expect(compressButton()).toBeNull();
     });
 
     it('should be offered for Bildbereiche as well', () => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         type: 'hotspot-image', fileName: 'bild.png', src: 'data:image/png;base64,abc'
-      };
+      });
       fixture.detectChanges();
 
       expect(compressButton()).not.toBeNull();
     });
 
     it('should stay away while the element holds no image', () => {
-      component.combinedProperties = { type: 'image', fileName: '', src: null };
+      fixture.componentRef.setInput('combinedProperties', { type: 'image', fileName: '', src: null });
       fixture.detectChanges();
 
       expect(compressButton()).toBeNull();
@@ -254,7 +254,9 @@ describe('MediaSourcePropertiesComponent', () => {
     });
 
     it('should be disabled, saying why, for an audio already in the format of the import', () => {
-      component.combinedProperties = { type: 'audio', fileName: 'ton.mp3', src: 'data:audio/webm;base64,abc' };
+      fixture.componentRef.setInput('combinedProperties', {
+        type: 'audio', fileName: 'ton.mp3', src: 'data:audio/webm;base64,abc'
+      });
       fixture.detectChanges();
 
       expect(adjustButton().nativeElement.getAttribute('aria-disabled')).toBe('true');
@@ -262,7 +264,9 @@ describe('MediaSourcePropertiesComponent', () => {
     });
 
     it('should be disabled, saying it cannot be read, for an audio that is no base64 data URL', () => {
-      component.combinedProperties = { type: 'audio', fileName: 'ton.mp3', src: 'https://example.org/ton.mp3' };
+      fixture.componentRef.setInput('combinedProperties', {
+        type: 'audio', fileName: 'ton.mp3', src: 'https://example.org/ton.mp3'
+      });
       fixture.detectChanges();
 
       expect(adjustButton().nativeElement.getAttribute('aria-disabled')).toBe('true');
@@ -270,21 +274,23 @@ describe('MediaSourcePropertiesComponent', () => {
     });
 
     it('should stay away for selected audio elements that hold different files', () => {
-      component.combinedProperties = { type: 'audio', fileName: null, src: null };
+      fixture.componentRef.setInput('combinedProperties', { type: 'audio', fileName: null, src: null });
       fixture.detectChanges();
 
       expect(adjustButton()).toBeNull();
     });
 
     it('should stay away while the element holds no audio', () => {
-      component.combinedProperties = { type: 'audio', fileName: '', src: null };
+      fixture.componentRef.setInput('combinedProperties', { type: 'audio', fileName: '', src: null });
       fixture.detectChanges();
 
       expect(adjustButton()).toBeNull();
     });
 
     it('should stay away for media that is not audio', () => {
-      component.combinedProperties = { type: 'video', fileName: 'film.mp4', src: 'data:video/mp4;base64,abc' };
+      fixture.componentRef.setInput('combinedProperties', {
+        type: 'video', fileName: 'film.mp4', src: 'data:video/mp4;base64,abc'
+      });
       fixture.detectChanges();
 
       expect(adjustButton()).toBeNull();
@@ -315,9 +321,9 @@ describe('MediaSourcePropertiesComponent', () => {
   });
 
   it('should emit the compressed image without touching the file name', async () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'image', fileName: 'bild.png', src: 'data:image/png;base64,gross'
-    };
+    });
     const emitted: { property: string; value: unknown }[] = [];
     component.updateModel.subscribe(update => emitted.push(update));
     dialogService.compressEmbeddedImage.mockResolvedValue('data:image/webp;base64,klein');
@@ -331,9 +337,9 @@ describe('MediaSourcePropertiesComponent', () => {
   /* The dialog can only warn about the hotspots if it is told they are there, and this is the one
      element that has them - the flag decides whether the warning appears at all (#1399). */
   it('should tell the dialog that a Bildbereiche element has hotspots pinned to the image', async () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'hotspot-image', fileName: 'bild.png', src: 'data:image/png;base64,gross'
-    };
+    });
     dialogService.compressEmbeddedImage.mockResolvedValue('data:image/webp;base64,klein');
 
     await component.compressImage();
@@ -344,9 +350,9 @@ describe('MediaSourcePropertiesComponent', () => {
   /* Null rather than the unchanged image, so nothing is written back into every selected element
      when the dialog is cancelled. */
   it('should emit nothing when the compression is cancelled', async () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'image', fileName: 'bild.png', src: 'data:image/png;base64,gross'
-    };
+    });
     const emitted: { property: string; value: unknown }[] = [];
     component.updateModel.subscribe(update => emitted.push(update));
     dialogService.compressEmbeddedImage.mockResolvedValue(null);

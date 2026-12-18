@@ -12,6 +12,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
+import { redraw } from 'common/utils/vitest-redraw';
 import { MATH_KEYBOARD_PRESETS, MathKeyboardPreset } from 'common/models/input-element-interfaces';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import {
@@ -65,7 +66,7 @@ describe('PresetValuePropertiesComponent', () => {
 
     fixture = TestBed.createComponent(PresetValuePropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = { type: 'text-area', value: 'preset text' };
+    fixture.componentRef.setInput('combinedProperties', { type: 'text-area', value: 'preset text' });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -82,9 +83,9 @@ describe('PresetValuePropertiesComponent', () => {
   });
 
   it('should offer an option for every entry of an option list', () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'dropdown', value: 0, options: [{ text: 'A' }, { text: 'B' }]
-    };
+    });
     fixture.detectChanges();
 
     const optionSelect = fixture.debugElement.query(By.css('mat-select'));
@@ -96,12 +97,11 @@ describe('PresetValuePropertiesComponent', () => {
   });
 
   /* The closed select shows the preset's text, and the option it names can be renamed while the
-     panel stays open. The merge hands down the element's own option array (`{...elements[0]}`) and
-     `UIElement.setProperty` splices into it to keep the reference intact, so that rename reaches
-     the trigger as an in-place mutation - nothing the binding could be keyed on changes. */
+     panel stays open. The panel then hands down a newly merged object, with the same index as the
+     preset. */
   it('should follow a renamed option in the closed select', async () => {
     const options = [{ text: 'A' }, { text: 'B' }];
-    component.combinedProperties = { type: 'dropdown', value: 1, options };
+    fixture.componentRef.setInput('combinedProperties', { type: 'dropdown', value: 1, options });
     fixture.detectChanges();
 
     /* MatSelect keeps its options in the overlay and renders the custom trigger only once
@@ -117,7 +117,9 @@ describe('PresetValuePropertiesComponent', () => {
     const trigger = () => fixture.debugElement.query(By.css('mat-select-trigger')).nativeElement;
     expect(trigger().textContent).toBe('B');
 
-    options[1].text = 'B neu';
+    fixture.componentRef.setInput('combinedProperties', {
+      type: 'dropdown', value: 1, options: [{ text: 'A' }, { text: 'B neu' }]
+    });
     fixture.detectChanges();
 
     expect(trigger().textContent).toBe('B neu');
@@ -129,24 +131,24 @@ describe('PresetValuePropertiesComponent', () => {
     const marker = (): HTMLElement | null => fixture.nativeElement.querySelector('aspect-merged-marker');
 
     it('should mark a text area', () => {
-      component.combinedProperties = { type: 'text-area', value: null };
-      component.divergingProperties = new Set(['value']);
+      fixture.componentRef.setInput('combinedProperties', { type: 'text-area', value: null });
+      fixture.componentRef.setInput('divergingProperties', new Set(['value']));
       fixture.detectChanges();
 
       expect(marker()).not.toBeNull();
     });
 
     it('should mark a text field', () => {
-      component.combinedProperties = { type: 'text-field', value: null };
-      component.divergingProperties = new Set(['value']);
+      fixture.componentRef.setInput('combinedProperties', { type: 'text-field', value: null });
+      fixture.componentRef.setInput('divergingProperties', new Set(['value']));
       fixture.detectChanges();
 
       expect(marker()).not.toBeNull();
     });
 
     it('should not mark a preset the selection agrees is unset', () => {
-      component.combinedProperties = { type: 'text-area', value: null };
-      component.divergingProperties = new Set<string>();
+      fixture.componentRef.setInput('combinedProperties', { type: 'text-area', value: null });
+      fixture.componentRef.setInput('divergingProperties', new Set<string>());
       fixture.detectChanges();
 
       expect(marker()).toBeNull();
@@ -158,10 +160,10 @@ describe('PresetValuePropertiesComponent', () => {
        placeholder rather than the custom trigger. Written as a test first, and it failed - hence the
        prefix. */
     it('should mark the closed select', async () => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         type: 'dropdown', value: null, options: [{ text: 'A' }, { text: 'B' }]
-      };
-      component.divergingProperties = new Set(['value']);
+      });
+      fixture.componentRef.setInput('divergingProperties', new Set(['value']));
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
@@ -171,10 +173,10 @@ describe('PresetValuePropertiesComponent', () => {
 
     // And it stays out of the way of a preset that is actually set.
     it('should not mark a select whose preset the elements agree on', async () => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         type: 'dropdown', value: 1, options: [{ text: 'A' }, { text: 'B' }]
-      };
-      component.divergingProperties = new Set<string>();
+      });
+      fixture.componentRef.setInput('divergingProperties', new Set<string>());
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
@@ -185,13 +187,13 @@ describe('PresetValuePropertiesComponent', () => {
     /* The formula editor is no mat-form-field, so the marker sits in the label row and speaks for
        both views - the formula one is the default, where a suffix would never be seen. */
     it('should mark the formula field in both views', () => {
-      component.combinedProperties = { type: 'math-field', value: null };
-      component.divergingProperties = new Set(['value']);
+      fixture.componentRef.setInput('combinedProperties', { type: 'math-field', value: null });
+      fixture.componentRef.setInput('divergingProperties', new Set(['value']));
       fixture.detectChanges();
       expect(marker()).not.toBeNull();
 
       component.showLatexEditor = true;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(marker()).not.toBeNull();
     });
@@ -201,14 +203,14 @@ describe('PresetValuePropertiesComponent', () => {
      the elements survives. Offering the select then meant indexing into null - on every change
      detection cycle, because the trigger renders in the closed state too (#1151). */
   it('should not offer the select when the option lists disagree', () => {
-    component.combinedProperties = { type: 'dropdown', value: 0, options: null };
+    fixture.componentRef.setInput('combinedProperties', { type: 'dropdown', value: 0, options: null });
 
     expect(() => fixture.detectChanges()).not.toThrow();
     expect(fixture.debugElement.query(By.css('mat-select'))).toBeNull();
   });
 
   it('should emit the value of the math input', () => {
-    component.combinedProperties = { type: 'math-field', value: '1+1' };
+    fixture.componentRef.setInput('combinedProperties', { type: 'math-field', value: '1+1' });
     fixture.detectChanges();
 
     const mathInput = fixture.debugElement
@@ -223,7 +225,7 @@ describe('PresetValuePropertiesComponent', () => {
   /* Math fields whose layouts differ merge them to null. The math input called `includes` on that as
      soon as it got the focus, and opened no keyboard (#1721). */
   it('should offer every layout in the formula preset of fields whose layouts differ (#1721)', () => {
-    component.combinedProperties = { type: 'math-field', value: null, mathKeyboardPresets: null };
+    fixture.componentRef.setInput('combinedProperties', { type: 'math-field', value: null, mathKeyboardPresets: null });
     fixture.detectChanges();
 
     const mathInput = fixture.debugElement
@@ -232,7 +234,9 @@ describe('PresetValuePropertiesComponent', () => {
   });
 
   it('should offer the layouts the selected math fields agree on in the formula preset', () => {
-    component.combinedProperties = { type: 'math-field', value: null, mathKeyboardPresets: ['greek'] };
+    fixture.componentRef.setInput('combinedProperties', {
+      type: 'math-field', value: null, mathKeyboardPresets: ['greek']
+    });
     fixture.detectChanges();
 
     const mathInput = fixture.debugElement
@@ -241,7 +245,7 @@ describe('PresetValuePropertiesComponent', () => {
   });
 
   it('should switch between formula and latex editor', () => {
-    component.combinedProperties = { type: 'math-field', value: '1+1' };
+    fixture.componentRef.setInput('combinedProperties', { type: 'math-field', value: '1+1' });
     fixture.detectChanges();
 
     const toggleButton = fixture.nativeElement.querySelector('button') as HTMLButtonElement;

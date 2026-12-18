@@ -12,7 +12,7 @@ import { ElementService } from 'editor/src/app/services/element.service';
   selector: 'aspect-cloze-properties',
   templateUrl: './cloze-properties.component.html',
   styleUrls: ['./cloze-properties.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ClozePropertiesComponent {

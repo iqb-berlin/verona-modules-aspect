@@ -151,6 +151,28 @@ describe('AppComponent startCommand loading', () => {
     expect(unitService.allowExpertMode).toBe(false);
   });
 
+  /* A refused unit leaves the old one and its selection in place, so nothing else has the panel drawn again. */
+  it('has the properties panel refreshed without expert mode when the unit is refused (#1903)', () => {
+    const appComponent = new AppComponent(
+      unitService,
+      translateServiceMock as TranslateService,
+      veronaApiServiceMock as VeronaAPIService
+    );
+    appComponent.ngOnInit();
+    const loadedUnit = unitService.unit;
+    const shownExpertModes: boolean[] = [];
+    unitService.elementPropertyUpdated.subscribe(() => shownExpertModes.push(unitService.expertMode));
+
+    startCommand$.next({
+      ...createStartCommand('refused', 'Checkbox'),
+      unitDefinition: JSON.stringify({ ...createCheckboxUnitBlueprint('refused', 'Checkbox'), version: '99.0.0' }),
+      editorConfig: { directDownloadUrl: 'assets', role: 'DEVELOPER' }
+    } as StartCommand);
+
+    expect(unitService.unit).toBe(loadedUnit);
+    expect(shownExpertModes).toEqual([false]);
+  });
+
   it('leaves expert mode to any other role', () => {
     const appComponent = new AppComponent(
       unitService,

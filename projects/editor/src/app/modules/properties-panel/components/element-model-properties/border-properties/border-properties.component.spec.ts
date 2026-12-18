@@ -23,12 +23,12 @@ describe('BorderPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(BorderPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       hasBorderTop: false,
       hasBorderBottom: false,
       hasBorderLeft: false,
       hasBorderRight: false
-    };
+    });
     fixture.detectChanges();
   });
 

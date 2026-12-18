@@ -13,7 +13,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   selector: 'aspect-button-properties',
   standalone: false,
   templateUrl: './button-properties.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./button-properties.component.scss']
 })
 export class ButtonPropertiesComponent implements OnDestroy {

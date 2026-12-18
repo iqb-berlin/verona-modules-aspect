@@ -29,11 +29,11 @@ describe('ActionParamStateVariableComponent', () => {
 
     fixture = TestBed.createComponent(ActionParamStateVariableComponent);
     component = fixture.componentInstance;
-    component.stateVariable = new StateVariable('sv1', 'SV1', 'a');
-    component.stateVariables = [
+    fixture.componentRef.setInput('stateVariable', new StateVariable('sv1', 'SV1', 'a'));
+    fixture.componentRef.setInput('stateVariables', [
       new StateVariable('sv1', 'SV1', 'a'),
       new StateVariable('sv2', 'SV2', 'b')
-    ];
+    ]);
     fixture.detectChanges();
     await fixture.whenStable();
   });

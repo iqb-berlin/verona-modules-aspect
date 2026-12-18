@@ -39,7 +39,7 @@ describe('FirstColumnRatioPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(FirstColumnRatioPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = { firstColumnSizeRatio: 3 };
+    fixture.componentRef.setInput('combinedProperties', { firstColumnSizeRatio: 3 });
     fixture.detectChanges();
   });
 
@@ -86,7 +86,7 @@ describe('FirstColumnRatioPropertiesComponent', () => {
      undefined - the author could not edit the ratio for such a selection at all. It is offered
      now, empty and marked; the null must still not be shown as a value (#1138). */
   it('should offer the field, empty and marked, when the selected elements disagree', async () => {
-    component.combinedProperties = { firstColumnSizeRatio: null };
+    fixture.componentRef.setInput('combinedProperties', { firstColumnSizeRatio: null });
     fixture.detectChanges();
     await fixture.whenStable(); // NgModel writes the box in a microtask
 
@@ -98,7 +98,7 @@ describe('FirstColumnRatioPropertiesComponent', () => {
   /* And the other half of what the old guard did, which has to keep working: a property this
      element type does not have at all is `undefined`, and then there is no field. */
   it('should render nothing for an element without the property', () => {
-    component.combinedProperties = {};
+    fixture.componentRef.setInput('combinedProperties', {});
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.css('mat-form-field'))).toBeNull();

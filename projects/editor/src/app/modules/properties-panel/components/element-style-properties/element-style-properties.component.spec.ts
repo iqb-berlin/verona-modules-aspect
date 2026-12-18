@@ -65,14 +65,14 @@ describe('ElementStylePropertiesComponent', () => {
 
     fixture = TestBed.createComponent(ElementStylePropertiesComponent);
     component = fixture.componentInstance;
-    component.styles = {
+    fixture.componentRef.setInput('styles', {
       backgroundColor: '#ffffff',
       fontColor: '#000000',
       bold: false,
       italic: false,
       underline: false,
       fontSize: 20
-    } as Stylings;
+    } as Stylings);
     fixture.detectChanges();
     await fixture.whenStable();
   });
@@ -116,7 +116,7 @@ describe('ElementStylePropertiesComponent', () => {
       return formField.nextElementSibling as HTMLInputElement;
     };
     const showStyles = async (styles: Partial<Merged<Stylings>>): Promise<void> => {
-      component.styles = { ...component.styles, ...styles } as unknown as Merged<Stylings>;
+      fixture.componentRef.setInput('styles', { ...component.styles, ...styles } as unknown as Merged<Stylings>);
       fixture.detectChanges();
       await fixture.whenStable();
     };
@@ -170,8 +170,10 @@ describe('ElementStylePropertiesComponent', () => {
       .find(anchor => anchor.nativeElement === field())
       ?.injector.get(MatTooltip) as MatTooltip;
     const show = async (selectionColorIgnored: boolean): Promise<void> => {
-      component.styles = { ...component.styles, selectionColor: '#c9e0e0' } as unknown as Merged<Stylings>;
-      component.selectionColorIgnored = selectionColorIgnored;
+      fixture.componentRef.setInput('styles', {
+        ...component.styles, selectionColor: '#c9e0e0'
+      } as unknown as Merged<Stylings>);
+      fixture.componentRef.setInput('selectionColorIgnored', selectionColorIgnored);
       fixture.detectChanges();
       await fixture.whenStable();
     };
@@ -212,9 +214,9 @@ describe('ElementStylePropertiesComponent', () => {
     ].forEach(({ switchKey, colorKey }) => {
       const label = `propertiesPanel.${colorKey}`;
       const show = async (switchValue: boolean | null): Promise<void> => {
-        component.styles = {
+        fixture.componentRef.setInput('styles', {
           ...component.styles, [switchKey]: switchValue, [colorKey]: '#c9e0e0'
-        } as unknown as Merged<Stylings>;
+        } as unknown as Merged<Stylings>);
         fixture.detectChanges();
         await fixture.whenStable();
       };
@@ -306,7 +308,7 @@ describe('ElementStylePropertiesComponent', () => {
        names its property once, and the directive holds the rest. What is left to get wrong is that
        one name, so that is what this pins, at the last box rather than the first. */
     it('should commit the border width to the border width', async () => {
-      component.styles = { ...component.styles, borderRadius: 4, borderWidth: 2 } as Stylings;
+      fixture.componentRef.setInput('styles', { ...component.styles, borderRadius: 4, borderWidth: 2 } as Stylings);
       fixture.detectChanges();
       await fixture.whenStable();
       const borderWidthBox = Array.from(
@@ -327,7 +329,7 @@ describe('ElementStylePropertiesComponent', () => {
     /* And nothing at all reaches the service for a refused entry - neither the box's own property
        nor, as in the slip above, someone else's. */
     it('should write nothing for an emptied border width', async () => {
-      component.styles = { ...component.styles, borderRadius: 4, borderWidth: 2 } as Stylings;
+      fixture.componentRef.setInput('styles', { ...component.styles, borderRadius: 4, borderWidth: 2 } as Stylings);
       fixture.detectChanges();
       await fixture.whenStable();
       const borderWidthBox = Array.from(
@@ -355,7 +357,7 @@ describe('ElementStylePropertiesComponent', () => {
       .querySelector('aspect-merged-marker mat-icon');
 
     it('should mark a font size the selection disagrees about', async () => {
-      component.styles = { ...component.styles, fontSize: null } as unknown as Merged<Stylings>;
+      fixture.componentRef.setInput('styles', { ...component.styles, fontSize: null } as unknown as Merged<Stylings>);
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -363,7 +365,7 @@ describe('ElementStylePropertiesComponent', () => {
     });
 
     it('should stay away where the selection agrees', async () => {
-      component.styles = { ...component.styles, fontSize: 20 } as unknown as Merged<Stylings>;
+      fixture.componentRef.setInput('styles', { ...component.styles, fontSize: 20 } as unknown as Merged<Stylings>);
       fixture.detectChanges();
       await fixture.whenStable();
 

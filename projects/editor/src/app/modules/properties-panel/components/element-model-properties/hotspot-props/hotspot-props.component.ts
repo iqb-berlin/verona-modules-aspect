@@ -12,7 +12,7 @@ import { moveItemInArray } from '@angular/cdk/drag-drop';
 @Component({
   selector: 'aspect-hotspot-props',
   standalone: false,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './hotspot-props.component.html'
 })
 export class HotspotPropsComponent {

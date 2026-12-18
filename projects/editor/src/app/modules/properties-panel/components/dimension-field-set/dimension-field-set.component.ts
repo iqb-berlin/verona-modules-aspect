@@ -11,7 +11,7 @@ import {
 @Component({
   selector: 'aspect-dimension-field-set',
   templateUrl: './dimension-field-set.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 

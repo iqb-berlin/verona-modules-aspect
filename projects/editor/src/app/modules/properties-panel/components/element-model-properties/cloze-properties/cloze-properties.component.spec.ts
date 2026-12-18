@@ -7,7 +7,6 @@ import { ElementService } from 'editor/src/app/services/element.service';
 import { ClozePropertiesComponent } from './cloze-properties.component';
 
 describe('ClozePropertiesComponent', () => {
-  let component: ClozePropertiesComponent;
   let fixture: ComponentFixture<ClozePropertiesComponent>;
   let elementService: SpyObj<ElementService>;
 
@@ -23,8 +22,7 @@ describe('ClozePropertiesComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ClozePropertiesComponent);
-    component = fixture.componentInstance;
-    component.combinedProperties = { document: {} as ClozeDocument };
+    fixture.componentRef.setInput('combinedProperties', { document: {} as ClozeDocument });
     fixture.detectChanges();
   });
 
@@ -47,7 +45,7 @@ describe('ClozePropertiesComponent', () => {
   /* The component is bound for every element type, so it has to guard itself - only the cloze has a
      document. */
   it('should render nothing for an element without a document', () => {
-    component.combinedProperties = {};
+    fixture.componentRef.setInput('combinedProperties', {});
     fixture.detectChanges();
 
     expect(button()).toBeNull();
@@ -56,7 +54,7 @@ describe('ClozePropertiesComponent', () => {
   /* A divergent multi selection deletes the key, so the button disappears rather than acting on one
      of the selected elements. */
   it('should render nothing when the selected elements disagree', () => {
-    component.combinedProperties = { document: null };
+    fixture.componentRef.setInput('combinedProperties', { document: null });
     fixture.detectChanges();
 
     expect(button()).toBeNull();

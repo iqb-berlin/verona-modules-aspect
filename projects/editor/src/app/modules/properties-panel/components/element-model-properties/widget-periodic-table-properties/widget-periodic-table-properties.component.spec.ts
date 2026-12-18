@@ -48,7 +48,7 @@ describe('WidgetPeriodicTablePropertiesComponent', () => {
 
     fixture = TestBed.createComponent(WidgetPeriodicTablePropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       showInfoOrder: true,
       showInfoENeg: false,
       showInfoAMass: false,
@@ -57,7 +57,7 @@ describe('WidgetPeriodicTablePropertiesComponent', () => {
       highlightBlocks: true,
       closeOnSelection: false,
       maxNumberOfSelections: 3
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();

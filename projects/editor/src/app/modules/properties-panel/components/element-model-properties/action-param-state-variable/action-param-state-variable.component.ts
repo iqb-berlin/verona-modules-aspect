@@ -7,7 +7,7 @@ import { StateVariable } from 'common/models/state-variable';
 @Component({
   selector: 'aspect-action-param-state-variable',
   templateUrl: './action-param-state-variable.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ActionParamStateVariableComponent {

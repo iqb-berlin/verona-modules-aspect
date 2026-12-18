@@ -1,6 +1,6 @@
 import {
   Component, OnDestroy, OnInit,
-  ChangeDetectionStrategy
+  ChangeDetectorRef, ChangeDetectionStrategy
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Subject } from 'rxjs';
@@ -34,7 +34,7 @@ const WITHOUT_CANVAS_INTERACTION: UIElementType[] = ['widget-periodic-table', 'w
   standalone: false,
   /* The number fields stay while the selection changes, and a refusal they show belongs to the element it was made
      on (#1523). Only a different selection counts: clicking the selected element again publishes the same one. */
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{
     provide: NUMBER_FIELD_SUBJECT_CHANGES,
     useFactory: (selectionService: SelectionService) => selectionService.selectedElements.pipe(
@@ -68,7 +68,8 @@ export class ElementPropertiesPanelComponent implements OnInit, OnDestroy {
               public elementService: ElementService,
               private messageService: MessageService,
               public sanitizer: DomSanitizer,
-              private translateService: TranslateService) { }
+              private translateService: TranslateService,
+              private changeDetectorRef: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.unitService.elementPropertyUpdated
@@ -76,6 +77,7 @@ export class ElementPropertiesPanelComponent implements OnInit, OnDestroy {
       .subscribe(
         () => {
           this.refreshCombinedProperties();
+          this.changeDetectorRef.markForCheck();
         }
       );
     this.selectionService.selectedElements
@@ -94,6 +96,7 @@ export class ElementPropertiesPanelComponent implements OnInit, OnDestroy {
 
           const states = elementOverlays.map(elementOverlay => elementOverlay.isInteractionEnabled());
           this.interactionIndeterminate = states.includes(true) && states.includes(false);
+          this.changeDetectorRef.markForCheck();
         }
       );
   }
@@ -127,6 +130,9 @@ export class ElementPropertiesPanelComponent implements OnInit, OnDestroy {
 
   /**
    * Rebuilds the merged view of the current selection.
+   *
+   * It is a new object every time, and it has to be: the components in the tabs are `OnPush`, so nothing else has them
+   * drawn again. That includes what they read from a service, such as the expert mode (#1903).
    *
    * The merge is the one thing between the selection and everything the panel shows, and it used
    * to be called straight from both subscribers. An exception in it therefore left

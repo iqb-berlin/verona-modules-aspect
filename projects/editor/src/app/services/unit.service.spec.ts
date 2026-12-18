@@ -255,6 +255,23 @@ describe('UnitService - variable info validation (#1043, #1129)', () => {
     expect(service.variableInfoFindings.value).toEqual([]);
   });
 
+  /* The panel of a selected button offers the state variables, and shows other settings in the expert mode. */
+  it('has the properties panel refreshed after state variables were edited or the expert mode was switched (#1903)',
+     () => {
+       service.loadUnitDefinition(unitWithStateVariables());
+       const shown: { variables: number; expertMode: boolean }[] = [];
+       service.elementPropertyUpdated.subscribe(() => {
+         shown.push({ variables: service.unit.stateVariables.length, expertMode: service.expertMode });
+       });
+
+       dialogServiceSpy.showStateVariablesDialog.mockReturnValue(of([new StateVariable('state_1', 'state_1', '')]));
+       service.editStateVariables();
+       expect(shown).toEqual([{ variables: 1, expertMode: true }]);
+
+       service.setSectionExpertMode(false);
+       expect(shown).toEqual([{ variables: 1, expertMode: true }, { variables: 1, expertMode: false }]);
+     });
+
   it('applies edited state variables and reports them', () => {
     service.loadUnitDefinition(JSON.stringify(createUnitBlueprint('März')));
     const edited = [new StateVariable('März', 'Maerz', '')];

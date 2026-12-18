@@ -25,7 +25,7 @@ export type PanelInputElementProperties =
 @Component({
   selector: 'aspect-input-element-properties',
   templateUrl: './input-element-properties.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class InputElementPropertiesComponent {

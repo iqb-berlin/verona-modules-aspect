@@ -27,6 +27,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
 import { By } from '@angular/platform-browser';
+import { redraw } from 'common/utils/vitest-redraw';
 import {
   GeometryVariableCheckPipe
 } from 'editor/src/app/modules/properties-panel/pipes/geometry-variable-check.pipe';
@@ -90,7 +91,7 @@ describe('GeometryPropsComponent', () => {
 
     fixture = TestBed.createComponent(GeometryPropsComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'geometry',
       appDefinition: 'oldDefinition',
       fileName: 'old.ggb',
@@ -105,7 +106,7 @@ describe('GeometryPropsComponent', () => {
       customToolbar: '',
       trackedVariables: [],
       trackedExpectedVariables: [{ id: 'A', value: '' }]
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -125,7 +126,7 @@ describe('GeometryPropsComponent', () => {
 
   it('should show the setting to hand the element\'s status down outside expert mode and emit it when toggled', () => {
     component.unitService.expertMode = false;
-    fixture.detectChanges();
+    redraw(fixture);
     const checkbox = Array.from(
       fixture.nativeElement.querySelectorAll('aspect-merged-checkbox') as NodeListOf<HTMLElement>
     ).find(element => element.textContent?.includes('propertiesPanel.recomputedCountsAsChanged')) as HTMLElement;
@@ -139,7 +140,7 @@ describe('GeometryPropsComponent', () => {
 
   describe('the custom toolbar (#1700)', () => {
     const hint = (customToolbar: string | null): HTMLElement | null => {
-      component.combinedProperties = { ...component.combinedProperties, customToolbar };
+      fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, customToolbar });
       fixture.detectChanges();
       return fixture.nativeElement.querySelector('.image-tool-hint');
     };
@@ -199,9 +200,9 @@ describe('GeometryPropsComponent', () => {
     const issueIcons = (): number => fixture.nativeElement.querySelectorAll('.geometry-variable-issue-icon').length;
     expect(issueIcons()).toBe(0);
 
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       ...component.combinedProperties, trackedExpectedVariables: [{ id: 'fistgewählt', value: '' }]
-    };
+    });
     fixture.detectChanges();
 
     expect(issueIcons()).toBe(1);
@@ -221,7 +222,9 @@ describe('GeometryPropsComponent', () => {
     });
 
     it('should lock names with an issue that are not chosen, and mark them', () => {
-      component.combinedProperties = { ...component.combinedProperties, trackedVariables: [{ id: 'B', value: '' }] };
+      fixture.componentRef.setInput('combinedProperties', {
+        ...component.combinedProperties, trackedVariables: [{ id: 'B', value: '' }]
+      });
       fixture.detectChanges();
 
       const options = openOptions();
@@ -233,11 +236,11 @@ describe('GeometryPropsComponent', () => {
 
     /* In a unit stored before #1129 that is how the author gets rid of them. */
     it('should keep chosen names with an issue selectable', () => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         ...component.combinedProperties,
         trackedVariables: [{ id: 'a', value: '' }, { id: 'fistgewählt', value: '' }],
         trackedExpectedVariables: []
-      };
+      });
       fixture.detectChanges();
 
       const options = openOptions();
@@ -248,11 +251,11 @@ describe('GeometryPropsComponent', () => {
     /* A replaced file leaves its names tracked; they were missing from the list and so could not be taken out
        (#1505). */
     it('should list a tracked name the file no longer has, marked and selectable', fakeAsync(() => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         ...component.combinedProperties,
         trackedVariables: [{ id: 'B', value: '' }, { id: 'alt', value: '' }],
         trackedExpectedVariables: []
-      };
+      });
       fixture.detectChanges();
       tick(); // ngModel writes the selection a microtask later
 
@@ -271,9 +274,9 @@ describe('GeometryPropsComponent', () => {
 
   it('should name both reasons for a missing name that breaks the contract as well', () => {
     component.geometryObjects.next([{ id: 'A', value: '' }]);
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       ...component.combinedProperties, trackedVariables: [{ id: 'größe', value: '' }], trackedExpectedVariables: []
-    };
+    });
     fixture.detectChanges();
 
     fixture.debugElement.query(By.directive(MatSelect)).componentInstance.open();
@@ -286,9 +289,9 @@ describe('GeometryPropsComponent', () => {
 
   it('should not tell a tracked name missing before the applet has loaded', () => {
     component.geometryObjects.next(null);
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       ...component.combinedProperties, trackedVariables: [{ id: 'B', value: '' }]
-    };
+    });
     fixture.detectChanges();
 
     fixture.debugElement.query(By.directive(MatSelect)).componentInstance.open();
@@ -352,9 +355,9 @@ describe('GeometryPropsComponent', () => {
       .querySelectorAll('aspect-merged-marker mat-icon');
 
     it('should mark both variable fields', async () => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         ...component.combinedProperties, trackedVariables: null, trackedExpectedVariables: null
-      };
+      });
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -370,7 +373,9 @@ describe('GeometryPropsComponent', () => {
       const input = (): HTMLInputElement => fixture.nativeElement.querySelector('input.mat-mdc-chip-input');
       expect(input().disabled).toBe(false);
 
-      component.combinedProperties = { ...component.combinedProperties, trackedExpectedVariables: null };
+      fixture.componentRef.setInput('combinedProperties', {
+        ...component.combinedProperties, trackedExpectedVariables: null
+      });
       fixture.detectChanges();
 
       expect(input().disabled).toBe(true);

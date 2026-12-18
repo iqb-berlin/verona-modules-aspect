@@ -24,7 +24,7 @@ describe('MathFieldPropsComponent', () => {
 
     fixture = TestBed.createComponent(MathFieldPropsComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = { enableModeSwitch: false };
+    fixture.componentRef.setInput('combinedProperties', { enableModeSwitch: false });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -37,7 +37,7 @@ describe('MathFieldPropsComponent', () => {
   });
 
   it('should reflect an enabled mode switch', () => {
-    component.combinedProperties = { enableModeSwitch: true };
+    fixture.componentRef.setInput('combinedProperties', { enableModeSwitch: true });
     fixture.detectChanges();
 
     const input = fixture.nativeElement.querySelector('mat-checkbox input') as HTMLInputElement;
@@ -52,7 +52,7 @@ describe('MathFieldPropsComponent', () => {
         ?.querySelector('input'));
     expect(multilineInput()?.disabled).toBe(true);
 
-    component.combinedProperties = { enableModeSwitch: true };
+    fixture.componentRef.setInput('combinedProperties', { enableModeSwitch: true });
     fixture.detectChanges();
 
     expect(multilineInput()?.disabled).toBe(false);

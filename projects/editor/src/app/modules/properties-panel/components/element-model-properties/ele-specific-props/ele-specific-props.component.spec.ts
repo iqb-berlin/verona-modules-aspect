@@ -165,8 +165,8 @@ describe('EleSpecificPropsComponent', () => {
 
     fixture = TestBed.createComponent(EleSpecificPropsComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = { type: 'frame' };
-    component.show = showFor('frame');
+    fixture.componentRef.setInput('combinedProperties', { type: 'frame' });
+    fixture.componentRef.setInput('show', showFor('frame'));
     fixture.detectChanges();
   });
 
@@ -177,8 +177,8 @@ describe('EleSpecificPropsComponent', () => {
   });
 
   it('should switch the rendered panel with the element type', () => {
-    component.combinedProperties = { type: 'button' };
-    component.show = showFor('button');
+    fixture.componentRef.setInput('combinedProperties', { type: 'button' });
+    fixture.componentRef.setInput('show', showFor('button'));
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.css('aspect-border-properties'))).toBeNull();
@@ -188,7 +188,7 @@ describe('EleSpecificPropsComponent', () => {
   /* The section map is the outer gate: without it nothing is offered, whatever the type says. That
      is what makes a new element type without a `PANEL_SECTIONS` entry visible instead of silent. */
   it('should render nothing while no sections are given', () => {
-    component.show = panelSectionsOf([]);
+    fixture.componentRef.setInput('show', panelSectionsOf([]));
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.css('aspect-border-properties'))).toBeNull();

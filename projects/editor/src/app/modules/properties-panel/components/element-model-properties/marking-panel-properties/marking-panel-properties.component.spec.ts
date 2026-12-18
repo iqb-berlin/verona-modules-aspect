@@ -45,12 +45,12 @@ describe('MarkingPanelPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(MarkingPanelPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'marking-panel',
       highlightableYellow: true,
       highlightableTurquoise: false,
       highlightableOrange: false
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();

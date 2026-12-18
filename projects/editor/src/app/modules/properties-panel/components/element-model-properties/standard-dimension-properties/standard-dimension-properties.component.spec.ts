@@ -42,7 +42,7 @@ describe('StandardDimensionPropertiesComponent', () => {
 
   /** What the panel's distributor passes down: the sections the selected element type has. */
   const select = (type: UIElementType): void => {
-    component.show = panelSectionsOf([{ type } as UIElement]);
+    fixture.componentRef.setInput('show', panelSectionsOf([{ type } as UIElement]));
   };
 
   const numberFields = (): HTMLInputElement[] => Array.from(
@@ -80,11 +80,11 @@ describe('StandardDimensionPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(StandardDimensionPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       dimensions: {
         width: 240, height: 100, isWidthFixed: false, isHeightFixed: false, maxWidth: null
       }
-    };
+    });
     select('drop-list');
     fixture.detectChanges();
   });
@@ -103,7 +103,7 @@ describe('StandardDimensionPropertiesComponent', () => {
   /* The player draws no trigger, so a maximum width for it limits nothing (#1899). */
   it('should offer no maximum width for a trigger', () => {
     select('trigger');
-    component.combinedProperties = { ...component.combinedProperties, type: 'trigger' };
+    fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, type: 'trigger' });
     fixture.detectChanges();
 
     expect(labels().some(label => label.includes('propertiesPanel.maxWidthEnabled'))).toBe(false);
@@ -148,9 +148,9 @@ describe('StandardDimensionPropertiesComponent', () => {
   describe('the guard on the size fields', () => {
     beforeEach(async () => {
       select('geometry');
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         dimensions: { width: 240, height: 100, maxWidth: 400 }
-      };
+      });
       fixture.detectChanges();
       await fixture.whenStable();
     });
@@ -247,7 +247,7 @@ describe('StandardDimensionPropertiesComponent', () => {
 
     beforeEach(async () => {
       select('text'); // The maximum width alone, so it is the last box and the only number field.
-      component.divergingProperties = new Set(['dimensions.maxWidth']);
+      fixture.componentRef.setInput('divergingProperties', new Set(['dimensions.maxWidth']));
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
@@ -269,7 +269,7 @@ describe('StandardDimensionPropertiesComponent', () => {
     });
 
     it('should leave a shared absent maximum unchecked and unmarked', async () => {
-      component.divergingProperties = new Set<string>();
+      fixture.componentRef.setInput('divergingProperties', new Set<string>());
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();

@@ -37,7 +37,7 @@ describe('StickyHeaderPropertiesComponent', () => {
     fixture = TestBed.createComponent(StickyHeaderPropertiesComponent);
     component = fixture.componentInstance;
     unitServiceMock.expertMode = true;
-    component.combinedProperties = { type: 'table', stickyHeader: false, headerEnabled: true };
+    fixture.componentRef.setInput('combinedProperties', { type: 'table', stickyHeader: false, headerEnabled: true });
     fixture.detectChanges();
   });
 
@@ -51,21 +51,21 @@ describe('StickyHeaderPropertiesComponent', () => {
   });
 
   it('should render nothing when the property is absent', () => {
-    component.combinedProperties = { type: 'text' };
+    fixture.componentRef.setInput('combinedProperties', { type: 'text' });
     fixture.detectChanges();
 
     expect(checkbox()).toBeNull();
   });
 
   it('should disable the checkbox for a table whose header is off', () => {
-    component.combinedProperties = { type: 'table', stickyHeader: false, headerEnabled: false };
+    fixture.componentRef.setInput('combinedProperties', { type: 'table', stickyHeader: false, headerEnabled: false });
     fixture.detectChanges();
 
     expect(checkbox().componentInstance.disabled).toBe(true);
   });
 
   it('should not disable the checkbox for a likert, which has no header switch', () => {
-    component.combinedProperties = { type: 'likert', stickyHeader: false };
+    fixture.componentRef.setInput('combinedProperties', { type: 'likert', stickyHeader: false });
     fixture.detectChanges();
 
     expect(checkbox().componentInstance.disabled).toBe(false);
@@ -73,7 +73,7 @@ describe('StickyHeaderPropertiesComponent', () => {
 
   it('should hide the control for a likert outside expert mode', () => {
     unitServiceMock.expertMode = false;
-    component.combinedProperties = { type: 'likert', stickyHeader: false };
+    fixture.componentRef.setInput('combinedProperties', { type: 'likert', stickyHeader: false });
     fixture.detectChanges();
 
     expect(checkbox()).toBeNull();
@@ -81,7 +81,7 @@ describe('StickyHeaderPropertiesComponent', () => {
 
   it('should keep the control for a table outside expert mode', () => {
     unitServiceMock.expertMode = false;
-    component.combinedProperties = { type: 'table', stickyHeader: false, headerEnabled: true };
+    fixture.componentRef.setInput('combinedProperties', { type: 'table', stickyHeader: false, headerEnabled: true });
     fixture.detectChanges();
 
     expect(checkbox()).not.toBeNull();
@@ -89,7 +89,7 @@ describe('StickyHeaderPropertiesComponent', () => {
 
   // A divergent multi selection merges to null; the checkbox renders that as indeterminate.
   it('should pass a divergent value through as null', () => {
-    component.combinedProperties = { type: 'table', stickyHeader: null, headerEnabled: true };
+    fixture.componentRef.setInput('combinedProperties', { type: 'table', stickyHeader: null, headerEnabled: true });
     fixture.detectChanges();
 
     expect(checkbox().componentInstance.value).toBeNull();

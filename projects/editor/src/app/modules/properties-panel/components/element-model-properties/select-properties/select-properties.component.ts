@@ -40,7 +40,7 @@ export type PanelSelectProperties =
 @Component({
   selector: 'aspect-select-properties',
   templateUrl: './select-properties.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class SelectPropertiesComponent {

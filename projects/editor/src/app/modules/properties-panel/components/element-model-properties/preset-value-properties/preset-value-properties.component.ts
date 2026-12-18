@@ -33,7 +33,7 @@ export type PanelPresetValueProperties =
 @Component({
   selector: 'aspect-preset-value-properties',
   templateUrl: './preset-value-properties.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class PresetValuePropertiesComponent {

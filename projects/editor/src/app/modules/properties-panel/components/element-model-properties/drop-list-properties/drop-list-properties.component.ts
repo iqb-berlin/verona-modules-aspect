@@ -17,7 +17,7 @@ import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interf
 @Component({
   selector: 'aspect-drop-list-properties',
   standalone: false,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './drop-list-properties.component.html'
 })
 export class DropListPropertiesComponent {

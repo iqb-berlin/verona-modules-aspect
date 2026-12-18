@@ -32,7 +32,7 @@ export const TRIGGER_ACTIONS: readonly TriggerAction[] =
 @Component({
   selector: 'aspect-action-properties',
   templateUrl: './action-properties.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 

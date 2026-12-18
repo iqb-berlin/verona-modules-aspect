@@ -49,7 +49,7 @@ describe('MathTablePropertiesComponent', () => {
 
     fixture = TestBed.createComponent(MathTablePropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'math-table',
       operation: 'addition',
       terms: ['12', '34'],
@@ -62,7 +62,7 @@ describe('MathTablePropertiesComponent', () => {
         showTopHelperRows: false,
         allowFirstLineCrossOut: false
       }
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -77,7 +77,7 @@ describe('MathTablePropertiesComponent', () => {
 
   /* Math tables whose terms differ merge them to null; adding a row pushed into it (#1739). */
   it('should offer no term rows to add to when the selected math tables differ in theirs (#1739)', () => {
-    component.combinedProperties = { ...component.combinedProperties, terms: null };
+    fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, terms: null });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.add-button')).toBeNull();
@@ -113,14 +113,14 @@ describe('MathTablePropertiesComponent', () => {
   });
 
   it('should not allow more than two terms for multiplications', () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'math-table',
       operation: 'multiplication',
       terms: ['12', '34'],
       result: '',
       resultHelperRow: '',
       variableLayoutOptions: { allowArithmeticChars: false }
-    };
+    });
     fixture.detectChanges();
 
     const addButton = fixture.nativeElement.querySelector('.add-button') as HTMLButtonElement;

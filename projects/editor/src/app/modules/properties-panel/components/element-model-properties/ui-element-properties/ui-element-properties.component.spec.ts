@@ -235,7 +235,7 @@ describe('UIElementPropertiesComponent', () => {
    */
   const select = (...types: UIElementType[]): void => {
     const previous = component.selectedElements;
-    component.selectedElements = types.map(type => ({ type } as UIElement));
+    fixture.componentRef.setInput('selectedElements', types.map(type => ({ type } as UIElement)));
     component.ngOnChanges({ selectedElements: new SimpleChange(previous, component.selectedElements, false) });
   };
 
@@ -295,8 +295,8 @@ describe('UIElementPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(UIElementPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = { type: 'button', alias: 'Btn1' };
-    component.selectedElements = [selectedElement];
+    fixture.componentRef.setInput('combinedProperties', { type: 'button', alias: 'Btn1' });
+    fixture.componentRef.setInput('selectedElements', [selectedElement]);
     component.ngOnChanges({ selectedElements: new SimpleChange(undefined, component.selectedElements, true) });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
@@ -355,7 +355,7 @@ describe('UIElementPropertiesComponent', () => {
 
       it('should say nothing once the element took the name', () => {
         type('neu');
-        component.combinedProperties = { ...component.combinedProperties, alias: 'neu' };
+        fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, alias: 'neu' });
         fixture.detectChanges();
 
         expect(hint()).toBeNull();
@@ -412,7 +412,7 @@ describe('UIElementPropertiesComponent', () => {
     });
 
     it('should offer the button vocabulary for a button', () => {
-      component.combinedProperties = { type: 'button', action: null };
+      fixture.componentRef.setInput('combinedProperties', { type: 'button', action: null });
       select('button');
       fixture.detectChanges();
 
@@ -420,7 +420,7 @@ describe('UIElementPropertiesComponent', () => {
     });
 
     it('should offer the trigger vocabulary for a trigger', () => {
-      component.combinedProperties = { type: 'trigger', action: null };
+      fixture.componentRef.setInput('combinedProperties', { type: 'trigger', action: null });
       select('trigger');
       fixture.detectChanges();
 
@@ -430,7 +430,7 @@ describe('UIElementPropertiesComponent', () => {
     it('should offer nothing when the selection mixes the two types', () => {
       // Both types have the action section, so the map still offers it - it is the `type != null`
       // guard that has to hide the control here.
-      component.combinedProperties = { type: null, action: null };
+      fixture.componentRef.setInput('combinedProperties', { type: null, action: null });
       select('button', 'trigger');
       fixture.detectChanges();
 
@@ -443,7 +443,7 @@ describe('UIElementPropertiesComponent', () => {
     const offered = (): boolean => fixture.debugElement
       .query(By.directive(MockMultiLineTextPropertiesComponent)) !== null;
     const selectElements = (...elements: Partial<MathFieldElement>[]): void => {
-      component.selectedElements = elements as unknown as UIElement[];
+      fixture.componentRef.setInput('selectedElements', elements as unknown as UIElement[]);
       component.ngOnChanges({ selectedElements: new SimpleChange(undefined, component.selectedElements, false) });
       fixture.detectChanges();
     };
@@ -463,7 +463,7 @@ describe('UIElementPropertiesComponent', () => {
       selectElements(mathField);
       mathField.multiline = true;
       const previous = component.combinedProperties;
-      component.combinedProperties = { ...previous };
+      fixture.componentRef.setInput('combinedProperties', { ...previous });
       component.ngOnChanges({ combinedProperties: new SimpleChange(previous, component.combinedProperties, false) });
       fixture.detectChanges();
       expect(offered()).toBe(true);

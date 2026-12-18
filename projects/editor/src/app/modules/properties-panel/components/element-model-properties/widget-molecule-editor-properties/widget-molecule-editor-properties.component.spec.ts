@@ -24,7 +24,7 @@ describe('WidgetMoleculeEditorPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(WidgetMoleculeEditorPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = { bondingType: 'VALENCE' };
+    fixture.componentRef.setInput('combinedProperties', { bondingType: 'VALENCE' });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();

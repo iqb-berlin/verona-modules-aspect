@@ -36,7 +36,7 @@ describe('InputAssistancePropertiesComponent', () => {
 
     fixture = TestBed.createComponent(InputAssistancePropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'text-field',
       showSoftwareKeyboard: false,
       hideNativeKeyboard: false,
@@ -44,7 +44,7 @@ describe('InputAssistancePropertiesComponent', () => {
       inputAssistancePreset: null,
       inputAssistancePosition: 'floating',
       inputAssistanceCustomKeys: ''
-    } as unknown as CombinedProperties;
+    } as unknown as CombinedProperties);
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -53,7 +53,7 @@ describe('InputAssistancePropertiesComponent', () => {
   it('should render the keyboard fieldset only for elements with a software keyboard', () => {
     expect(fixture.nativeElement.querySelectorAll('fieldset').length).toBe(2);
 
-    component.combinedProperties = { type: 'button' } as unknown as CombinedProperties;
+    fixture.componentRef.setInput('combinedProperties', { type: 'button' } as unknown as CombinedProperties);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelectorAll('fieldset').length).toBe(0);
@@ -96,9 +96,9 @@ describe('InputAssistancePropertiesComponent', () => {
      backspace key, and the checkbox showed one (#1884). */
   it('should show the backspace key checked only for presets that have one', () => {
     const backspaceChecked = (preset: string): boolean | undefined => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         ...component.combinedProperties, inputAssistancePreset: preset, hasBackspaceKey: false
-      } as unknown as CombinedProperties;
+      } as unknown as CombinedProperties);
       fixture.detectChanges();
       const checkbox = fixture.debugElement.queryAll(By.directive(MergedCheckboxComponent))
         .find(debugElement => (debugElement.nativeElement as HTMLElement).textContent
@@ -113,13 +113,13 @@ describe('InputAssistancePropertiesComponent', () => {
   });
 
   it('should emit the custom keys of a custom preset', () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'text-field',
       showSoftwareKeyboard: false,
       inputAssistancePreset: 'custom',
       inputAssistancePosition: 'right',
       inputAssistanceCustomKeys: 'abc'
-    } as unknown as CombinedProperties;
+    } as unknown as CombinedProperties);
     fixture.detectChanges();
 
     const customKeysInput = fixture.debugElement

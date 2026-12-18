@@ -11,7 +11,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
   selector: 'aspect-position-field-set',
   templateUrl: './position-field-set.component.html',
   styleUrls: ['./position-field-set.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class PositionFieldSetComponent {

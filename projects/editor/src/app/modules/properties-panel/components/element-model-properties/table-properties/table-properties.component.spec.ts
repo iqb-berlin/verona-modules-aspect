@@ -81,7 +81,7 @@ describe('TablePropertiesComponent', () => {
 
     fixture = TestBed.createComponent(TablePropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'table',
       elements: [
         { gridRow: 1, gridColumn: 1 },
@@ -91,7 +91,7 @@ describe('TablePropertiesComponent', () => {
       gridColumnSizes: [{ value: 1, unit: 'fr' }, { value: 2, unit: 'fr' }, { value: 1, unit: 'fr' }],
       tableEdgesEnabled: false,
       headerEnabled: false
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -103,6 +103,7 @@ describe('TablePropertiesComponent', () => {
   });
 
   it('should recalculate the maximum indices when a table property was updated', fakeAsync(() => {
+    fixture.detectChanges(); // the number fields ask for one more redraw of their own after the first
     (component.combinedProperties.elements as unknown as { gridRow: number; gridColumn: number }[])
       .push({ gridRow: 5, gridColumn: 1 });
 
@@ -110,6 +111,8 @@ describe('TablePropertiesComponent', () => {
     tick();
 
     expect(component.maxRowIndex).toBe(5);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('input[type=number]').min).toBe('5');
   }));
 
   it('should render a size input panel for every row and column', () => {
@@ -130,9 +133,9 @@ describe('TablePropertiesComponent', () => {
   // A selection of tables whose grids disagree merges the size arrays to null. A count field would
   // then read 0 - a table claiming no rows - and editing it would reach into the absent array.
   it('should offer no grid editors when the size arrays diverge', () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       ...component.combinedProperties, elements: null, gridRowSizes: null, gridColumnSizes: null
-    };
+    });
     component.calculateMaxIndices();
     fixture.detectChanges();
 
@@ -216,11 +219,11 @@ describe('TablePropertiesComponent', () => {
        a 2 lost the second row's height. The count is applied on leaving the field now, which is
        where the original handler had it. */
     it('should not cut the size array while a two-digit count is being typed', async () => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         ...component.combinedProperties,
         elements: [{ gridRow: 1, gridColumn: 1 }] as never,
         gridRowSizes: [{ value: 200, unit: 'px' }, { value: 300, unit: 'px' }]
-      };
+      });
       component.calculateMaxIndices();
       fixture.detectChanges();
       await fixture.whenStable();

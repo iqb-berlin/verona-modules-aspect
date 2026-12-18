@@ -14,7 +14,7 @@ import {
 @Component({
   selector: 'aspect-position-and-dimension-properties',
   templateUrl: './element-position-properties.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ElementPositionPropertiesComponent {

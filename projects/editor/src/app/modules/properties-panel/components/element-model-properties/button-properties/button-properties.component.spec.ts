@@ -42,12 +42,12 @@ describe('ButtonPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(ButtonPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       asLink: false,
       label: 'Weiter',
       tooltipText: 'old text',
       tooltipPosition: 'below'
-    };
+    });
     fixture.detectChanges();
   });
 
@@ -67,7 +67,7 @@ describe('ButtonPropertiesComponent', () => {
   });
 
   it('should render nothing for an element that is not a button', () => {
-    component.combinedProperties = {};
+    fixture.componentRef.setInput('combinedProperties', {});
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('textarea')).toBeNull();
@@ -118,9 +118,9 @@ describe('ButtonPropertiesComponent', () => {
 
   it('should pass undefined instead of an empty tooltip text to the dialog', () => {
     dialogService.showTooltipDialog.mockReturnValue(of(undefined as never));
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       asLink: false, tooltipText: '', tooltipPosition: 'below'
-    };
+    });
 
     component.editTooltip();
 
@@ -141,7 +141,7 @@ describe('ButtonPropertiesComponent', () => {
     });
 
     it('should be offered for an image that can be scaled', () => {
-      component.combinedProperties = { asLink: false, imageSrc: 'data:image/png;base64,abc' };
+      fixture.componentRef.setInput('combinedProperties', { asLink: false, imageSrc: 'data:image/png;base64,abc' });
       fixture.detectChanges();
 
       expect(compressButton()).not.toBeNull();
@@ -149,7 +149,7 @@ describe('ButtonPropertiesComponent', () => {
     });
 
     it('should stay but be disabled for an image no scaler can shrink', () => {
-      component.combinedProperties = { asLink: false, imageSrc: 'data:image/svg+xml;base64,abc' };
+      fixture.componentRef.setInput('combinedProperties', { asLink: false, imageSrc: 'data:image/svg+xml;base64,abc' });
       fixture.detectChanges();
 
       expect(compressButton()?.getAttribute('aria-disabled')).toBe('true');
@@ -157,7 +157,7 @@ describe('ButtonPropertiesComponent', () => {
   });
 
   it('should emit the compressed image', async () => {
-    component.combinedProperties = { asLink: false, imageSrc: 'data:image/png;base64,gross' };
+    fixture.componentRef.setInput('combinedProperties', { asLink: false, imageSrc: 'data:image/png;base64,gross' });
     const emitted: { property: string; value: unknown }[] = [];
     component.updateModel.subscribe(update => emitted.push(update));
     dialogService.compressEmbeddedImage.mockResolvedValue('data:image/webp;base64,klein');
@@ -173,7 +173,7 @@ describe('ButtonPropertiesComponent', () => {
      `imageSrc` and `asLink` is not reachable through the toolbar, only through hand-written or
      migrated data. */
   it('should refuse to compress a button that is rendered as a link', async () => {
-    component.combinedProperties = { asLink: true, imageSrc: 'data:image/png;base64,gross' };
+    fixture.componentRef.setInput('combinedProperties', { asLink: true, imageSrc: 'data:image/png;base64,gross' });
     const emitted: { property: string; value: unknown }[] = [];
     component.updateModel.subscribe(update => emitted.push(update));
     dialogService.compressEmbeddedImage.mockResolvedValue('data:image/webp;base64,klein');
@@ -185,7 +185,7 @@ describe('ButtonPropertiesComponent', () => {
   });
 
   it('should emit nothing when the compression is cancelled', async () => {
-    component.combinedProperties = { asLink: false, imageSrc: 'data:image/png;base64,gross' };
+    fixture.componentRef.setInput('combinedProperties', { asLink: false, imageSrc: 'data:image/png;base64,gross' });
     const emitted: { property: string; value: unknown }[] = [];
     component.updateModel.subscribe(update => emitted.push(update));
     dialogService.compressEmbeddedImage.mockResolvedValue(null);

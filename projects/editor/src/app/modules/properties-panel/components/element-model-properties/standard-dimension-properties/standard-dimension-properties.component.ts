@@ -30,7 +30,7 @@ export type PanelStandardDimensionProperties = Pick<UIElementProperties, 'dimens
   selector: 'aspect-standard-dimension-properties',
   templateUrl: './standard-dimension-properties.component.html',
   styleUrls: ['./standard-dimension-properties.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class StandardDimensionPropertiesComponent {

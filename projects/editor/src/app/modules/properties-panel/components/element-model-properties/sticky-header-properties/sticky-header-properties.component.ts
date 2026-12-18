@@ -22,7 +22,7 @@ export type PanelStickyHeaderProperties =
   selector: 'aspect-sticky-header-properties',
   templateUrl: './sticky-header-properties.component.html',
   styleUrls: ['./sticky-header-properties.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class StickyHeaderPropertiesComponent {

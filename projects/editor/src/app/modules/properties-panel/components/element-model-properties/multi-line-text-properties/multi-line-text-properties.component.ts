@@ -31,7 +31,7 @@ export type PanelMultiLineTextProperties =
   selector: 'aspect-multi-line-text-properties',
   templateUrl: './multi-line-text-properties.component.html',
   styleUrls: ['./multi-line-text-properties.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class MultiLineTextPropertiesComponent {

@@ -23,7 +23,7 @@ export type PanelEleSpecificProperties = Pick<UIElementProperties, 'type'>;
 @Component({
   selector: 'aspect-ele-specific-props',
   standalone: false,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ele-specific-props.component.html'
 })
 export class EleSpecificPropsComponent {

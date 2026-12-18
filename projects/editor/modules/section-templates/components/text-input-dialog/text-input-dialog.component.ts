@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'editor/src/app/services/message.service';
 
@@ -6,6 +6,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
   standalone: false,
   selector: 'aspect-editor-input-wizard-dialog',
   templateUrl: './text-input-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./text-input-dialog.component.scss']
 })
 export class InputWizardDialogComponent {

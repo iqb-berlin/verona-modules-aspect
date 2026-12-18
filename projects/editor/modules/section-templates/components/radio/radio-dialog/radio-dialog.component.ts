@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { TextRadioComponent } from 'editor/modules/section-templates/components/radio/text-radio/text-radio.component';
 import {
@@ -8,6 +8,7 @@ import {
 @Component({
   standalone: false,
   selector: 'aspect-editor-radio-wizard-dialog',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './radio-dialog.component.html'
 })
 export class RadioWizardDialogComponent {

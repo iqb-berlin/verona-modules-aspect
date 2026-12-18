@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input
+  Component, EventEmitter, Input,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Markable } from 'player/src/app/models/markable.interface';
 import { BehaviorSubject } from 'rxjs';
@@ -9,6 +10,7 @@ import { MarkingRange } from 'common/models/marking-data';
   selector: 'aspect-markables-container',
   standalone: false,
   templateUrl: './markables-container.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './markables-container.component.scss'
 })
 export class MarkablesContainerComponent {

@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { InputAssistancePreset } from 'common/models/input-element-interfaces';
 
@@ -7,6 +8,7 @@ import { InputAssistancePreset } from 'common/models/input-element-interfaces';
   selector: 'aspect-keypad-key',
   templateUrl: './keypad-key.component.html',
   styleUrls: ['./keypad-key.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class KeypadKeyComponent {

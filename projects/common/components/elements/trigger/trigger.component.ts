@@ -1,6 +1,7 @@
 import { ElementComponent } from 'common/directives/element-component.directive';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TriggerElement, TriggerActionEvent } from 'common/models/elements/trigger';
 
@@ -8,6 +9,7 @@ import { TriggerElement, TriggerActionEvent } from 'common/models/elements/trigg
   selector: 'aspect-trigger',
   templateUrl: './trigger.component.html',
   styleUrls: ['./trigger.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 

@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FileInformation, FileService } from 'common/services/file.service';
 
 @Component({
   standalone: false,
   selector: 'aspect-editor-geometry-wizard-dialog',
   templateUrl: './geometry-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./geometry-dialog.component.scss']
 })
 export class GeometryWizardDialogComponent {

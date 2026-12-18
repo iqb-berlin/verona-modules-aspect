@@ -3,7 +3,8 @@ import {
   ComponentFixture, TestBed, fakeAsync, tick
 } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
@@ -29,7 +30,9 @@ import {
   TablePropertiesComponent
 } from './table-properties.component';
 
-@Component({ selector: 'aspect-size-input-panel', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-size-input-panel', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockSizeInputPanelComponent {
   @Input() min: number | null = null;
   @Input() label!: string;

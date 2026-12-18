@@ -1,7 +1,8 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
@@ -23,6 +24,7 @@ import {
 @Component({
   selector: 'aspect-position-field-set',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockPositionFieldSetComponent {
@@ -35,6 +37,7 @@ class MockPositionFieldSetComponent {
 @Component({
   selector: 'aspect-dimension-field-set',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockDimensionFieldSetComponent {

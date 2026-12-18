@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * A picture of an audio's waveform, with what lies outside the kept part dimmed: one bar per column
@@ -11,6 +11,7 @@ import { Component, Input } from '@angular/core';
   selector: 'aspect-audio-waveform',
   templateUrl: './audio-waveform.component.html',
   styleUrls: ['./audio-waveform.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class AudioWaveformComponent {

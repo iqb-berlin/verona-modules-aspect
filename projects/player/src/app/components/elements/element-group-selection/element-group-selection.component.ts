@@ -1,4 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import {
+  Component, Input, OnInit, ChangeDetectionStrategy
+} from '@angular/core';
 import { UIElement } from 'common/models/elements/element';
 import { UIElementType } from 'common/models/ui-element-interfaces';
 import { ElementGroupInterface, ElementGroupName } from '../../../models/element-group.interface';
@@ -7,6 +9,7 @@ import { ElementGroupInterface, ElementGroupName } from '../../../models/element
   selector: 'aspect-element-group-selection',
   templateUrl: './element-group-selection.component.html',
   styleUrls: ['./element-group-selection.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ElementGroupSelectionComponent implements OnInit {

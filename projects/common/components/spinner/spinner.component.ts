@@ -1,5 +1,6 @@
 import {
-  ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output
+  ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -8,6 +9,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'aspect-spinner',
   templateUrl: './spinner.component.html',
   styleUrls: ['./spinner.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class SpinnerComponent implements OnInit, OnDestroy {

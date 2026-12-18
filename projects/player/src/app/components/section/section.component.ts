@@ -1,4 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import {
+  Component, Input, OnInit, ChangeDetectionStrategy
+} from '@angular/core';
 import { Section } from 'common/models/section';
 import { SectionCounter } from 'common/utils/section-counter';
 
@@ -6,6 +8,7 @@ import { SectionCounter } from 'common/utils/section-counter';
   selector: 'aspect-section',
   templateUrl: './section.component.html',
   styleUrls: ['./section.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class SectionComponent implements OnInit {

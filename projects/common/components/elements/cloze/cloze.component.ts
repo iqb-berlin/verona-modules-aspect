@@ -1,5 +1,6 @@
 import {
-  Component, ElementRef, EventEmitter, Input, Output, QueryList, ViewChildren
+  Component, ElementRef, EventEmitter, Input, Output, QueryList, ViewChildren,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CompoundElementComponent } from 'common/directives/compound-element.directive';
 import { ElementComponent } from 'common/directives/element-component.directive';
@@ -12,6 +13,7 @@ import {
   selector: 'aspect-cloze',
   templateUrl: './cloze.component.html',
   styleUrls: ['./cloze.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ClozeComponent extends CompoundElementComponent {

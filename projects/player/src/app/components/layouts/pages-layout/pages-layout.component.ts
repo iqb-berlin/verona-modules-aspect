@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ViewChild
+  AfterViewInit, ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -20,6 +21,7 @@ import { NativeEventService } from '../../../services/native-event.service';
   selector: 'aspect-pages-layout',
   templateUrl: './pages-layout.component.html',
   styleUrls: ['./pages-layout.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 

@@ -1,5 +1,6 @@
 import {
-  Component, Inject, OnDestroy, ViewChild
+  Component, Inject, OnDestroy, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { TableElement, TableHeaderCell } from 'common/models/elements/table';
@@ -28,6 +29,7 @@ export interface TableEditResult {
   selector: 'aspect-editor-table-edit-dialog',
   standalone: false,
   templateUrl: './table-edit-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./table-edit-dialog.component.scss']
 })
 export class TableEditDialogComponent implements OnDestroy {

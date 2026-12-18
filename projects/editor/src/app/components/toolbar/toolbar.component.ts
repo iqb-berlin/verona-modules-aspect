@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FileService } from 'common/services/file.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
 import { VeronaAPIService } from 'editor/src/app/services/verona-api.service';
@@ -7,6 +7,7 @@ import { VeronaAPIService } from 'editor/src/app/services/verona-api.service';
   selector: 'aspect-toolbar',
   templateUrl: './toolbar.component.html',
   styleUrls: ['./toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ToolbarComponent {

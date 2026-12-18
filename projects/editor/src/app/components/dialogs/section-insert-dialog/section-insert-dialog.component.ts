@@ -1,5 +1,6 @@
 import {
-  Component, Inject, OnInit, OnDestroy
+  Component, Inject, OnInit, OnDestroy,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Section } from 'common/models/section';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -13,6 +14,7 @@ import { UnitService } from 'editor/src/app/services/unit.service';
 @Component({
   templateUrl: './section-insert-dialog.component.html',
   styleUrls: ['./section-insert-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class SectionInsertDialogComponent implements OnInit, OnDestroy {

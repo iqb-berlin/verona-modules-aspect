@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, OnDestroy, OnInit, ViewChild
+  AfterViewInit, Component, OnDestroy, OnInit, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { VeronaSubscriptionService } from 'player/modules/verona/services/verona-subscription.service';
 import { ElementComponent } from 'common/directives/element-component.directive';
@@ -26,6 +27,7 @@ import { KeypadService } from '../../../services/keypad.service';
   selector: 'aspect-text-input-group-element',
   templateUrl: './text-input-group-element.component.html',
   styleUrls: ['./text-input-group-element.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 

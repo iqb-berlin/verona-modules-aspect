@@ -1,5 +1,7 @@
 // eslint-disable-next-line max-classes-per-file
-import { Component, Directive, Input } from '@angular/core';
+import {
+  Component, Directive, Input, ChangeDetectionStrategy
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -10,7 +12,9 @@ interface StubElementModel {
   id: string;
 }
 
-@Component({ selector: 'aspect-text-field-simple', template: '', standalone: false })
+@Component({
+  selector: 'aspect-text-field-simple', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: false
+})
 class MockTextFieldSimpleComponent {
   @Input() elementModel!: StubElementModel;
 }

@@ -1,6 +1,7 @@
 import {
   Component, Input, Output, EventEmitter,
-  ViewChildren, QueryList, ViewChild
+  ViewChildren, QueryList, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Section } from 'common/models/section';
 import { DragNDropService } from 'editor/src/app/services/drag-n-drop.service';
@@ -12,6 +13,7 @@ import {
 @Component({
   selector: 'aspect-editor-dynamic-section',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './dynamic-section.component.html'
 })
 export class DynamicSectionComponent {

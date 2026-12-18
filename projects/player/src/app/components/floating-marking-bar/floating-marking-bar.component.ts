@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, OnChanges, Output, SimpleChanges
+  Component, EventEmitter, Input, OnChanges, Output, SimpleChanges,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ConnectedPosition } from '@angular/cdk/overlay';
 import { TextComponent } from 'common/components/elements/text/text.component';
@@ -8,6 +9,7 @@ import { TextComponent } from 'common/components/elements/text/text.component';
   selector: 'aspect-floating-marking-bar',
   templateUrl: './floating-marking-bar.component.html',
   styleUrls: ['./floating-marking-bar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class FloatingMarkingBarComponent implements OnChanges {

@@ -5,7 +5,8 @@ import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angu
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import {
-  Component, Input, Pipe, PipeTransform
+  Component, Input, Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { userEvent } from 'vitest/browser';
 import { CheckboxElement, CheckboxProperties } from 'common/models/elements/checkbox';
@@ -20,6 +21,7 @@ import { CheckboxComponent } from './checkbox.component';
 @Component({
   selector: 'aspect-cloze-child-error-message',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockClozeChildErrorMessageComponent {

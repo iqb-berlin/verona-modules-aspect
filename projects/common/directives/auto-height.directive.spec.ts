@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { AutoHeightDirective } from './auto-height.directive';
 
@@ -7,6 +7,7 @@ import { AutoHeightDirective } from './auto-height.directive';
 // elements in spec-local host templates are rejected by the AOT compiler (NG8002).
 @Component({
   template: '<textarea autoHeight></textarea>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class TestHostComponent {}

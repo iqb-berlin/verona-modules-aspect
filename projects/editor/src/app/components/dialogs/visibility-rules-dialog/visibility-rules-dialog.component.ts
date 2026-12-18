@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { VisibilityRule } from 'common/models/visibility-rule';
@@ -8,6 +8,7 @@ import { VisibilityRuleTarget } from 'editor/src/app/utils/visibility-rule-targe
 @Component({
   templateUrl: './visibility-rules-dialog.component.html',
   styleUrls: ['./visibility-rules-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class VisibilityRulesDialogComponent {

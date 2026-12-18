@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TextElement, TextProperties } from 'common/models/elements/text';
 import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-properties';
@@ -11,6 +12,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   selector: 'aspect-text-props',
   standalone: false,
   templateUrl: './text-properties-field-set.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./text-properties-field-set.component.scss']
 })
 export class TextPropsComponent {

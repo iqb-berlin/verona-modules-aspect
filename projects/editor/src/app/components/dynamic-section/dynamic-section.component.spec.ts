@@ -1,6 +1,7 @@
 // eslint-disable-next-line max-classes-per-file
 import {
-  Component, EventEmitter, Input, Output, Pipe, PipeTransform
+  Component, EventEmitter, Input, Output, Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
@@ -34,6 +35,7 @@ class MockMeasurePipe implements PipeTransform {
 @Component({
   selector: 'aspect-editor-dynamic-overlay',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockDynamicOverlayComponent {

@@ -1,6 +1,7 @@
 // eslint-disable-next-line max-classes-per-file
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
@@ -19,7 +20,12 @@ import { SectionService } from 'editor/src/app/services/section.service';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
 
-@Component({ selector: 'aspect-unit-view-page-menu', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-unit-view-page-menu',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ''
+})
 class MockPageMenuComponent {
   @Input() page!: EditorPage;
   @Input() pageIndex!: number;
@@ -27,7 +33,12 @@ class MockPageMenuComponent {
   @Output() alwaysVisiblePageModified = new EventEmitter();
 }
 
-@Component({ selector: 'aspect-editor-section-view', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-editor-section-view',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ''
+})
 class MockSectionComponent {
   @Input() section!: EditorSection;
   @Input() sectionIndex!: number;
@@ -38,7 +49,9 @@ class MockSectionComponent {
   @Output() sectionSelected = new EventEmitter();
 }
 
-@Component({ selector: 'aspect-unit-nav-next', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-unit-nav-next', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockUnitNavNextComponent {}
 
 describe('PageViewComponent', () => {

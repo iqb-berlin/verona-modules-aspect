@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output
+  AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -10,6 +11,7 @@ import { IsVisibleIndex } from 'player/src/app/models/is-visible-index.interface
   selector: 'aspect-page-scroll-button',
   templateUrl: './page-scroll-button.component.html',
   styleUrls: ['./page-scroll-button.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PageScrollButtonComponent implements AfterViewInit, OnDestroy {

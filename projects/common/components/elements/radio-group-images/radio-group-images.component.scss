@@ -7,13 +7,18 @@ mat-radio-group {
   align-items: end;
 }
 
+/* As wide as label and button, not as the column: since Angular Material 22 this box is a `label`, and a
+   click anywhere in it selects the option -- also in the empty space beside the label. */
 :host ::ng-deep mat-radio-button .mdc-form-field {
   display: flex;
   flex-direction: column-reverse;
-  margin-bottom: 60px;
+  width: fit-content;
+  margin: 0 auto 60px;
 }
 
-:host ::ng-deep mat-radio-button .mdc-form-field label {
+/* By class, not by `label`: since Angular Material 22 the label is a `span` (and the form field itself a
+   `label`), and without this rule Material's `margin-right: auto` pushes it to the left of its button. */
+:host ::ng-deep mat-radio-button .mdc-form-field .mdc-label {
   margin: 0;
   padding: 0;
 }

@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { UIElement } from 'common/models/elements/element';
 import { ReferenceList, SectionLocation } from 'editor/src/app/classes/reference-manager';
@@ -9,6 +10,7 @@ import { UnitService } from 'editor/src/app/services/unit.service';
   selector: 'aspect-reference-list',
   standalone: false,
   templateUrl: './reference-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./reference-list.component.scss']
 })
 export class ReferenceListComponent {

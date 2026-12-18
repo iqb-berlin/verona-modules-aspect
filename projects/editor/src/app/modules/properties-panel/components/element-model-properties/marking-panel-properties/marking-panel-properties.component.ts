@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MarkingPanelProperties } from 'common/models/elements/marking-panel';
 import { HighlightableProperties } from 'common/models/ui-element-interfaces';
@@ -8,6 +9,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
 @Component({
   selector: 'aspect-marking-panel-properties',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './marking-panel-properties.component.html'
 })
 export class MarkingPanelPropertiesComponent {

@@ -1,7 +1,9 @@
 /* eslint-disable max-classes-per-file */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PageLabelModule } from 'player/src/app/directives/page-label.module';
-import { Component, Input, NgModule } from '@angular/core';
+import {
+  Component, Input, NgModule, ChangeDetectionStrategy
+} from '@angular/core';
 import { By } from '@angular/platform-browser';
 
 describe('PageLabelDirective', () => {
@@ -15,6 +17,7 @@ describe('PageLabelDirective', () => {
            [style.height.px]="100">FIRST CHILD</div>
       <div>Content</div>
     </div>`,
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class TestComponent {

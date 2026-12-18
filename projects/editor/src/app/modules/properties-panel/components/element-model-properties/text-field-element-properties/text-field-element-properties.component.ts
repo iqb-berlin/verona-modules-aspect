@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges
+  Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { UnitService } from 'editor/src/app/services/unit.service';
@@ -10,6 +11,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
 @Component({
   selector: 'aspect-text-field-element-properties',
   templateUrl: './text-field-element-properties.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 

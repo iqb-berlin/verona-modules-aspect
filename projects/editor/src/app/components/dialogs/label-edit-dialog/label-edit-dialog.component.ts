@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TextImageLabel } from 'common/models/label-interfaces';
 import { DialogService } from 'editor/src/app/services/dialog.service';
@@ -7,6 +7,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   selector: 'aspect-label-edit-dialog',
   templateUrl: './label-edit-dialog.component.html',
   styleUrls: ['./label-edit-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class LabelEditDialogComponent {

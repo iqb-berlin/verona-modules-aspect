@@ -1,10 +1,13 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import {
+  Component, ElementRef, ViewChild, ChangeDetectionStrategy
+} from '@angular/core';
 import { TooltipPosition } from 'common/models/ui-element-interfaces';
 
 @Component({
   selector: 'aspect-tooltip',
   templateUrl: './tooltip.component.html',
   styleUrls: ['./tooltip.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class TooltipComponent {

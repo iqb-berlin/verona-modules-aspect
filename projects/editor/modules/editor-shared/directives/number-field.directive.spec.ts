@@ -1,5 +1,5 @@
 // eslint-disable-next-line max-classes-per-file
-import { Component, NgModule } from '@angular/core';
+import { Component, NgModule, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { MatFormField, MatFormFieldModule } from '@angular/material/form-field';
@@ -20,6 +20,7 @@ import { NumberFieldModule } from './number-field.module';
  */
 @Component({
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <input type="number" min="0" required aspectNumberField
            [ngModel]="value"
@@ -38,6 +39,7 @@ class HostComponent {
    the attribute off the element at runtime would not reach it. */
 @Component({
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <input type="number" required aspectNumberField
            [ngModel]="value"
@@ -54,6 +56,7 @@ class UnboundedHostComponent {
    without it a limit once set could never be taken off again. */
 @Component({
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <input type="number" min="0" aspectNumberField
            [ngModel]="value"
@@ -69,6 +72,7 @@ class OptionalHostComponent {
    caller before the directive gets to refuse it, so the directive rejects the call site itself. */
 @Component({
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<input type="number" required aspectNumberField [(ngModel)]="value">'
 })
 class TwoWayHostComponent {
@@ -91,6 +95,7 @@ const subjectChanges = new Subject<void>();
       <mat-error>{{ width.errorText }}</mat-error>
     </mat-form-field>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [{ provide: NUMBER_FIELD_SUBJECT_CHANGES, useValue: subjectChanges }]
 })
 class FormFieldHostComponent {
@@ -101,6 +106,7 @@ class FormFieldHostComponent {
 /* And one for real typing and real focus changes, which needs somewhere to move the focus to. */
 @Component({
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <input id="box" type="number" min="0" required aspectNumberField
            [ngModel]="value"
@@ -118,6 +124,7 @@ class RealInputHostComponent {
    In a `mat-form-field`, because whether an unreadable entry looks refused is half the question. */
 @Component({
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <mat-form-field>
       <input id="box" matInput type="number" min="0" aspectNumberField

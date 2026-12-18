@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, Input, OnDestroy, OnInit, ViewChild
+  AfterViewInit, Component, Input, OnDestroy, OnInit, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MediaPlayerElementComponent } from 'common/directives/media-player-element-component.directive';
 import { AudioElement } from 'common/models/elements/audio';
@@ -17,6 +18,7 @@ import { ElementModelElementCodeMappingService } from '../../../services/element
   selector: 'aspect-media-player-group-element',
   templateUrl: './media-player-group-element.component.html',
   styleUrls: ['./media-player-group-element.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class MediaPlayerGroupElementComponent extends ElementGroupDirective

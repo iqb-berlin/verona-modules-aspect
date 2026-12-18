@@ -1,6 +1,7 @@
 // eslint-disable-next-line max-classes-per-file
 import {
-  Component, EventEmitter, Input, Output, QueryList
+  Component, EventEmitter, Input, Output, QueryList,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   ComponentFixture, fakeAsync, TestBed, tick
@@ -20,7 +21,9 @@ import { SectionService } from 'editor/src/app/services/section.service';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
 
-@Component({ selector: 'aspect-section-menu', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-section-menu', standalone: false, changeDetection: ChangeDetectionStrategy.Eager, template: ''
+})
 class MockSectionMenuComponent {
   @Input() section!: EditorSection;
   @Input() sectionIndex!: number;
@@ -31,14 +34,24 @@ class MockSectionMenuComponent {
   @Output() elementHoverEnd = new EventEmitter();
 }
 
-@Component({ selector: 'aspect-editor-static-section', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-editor-static-section',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ''
+})
 class MockStaticSectionComponent {
   @Input() section!: EditorSection;
   @Input() isSelected!: boolean;
   @Output() elementSelected = new EventEmitter<unknown>();
 }
 
-@Component({ selector: 'aspect-editor-dynamic-section', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-editor-dynamic-section',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ''
+})
 class MockDynamicSectionComponent {
   @Input() section!: EditorSection;
   @Input() sectionIndex!: number;

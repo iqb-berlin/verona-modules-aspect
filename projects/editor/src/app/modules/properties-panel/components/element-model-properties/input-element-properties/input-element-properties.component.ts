@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CheckboxProperties } from 'common/models/elements/checkbox';
 import { InputElementProperties } from 'common/models/input-element-interfaces';
@@ -20,6 +21,7 @@ export type PanelInputElementProperties =
 @Component({
   selector: 'aspect-input-element-properties',
   templateUrl: './input-element-properties.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class InputElementPropertiesComponent {

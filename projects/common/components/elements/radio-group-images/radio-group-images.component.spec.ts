@@ -4,7 +4,8 @@ import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angu
 import { MatRadioModule } from '@angular/material/radio';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import {
-  Component, Input, Pipe, PipeTransform
+  Component, Input, Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { userEvent } from 'vitest/browser';
 import {
@@ -18,6 +19,7 @@ import { RadioGroupImagesComponent } from './radio-group-images.component';
 @Component({
   selector: 'aspect-text-image-panel',
   template: '<span>{{label.text}}</span>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockTextImagePanelComponent {
@@ -77,6 +79,35 @@ describe('RadioGroupImagesComponent', () => {
     const radioButtons = fixture.nativeElement.querySelectorAll('mat-radio-button');
     expect(radioButtons.length).toBe(3);
     expect(radioButtons[1].querySelector('aspect-text-image-panel').textContent).toContain('Option B');
+  });
+
+  /* Angular Material 22 turned the label of a radio button from a `label` into a `span`; the stylesheet still
+     selected `label`, so Material's `margin-right: auto` moved every label to the left of its button. */
+  it('should centre each label above its radio button (#1787)', () => {
+    const centre = (element: Element): number => {
+      const box = element.getBoundingClientRect();
+      return box.left + box.width / 2;
+    };
+    const radioButtons: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('mat-radio-button'));
+    radioButtons.forEach(radioButton => {
+      const label = radioButton.querySelector('aspect-text-image-panel') as HTMLElement;
+      const button = radioButton.querySelector('.mdc-radio') as HTMLElement;
+      expect(Math.abs(centre(label) - centre(button))).toBeLessThan(1);
+    });
+  });
+
+  /* Since Angular Material 22 the box around label and button is a `label`, so wherever that box reaches, a
+     click selects the option. As wide as its column, it reached the empty space beside the label (#1787). */
+  it('should not select an option on a click beside its label (#1787)', () => {
+    const radioButton: HTMLElement = fixture.nativeElement.querySelector('mat-radio-button');
+    const column = radioButton.getBoundingClientRect();
+    const label = (radioButton.querySelector('aspect-text-image-panel') as HTMLElement).getBoundingClientRect();
+    expect(label.left - column.left).toBeGreaterThan(10);
+    const before = component.elementFormControl.value;
+
+    (document.elementFromPoint(column.left + 5, label.top + label.height / 2) as HTMLElement).click();
+
+    expect(component.elementFormControl.value).toBe(before);
   });
 
   it('should distribute options according to itemsPerRow', () => {

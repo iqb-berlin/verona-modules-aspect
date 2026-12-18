@@ -4,7 +4,8 @@ import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angu
 import { OverlayModule } from '@angular/cdk/overlay';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import {
-  Component, Input, Pipe, PipeTransform
+  Component, Input, Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { DropListElement, DropListProperties } from 'common/models/elements/drop-list';
@@ -25,6 +26,7 @@ import { DropListComponent } from './drop-list.component';
   /* A height of its own, so that the layout tests can tell stretched from centred -- a label that fills
      its box measures the same either way -- and the `align-self` the real panel asks its parent for. */
   styles: [':host { display: block; height: 20px; align-self: center; }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockTextImagePanelComponent {

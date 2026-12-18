@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { userEvent } from 'vitest/browser';
 import {
   LikertRowElement, LikertRowProperties
@@ -16,6 +16,7 @@ import { LikertRadioButtonGroupComponent } from './likert-radio-button-group.com
 @Component({
   selector: 'aspect-text-image-panel',
   template: '{{label.text}}',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockTextImagePanelComponent {

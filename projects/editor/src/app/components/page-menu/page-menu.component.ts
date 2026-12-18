@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, OnDestroy, Output
+  Component, EventEmitter, Input, OnDestroy, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { SelectionService } from 'editor/src/app/services/selection.service';
@@ -13,6 +14,7 @@ import { EditorPage } from 'editor/src/app/models/editor-page';
   selector: 'aspect-unit-view-page-menu',
   standalone: false,
   templateUrl: 'page-menu.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./page-menu.component.scss']
 })
 export class PageMenu implements OnDestroy {

@@ -1,5 +1,6 @@
 import {
-  Component, Input, ViewChild
+  Component, Input, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MatInput } from '@angular/material/input';
 import { SpellCorrectElement } from 'common/models/elements/spell-correct';
@@ -9,6 +10,7 @@ import { TextInputComponent } from 'common/directives/text-input-component.direc
   selector: 'aspect-spell-correct',
   templateUrl: './spell-correct.component.html',
   styleUrls: ['./spell-correct.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class SpellCorrectComponent extends TextInputComponent {

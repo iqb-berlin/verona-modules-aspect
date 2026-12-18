@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import {
   animate, style, transition, trigger
 } from '@angular/animations';
@@ -31,6 +31,7 @@ import { KeyboardService } from '../../../services/keyboard.service';
       ])
     ])
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PlayerLayoutComponent implements OnDestroy {

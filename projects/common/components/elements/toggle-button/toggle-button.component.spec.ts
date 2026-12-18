@@ -6,7 +6,8 @@ import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angu
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
-  Component, Input, Pipe, PipeTransform
+  Component, Input, Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   ToggleButtonElement, ToggleButtonProperties
@@ -19,6 +20,7 @@ import { ToggleButtonComponent } from './toggle-button.component';
 @Component({
   selector: 'aspect-cloze-child-error-message',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockClozeChildErrorMessageComponent {

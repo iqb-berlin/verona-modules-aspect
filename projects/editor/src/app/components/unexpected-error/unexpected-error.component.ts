@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Clipboard } from '@angular/cdk/clipboard';
 import packageJSON from 'editor/../../package.json';
@@ -6,6 +6,7 @@ import packageJSON from 'editor/../../package.json';
 @Component({
   standalone: false,
   templateUrl: './unexpected-error.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./unexpected-error.component.scss']
 })
 export class UnexpectedErrorComponent {

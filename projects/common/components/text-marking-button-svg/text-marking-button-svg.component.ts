@@ -1,8 +1,9 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'aspect-text-marking-button-svg',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './text-marking-button-svg.component.html'
 })
 export class TextMarkingButtonSvgComponent {

@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, OnChanges, Output, SimpleChanges
+  Component, EventEmitter, Input, OnChanges, Output, SimpleChanges,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 /**
@@ -19,6 +20,7 @@ import {
   selector: 'aspect-merged-checkbox',
   templateUrl: './merged-checkbox.component.html',
   styleUrls: ['./merged-checkbox.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class MergedCheckboxComponent implements OnChanges {

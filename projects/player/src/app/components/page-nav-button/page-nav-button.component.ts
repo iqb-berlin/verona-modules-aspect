@@ -1,11 +1,13 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 @Component({
   selector: 'aspect-page-nav-button',
   templateUrl: './page-nav-button.component.html',
   styleUrls: ['./page-nav-button.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PageNavButtonComponent {

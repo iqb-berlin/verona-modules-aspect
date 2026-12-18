@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   Hotspot, HotspotImageProperties
@@ -11,6 +12,7 @@ import { moveItemInArray } from '@angular/cdk/drag-drop';
 @Component({
   selector: 'aspect-hotspot-props',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './hotspot-props.component.html'
 })
 export class HotspotPropsComponent {

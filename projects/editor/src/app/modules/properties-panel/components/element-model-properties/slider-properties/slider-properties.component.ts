@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { SliderProperties } from 'common/models/elements/slider';
 import {
@@ -11,6 +12,7 @@ import { UnitService } from 'editor/src/app/services/unit.service';
   selector: 'aspect-slider-properties',
   standalone: false,
   templateUrl: './slider-properties.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./slider-properties.component.scss']
 })
 export class SliderPropertiesComponent {

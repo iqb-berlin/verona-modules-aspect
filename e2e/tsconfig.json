@@ -1,0 +1,9 @@
+/* For Cypress, which picks the tsconfig closest to a spec. Its bundled ts-loader transpiles each file with
+   `rootDir` removed, and TypeScript 6 rejects an `outDir` without a `rootDir` (TS5011), so `outDir` is cleared
+   here. Nothing is emitted from this config. */
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "outDir": null
+  }
+}

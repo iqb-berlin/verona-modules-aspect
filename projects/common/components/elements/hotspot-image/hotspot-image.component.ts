@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { HotspotImageElement } from 'common/models/elements/hotspot-image';
 import { FormElementComponent } from 'common/directives/form-element-component.directive';
 
@@ -6,6 +6,7 @@ import { FormElementComponent } from 'common/directives/form-element-component.d
   selector: 'aspect-hotspot-image',
   templateUrl: './hotspot-image.component.html',
   styleUrls: ['./hotspot-image.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class HotspotImageComponent extends FormElementComponent {

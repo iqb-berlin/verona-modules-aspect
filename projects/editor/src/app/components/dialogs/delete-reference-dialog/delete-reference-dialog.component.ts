@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { UIElement } from 'common/models/elements/element';
 import { ReferenceList, SectionLocation } from 'editor/src/app/classes/reference-manager';
@@ -9,6 +9,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   selector: 'aspect-delete-reference-dialog',
   templateUrl: './delete-reference-dialog.component.html',
   styleUrls: ['./delete-reference-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class DeleteReferenceDialogComponent {

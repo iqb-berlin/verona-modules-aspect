@@ -1,5 +1,6 @@
 import {
-  Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild
+  Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { RangeSelectionService } from 'common/services/range-selection.service';
 import { EditableLineBreak } from 'common/utils/editable-line-break';
@@ -8,6 +9,7 @@ import { EditableLineBreak } from 'common/utils/editable-line-break';
   selector: 'aspect-area-input',
   templateUrl: './area-text-input.component.html',
   styleUrls: ['./area-text-input.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class AreaTextInputComponent implements OnInit, OnChanges {

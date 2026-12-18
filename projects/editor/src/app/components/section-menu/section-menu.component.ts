@@ -1,5 +1,6 @@
 import {
-  Component, OnDestroy, Input, Output, EventEmitter, ViewChild, ElementRef
+  Component, OnDestroy, Input, Output, EventEmitter, ViewChild, ElementRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -35,6 +36,7 @@ export interface SectionElementEntry {
   selector: 'aspect-section-menu',
   standalone: false,
   templateUrl: './section-menu.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./section-menu.component.scss']
 })
 export class SectionMenuComponent implements OnDestroy {

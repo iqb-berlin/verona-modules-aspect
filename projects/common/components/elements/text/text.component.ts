@@ -1,5 +1,6 @@
 import {
-  Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild
+  Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TextElement } from 'common/models/elements/text';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -13,6 +14,7 @@ import { RichTextStart } from 'common/utils/rich-text-start';
   selector: 'aspect-text',
   templateUrl: './text.component.html',
   styleUrls: ['./text.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class TextComponent extends ElementComponent implements OnInit, OnDestroy {

@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
@@ -15,6 +16,7 @@ import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.di
 @Component({
   selector: 'aspect-editor-static-overlay',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockStaticOverlayComponent {

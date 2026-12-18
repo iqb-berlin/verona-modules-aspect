@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, OnDestroy, ViewChild
+  AfterViewInit, Component, OnDestroy, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ElementComponent } from 'common/directives/element-component.directive';
 import { ButtonElement, ButtonEvent, UnitNavParam } from 'common/models/elements/button';
@@ -18,6 +19,7 @@ import { NavigationService } from '../../../services/navigation.service';
   selector: 'aspect-action-group-element',
   templateUrl: './action-group-element.component.html',
   styleUrls: ['./action-group-element.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ActionGroupElementComponent

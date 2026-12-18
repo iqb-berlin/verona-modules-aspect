@@ -1,4 +1,6 @@
-import { Component, inject, Input } from '@angular/core';
+import {
+  Component, inject, Input, ChangeDetectionStrategy
+} from '@angular/core';
 import { MathFieldElement } from 'common/models/elements/math-field';
 import { TextInputComponent } from 'common/directives/text-input-component.directive';
 import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.directive';
@@ -11,6 +13,7 @@ import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.di
     '[class.height-limited]': 'dynamicallyPositioned && elementModel.multiline && ' +
       '!elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight'
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class MathFieldComponent extends TextInputComponent {

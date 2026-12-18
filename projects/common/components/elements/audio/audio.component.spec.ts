@@ -1,7 +1,8 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { AudioElement, AudioProperties } from 'common/models/elements/audio';
@@ -12,6 +13,7 @@ import { AudioComponent } from './audio.component';
 @Component({
   selector: 'aspect-media-player-control-bar',
   template: '<ng-content></ng-content>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockMediaPlayerControlBarComponent {
@@ -37,6 +39,7 @@ class MockMediaPlayerControlBarComponent {
 @Component({
   selector: 'aspect-spinner',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockSpinnerComponent {

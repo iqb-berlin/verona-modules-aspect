@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { TetfolioProperties } from 'common/models/elements/tetfolio';
@@ -12,6 +13,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
   selector: 'aspect-tetfolio-properties',
   standalone: false,
   templateUrl: './tetfolio-properties.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./tetfolio-properties.component.scss']
 })
 export class TetfolioPropertiesComponent {

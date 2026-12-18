@@ -1,6 +1,7 @@
 /* eslint-disable max-classes-per-file */
 import {
-  Component, Directive, EventEmitter, Input, Output, Pipe, PipeTransform
+  Component, Directive, EventEmitter, Input, Output, Pipe, PipeTransform,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   ComponentFixture, fakeAsync, TestBed, tick
@@ -24,6 +25,7 @@ describe('PageComponent', () => {
   @Component({
     selector: 'aspect-section',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class MockSectionComponent {
@@ -35,6 +37,7 @@ describe('PageComponent', () => {
   @Component({
     selector: 'aspect-unit-nav-next',
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
   })
   class MockUnitNavNextComponent {

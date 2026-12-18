@@ -1,4 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import {
+  Component, OnDestroy, OnInit, ChangeDetectionStrategy
+} from '@angular/core';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { PageChangeService } from 'common/services/page-change.service';
 import { PageService } from 'editor/src/app/services/page.service';
@@ -14,6 +16,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   selector: 'aspect-editor-unit-view',
   templateUrl: './unit-view.component.html',
   styleUrls: ['./unit-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class UnitViewComponent implements OnInit, OnDestroy {

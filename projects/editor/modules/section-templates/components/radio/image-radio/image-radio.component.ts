@@ -1,4 +1,6 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import {
+  Component, EventEmitter, Output, ChangeDetectionStrategy
+} from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { ImageRadioOptions } from 'editor/modules/section-templates/models/radio-interfaces';
 import { MessageService } from 'editor/src/app/services/message.service';
@@ -7,6 +9,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
   standalone: false,
   selector: 'aspect-editor-imageradio-stimulus',
   templateUrl: './image-radio.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./image-radio.component.scss']
 })
 export class ImageRadioComponent {

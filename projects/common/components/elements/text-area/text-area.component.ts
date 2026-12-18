@@ -1,5 +1,6 @@
 import {
-  Component, inject, Input, signal
+  Component, inject, Input, signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TextAreaElement } from 'common/models/elements/text-area';
 import { TextInputComponent } from 'common/directives/text-input-component.directive';
@@ -12,6 +13,7 @@ import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.di
   host: {
     '[class.table-word-count]': 'tableMode && elementModel.showWordCount'
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class TextAreaComponent extends TextInputComponent {

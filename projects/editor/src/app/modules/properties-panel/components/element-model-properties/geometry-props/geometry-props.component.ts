@@ -1,5 +1,6 @@
 import {
-  Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output
+  Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { MatChipInputEvent } from '@angular/material/chips';
@@ -24,6 +25,7 @@ import { GeometryVariableNames } from 'editor/src/app/utils/geometry-variable-na
   selector: 'aspect-geometry-props',
   standalone: false,
   templateUrl: './geometry-props.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./geometry-props.component.scss']
 })
 export class GeometryPropsComponent implements OnInit, OnDestroy {

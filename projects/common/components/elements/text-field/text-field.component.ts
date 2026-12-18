@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TextFieldElement } from 'common/models/elements/text-field';
 import { TextInputComponent } from 'common/directives/text-input-component.directive';
@@ -8,6 +9,7 @@ import { TextInputComponent } from 'common/directives/text-input-component.direc
   selector: 'aspect-text-field',
   templateUrl: './text-field.component.html',
   styleUrls: ['./text-field.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class TextFieldComponent extends TextInputComponent {

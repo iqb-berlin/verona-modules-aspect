@@ -1,5 +1,5 @@
 /* eslint-disable max-classes-per-file */
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ElementComponent } from 'common/directives/element-component.directive';
@@ -15,6 +15,7 @@ import {
 @Component({
   selector: 'aspect-frame-stub',
   template: '<span class="frame-stub"></span>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class FrameStubComponent extends ElementComponent {

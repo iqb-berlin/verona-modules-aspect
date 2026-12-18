@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, ElementRef, OnDestroy, ViewChild
+  AfterViewInit, Component, ElementRef, OnDestroy, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MathKeyboardService } from 'player/src/app/services/math-keyboard.service';
 import { MathKeyboardAdapter } from 'common/modules/math-editor/utils/math-keyboard-adapter';
@@ -8,6 +9,7 @@ import { MathKeyboardAdapter } from 'common/modules/math-editor/utils/math-keybo
   selector: 'aspect-math-keyboard-container',
   standalone: false,
   templateUrl: './math-keyboard-container.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './math-keyboard-container.component.scss'
 })
 export class MathKeyboardContainerComponent implements AfterViewInit, OnDestroy {

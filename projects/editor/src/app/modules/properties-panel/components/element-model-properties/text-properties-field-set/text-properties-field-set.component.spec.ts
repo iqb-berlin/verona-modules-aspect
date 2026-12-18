@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -37,7 +38,12 @@ import {
   TextPropsComponent
 } from './text-properties-field-set.component';
 
-@Component({ selector: 'aspect-highlight-properties', standalone: false, template: '' })
+@Component({
+  selector: 'aspect-highlight-properties',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: ''
+})
 class MockHighlightPropertiesComponent {
   @Input() combinedProperties!: CombinedProperties;
   @Input() disabled!: boolean;

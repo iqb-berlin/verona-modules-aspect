@@ -1,7 +1,8 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -31,6 +32,7 @@ import { HasAnyPropertyPipe } from 'editor/src/app/modules/properties-panel/pipe
 @Component({
   selector: 'aspect-ui-element-properties',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockUIElementPropertiesComponent {
@@ -44,6 +46,7 @@ class MockUIElementPropertiesComponent {
 @Component({
   selector: 'aspect-position-and-dimension-properties',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockElementPositionPropertiesComponent {
@@ -60,6 +63,7 @@ class MockElementPositionPropertiesComponent {
 @Component({
   selector: 'aspect-element-style-properties',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockElementStylePropertiesComponent {

@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { INPUT_ASSISTANCE_CUSTOM_STYLES, TextInputElementProperties } from 'common/models/input-element-interfaces';
 import { MathTableProperties } from 'common/models/elements/math-table';
@@ -20,6 +21,7 @@ Pick<TextAreaProperties, 'hasReturnKey'>;
 @Component({
   selector: 'aspect-input-assistance-properties',
   templateUrl: './input-assistance-properties.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 

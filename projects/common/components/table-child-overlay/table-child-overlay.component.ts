@@ -1,5 +1,6 @@
 import {
-  ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild
+  ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { Subject } from 'rxjs';
@@ -10,6 +11,7 @@ import { ElementComponent } from 'common/directives/element-component.directive'
   selector: 'aspect-table-child-overlay',
   standalone: false,
   templateUrl: './table-child-overlay.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./table-child-overlay.component.scss']
 })
 export class TableChildOverlay {

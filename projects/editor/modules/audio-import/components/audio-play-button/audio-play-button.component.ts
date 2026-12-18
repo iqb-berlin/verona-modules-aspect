@@ -1,5 +1,6 @@
 import {
-  Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild
+  Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 /**
@@ -13,6 +14,7 @@ import {
   selector: 'aspect-audio-play-button',
   templateUrl: './audio-play-button.component.html',
   styleUrls: ['./audio-play-button.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class AudioPlayButtonComponent implements OnChanges {

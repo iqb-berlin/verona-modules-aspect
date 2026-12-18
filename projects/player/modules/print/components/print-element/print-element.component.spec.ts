@@ -1,5 +1,7 @@
 /* eslint-disable max-classes-per-file */
-import { Component, Input, QueryList } from '@angular/core';
+import {
+  Component, Input, QueryList, ChangeDetectionStrategy
+} from '@angular/core';
 import {
   ComponentFixture, fakeAsync, TestBed, tick
 } from '@angular/core/testing';
@@ -15,6 +17,7 @@ import { PrintElementComponent } from './print-element.component';
 @Component({
   selector: 'aspect-element-stub',
   template: '<span class="element-stub"></span>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class ElementStubComponent extends ElementComponent {
@@ -24,6 +27,7 @@ class ElementStubComponent extends ElementComponent {
 @Component({
   selector: 'aspect-compound-element-stub',
   template: '<span class="compound-element-stub"></span>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class CompoundElementStubComponent extends CompoundElementComponent {
@@ -39,6 +43,7 @@ class CompoundElementStubComponent extends CompoundElementComponent {
 @Component({
   selector: 'aspect-print-label',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockPrintLabelComponent {

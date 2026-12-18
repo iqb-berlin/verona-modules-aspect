@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, OnInit, ViewChild
+  AfterViewInit, Component, OnInit, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { VeronaSubscriptionService } from 'player/modules/verona/services/verona-subscription.service';
 import { ElementComponent } from 'common/directives/element-component.directive';
@@ -20,6 +21,7 @@ import { UnitStateService } from '../../../services/unit-state.service';
   selector: 'aspect-input-group-element',
   templateUrl: './input-group-element.component.html',
   styleUrls: ['./input-group-element.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class InputGroupElementComponent extends ElementFormGroupDirective implements OnInit, AfterViewInit {

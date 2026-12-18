@@ -1,11 +1,12 @@
 import { TextStimulusOptions } from 'editor/modules/section-templates/models/stimulus-interfaces';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CONSTANTS } from 'editor/modules/section-templates/constants';
 
 @Component({
   standalone: false,
   selector: 'aspect-editor-text-stimulus',
   templateUrl: './text-stimulus.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./text-stimulus.component.scss']
 })
 export class TextStimulusComponent {

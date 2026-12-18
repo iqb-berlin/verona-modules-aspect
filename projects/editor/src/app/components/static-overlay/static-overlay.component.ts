@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { take } from 'rxjs/operators';
 import { CdkDragEnd, CdkDragMove } from '@angular/cdk/drag-drop';
 import { UIElement } from 'common/models/elements/element';
@@ -8,6 +8,7 @@ import { ElementOverlay } from 'editor/src/app/directives/element-overlay.direct
   selector: 'aspect-editor-static-overlay',
   standalone: false,
   templateUrl: './static-overlay.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./static-overlay.component.scss']
 })
 export class StaticOverlayComponent extends ElementOverlay {

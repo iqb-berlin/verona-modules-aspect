@@ -1,6 +1,7 @@
 /* eslint-disable max-classes-per-file */
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   ComponentFixture, TestBed, fakeAsync, flushMicrotasks
@@ -28,6 +29,7 @@ import { InteractiveGroupElementComponent } from './interactive-group-element.co
 @Component({
   selector: 'aspect-image',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class ImageStubComponent extends ElementComponent {
@@ -38,6 +40,7 @@ class ImageStubComponent extends ElementComponent {
 @Component({
   selector: 'aspect-math-table',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MathTableStubComponent extends ElementComponent {
@@ -52,6 +55,7 @@ class MathTableStubComponent extends ElementComponent {
 @Component({
   selector: 'aspect-marking-panel',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MarkingPanelStubComponent extends ElementComponent {
@@ -65,6 +69,7 @@ class MarkingPanelStubComponent extends ElementComponent {
 @Component({
   selector: 'aspect-floating-keypad',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockFloatingKeyPadComponent {

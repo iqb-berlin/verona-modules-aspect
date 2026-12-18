@@ -1,6 +1,7 @@
 // eslint-disable-next-line max-classes-per-file
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -22,6 +23,7 @@ import {
 @Component({
   selector: 'aspect-element-list',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockElementListComponent {
@@ -31,6 +33,7 @@ class MockElementListComponent {
 @Component({
   selector: 'aspect-reference-list',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockReferenceListComponent {

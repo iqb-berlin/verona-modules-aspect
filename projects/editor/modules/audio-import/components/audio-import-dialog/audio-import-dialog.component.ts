@@ -1,5 +1,6 @@
 import {
-  Component, Inject, OnDestroy, OnInit
+  Component, Inject, OnDestroy, OnInit,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
@@ -41,6 +42,7 @@ export const WAVEFORM_COLUMNS = 200;
   selector: 'aspect-audio-import-dialog',
   templateUrl: './audio-import-dialog.component.html',
   styleUrls: ['./audio-import-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class AudioImportDialogComponent implements OnInit, OnDestroy {

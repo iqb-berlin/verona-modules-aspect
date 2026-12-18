@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output, ViewChild
+  Component, EventEmitter, Input, Output, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { MatSelect } from '@angular/material/select';
@@ -16,6 +17,7 @@ import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interf
 @Component({
   selector: 'aspect-drop-list-properties',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './drop-list-properties.component.html'
 })
 export class DropListPropertiesComponent {

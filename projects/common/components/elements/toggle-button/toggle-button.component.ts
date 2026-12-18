@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FormElementComponent } from 'common/directives/form-element-component.directive';
 import { ToggleButtonElement } from 'common/models/elements/toggle-button';
 import { RichTextStart } from 'common/utils/rich-text-start';
@@ -7,6 +7,7 @@ import { RichTextStart } from 'common/utils/rich-text-start';
   selector: 'aspect-toggle-button',
   templateUrl: './toggle-button.component.html',
   styleUrls: ['./toggle-button.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ToggleButtonComponent extends FormElementComponent {

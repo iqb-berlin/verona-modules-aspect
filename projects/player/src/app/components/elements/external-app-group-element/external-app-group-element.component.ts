@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, OnDestroy, OnInit, ViewChild
+  AfterViewInit, Component, OnDestroy, OnInit, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ElementGroupDirective } from 'player/src/app/directives/element-group.directive';
 import { UnitStateService } from 'player/src/app/services/unit-state.service';
@@ -19,6 +20,7 @@ import { Response, ResponseStatusType } from '@iqbspecs/response/response.interf
 @Component({
   selector: 'aspect-external-app-group-element',
   templateUrl: './external-app-group-element.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ExternalAppGroupElementComponent

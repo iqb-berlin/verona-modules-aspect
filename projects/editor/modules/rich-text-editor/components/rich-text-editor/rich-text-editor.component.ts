@@ -1,6 +1,7 @@
 import {
   Component, EventEmitter, Input, Output,
-  AfterViewInit, Injector, OnDestroy, OnInit, ViewChild, ElementRef
+  AfterViewInit, Injector, OnDestroy, OnInit, ViewChild, ElementRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { AnyExtension, Editor } from '@tiptap/core';
@@ -56,6 +57,7 @@ import { ComboButtonOption } from 'editor/modules/rich-text-editor/components/co
   selector: 'aspect-rich-text-editor',
   standalone: false,
   templateUrl: './rich-text-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./rich-text-editor.component.scss']
 })
 export class RichTextEditorComponent implements OnInit, AfterViewInit, OnDestroy {

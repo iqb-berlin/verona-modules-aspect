@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { StateVariable } from 'common/models/state-variable';
 import { IDService } from 'editor/src/app/services/id.service';
@@ -6,6 +6,7 @@ import { IDService } from 'editor/src/app/services/id.service';
 @Component({
   templateUrl: './state-variables-dialog.component.html',
   styleUrls: ['./state-variables-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class StateVariablesDialogComponent {

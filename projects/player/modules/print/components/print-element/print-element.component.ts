@@ -1,5 +1,6 @@
 import {
-  Component, Input, OnInit, ViewChild, ViewContainerRef
+  Component, Input, OnInit, ViewChild, ViewContainerRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { UIElement } from 'common/models/elements/element';
 import { ElementComponent } from 'common/directives/element-component.directive';
@@ -11,6 +12,7 @@ import { ComponentRegistry } from 'common/utils/component-registry';
   selector: 'aspect-print-element',
   templateUrl: './print-element.component.html',
   styleUrls: ['./print-element.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PrintElementComponent implements OnInit {

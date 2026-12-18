@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TooltipComponent } from 'common/components/tooltip/tooltip.component';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import { TooltipEventTooltipDirective } from './tooltip-event-tooltip.directive';
 
 @Component({
   template: '<div class="host" tooltipEventTooltip><span class="child"></span></div>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class TestHostComponent {}

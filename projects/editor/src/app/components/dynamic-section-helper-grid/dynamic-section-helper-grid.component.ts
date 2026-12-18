@@ -1,6 +1,7 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import {
-  Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges
+  Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { UIElement } from 'common/models/elements/element';
 import { Section } from 'common/models/section';
@@ -12,6 +13,7 @@ import { UIElementType } from 'common/models/ui-element-interfaces';
   selector: '[app-dynamic-section-helper-grid]',
   standalone: false,
   templateUrl: './dynamic-section-helper-grid.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./dynamic-section-helper-grid.component.scss']
 })
 export class DynamicSectionHelperGridComponent implements OnInit, OnChanges {

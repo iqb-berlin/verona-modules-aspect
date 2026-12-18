@@ -1,5 +1,6 @@
 import {
-  Component, Input
+  Component, Input,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ElementOverlay } from 'editor/src/app/directives/element-overlay.directive';
 
@@ -7,6 +8,7 @@ import { ElementOverlay } from 'editor/src/app/directives/element-overlay.direct
   selector: 'aspect-editor-dynamic-overlay',
   standalone: false,
   templateUrl: './dynamic-overlay.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./dynamic-overlay.component.scss']
 })
 export class DynamicOverlayComponent extends ElementOverlay {

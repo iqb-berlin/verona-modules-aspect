@@ -3,7 +3,8 @@ import {
   ComponentFixture, TestBed, fakeAsync, flushMicrotasks
 } from '@angular/core/testing';
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
@@ -16,6 +17,7 @@ import {
 @Component({
   standalone: false,
   selector: 'aspect-rich-text-editor',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockRichTextEditorComponent {
@@ -28,6 +30,7 @@ class MockRichTextEditorComponent {
 @Component({
   standalone: false,
   selector: 'aspect-editor-wizard-audio',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ''
 })
 class MockWizardAudioComponent {

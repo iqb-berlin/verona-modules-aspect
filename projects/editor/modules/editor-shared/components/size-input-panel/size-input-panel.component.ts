@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Measurement } from 'common/models/ui-element-interfaces';
@@ -9,6 +10,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
   selector: 'aspect-size-input-panel',
   standalone: false,
   templateUrl: './size-input-panel.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./size-input-panel.component.scss']
 })
 export class SizeInputPanelComponent {

@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, Renderer2, ViewChild
+  AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, Renderer2, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TextElement } from 'common/models/elements/text';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -11,6 +12,7 @@ import { take, takeUntil } from 'rxjs/operators';
   selector: 'aspect-markable-word',
   standalone: false,
   templateUrl: './markable-word.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './markable-word.component.scss'
 })
 export class MarkableWordComponent implements OnInit, AfterViewInit, OnDestroy {

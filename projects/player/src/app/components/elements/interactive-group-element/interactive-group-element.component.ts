@@ -1,5 +1,6 @@
 import {
-  AfterViewInit, Component, OnDestroy, OnInit, ViewChild
+  AfterViewInit, Component, OnDestroy, OnInit, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ElementComponent } from 'common/directives/element-component.directive';
 import { MarkingPanelElement } from 'common/models/elements/marking-panel';
@@ -29,6 +30,7 @@ type KeyInputCell = { inputElement: HTMLElement; row: MathTableRow; cell: MathTa
   selector: 'aspect-interactive-group-element',
   templateUrl: './interactive-group-element.component.html',
   styleUrls: ['./interactive-group-element.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class InteractiveGroupElementComponent

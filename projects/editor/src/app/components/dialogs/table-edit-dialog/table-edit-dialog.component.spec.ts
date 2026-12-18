@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, forwardRef, Input, Output
+  Component, EventEmitter, forwardRef, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
@@ -30,6 +31,7 @@ import {
   selector: 'aspect-table',
   template: '',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [{ provide: TableComponent, useExisting: forwardRef(() => MockTableComponent) }]
 })
 class MockTableComponent {

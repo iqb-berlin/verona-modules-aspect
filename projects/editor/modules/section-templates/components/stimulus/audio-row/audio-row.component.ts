@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'editor/src/app/services/message.service';
@@ -8,6 +9,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
   standalone: false,
   selector: 'aspect-editor-wizard-audio',
   templateUrl: './audio-row.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./audio-row.component.scss']
 })
 export class AudioRowComponent {

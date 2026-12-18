@@ -1,6 +1,6 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { UntypedFormGroup } from '@angular/forms';
 import { UIElement } from 'common/models/elements/element';
@@ -12,6 +12,7 @@ import { TableChildOverlay } from './table-child-overlay.component';
 @Component({
   selector: 'aspect-text',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockTextComponent {
@@ -22,6 +23,7 @@ class MockTextComponent {
 @Component({
   selector: 'aspect-checkbox',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockCheckboxComponent {
@@ -33,6 +35,7 @@ class MockCheckboxComponent {
 @Component({
   selector: 'aspect-drop-list',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class MockDropListComponent {

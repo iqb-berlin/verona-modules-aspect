@@ -1,5 +1,6 @@
 import {
-  Component, OnDestroy, OnInit
+  Component, OnDestroy, OnInit,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Subject } from 'rxjs';
@@ -26,6 +27,7 @@ export type CombinedProperties = UIElement & { idList?: string[] };
   standalone: false,
   /* The number fields stay while the selection changes, and a refusal they show belongs to the element it was made
      on (#1523). Only a different selection counts: clicking the selected element again publishes the same one. */
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [{
     provide: NUMBER_FIELD_SUBJECT_CHANGES,
     useFactory: (selectionService: SelectionService) => selectionService.selectedElements.pipe(

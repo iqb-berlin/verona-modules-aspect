@@ -1,5 +1,6 @@
 import {
-  Component, ElementRef, EventEmitter, Input, Output, ViewChild
+  Component, ElementRef, EventEmitter, Input, Output, ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 /** An entry of the combo button's list: the value it emits, and the translation key it shows instead. */
@@ -12,6 +13,7 @@ export interface ComboButtonOption {
   selector: 'aspect-combo-button',
   standalone: false,
   templateUrl: './combo-button.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./combo-button.component.scss']
 })
 export class ComboButtonComponent {

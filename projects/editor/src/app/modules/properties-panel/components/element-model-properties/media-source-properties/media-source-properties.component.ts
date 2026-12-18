@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { FileService } from 'common/services/file.service';
@@ -24,6 +25,7 @@ type PanelMediaSourceProperties = MediaSourceProperties & Pick<UIElementProperti
   selector: 'aspect-media-source-properties',
   templateUrl: './media-source-properties.component.html',
   styleUrls: ['./media-source-properties.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class MediaSourcePropertiesComponent {

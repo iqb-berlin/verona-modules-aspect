@@ -1,5 +1,5 @@
 <div class='fx-column-start-stretch'>
-  @let aliasIssues = unitService.variableInfoFindings | async | aliasIssues : selectedElements[0]?.id;
+  @let aliasIssues = unitService.variableInfoFindings | async | aliasIssues : $safeNavigationMigration(selectedElements[0]?.id);
   <!-- Why the name just typed was refused (#1523). It takes precedence: until it is corrected, the stored name the
        issues below speak of is not the one in the field. -->
   @let aliasRefusal = typedAlias | aliasRefusal : combinedProperties.alias;

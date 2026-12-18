@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DragNDropValueObject } from 'common/models/label-interfaces';
 import { DialogService } from 'editor/src/app/services/dialog.service';
@@ -9,6 +9,7 @@ import { IDService } from 'editor/src/app/services/id.service';
   selector: 'aspect-drop-list-option-edit-dialog',
   templateUrl: './drop-list-option-edit-dialog.component.html',
   styleUrls: ['./drop-list-option-edit-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class DropListOptionEditDialogComponent {

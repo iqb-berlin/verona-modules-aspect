@@ -1,5 +1,6 @@
 import {
-  Component, EventEmitter, Input, Output
+  Component, EventEmitter, Input, Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { DropdownProperties } from 'common/models/elements/dropdown';
 import { MathFieldProperties } from 'common/models/elements/math-field';
@@ -32,6 +33,7 @@ export type PanelPresetValueProperties =
 @Component({
   selector: 'aspect-preset-value-properties',
   templateUrl: './preset-value-properties.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PresetValuePropertiesComponent {

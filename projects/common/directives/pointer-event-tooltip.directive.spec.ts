@@ -1,7 +1,7 @@
 import {
   ComponentFixture, fakeAsync, TestBed, tick
 } from '@angular/core/testing';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TooltipComponent } from 'common/components/tooltip/tooltip.component';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
@@ -11,6 +11,7 @@ import { PointerEventTooltipDirective } from './pointer-event-tooltip.directive'
 // elements in spec-local host templates are rejected by the AOT compiler (NG8002).
 @Component({
   template: '<div class="host" pointerEventTooltip tooltipPosition="below"></div>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class TestHostComponent {}

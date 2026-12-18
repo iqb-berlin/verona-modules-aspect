@@ -1,5 +1,9 @@
 Allgemein
 =========
+## next
+### Änderungen
+- Ohne Auswirkung auf die Bedienung: Update auf Angular 22 und TypeScript 6.0 ([#1787](https://github.com/iqb-berlin/verona-modules-aspect/issues/1787))
+
 ## editor/3.2.0+player/3.2.0
 ### Neue Funktionen
 - **Formelfeld**

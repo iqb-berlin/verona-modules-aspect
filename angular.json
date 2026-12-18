@@ -536,7 +536,8 @@
     "@schematics/angular:component": {
       "style": "scss",
       "type": "component",
-      "standalone": false
+      "standalone": false,
+      "changeDetection": "Eager"
     },
     "@schematics/angular:directive": {
       "type": "directive",

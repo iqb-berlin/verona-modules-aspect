@@ -52,7 +52,7 @@ Editor
 - **Periodensystem**
   - „Max. Anzahl Auswahlen“ nimmt nur ganze Zahlen an; unter dem Feld steht sonst „Nur ganze Zahlen“ ([#1958](https://github.com/iqb-berlin/verona-modules-aspect/issues/1958))
 - **Periodensystem, Molekül-Editor**
-  - „Elementinteraktion erlauben“ gilt nicht mehr für sie: Sind nur sie ausgewählt, wird er nicht angeboten, neben anderen Elementen wirkt er nur auf diese. Beide öffnen sich nur in der Vorschau, auf der Arbeitsfläche tat ein Klick auf den Knopf nichts ([#1964](https://github.com/iqb-berlin/verona-modules-aspect/issues/1964))
+  - Der Haken „Elementinteraktion erlauben“ gilt nicht mehr für sie: Sind nur sie ausgewählt, wird er nicht angeboten, neben anderen Elementen wirkt er nur auf diese. Beide öffnen sich nur in der Vorschau, auf der Arbeitsfläche tat ein Klick auf den Knopf nichts ([#1964](https://github.com/iqb-berlin/verona-modules-aspect/issues/1964))
 - **Felder für Anzahlen und Stellen im Raster**
   - Die Anzahl der Zeilen und Spalten in Abschnitt und Tabelle, Zeile, Spalte, Zeilen- und Spaltenspanne und Z-Index eines Elements, die Anzahl der Spalten von Text und Lückentext, Minimal- und Maximallänge, Zeilen und erwartete Zeichenanzahl, die Durchläufe von Audio und Video sowie in den Assistenten Bilder je Zeile, Anzahl Antwortfelder und erwartete Zeichenanzahl nehmen nur ganze Zahlen an. Bisher führte etwa eine Zeilenzahl von 2,5 zu einer Fehlermeldung, und ein Element in Zeile 2,5 stand an anderer Stelle als eingestellt ([#1967](https://github.com/iqb-berlin/verona-modules-aspect/issues/1967))
 

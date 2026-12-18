@@ -41,7 +41,8 @@ Schraubenschlüssel neben einer Zeile ihren Dialog.
 Der Dialog einer Zeile enthält:
 
 - ihren Text, auf Wunsch mit einem Bild: *Bild laden*, *Bild entfernen*, *Bild verkleinern* und *Bildposition* wie
-  bei den Optionen.
+  bei den Optionen. Eine im Eigenschaftenfeld angelegte Zeile beginnt mit *oberhalb*, eine Zeile mit Bild aus dem
+  Assistenten mit *links*.
 - *ID*: der Name, unter dem die Kodierung die Antwort der Zeile findet.
 - *Schreibschutz*: In der Zeile lässt sich nichts wählen.
 - *Vorbelegung*: die Option, die in der Zeile zu Beginn gewählt ist; zunächst *undefiniert*, also keine.

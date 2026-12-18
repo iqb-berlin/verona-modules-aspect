@@ -43,7 +43,8 @@ a row opens its dialog.
 The dialog of a row holds:
 
 - its text, on request with a picture: *Bild laden*, *Bild entfernen*, *Bild verkleinern* and *Bildposition* as with
-  the options.
+  the options. A row added in the properties panel starts with *oberhalb*, a row with a picture from the assistant
+  with *links*.
 - *ID*: the name under which the coding finds the answer of the row.
 - *Schreibschutz* (read-only): nothing can be chosen in the row.
 - *Vorbelegung* (preset): the option chosen in the row from the start; at first *undefiniert* (undefined), that is

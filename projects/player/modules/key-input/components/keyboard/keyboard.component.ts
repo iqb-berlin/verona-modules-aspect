@@ -9,7 +9,7 @@ import { InputAssistancePreset } from 'common/models/input-element-interfaces';
   selector: 'aspect-keyboard',
   templateUrl: './keyboard.component.html',
   styleUrls: ['./keyboard.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class KeyboardComponent implements OnInit {

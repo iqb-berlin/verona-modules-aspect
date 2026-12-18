@@ -52,7 +52,7 @@ describe('KeypadLayoutComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(KeypadLayoutComponent);
     component = fixture.componentInstance;
-    component.layout = mockLayout;
+    fixture.componentRef.setInput('layout', mockLayout);
     fixture.detectChanges();
   });
 

@@ -18,6 +18,7 @@ import {
 } from 'common/models/elements/property-group-interfaces';
 import { UIElementProperties, UIElementValue } from 'common/models/ui-element-interfaces';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
+import { ElementOverlay } from 'editor/src/app/directives/element-overlay.directive';
 import { ElementService } from 'editor/src/app/services/element.service';
 import { MessageService } from 'editor/src/app/services/message.service';
 import { SectionService } from 'editor/src/app/services/section.service';
@@ -170,6 +171,49 @@ describe('ElementPropertiesPanelComponent', () => {
 
     expect(offersInteraction(['widget-periodic-table', 'widget-molecule-editor'])).toBe(false);
     expect(offersInteraction(['widget-periodic-table', 'button'])).toBe(true);
+  });
+
+  describe('the element interaction checkbox', () => {
+    /* An overlay as the checkbox sees it: its element's type and whether interaction is on. Switching it is reduced
+       to that flag, which is all the checkbox reads back. */
+    const overlay = (type: string, isEnabled: boolean): ElementOverlay => Object.assign(
+      Object.create(ElementOverlay.prototype) as ElementOverlay,
+      {
+        element: { type, id: type, alias: type },
+        preventInteraction: !isEnabled,
+        setInteractionEnabled(enabled: boolean): void { this.preventInteraction = !enabled; }
+      }
+    );
+    const select = (overlays: ElementOverlay[]): HTMLInputElement => {
+      selectionServiceMock.selectedElementComponents = overlays;
+      selectedElements.next(overlays.map(elementOverlay => elementOverlay.element as UIElement));
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('mat-checkbox input');
+    };
+
+    /* Switched on beside a button, a periodic table kept interaction once selected alone, where the checkbox is not
+       offered to switch it off again (#1964). */
+    it('should leave a widget out of what it switches and what it shows', () => {
+      const button = overlay('button', false);
+      const widget = overlay('widget-periodic-table', false);
+
+      select([button, widget]).click();
+      expect(button.isInteractionEnabled()).toBe(true);
+      expect(widget.isInteractionEnabled()).toBe(false);
+
+      // Drawn anew: the box still holds the tick of the click, whatever the component reads back.
+      select([]);
+      const checkbox = select([button, widget]);
+      expect(checkbox.checked).toBe(true);
+      expect(checkbox.indeterminate).toBe(false);
+    });
+
+    it('should show three elements that agree as agreeing', () => {
+      const checkbox = select([overlay('button', true), overlay('slider', true), overlay('checkbox', true)]);
+
+      expect(checkbox.checked).toBe(true);
+      expect(checkbox.indeterminate).toBe(false);
+    });
   });
 
   it('should keep the id list when a single element is selected', () => {

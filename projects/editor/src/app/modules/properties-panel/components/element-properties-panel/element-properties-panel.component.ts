@@ -55,7 +55,7 @@ export class ElementPropertiesPanelComponent implements OnInit, OnDestroy {
 
   interactionEnabled = false;
   interactionIndeterminate = false;
-  /** Whether "allow element interaction" does anything for the selection: not for widgets alone (#1964). */
+  /** Whether the selection holds more than the widgets "allow element interaction" leaves out (#1964). */
   interactionOffered = true;
   /** Keeps a merge that keeps failing from reporting itself once per unit-wide property update. */
   private mergeFailureReported = false;
@@ -85,17 +85,13 @@ export class ElementPropertiesPanelComponent implements OnInit, OnDestroy {
           this.interactionOffered = selectedElements
             .some(element => !WITHOUT_CANVAS_INTERACTION.includes(element.type));
 
-          const elementOverlays = this.selectionService.selectedElementComponents
-            .filter((component): component is ElementOverlay => component instanceof ElementOverlay);
+          const elementOverlays = this.interactiveOverlays();
 
           this.interactionEnabled = elementOverlays
             .reduce((accumulator: boolean, elementOverlay) => elementOverlay.isInteractionEnabled(), false);
 
-          this.interactionIndeterminate = (this.selectionService.selectedElementComponents.length > 1) &&
-            (elementOverlays.reduce<boolean | undefined>((accumulator, elementOverlay) => {
-              if (!accumulator) return elementOverlay.isInteractionEnabled();
-              return accumulator !== elementOverlay.isInteractionEnabled();
-            }, undefined) ?? false);
+          const states = elementOverlays.map(elementOverlay => elementOverlay.isInteractionEnabled());
+          this.interactionIndeterminate = states.includes(true) && states.includes(false);
         }
       );
   }
@@ -246,9 +242,17 @@ export class ElementPropertiesPanelComponent implements OnInit, OnDestroy {
   }
 
   setElementInteractionEnabled(isEnabled: boolean): void {
-    this.selectionService.selectedElementComponents.forEach(elementOverlay => {
-      if (elementOverlay instanceof ElementOverlay) elementOverlay.setInteractionEnabled(isEnabled);
-    });
+    this.interactiveOverlays().forEach(elementOverlay => elementOverlay.setInteractionEnabled(isEnabled));
+  }
+
+  /**
+   * The overlays the checkbox reads and switches. A widget's is left out even beside other elements: switched on
+   * with them, it kept interaction once selected alone, where the checkbox is not offered to switch it off (#1964).
+   */
+  private interactiveOverlays(): ElementOverlay[] {
+    return this.selectionService.selectedElementComponents
+      .filter((component): component is ElementOverlay => component instanceof ElementOverlay &&
+        !WITHOUT_CANVAS_INTERACTION.includes(component.element.type));
   }
 
   deleteElement(): void {

@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input } from '@angular/core';
 import { CastPipe } from 'player/src/app/pipes/cast.pipe';
 import { WidgetPeriodicTableElement } from 'common/models/elements/widget-periodic-table';
+import { WidgetPeriodicTableCall } from 'common/models/widget-interfaces';
 import { VeronaPostService } from 'player/modules/verona/services/verona-post.service';
 import { VeronaSubscriptionService } from 'player/modules/verona/services/verona-subscription.service';
 import { UnitStateService } from 'player/src/app/services/unit-state.service';
@@ -142,6 +143,26 @@ describe('WidgetGroupElementComponent', () => {
 
     expect((component.elementModel as WidgetPeriodicTableElement).state).toBeNull();
     expect(component.changeElementCodeValue).not.toHaveBeenCalled();
+  });
+
+  /* The test center shows the widget without a modal since 19.1, so the button can be pressed again while
+     the widget is open, and the answer comes to the call that opened it. */
+  it('should take the answer to the first call when the widget was called twice (#1938)', () => {
+    const veronaSubscriptionService = TestBed.inject(VeronaSubscriptionService);
+    const sendVopWidgetCallSpy = vi.spyOn(TestBed.inject(VeronaPostService), 'sendVopWidgetCall');
+    const call = { maxNumberOfSelections: 3 } as WidgetPeriodicTableCall;
+
+    component.applyWidgetCall(call, 'PERIODIC_TABLE');
+    const firstCallId = sendVopWidgetCallSpy.mock.calls[0][0].callId;
+    component.applyWidgetCall(call, 'PERIODIC_TABLE');
+    (veronaSubscriptionService as unknown as MockVeronaSubscriptionService).vopWidgetReturn.next({
+      type: 'vopWidgetReturn', sessionId: '1', callId: firstCallId, state: 'Na'
+    });
+    component.applyWidgetCall(call, 'PERIODIC_TABLE');
+
+    expect(sendVopWidgetCallSpy.mock.calls[1][0].callId).toBe(firstCallId);
+    expect((component.elementModel as WidgetPeriodicTableElement).state).toBe('Na');
+    expect(sendVopWidgetCallSpy.mock.calls[2][0].callId).not.toBe(firstCallId);
   });
 
   describe('a return that clears or keeps the answer (#1465)', () => {

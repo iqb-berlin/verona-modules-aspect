@@ -18,7 +18,8 @@ den beiden folgenden Abschnitten; die Kapitel der Elemente nennen, was davon sie
 Unten kommen im Erweiterten Modus hinzu:
 
 - *Elementinteraktion erlauben*: Das Element lässt sich auf der Arbeitsfläche bedienen wie im Player, etwa ein
-  Schieberegler verschieben. Solange der Haken fehlt, wählt ein Klick das Element nur aus.
+  Schieberegler verschieben. Solange der Haken fehlt, wählt ein Klick das Element nur aus. Für Periodensystem und
+  Molekül-Editor gilt der Haken nicht, auch nicht neben anderen Elementen: Sie öffnen sich nur in der Vorschau.
 - *Element duplizieren*: legt eine Kopie mit eigener ID an. Das geht nur mit einem einzelnen Element. Für eine Lücke eines
   Lückentexts und ein Element in einer Tabelle sind *Element duplizieren* und *Element löschen* gesperrt; sie entstehen
   und verschwinden im Lückentext oder in der Tabelle selbst.

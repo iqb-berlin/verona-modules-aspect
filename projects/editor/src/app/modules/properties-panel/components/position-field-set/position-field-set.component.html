@@ -38,7 +38,7 @@
     <div class="flex-row">
       <mat-form-field appearance="outline">
         <mat-label>{{'row' | translate }}</mat-label>
-        <input matInput type="number" aspectNumberField #gridRowField="aspectNumberField"
+        <input matInput type="number" aspectNumberField aspectWholeNumber #gridRowField="aspectNumberField"
                [ngModel]="positionProperties.gridRow"
                (numberChange)="updateModel.emit(
                     { property: 'gridRow', value: $event.value, isInputValid: $event.isInputValid })">
@@ -46,7 +46,8 @@
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{'propertiesPanel.rowRange' | translate }}</mat-label>
-        <input matInput type="number" min="1" aspectNumberField required #gridRowRangeField="aspectNumberField"
+        <input matInput type="number" min="1" aspectNumberField aspectWholeNumber required
+               #gridRowRangeField="aspectNumberField"
                [ngModel]="positionProperties.gridRowRange"
                (numberChange)="updateModel.emit(
                     { property: 'gridRowRange', value: $event.value, isInputValid: $event.isInputValid })">
@@ -59,7 +60,7 @@
     <div class="flex-row">
       <mat-form-field appearance="outline">
         <mat-label>{{'column' | translate }}</mat-label>
-        <input matInput type="number" aspectNumberField #gridColumnField="aspectNumberField"
+        <input matInput type="number" aspectNumberField aspectWholeNumber #gridColumnField="aspectNumberField"
                [ngModel]="positionProperties.gridColumn"
                (numberChange)="updateModel.emit(
                     { property: 'gridColumn', value: $event.value, isInputValid: $event.isInputValid })">
@@ -67,7 +68,8 @@
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{'propertiesPanel.columnRange' | translate }}</mat-label>
-        <input matInput type="number" min="1" aspectNumberField required #gridColumnRangeField="aspectNumberField"
+        <input matInput type="number" min="1" aspectNumberField aspectWholeNumber required
+               #gridColumnRangeField="aspectNumberField"
                [ngModel]="positionProperties.gridColumnRange"
                (numberChange)="updateModel.emit(
                     { property: 'gridColumnRange', value: $event.value, isInputValid: $event.isInputValid })">
@@ -127,7 +129,7 @@
     {{ 'propertiesPanel.stacking' | translate }}<br>
     <mat-form-field class="wide-form-field" appearance="fill">
       <mat-label>{{'propertiesPanel.zIndex' | translate }}</mat-label>
-      <input matInput type="number" aspectNumberField required #zIndexField="aspectNumberField"
+      <input matInput type="number" aspectNumberField aspectWholeNumber required #zIndexField="aspectNumberField"
              [ngModel]="positionProperties.zIndex"
              (numberChange)="updateModel.emit(
                     { property: 'zIndex', value: $event.value, isInputValid: $event.isInputValid })"

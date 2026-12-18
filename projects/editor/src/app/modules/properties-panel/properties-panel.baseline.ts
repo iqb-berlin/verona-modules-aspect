@@ -3186,7 +3186,6 @@ input[text] "propertiesPanel.backgroundColor" = #f1f1f1
 input[text] "propertiesPanel.fontColor" = #006064
 
 --- footer ---
-checkbox "propertiesPanel.setElementInteractionEnabled" = false
 button "propertiesPanel.duplicateElement"
 button "propertiesPanel.deleteElement"`,
 
@@ -3216,7 +3215,6 @@ input[text] "propertiesPanel.backgroundColor" =  [merged]
 input[text] "propertiesPanel.fontColor" =  [merged]
 
 --- footer ---
-checkbox "propertiesPanel.setElementInteractionEnabled" = false
 button "propertiesPanel.duplicateElement" (disabled)
 button "propertiesPanel.deleteElement"`,
 
@@ -3273,7 +3271,6 @@ input[text] "propertiesPanel.backgroundColor" = #f1f1f1
 input[text] "propertiesPanel.fontColor" = #006064
 
 --- footer ---
-checkbox "propertiesPanel.setElementInteractionEnabled" = false
 button "propertiesPanel.duplicateElement"
 button "propertiesPanel.deleteElement"`,
 
@@ -3310,7 +3307,6 @@ input[text] "propertiesPanel.backgroundColor" =  [merged]
 input[text] "propertiesPanel.fontColor" =  [merged]
 
 --- footer ---
-checkbox "propertiesPanel.setElementInteractionEnabled" = false
 button "propertiesPanel.duplicateElement" (disabled)
 button "propertiesPanel.deleteElement"`,
 

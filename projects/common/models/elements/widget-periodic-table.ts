@@ -52,9 +52,11 @@ export class WidgetPeriodicTableElement extends UIElement implements WidgetPerio
 
   /** With a maximum of 0 (or below) nothing can be selected: the periodic table is only there to look
       at (#1488). Read as a number, because the editor loads a unit without the normalizer and a value
-      stored as a string stays one there. */
+      stored as a string stays one there. And read by its whole part, as the widget reads it with
+      `parseInt`: a stored 0.5 offers no selection there, so it is view only here too (#1958). `Math.trunc`
+      rather than `parseInt`, which would turn an empty value into NaN instead of 0. */
   isViewOnly(): boolean {
-    return Number(this.maxNumberOfSelections) <= 0;
+    return Math.trunc(Number(this.maxNumberOfSelections)) <= 0;
   }
 
   /** The answer is the widget's `state` as the player stores it: the selected element symbols,

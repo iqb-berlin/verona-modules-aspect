@@ -11,7 +11,8 @@
 
 <h3>{{ 'sectionTemplates.imagesPerRow' | translate }}</h3>
 <mat-form-field [style.align-self]="'flex-start'">
-  <input matInput type="number" min="1" max="9" required aspectNumberField #itemsPerRowField="aspectNumberField"
+  <input matInput type="number" min="1" max="9" required aspectNumberField aspectWholeNumber
+         #itemsPerRowField="aspectNumberField"
          [style.margin-left]="'unset'"
          [ngModel]="options.itemsPerRow"
          (numberChange)="commitItemsPerRow($event)">

@@ -296,6 +296,16 @@ describe('UnitComponent', () => {
     }));
   }));
 
+  it('should render no pages, which would report a state to the host, when the unit state is broken (#1929)',
+     fakeAsync(() => {
+       startUnit({
+         unitDefinition: createUnitDefinition({ pages: [{ sections: [] }] }),
+         unitState: { dataParts: { elementCodes: '{' } }
+       } as Partial<VopStartCommand>);
+
+       expect(component.pages.length).toBe(0);
+     }));
+
   it('should keep the pages of a message without unit definition', fakeAsync(() => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     startUnit({ unitDefinition: createUnitDefinition({ pages: [{ sections: [] }] }) });

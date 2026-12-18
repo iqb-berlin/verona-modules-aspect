@@ -122,6 +122,10 @@ export class UnitComponent implements OnInit, OnDestroy {
           this.setStartPage();
         } catch (e: unknown) {
           console.error(e);
+          /* Rendered behind the dialog, the pages would report a state of their own -- an answer the stored
+             state could not give back, progress `complete` -- and the host would store it over the one it
+             sent (#1929). Without pages there is no unit state directive, so nothing is reported. */
+          this.pages = [];
           this.showErrorDialog(e instanceof Error ?
             e.message :
             this.translateService.instant('errorMessage.UNIT_DEFINITION_NOT_READABLE'));

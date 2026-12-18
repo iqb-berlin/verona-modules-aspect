@@ -80,7 +80,7 @@ const subjectChanges = new Subject<void>();
 
 /* And one inside a `mat-form-field`, which is where `required` becomes visible: the asterisk on the
    label and the red invalid state. It stands in a view like the properties panel, which says when its
-   fields begin to stand for another element. It takes whole numbers only, as a count does, so that the
+   fields begin to stand for another element. Unlike a real width it takes whole numbers only, so that the
    reason for a refused fraction can be read under it as well. */
 @Component({
   standalone: false,

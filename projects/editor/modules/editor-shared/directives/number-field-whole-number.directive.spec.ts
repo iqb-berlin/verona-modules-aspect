@@ -6,7 +6,12 @@ import { NumberFieldWholeNumberDirective } from './number-field-whole-number.dir
  * box is in the directive spec next door, under "saying why".
  */
 describe('NumberFieldWholeNumberDirective', () => {
-  const validate = (value: number | null) => new NumberFieldWholeNumberDirective().validate(new FormControl(value));
+  /* Set as ngModel sets it: the constructor would turn undefined into null. */
+  const validate = (value: number | null | undefined) => {
+    const control = new FormControl<number | null | undefined>(null);
+    control.setValue(value);
+    return new NumberFieldWholeNumberDirective().validate(control);
+  };
 
   it('should refuse a fraction (#1958)', () => {
     expect(validate(0.5)).toEqual({ wholeNumber: true });
@@ -17,7 +22,8 @@ describe('NumberFieldWholeNumberDirective', () => {
     expect(validate(-2)).toBeNull();
   });
 
-  it('should leave an empty box to required', () => {
+  it('should leave an empty box and a missing value to required', () => {
     expect(validate(null)).toBeNull();
+    expect(validate(undefined)).toBeNull();
   });
 });

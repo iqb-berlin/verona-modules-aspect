@@ -26,10 +26,13 @@ import {
   }]
 })
 export class NumberFieldWholeNumberDirective implements Validator {
-  /** An empty box is `required`'s to answer for; text the browser could not read arrives as null as well. */
+  /**
+   * An empty box is `required`'s to answer for; text the browser could not read arrives as null as well, and a
+   * property the model does not hold as undefined.
+   */
   // eslint-disable-next-line class-methods-use-this
   validate(control: AbstractControl): ValidationErrors | null {
-    const value = control.value as number | null;
-    return value !== null && !Number.isInteger(value) ? { wholeNumber: true } : null;
+    const value = control.value as number | null | undefined;
+    return value !== null && value !== undefined && !Number.isInteger(value) ? { wholeNumber: true } : null;
   }
 }

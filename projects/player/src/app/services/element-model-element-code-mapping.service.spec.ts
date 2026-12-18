@@ -546,8 +546,40 @@ describe('ElementModelElementCodeMappingService', () => {
     expect(service.mapToElementModelValue(undefined, elementModel)).toBe(1);
   });
 
+  /* The other single-choice types kept such a preset too: they chose no option, but reported the preset and so
+     satisfied *Pflichtfeld*. Now it is none for the form control and for the registered element code (#1956). */
+  [
+    { type: 'radio', create: () => new RadioButtonGroupElement({ id: 'radio_1' }) },
+    { type: 'radio-group-images', create: () => new RadioButtonGroupComplexElement({ id: 'radio-group-images_1' }) },
+    { type: 'toggle-button', create: () => new ToggleButtonElement({ id: 'toggle-button_1' }) }
+  ].forEach(({ type, create }) => {
+    it(`should take a ${type} preset past the last option for none (#1956)`, () => {
+      const elementModel = create() as ReturnType<typeof create> & { options: unknown[] };
+      elementModel.options = [{ text: 'A' }, { text: 'B' }];
+      elementModel.value = 2;
+      expect(service.mapToElementModelValue(undefined, elementModel)).toBeNull();
+      expect(ElementModelElementCodeMappingService.presetOf(elementModel)).toBeNull();
+      elementModel.value = 1;
+      expect(service.mapToElementModelValue(undefined, elementModel)).toBe(1);
+      expect(ElementModelElementCodeMappingService.presetOf(elementModel)).toBe(1);
+    });
+  });
+
+  /* A likert row holds no options of its own; it draws one circle for each option of its table (#1956). */
+  it('should take a likert-row preset past its circles for none (#1956)', () => {
+    const elementModel = new LikertRowElement({ id: 'likert-row_1' });
+    elementModel.value = 2;
+    elementModel.columnCount = 2;
+    expect(service.mapToElementModelValue(undefined, elementModel)).toBeNull();
+    expect(ElementModelElementCodeMappingService.presetOf(elementModel)).toBeNull();
+    elementModel.columnCount = 3;
+    expect(service.mapToElementModelValue(undefined, elementModel)).toBe(2);
+    expect(ElementModelElementCodeMappingService.presetOf(elementModel)).toBe(2);
+  });
+
   it('should treat a stored null like nothing stored for a radio, whose choice cannot be cleared', () => {
     const elementModel = new RadioButtonGroupElement({ id: 'radio_1', value: 1 });
+    elementModel.options = [{ text: 'A' }, { text: 'B' }];
     expect(service.mapToElementModelValue(null, elementModel)).toBe(1);
   });
 

@@ -75,8 +75,9 @@ describe('TextInputGroupDirective', () => {
     return event;
   };
 
-  const keyDown = (key: string, elementModel: TextFieldElement): KeyboardEvent => {
-    const keyboardEvent = new KeyboardEvent('keydown', { key, cancelable: true });
+  const keyDown = (key: string, elementModel: TextFieldElement,
+                   modifiers: KeyboardEventInit = {}): KeyboardEvent => {
+    const keyboardEvent = new KeyboardEvent('keydown', { key, cancelable: true, ...modifiers });
     directive.checkInputLimitation({ keyboardEvent, inputElement }, elementModel);
     return keyboardEvent;
   };
@@ -248,6 +249,29 @@ describe('TextInputGroupDirective', () => {
     ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp'].forEach(key => {
       expect(keyDown(key, elementModel).defaultPrevented).toBe(false);
     });
+  });
+
+  it('should let Tab and other named keys leave a nearly full field (#1928)', () => {
+    inputElement.value = '1';
+    const elementModel = createTextField(3, true);
+
+    ['Tab', 'Home', 'End', 'Enter', 'Escape'].forEach(key => {
+      expect(keyDown(key, elementModel).defaultPrevented).toBe(false);
+    });
+  });
+
+  it('should let shortcuts with Ctrl or Cmd through in a full field (#1928)', () => {
+    inputElement.value = 'abc';
+    const elementModel = createTextField(3, true);
+
+    expect(keyDown('a', elementModel, { ctrlKey: true }).defaultPrevented).toBe(false);
+    expect(keyDown('c', elementModel, { metaKey: true }).defaultPrevented).toBe(false);
+  });
+
+  it('should count a character typed with AltGr, which arrives as Ctrl and Alt', () => {
+    inputElement.value = 'abc';
+
+    expect(keyDown('@', createTextField(3, true), { ctrlKey: true, altKey: true }).defaultPrevented).toBe(true);
   });
 
   it('should allow any keystroke for elements without length limitation', () => {

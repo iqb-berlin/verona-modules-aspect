@@ -218,13 +218,23 @@ export abstract class TextInputGroupDirective extends ElementFormGroupDirective 
     if ((event.inputElement instanceof HTMLInputElement) &&
       elementModel.maxLength &&
       elementModel.isLimitedToMaxLength &&
+      TextInputGroupDirective.typesCharacter(event.keyboardEvent) &&
       TextInputGroupDirective
         .calculateExpectedTextLength(
-          event.inputElement as HTMLInputElement, event.keyboardEvent.key) > (elementModel.maxLength as number) &&
-      !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp']
-        .includes(event.keyboardEvent.key)) {
+          event.inputElement as HTMLInputElement, event.keyboardEvent.key) > (elementModel.maxLength as number)) {
       event.keyboardEvent.preventDefault();
     }
+  }
+
+  /**
+   * Whether a key press writes a character into the field, the only kind the maximum length has to stop. Every
+   * other key is named by a word -- `Tab`, `Home`, `Enter`, `Dead` -- which used to be counted as text, so that a
+   * nearly full field kept the focus on Tab (#1928). A shortcut with Ctrl or Cmd writes nothing either; AltGr,
+   * which Windows reports as Ctrl and Alt together, does write one.
+   */
+  private static typesCharacter(event: KeyboardEvent): boolean {
+    if ([...event.key].length !== 1) return false;
+    return !event.metaKey && !(event.ctrlKey && !event.altKey);
   }
 
   detectHardwareKeyboard(elementModel: UIElement): void {

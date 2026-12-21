@@ -7,8 +7,8 @@ describe('ImageMagnifierComponent', () => {
 
   const createImage = (width: number, height: number): HTMLImageElement => {
     const image = document.createElement('img');
-    Object.defineProperty(image, 'width', { value: width });
-    Object.defineProperty(image, 'height', { value: height });
+    Object.defineProperty(image, 'width', { value: width, configurable: true });
+    Object.defineProperty(image, 'height', { value: height, configurable: true });
     return image;
   };
 
@@ -58,5 +58,15 @@ describe('ImageMagnifierComponent', () => {
     expect(glass.style.width).toBe('20px');
     expect(glass.style.height).toBe('20px');
     expect(glass.style.backgroundSize).toBe('200px 200px');
+  });
+
+  /* In the editor the glass is there before the picture is loaded, and no input changes when it is (#1903). */
+  it('should follow the size of the picture once it is loaded (#1903)', () => {
+    Object.defineProperty(component.image, 'width', { value: 300 });
+    Object.defineProperty(component.image, 'height', { value: 150 });
+    fixture.detectChanges();
+
+    const glass = fixture.nativeElement.querySelector('.magnifier-glass') as HTMLDivElement;
+    expect(glass.style.backgroundSize).toBe('600px 300px');
   });
 });

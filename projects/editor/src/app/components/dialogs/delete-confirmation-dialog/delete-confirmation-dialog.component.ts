@@ -16,7 +16,7 @@ interface DeleteConfirmationData {
   selector: 'aspect-confirmation-dialog',
   templateUrl: './delete-confirmation-dialog.component.html',
   styleUrls: ['./delete-confirmation-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class DeleteConfirmationDialogComponent {

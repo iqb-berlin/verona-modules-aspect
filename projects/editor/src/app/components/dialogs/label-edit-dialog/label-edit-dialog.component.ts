@@ -1,4 +1,6 @@
-import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component, Inject, ChangeDetectionStrategy, ChangeDetectorRef
+} from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TextImageLabel } from 'common/models/label-interfaces';
 import { DialogService } from 'editor/src/app/services/dialog.service';
@@ -7,14 +9,15 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   selector: 'aspect-label-edit-dialog',
   templateUrl: './label-edit-dialog.component.html',
   styleUrls: ['./label-edit-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class LabelEditDialogComponent {
   newLabel = { ...this.data.label };
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: { label: TextImageLabel, showTextAlignment?: boolean },
-              private dialogService: DialogService) {
+              private dialogService: DialogService,
+              private changeDetectorRef: ChangeDetectorRef) {
     this.namePositionOfImage();
   }
 
@@ -24,6 +27,7 @@ export class LabelEditDialogComponent {
       this.newLabel.imgSrc = file.content;
       this.newLabel.imgFileName = file.name;
       this.namePositionOfImage();
+      this.changeDetectorRef.markForCheck();
     }
   }
 
@@ -38,6 +42,9 @@ export class LabelEditDialogComponent {
   /** Sends the image that is already in the label through the compression dialog (#1378). */
   async compressImage(): Promise<void> {
     const compressed = await this.dialogService.compressEmbeddedImage(this.newLabel.imgSrc as string);
-    if (compressed) this.newLabel.imgSrc = compressed;
+    if (compressed) {
+      this.newLabel.imgSrc = compressed;
+      this.changeDetectorRef.markForCheck();
+    }
   }
 }

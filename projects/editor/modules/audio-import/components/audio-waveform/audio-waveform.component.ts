@@ -11,7 +11,7 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
   selector: 'aspect-audio-waveform',
   templateUrl: './audio-waveform.component.html',
   styleUrls: ['./audio-waveform.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class AudioWaveformComponent {

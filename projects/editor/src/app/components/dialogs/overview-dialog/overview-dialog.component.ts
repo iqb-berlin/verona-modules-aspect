@@ -1,6 +1,6 @@
 import {
   AfterViewInit, Component, ViewChild,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy, ChangeDetectorRef
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
@@ -17,7 +17,7 @@ import { IDEditDialogComponent } from 'editor/src/app/components/dialogs/id-edit
   selector: 'aspect-overview-dialog',
   standalone: false,
   templateUrl: './overview-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './overview-dialog.component.scss'
 })
 export class OverviewDialogComponent implements AfterViewInit {
@@ -51,7 +51,8 @@ export class OverviewDialogComponent implements AfterViewInit {
     section: []
   };
 
-  constructor(public unitService: UnitService, private elementService: ElementService, private dialog: MatDialog) {
+  constructor(public unitService: UnitService, private elementService: ElementService, private dialog: MatDialog,
+              private changeDetectorRef: ChangeDetectorRef) {
     this.tableData = new MatTableDataSource<OverviewRow>(this.getTableData());
     this.tableData.sortingDataAccessor = OverviewDialogComponent.getSortValue;
     // The predicate decides from elementFilters, not from the table's own filter string, which is
@@ -182,7 +183,10 @@ export class OverviewDialogComponent implements AfterViewInit {
       data: { alias: el.alias }
     });
     return dialogRef.afterClosed().subscribe((newAlias: string) => {
-      if (newAlias && newAlias !== el.alias) this.elementService.updateElementsProperty([el], 'alias', newAlias);
+      if (newAlias && newAlias !== el.alias) {
+        this.elementService.updateElementsProperty([el], 'alias', newAlias);
+        this.changeDetectorRef.markForCheck();
+      }
     });
   }
 

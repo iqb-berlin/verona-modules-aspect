@@ -14,7 +14,7 @@ import {
   selector: 'aspect-audio-play-button',
   templateUrl: './audio-play-button.component.html',
   styleUrls: ['./audio-play-button.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class AudioPlayButtonComponent implements OnChanges {

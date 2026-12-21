@@ -9,7 +9,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   selector: 'aspect-delete-reference-dialog',
   templateUrl: './delete-reference-dialog.component.html',
   styleUrls: ['./delete-reference-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class DeleteReferenceDialogComponent {

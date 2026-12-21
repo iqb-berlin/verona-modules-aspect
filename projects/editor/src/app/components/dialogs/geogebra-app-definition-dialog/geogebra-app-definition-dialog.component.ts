@@ -6,7 +6,7 @@ import { MatDialogRef } from '@angular/material/dialog';
   selector: 'app-geogebra-app-definition-dialog',
   templateUrl: './geogebra-app-definition-dialog.component.html',
   styleUrls: ['./geogebra-app-definition-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class GeogebraAppDefinitionDialogComponent {

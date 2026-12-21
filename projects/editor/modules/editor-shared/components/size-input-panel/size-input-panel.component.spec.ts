@@ -7,13 +7,16 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
+import { Subject } from 'rxjs';
 import { Measurement } from 'common/models/ui-element-interfaces';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
 import { MessageService } from 'editor/src/app/services/message.service';
 import {
   NumberFieldBadInputDirective
 } from 'editor/modules/editor-shared/directives/number-field-bad-input.directive';
-import { NumberFieldDirective } from 'editor/modules/editor-shared/directives/number-field.directive';
+import {
+  NUMBER_FIELD_SUBJECT_CHANGES, NumberFieldDirective
+} from 'editor/modules/editor-shared/directives/number-field.directive';
 import {
   MergedMarkerComponent
 } from 'editor/modules/editor-shared/components/merged-marker/merged-marker.component';
@@ -23,8 +26,10 @@ describe('SizeInputPanelComponent', () => {
   let component: SizeInputPanelComponent;
   let fixture: ComponentFixture<SizeInputPanelComponent>;
   let messageService: SpyObj<MessageService>;
+  let subjectChanges: Subject<void>;
 
   beforeEach(async () => {
+    subjectChanges = new Subject<void>();
     messageService = createSpyObj<MessageService>(['showWarning']);
 
     await TestBed.configureTestingModule({
@@ -42,21 +47,43 @@ describe('SizeInputPanelComponent', () => {
         MatTooltipModule,
         TranslateModule.forRoot()
       ],
-      providers: [{ provide: MessageService, useValue: messageService }]
+      providers: [
+        { provide: MessageService, useValue: messageService },
+        { provide: NUMBER_FIELD_SUBJECT_CHANGES, useValue: subjectChanges }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SizeInputPanelComponent);
     component = fixture.componentInstance;
-    component.label = 'Breite 1';
-    component.value = 3;
-    component.unit = 'fr';
-    component.allowedUnits = ['px', 'fr'];
-    component.disabled = false;
+    fixture.componentRef.setInput('label', 'Breite 1');
+    fixture.componentRef.setInput('value', 3);
+    fixture.componentRef.setInput('unit', 'fr');
+    fixture.componentRef.setInput('allowedUnits', ['px', 'fr']);
+    fixture.componentRef.setInput('disabled', false);
     fixture.detectChanges();
   });
 
   it('should show the given label', () => {
     expect(fixture.nativeElement.textContent).toContain('Breite 1');
+  });
+
+  /* The next element may have the same measurement: no input of the panel changes then, so only the field itself can
+     ask for the panel to be drawn again. */
+  it('should stop showing a refusal when another element with the same value is selected (#1903)', async () => {
+    const box: HTMLInputElement = fixture.nativeElement.querySelector('input[type=number]');
+    await fixture.whenStable();
+    box.value = '';
+    box.dispatchEvent(new Event('input'));
+    box.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('mat-error')).not.toBeNull();
+
+    subjectChanges.next();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('mat-error')).toBeNull();
   });
 
   it('should emit the combined measurement', () => {
@@ -75,7 +102,7 @@ describe('SizeInputPanelComponent', () => {
   it('should write nothing while the value is missing', () => {
     let emitted: Measurement | undefined;
     component.valueUpdated.subscribe((measurement: Measurement) => { emitted = measurement; });
-    component.value = null;
+    fixture.componentRef.setInput('value', null);
     fixture.detectChanges();
 
     const unitSelect: HTMLElement = fixture.nativeElement.querySelector('mat-select');
@@ -89,7 +116,7 @@ describe('SizeInputPanelComponent', () => {
   it('should write nothing while the unit is missing', () => {
     let emitted: Measurement | undefined;
     component.valueUpdated.subscribe((measurement: Measurement) => { emitted = measurement; });
-    component.unit = null;
+    fixture.componentRef.setInput('unit', null);
 
     component.emitMeasurement();
 
@@ -100,7 +127,7 @@ describe('SizeInputPanelComponent', () => {
   it('should emit once the missing value is entered', async () => {
     let emitted: Measurement | undefined;
     component.valueUpdated.subscribe((measurement: Measurement) => { emitted = measurement; });
-    component.value = null;
+    fixture.componentRef.setInput('value', null);
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -137,7 +164,7 @@ describe('SizeInputPanelComponent', () => {
   });
 
   it('should disable the number input when the panel is disabled', async () => {
-    component.disabled = true;
+    fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();
     // NgModel applies the disabled state in a microtask
     await fixture.whenStable();
@@ -176,7 +203,7 @@ describe('SizeInputPanelComponent', () => {
        than nothing is not a length. Where it serves a margin no floor is passed, because a negative
        margin pulls the element up and is meant. */
     it('should refuse a track size below the floor its call site gives it', async () => {
-      component.min = 0;
+      fixture.componentRef.setInput('min', 0);
       fixture.detectChanges();
       await fixture.whenStable();
       let emitted: Measurement | undefined;
@@ -323,7 +350,7 @@ describe('SizeInputPanelComponent', () => {
       .querySelector('aspect-merged-marker mat-icon');
 
     it('should mark the field', async () => {
-      component.value = null;
+      fixture.componentRef.setInput('value', null);
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -331,7 +358,7 @@ describe('SizeInputPanelComponent', () => {
     });
 
     it('should stay away where the selection agrees', async () => {
-      component.value = 3;
+      fixture.componentRef.setInput('value', 3);
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -358,8 +385,8 @@ describe('SizeInputPanelComponent', () => {
     };
 
     beforeEach(async () => {
-      component.value = null;
-      component.unit = null;
+      fixture.componentRef.setInput('value', null);
+      fixture.componentRef.setInput('unit', null);
       fixture.detectChanges();
       await fixture.whenStable();
     });
@@ -385,7 +412,7 @@ describe('SizeInputPanelComponent', () => {
       component.valueUpdated.subscribe((measurement: Measurement) => { emitted = measurement; });
       await enter('5');
 
-      component.unit = 'px'; // what the two-way binding does before `selectionChange` fires
+      fixture.componentRef.setInput('unit', 'px'); // what the two-way binding does before `selectionChange` fires
       component.applyUnit();
 
       expect(emitted).toEqual({ value: 5, unit: 'px' });
@@ -397,7 +424,7 @@ describe('SizeInputPanelComponent', () => {
       let emitted: Measurement | undefined;
       component.valueUpdated.subscribe((measurement: Measurement) => { emitted = measurement; });
 
-      component.unit = 'px';
+      fixture.componentRef.setInput('unit', 'px');
       component.applyUnit();
 
       expect(emitted).toBeUndefined();

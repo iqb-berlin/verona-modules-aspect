@@ -1,6 +1,8 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef
+} from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
-import { combineLatest, Subject } from 'rxjs';
+import { combineLatest, merge, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { InputElement, UIElement } from 'common/models/elements/element';
 import { RulesIntoNothing, SectionLocation } from 'editor/src/app/classes/reference-manager';
@@ -35,7 +37,7 @@ export interface VariableInfoFindingRow {
 @Component({
   templateUrl: './variable-info-findings-dialog.component.html',
   styleUrls: ['./variable-info-findings-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class VariableInfoFindingsDialogComponent implements OnDestroy {
@@ -71,7 +73,8 @@ export class VariableInfoFindingsDialogComponent implements OnDestroy {
 
   constructor(public unitService: UnitService,
               private dialogService: DialogService,
-              private dialogRef: MatDialogRef<VariableInfoFindingsDialogComponent>) {
+              private dialogRef: MatDialogRef<VariableInfoFindingsDialogComponent>,
+              private changeDetectorRef: ChangeDetectorRef) {
     this.unitService.variableInfoFindings
       .pipe(takeUntil(this.ngUnsubscribe))
       .subscribe(findings => {
@@ -115,6 +118,13 @@ export class VariableInfoFindingsDialogComponent implements OnDestroy {
         this.repairedElements = repaired
           .filter(element => ElementLocator.locate(this.unitService.unit, element) !== null);
       });
+    // The dialog stays open while the unit is corrected, and nothing in it is clicked when the findings follow.
+    merge(
+      this.unitService.variableInfoFindings, this.unitService.rulesIntoNothing, this.unitService.duplicateItemNames,
+      this.unitService.loadErrorHints, this.unitService.loadRepairs
+    )
+      .pipe(takeUntil(this.ngUnsubscribe))
+      .subscribe(() => this.changeDetectorRef.markForCheck());
   }
 
   askToReplace(targets: IdReplacementTarget[]): void {

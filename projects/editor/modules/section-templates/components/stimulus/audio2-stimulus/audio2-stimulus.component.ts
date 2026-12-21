@@ -1,6 +1,6 @@
 import { Audio2StimulusOptions } from 'editor/modules/section-templates/models/stimulus-interfaces';
 import {
-  Component, EventEmitter, Output, ChangeDetectionStrategy
+  Component, EventEmitter, Output, ChangeDetectionStrategy, ChangeDetectorRef
 } from '@angular/core';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 
@@ -8,7 +8,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   standalone: false,
   selector: 'aspect-editor-audio2-stimulus',
   templateUrl: './audio2-stimulus.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./audio2-stimulus.component.scss']
 })
 export class Audio2StimulusComponent {
@@ -32,13 +32,14 @@ export class Audio2StimulusComponent {
       'Hier steht eventuell ein Hinweis.</span></p>'
   };
 
-  constructor(private dialogService: DialogService) { }
+  constructor(private dialogService: DialogService, private changeDetectorRef: ChangeDetectorRef) { }
 
   async changeMediaSrc(src: 'src1' | 'src2'): Promise<void> {
     const file = await this.dialogService.importAudio();
     if (!file) return;
     this.options[src] = file.content;
     this.options[src === 'src1' ? 'fileName1' : 'fileName2'] = file.name;
+    this.changeDetectorRef.markForCheck();
     this.checkValidity();
   }
 

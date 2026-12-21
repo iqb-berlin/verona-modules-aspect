@@ -6,6 +6,7 @@ import {
   Component, EventEmitter, Input, Output,
   ChangeDetectionStrategy
 } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -97,6 +98,20 @@ describe('Audio2StimulusComponent', () => {
 
     expect(component.options.src2).toBe('stimulus-content');
     expect(component.options.fileName2).toBe('stimulus.mp3');
+  }));
+
+  it('should hand the loaded audio to its row (#1903)', fakeAsync(() => {
+    const sources = () => fixture.debugElement.queryAll(By.directive(MockWizardAudioComponent))
+      .map(row => (row.componentInstance as MockWizardAudioComponent).src);
+    dialogService.importAudio.mockResolvedValue({ name: 'stimulus.mp3', content: 'stimulus-content' });
+    flushMicrotasks();
+    fixture.detectChanges();
+
+    component.changeMediaSrc('src2');
+    flushMicrotasks();
+    fixture.detectChanges();
+
+    expect(sources()).toEqual([undefined, 'stimulus-content']);
   }));
 
   /* `null` is a cancelled import or a failure it has already reported: the other source being set

@@ -7,7 +7,7 @@ import {
   selector: 'aspect-text-marking-button',
   templateUrl: './text-marking-button.component.html',
   styleUrls: ['./text-marking-button.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class TextMarkingButtonComponent {

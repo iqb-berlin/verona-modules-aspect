@@ -19,7 +19,7 @@ import {
 @Component({
   standalone: false,
   selector: 'aspect-editor-stimulus-wizard-dialog',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './stimulus-dialog.component.html'
 })
 export class StimulusWizardDialogComponent {

@@ -40,7 +40,7 @@ describe('ElementListComponent', () => {
 
     fixture = TestBed.createComponent(ElementListComponent);
     component = fixture.componentInstance;
-    component.elements = [];
+    fixture.componentRef.setInput('elements', []);
     fixture.detectChanges();
   });
 
@@ -49,10 +49,10 @@ describe('ElementListComponent', () => {
   });
 
   it('should render one list item per element', () => {
-    component.elements = [
+    fixture.componentRef.setInput('elements', [
       new StubTextElement() as unknown as UIElement,
       new StubButtonElement() as unknown as UIElement
-    ];
+    ]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelectorAll('mat-list-item').length).toBe(2);
@@ -61,7 +61,7 @@ describe('ElementListComponent', () => {
   it('should show the element name, its icon and the element alias', () => {
     TestBed.inject(TranslateService).setTranslation('de', { toolbox: { text: 'Text' } });
     TestBed.inject(TranslateService).use('de');
-    component.elements = [new StubTextElement() as unknown as UIElement];
+    fixture.componentRef.setInput('elements', [new StubTextElement() as unknown as UIElement]);
     fixture.detectChanges();
 
     const listItem: HTMLElement = fixture.nativeElement.querySelector('mat-list-item');
@@ -74,7 +74,7 @@ describe('ElementListComponent', () => {
   it('should name an element by the toolbox translation of its type', () => {
     TestBed.inject(TranslateService).setTranslation('de', { toolbox: { 'marking-panel': 'Text marking' } });
     TestBed.inject(TranslateService).use('de');
-    component.elements = [new StubMarkingPanelElement() as unknown as UIElement];
+    fixture.componentRef.setInput('elements', [new StubMarkingPanelElement() as unknown as UIElement]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[matListItemTitle]')?.textContent?.trim())
@@ -84,11 +84,11 @@ describe('ElementListComponent', () => {
   /* A list naming what the author should look at offers the way there (#1520). */
   it('should offer "Zum Element" only where asked to, and hand on the element chosen', () => {
     const element = new StubButtonElement() as unknown as UIElement;
-    component.elements = [element];
+    fixture.componentRef.setInput('elements', [element]);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.go-to-element')).toBeNull();
 
-    component.navigable = true;
+    fixture.componentRef.setInput('navigable', true);
     const chosen = vi.fn();
     component.goToElement.subscribe(chosen);
     fixture.detectChanges();

@@ -11,7 +11,7 @@ import { VisibilityRuleTarget, VisibilityRuleTargets } from 'editor/src/app/util
   selector: 'aspect-visibility-rule-editor',
   templateUrl: './visibility-rule-editor.component.html',
   styleUrls: ['./visibility-rule-editor.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class VisibilityRuleEditorComponent {

@@ -6,7 +6,7 @@ import { MessageService } from 'editor/src/app/services/message.service';
   standalone: false,
   selector: 'aspect-editor-input-wizard-dialog',
   templateUrl: './text-input-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./text-input-dialog.component.scss']
 })
 export class InputWizardDialogComponent {

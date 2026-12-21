@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { Label } from 'common/models/label-interfaces';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
@@ -92,6 +92,28 @@ describe('OptionListPanelComponent', () => {
 
     expect(dialogService.showLabelEditDialog).toHaveBeenCalledWith({ text: 'second' });
     expect(component.itemList[1]).toEqual({ text: 'edited' });
+  });
+
+  /* The dialog answers long after the click was drawn (#1903). */
+  it('should show an added and an edited item once the dialog has answered (#1903)', () => {
+    const shownItems = () => Array.from(fixture.nativeElement.querySelectorAll('.item-box') as NodeListOf<HTMLElement>)
+      .map(item => item.textContent?.trim());
+    const answer = new Subject<Label>();
+    dialogService.showLabelEditDialog.mockReturnValue(answer);
+    fixture.componentRef.setInput('localMode', true);
+    component.addImageOption();
+    fixture.detectChanges();
+
+    answer.next({ text: 'third' });
+    fixture.detectChanges();
+    expect(shownItems()).toEqual(['first', 'second', 'third']);
+
+    const nextAnswer = new Subject<Label>();
+    dialogService.showLabelEditDialog.mockReturnValue(nextAnswer);
+    component.editItem(0);
+    nextAnswer.next({ text: 'edited' });
+    fixture.detectChanges();
+    expect(shownItems()).toEqual(['edited', 'second', 'third']);
   });
 
   // Left is where the image of a label without a position stands (#1898).

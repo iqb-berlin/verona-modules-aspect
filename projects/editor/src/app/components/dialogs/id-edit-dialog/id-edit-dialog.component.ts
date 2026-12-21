@@ -10,7 +10,7 @@ import { IDService } from 'editor/src/app/services/id.service';
 @Component({
   selector: 'aspect-id-edit-dialog',
   standalone: false,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './id-edit-dialog.component.html'
 })
 export class IDEditDialogComponent {

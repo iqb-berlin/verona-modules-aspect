@@ -13,7 +13,7 @@ export interface ComboButtonOption {
   selector: 'aspect-combo-button',
   standalone: false,
   templateUrl: './combo-button.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./combo-button.component.scss']
 })
 export class ComboButtonComponent {

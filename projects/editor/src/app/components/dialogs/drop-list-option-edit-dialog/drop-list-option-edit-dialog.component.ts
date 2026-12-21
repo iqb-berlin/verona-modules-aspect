@@ -1,4 +1,6 @@
-import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component, Inject, ChangeDetectionStrategy, ChangeDetectorRef
+} from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DragNDropValueObject } from 'common/models/label-interfaces';
 import { DialogService } from 'editor/src/app/services/dialog.service';
@@ -9,7 +11,7 @@ import { IDService } from 'editor/src/app/services/id.service';
   selector: 'aspect-drop-list-option-edit-dialog',
   templateUrl: './drop-list-option-edit-dialog.component.html',
   styleUrls: ['./drop-list-option-edit-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class DropListOptionEditDialogComponent {
@@ -25,7 +27,8 @@ export class DropListOptionEditDialogComponent {
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: { value: DragNDropValueObject },
               private dialogService: DialogService,
-              private idService: IDService) {
+              private idService: IDService,
+              private changeDetectorRef: ChangeDetectorRef) {
     this.namePositionOfImage();
   }
 
@@ -44,6 +47,7 @@ export class DropListOptionEditDialogComponent {
       this.newLabel.imgSrc = file.content;
       this.newLabel.imgFileName = file.name;
       this.namePositionOfImage();
+      this.changeDetectorRef.markForCheck();
     }
   }
 
@@ -58,7 +62,10 @@ export class DropListOptionEditDialogComponent {
   /** Sends the image that is already in the label through the compression dialog (#1378). */
   async compressImage(): Promise<void> {
     const compressed = await this.dialogService.compressEmbeddedImage(this.newLabel.imgSrc as string);
-    if (compressed) this.newLabel.imgSrc = compressed;
+    if (compressed) {
+      this.newLabel.imgSrc = compressed;
+      this.changeDetectorRef.markForCheck();
+    }
   }
 
   async loadAudio(): Promise<void> {
@@ -66,12 +73,16 @@ export class DropListOptionEditDialogComponent {
     if (audio) {
       this.newLabel.audioSrc = audio.content;
       this.newLabel.audioFileName = audio.name;
+      this.changeDetectorRef.markForCheck();
     }
   }
 
   /** Sends the audio that is already in the option through the import dialog (#1784). The file name stays. */
   async adjustAudio(): Promise<void> {
     const adjusted = await this.dialogService.adjustEmbeddedAudio(this.newLabel.audioSrc as string);
-    if (adjusted) this.newLabel.audioSrc = adjusted;
+    if (adjusted) {
+      this.newLabel.audioSrc = adjusted;
+      this.changeDetectorRef.markForCheck();
+    }
   }
 }

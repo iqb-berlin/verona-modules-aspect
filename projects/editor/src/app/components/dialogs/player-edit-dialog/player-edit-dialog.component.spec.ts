@@ -192,4 +192,23 @@ describe('PlayerEditDialogComponent', () => {
 
     expect(component.newPlayerConfig.imgSrc).toBe('data:image/png;base64,gross');
   });
+
+  /* Both answers arrive after the click was drawn, and nothing else redraws the dialog then (#1903). */
+  it('should show an image once it is loaded, and once it is compressed (#1903)', async () => {
+    const shownImage = () => fixture.nativeElement.querySelector('.image-preview').getAttribute('src');
+    dialogService.importImage.mockResolvedValue({ name: 'neu.png', content: 'data:image/png;base64,bmV1' });
+    dialogService.compressEmbeddedImage.mockResolvedValue('data:image/webp;base64,a2xlaW4=');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    await component.loadImage();
+    fixture.detectChanges();
+    expect(shownImage()).toBe('data:image/png;base64,bmV1');
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await component.compressImage();
+    fixture.detectChanges();
+    expect(shownImage()).toBe('data:image/webp;base64,a2xlaW4=');
+  });
 });

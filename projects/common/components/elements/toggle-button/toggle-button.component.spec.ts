@@ -2,7 +2,9 @@
 import {
   ComponentFixture, TestBed
 } from '@angular/core/testing';
-import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import {
+  ReactiveFormsModule, UntypedFormControl, UntypedFormGroup, ValidationErrors
+} from '@angular/forms';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
@@ -15,6 +17,7 @@ import {
 import { InputElement } from 'common/models/elements/element';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import { IsDisabledDirective } from 'common/directives/is-disabled.directive';
+import { redraw } from 'common/utils/vitest-redraw';
 import { ToggleButtonComponent } from './toggle-button.component';
 
 @Component({
@@ -25,7 +28,7 @@ import { ToggleButtonComponent } from './toggle-button.component';
 })
 class MockClozeChildErrorMessageComponent {
   @Input() elementModel!: InputElement;
-  @Input() elementFormControl!: UntypedFormControl;
+  @Input() errors!: ValidationErrors | null;
 }
 
 @Pipe({ name: 'errorTransform', standalone: false })
@@ -106,7 +109,7 @@ describe('ToggleButtonComponent', () => {
     component.elementModel.styling.selectionColor = 'lime';
     component.elementModel.styling.backgroundColor = 'white';
     component.elementFormControl.setValue(0);
-    fixture.detectChanges();
+    redraw(fixture);
     const toggles: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('mat-button-toggle');
     expect(toggles[0].style.backgroundColor).toBe('lime');
     expect(toggles[1].style.backgroundColor).toBe('white');
@@ -114,7 +117,7 @@ describe('ToggleButtonComponent', () => {
 
   it('should apply the strike class to options when strikeOtherOptions is set and a value is selected', () => {
     component.elementModel.strikeOtherOptions = true;
-    fixture.detectChanges();
+    redraw(fixture);
     let struckToggles = fixture.nativeElement.querySelectorAll('mat-button-toggle.strike-other-options');
     expect(struckToggles.length).toBe(0);
 
@@ -125,7 +128,7 @@ describe('ToggleButtonComponent', () => {
   });
 
   it('should render a dummy placeholder when there are no options', () => {
-    component.elementModel = createToggleButtonElement({ options: [] });
+    fixture.componentRef.setInput('elementModel', createToggleButtonElement({ options: [] }));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('mat-button-toggle').length).toBe(0);
     expect(fixture.nativeElement.querySelector('.fx-row-center-center')).not.toBeNull();
@@ -141,7 +144,7 @@ describe('ToggleButtonComponent', () => {
   it('should disable the form control when the element is read-only', async () => {
     expect(component.elementFormControl.disabled).toBe(false);
     component.elementModel.readOnly = true;
-    fixture.detectChanges();
+    redraw(fixture);
     // IsDisabledDirective schedules a setTimeout through the fixture's NgZone,
     // which is outside the test ProxyZone — fakeAsync/tick cannot flush it.
     await fixture.whenStable();
@@ -168,7 +171,7 @@ describe('ToggleButtonComponent', () => {
      not reach through, so what the rules do shows without one given to the host (#1619). */
   describe('in a gap', () => {
     beforeEach(() => {
-      component.clozeContext = true;
+      fixture.componentRef.setInput('clozeContext', true);
       fixture.detectChanges();
     });
 
@@ -185,9 +188,9 @@ describe('ToggleButtonComponent', () => {
     });
 
     it('should still let a larger line height make an option taller', () => {
-      component.elementModel = createToggleButtonElement();
+      fixture.componentRef.setInput('elementModel', createToggleButtonElement());
       component.elementModel.styling.lineHeight = 300;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(label().getBoundingClientRect().height).toBeCloseTo(3 * parseFloat(getComputedStyle(label()).fontSize), 0);
     });
@@ -198,7 +201,7 @@ describe('ToggleButtonComponent', () => {
       component.elementModel = createToggleButtonElement({
         options: [{ text: '<p style="margin-bottom: 0px; margin-top: 0">Option A</p>' }, { text: 'Option B' }]
       });
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(label().getBoundingClientRect().height).toBeCloseTo(normalLineOf(label()), 0);
     });

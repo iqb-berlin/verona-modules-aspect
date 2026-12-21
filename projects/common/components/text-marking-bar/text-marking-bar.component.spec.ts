@@ -5,7 +5,7 @@ import {
 } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
-import { TextElement, TextProperties } from 'common/models/elements/text';
+import { TextElement } from 'common/models/elements/text';
 import { TextMarkingBarComponent } from './text-marking-bar.component';
 
 @Component({
@@ -43,15 +43,9 @@ describe('TextMarkingBarComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TextMarkingBarComponent);
     component = fixture.componentInstance;
-    component.elementModel = new TextElement({
-      type: 'text',
-      id: 'test-id',
-      alias: 'test-alias',
-      text: '<p>Test text</p>',
-      highlightableYellow: true,
-      highlightableTurquoise: false,
-      highlightableOrange: true
-    } as Partial<TextProperties>);
+    component.highlightableYellow = true;
+    component.highlightableTurquoise = false;
+    component.highlightableOrange = true;
     component.markingMode = 'selection';
     component.selectedColor = 'none';
     component.sticky = false;
@@ -71,7 +65,7 @@ describe('TextMarkingBarComponent', () => {
   });
 
   it('should NOT render a delete button in word marking mode', () => {
-    component.markingMode = 'word';
+    fixture.componentRef.setInput('markingMode', 'word');
     fixture.detectChanges();
     const buttons = fixture.debugElement.queryAll(By.directive(MockTextMarkingButtonComponent));
     const modes = buttons.map(button => button.componentInstance.mode);
@@ -119,7 +113,7 @@ describe('TextMarkingBarComponent', () => {
 
   it('should show the hint only when showHint is set', () => {
     expect(fixture.nativeElement.querySelector('.hint')).toBeNull();
-    component.showHint = true;
+    fixture.componentRef.setInput('showHint', true);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.hint')).not.toBeNull();
   });
@@ -132,7 +126,7 @@ describe('TextMarkingBarComponent', () => {
     /* The marked words of a text are positioned (#1613). Scrolled beneath the sticky bar, they must not cover its
        buttons and take their clicks. */
     it('should stay above positioned text that scrolls beneath it', () => {
-      component.sticky = true;
+      fixture.componentRef.setInput('sticky', true);
       fixture.detectChanges();
       // TestBed renders the host as a div, which would hold the sticky bar; in the text it is an inline element
       fixture.nativeElement.style.display = 'inline';

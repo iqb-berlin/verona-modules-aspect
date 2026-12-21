@@ -1,5 +1,5 @@
 import {
-  ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, QueryList, ViewChild,
+  Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, QueryList, ViewChild,
   ViewChildren,
   ChangeDetectionStrategy
 } from '@angular/core';
@@ -18,7 +18,7 @@ import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.di
     '[class.height-limited]':
       'dynamicallyPositioned && !elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight'
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class TextAreaMathComponent extends TextInputComponent implements OnInit {
@@ -38,10 +38,6 @@ export class TextAreaMathComponent extends TextInputComponent implements OnInit 
    * focuses and whether `keepFocusAfterTouch` cancels the mousedown.
    */
   private pressedWithoutMouse: boolean = false;
-
-  constructor(elementRef: ElementRef, private changeDetectorRef: ChangeDetectorRef) {
-    super(elementRef);
-  }
 
   ngOnInit(): void {
     super.ngOnInit();

@@ -1,6 +1,8 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import {
+  ReactiveFormsModule, UntypedFormControl, UntypedFormGroup, ValidationErrors
+} from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,6 +13,7 @@ import {
 } from '@angular/core';
 import { TextFieldElement, TextFieldProperties } from 'common/models/elements/text-field';
 import { InputElement } from 'common/models/elements/element';
+import { redraw } from 'common/utils/vitest-redraw';
 import { TextFieldComponent } from './text-field.component';
 
 @Component({
@@ -21,7 +24,7 @@ import { TextFieldComponent } from './text-field.component';
 })
 class MockClozeChildErrorMessageComponent {
   @Input() elementModel!: InputElement;
-  @Input() elementFormControl!: UntypedFormControl;
+  @Input() errors!: ValidationErrors | null;
 }
 
 @Pipe({ name: 'errorTransform', standalone: false })
@@ -70,7 +73,7 @@ describe('TextFieldComponent', () => {
 
   it('should display the label', () => {
     component.elementModel.label = 'Test Label';
-    fixture.detectChanges();
+    redraw(fixture);
     const labelElement = fixture.nativeElement.querySelector('mat-label');
     expect(labelElement.textContent).toContain('Test Label');
   });
@@ -78,7 +81,7 @@ describe('TextFieldComponent', () => {
   it('should clear the form control when the clear button is clicked', () => {
     component.elementModel.clearable = true;
     component.elementFormControl.setValue('abc');
-    fixture.detectChanges();
+    redraw(fixture);
     const clearButton = fixture.nativeElement.querySelector('button');
     clearButton.click();
     expect(component.elementFormControl.value).toBe('');
@@ -88,7 +91,7 @@ describe('TextFieldComponent', () => {
     component.elementModel.clearable = true;
     component.elementModel.readOnly = true;
     component.elementFormControl.setValue('abc');
-    fixture.detectChanges();
+    redraw(fixture);
     const clearButton: HTMLButtonElement = fixture.nativeElement.querySelector('button[aria-label="Clear"]');
     expect(clearButton.disabled).toBe(true);
     clearButton.click();
@@ -97,13 +100,13 @@ describe('TextFieldComponent', () => {
 
   it('should NOT display a clear button if not clearable', () => {
     component.elementModel.clearable = false;
-    fixture.detectChanges();
+    redraw(fixture);
     const clearButton = fixture.nativeElement.querySelector('button');
     expect(clearButton).toBeNull();
   });
 
   it('should render a plain input without form field in tableMode', () => {
-    component.tableMode = true;
+    fixture.componentRef.setInput('tableMode', true);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('input.table-child')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('mat-form-field')).toBeNull();

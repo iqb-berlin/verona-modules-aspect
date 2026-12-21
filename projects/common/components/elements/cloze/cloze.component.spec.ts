@@ -17,6 +17,7 @@ import { ToggleButtonElement } from 'common/models/elements/toggle-button';
 import {
   ClozeChildOverlayComponent
 } from 'common/components/cloze-child-overlay/cloze-child-overlay.component';
+import { redraw } from 'common/utils/vitest-redraw';
 import { ClozeComponent } from './cloze.component';
 
 @Component({
@@ -97,7 +98,7 @@ describe('ClozeComponent', () => {
         }]
       }
     } as Partial<ClozeProperties>);
-    fixture.detectChanges();
+    redraw(fixture);
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.ML__latex')).toBeTruthy();
@@ -137,7 +138,7 @@ describe('ClozeComponent', () => {
           }]
         }]
       };
-      fixture.detectChanges();
+      redraw(fixture);
     });
 
     it('should draw the sublist inside its item, with the gap in it', () => {
@@ -186,7 +187,7 @@ describe('ClozeComponent', () => {
         ]
       }]
     };
-    fixture.detectChanges();
+    redraw(fixture);
 
     const compiled = fixture.nativeElement as HTMLElement;
     const kinder = compiled.querySelectorAll<HTMLElement>('aspect-compound-child-overlay');
@@ -219,7 +220,7 @@ describe('ClozeComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     host.style.display = 'block';
     host.style.width = '120px';
-    fixture.detectChanges();
+    redraw(fixture);
 
     const compiled = fixture.nativeElement as HTMLElement;
     const word = compiled.querySelector('.unbreakable-word') as HTMLElement;

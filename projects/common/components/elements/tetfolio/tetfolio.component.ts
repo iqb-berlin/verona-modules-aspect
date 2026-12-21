@@ -1,5 +1,5 @@
 import {
-  ChangeDetectorRef, Component, ElementRef, EventEmitter,
+  Component, ElementRef, EventEmitter,
   Input, OnDestroy, OnInit, Output, ViewChild,
   ChangeDetectionStrategy
 } from '@angular/core';
@@ -27,7 +27,7 @@ import { BehaviorSubject } from 'rxjs';
   selector: 'aspect-tetfolio',
   templateUrl: './tetfolio.component.html',
   styleUrls: ['./tetfolio.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class TetfolioComponent extends ElementComponent implements OnInit, OnDestroy {
@@ -61,8 +61,7 @@ export class TetfolioComponent extends ElementComponent implements OnInit, OnDes
 
   constructor(
     elementRef: ElementRef,
-    private sanitizer: DomSanitizer,
-    private changeDetectorRef: ChangeDetectorRef
+    private sanitizer: DomSanitizer
   ) {
     super(elementRef);
   }

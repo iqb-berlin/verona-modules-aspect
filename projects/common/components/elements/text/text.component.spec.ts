@@ -3,6 +3,7 @@ import {
   Component, EventEmitter, Input, Output,
   ChangeDetectionStrategy
 } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { TextElement, TextProperties } from 'common/models/elements/text';
 import { MarkingData } from 'common/models/marking-data';
 import { PropertyGroupGenerators } from 'common/models/elements/property-group-interfaces';
@@ -16,7 +17,9 @@ import { TextComponent } from './text.component';
   standalone: false
 })
 class MockTextMarkingBarComponent {
-  @Input() elementModel!: TextElement;
+  @Input() highlightableYellow!: boolean;
+  @Input() highlightableTurquoise!: boolean;
+  @Input() highlightableOrange!: boolean;
   @Input() sticky!: boolean;
   @Input() markingMode!: 'selection' | 'word' | 'range';
   @Input() showHint!: boolean;
@@ -70,7 +73,7 @@ describe('TextComponent', () => {
   });
 
   it('should render the saved text instead of the element model text', () => {
-    component.savedText = '<p>Saved text</p>';
+    fixture.componentRef.setInput('savedText', '<p>Saved text</p>');
     fixture.detectChanges();
     const textContainer: HTMLElement = fixture.nativeElement.querySelector('.text-container');
     expect(textContainer.textContent).toContain('Saved text');
@@ -81,7 +84,7 @@ describe('TextComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('aspect-text-marking-bar')).toBeNull();
 
-    component.elementModel = createTextElement({ highlightableYellow: true });
+    fixture.componentRef.setInput('elementModel', createTextElement({ highlightableYellow: true }));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('aspect-text-marking-bar')).not.toBeNull();
   });
@@ -94,7 +97,9 @@ describe('TextComponent', () => {
   });
 
   it('should emit textSelectionStart on pointerdown in selection mode with highlightable colors', () => {
-    component.elementModel = createTextElement({ markingMode: 'selection', highlightableYellow: true });
+    fixture.componentRef.setInput('elementModel', createTextElement({
+      markingMode: 'selection', highlightableYellow: true
+    }));
     fixture.detectChanges();
     const emitSpy = vi.spyOn(component.textSelectionStart, 'emit');
     const event = new PointerEvent('pointerdown');
@@ -108,13 +113,17 @@ describe('TextComponent', () => {
     component.startTextSelection(new PointerEvent('pointerdown'));
     expect(emitSpy).not.toHaveBeenCalled();
 
-    component.elementModel = createTextElement({ markingMode: 'word', highlightableYellow: true });
+    fixture.componentRef.setInput('elementModel', createTextElement({
+      markingMode: 'word', highlightableYellow: true
+    }));
     component.startTextSelection(new PointerEvent('pointerdown'));
     expect(emitSpy).not.toHaveBeenCalled();
   });
 
   it('should only show the hint for an incomplete marking range in range mode', () => {
-    component.elementModel = createTextElement({ markingMode: 'range', highlightableYellow: true });
+    fixture.componentRef.setInput('elementModel', createTextElement({
+      markingMode: 'range', highlightableYellow: true
+    }));
     fixture.detectChanges();
     expect(component.markingRange).not.toBeNull();
 
@@ -123,6 +132,31 @@ describe('TextComponent', () => {
 
     component.markingRange?.next({ first: 1, second: 5 });
     expect(component.showHint).toBe(false);
+  });
+
+  it('should show the chosen colour on the marking bar (#1903)', () => {
+    fixture.componentRef.setInput('elementModel', createTextElement({ highlightableYellow: true }));
+    fixture.detectChanges();
+
+    component.selectedColor.next('yellow');
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('aspect-text-marking-bar')).componentInstance.selectedColor)
+      .toBe('yellow');
+  });
+
+  it('should show the hint once the start of a range is chosen (#1903)', () => {
+    fixture.componentRef.setInput('elementModel', createTextElement({
+      markingMode: 'range', highlightableYellow: true
+    }));
+    fixture.detectChanges();
+    const bar = fixture.debugElement.query(By.css('aspect-text-marking-bar')).componentInstance;
+    expect(bar.showHint).toBe(false);
+
+    component.markingRange?.next({ first: 1, second: null });
+    fixture.detectChanges();
+
+    expect(bar.showHint).toBe(true);
   });
 
   describe('images in the text', () => {
@@ -136,7 +170,7 @@ describe('TextComponent', () => {
     const renderImageInElementOf100px = async (img: string): Promise<HTMLImageElement> => {
       fixture.nativeElement.style.display = 'block';
       fixture.nativeElement.style.width = '100px';
-      component.elementModel = createTextElement({ text: `<p>${img}</p>` });
+      fixture.componentRef.setInput('elementModel', createTextElement({ text: `<p>${img}</p>` }));
       fixture.detectChanges();
       const image: HTMLImageElement = fixture.nativeElement.querySelector('.text-container img');
       await image.decode();

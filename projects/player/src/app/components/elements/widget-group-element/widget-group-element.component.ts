@@ -129,6 +129,7 @@ export class WidgetGroupElementComponent
     if (!viewOnly && typeof message.state === 'string' && message.state !== previousState) {
       (this.elementModel as WidgetPeriodicTableElement | WidgetMoleculeEditorElement).state =
         message.state;
+      this.elementComponent.markForCheck();
 
       this.changeElementCodeValue({
         id: this.elementModel.id,

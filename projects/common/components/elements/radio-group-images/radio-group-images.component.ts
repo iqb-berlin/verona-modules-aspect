@@ -7,7 +7,7 @@ import { RichTextStart } from 'common/utils/rich-text-start';
   selector: 'aspect-radio-group-images',
   templateUrl: './radio-group-images.component.html',
   styleUrls: ['./radio-group-images.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class RadioGroupImagesComponent extends FormElementComponent {

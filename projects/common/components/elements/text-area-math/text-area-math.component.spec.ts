@@ -17,6 +17,7 @@ import { BehaviorSubject } from 'rxjs';
 import { RangeSelectionService } from 'common/services/range-selection.service';
 import { PropertyGroupGenerators } from 'common/models/elements/property-group-interfaces';
 import { AreaSegmentComponent } from 'common/components/area-segment/area-segment.component';
+import { redraw } from 'common/utils/vitest-redraw';
 import { TextAreaMathComponent } from './text-area-math.component';
 
 @Component({
@@ -297,7 +298,7 @@ describe('TextAreaMathComponent', () => {
     const value = [{ type: 'text', value: 'ab' }, { type: 'math', value: 'x' }, { type: 'text', value: 'cd' }];
     component.elementFormControl.setValue(value.map(segment => ({ ...segment })));
     component.segments = value.map(segment => ({ ...segment })) as typeof component.segments;
-    fixture.detectChanges();
+    redraw(fixture);
     const setFocus = vi.spyOn(MockAreaSegmentComponent.prototype, 'setFocus');
 
     // Backspace in front of "cd": the part behind the formula asks for the formula to go
@@ -329,11 +330,11 @@ describe('TextAreaMathComponent', () => {
       fixture.destroy();
       fixture = TestBed.createComponent(TextAreaMathComponent);
       component = fixture.componentInstance;
-      component.elementModel = elementModel;
-      component.parentForm = parentForm;
+      fixture.componentRef.setInput('elementModel', elementModel);
+      fixture.componentRef.setInput('parentForm', parentForm);
       component.dynamicallyPositioned = dynamicallyPositioned;
       frame.appendChild(fixture.nativeElement);
-      fixture.detectChanges();
+      redraw(fixture);
     };
 
     beforeEach(() => {
@@ -377,7 +378,7 @@ describe('TextAreaMathComponent', () => {
       const heightWithoutLimit = textArea().getBoundingClientRect().height;
 
       limitTo(600);
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(textArea().getBoundingClientRect().height).toBe(heightWithoutLimit);
     });
@@ -410,7 +411,7 @@ describe('TextAreaMathComponent', () => {
 
   it('should be disabled when readonly', () => {
     component.elementModel.readOnly = true;
-    fixture.detectChanges();
+    redraw(fixture);
     const button = fixture.nativeElement.querySelector('.insert-formula-button') as HTMLButtonElement;
     expect(button.disabled).toBe(true);
   });

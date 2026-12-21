@@ -123,7 +123,7 @@ describe('LikertComponent', () => {
   });
 
   it('should show a placeholder message when there are no rows and no options', () => {
-    component.elementModel = createLikertElement({ rows: [], options: [] });
+    fixture.componentRef.setInput('elementModel', createLikertElement({ rows: [], options: [] }));
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Keine Zeilen oder Spalten vorhanden');
   });

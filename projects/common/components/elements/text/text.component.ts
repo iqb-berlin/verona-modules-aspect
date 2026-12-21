@@ -14,7 +14,7 @@ import { RichTextStart } from 'common/utils/rich-text-start';
   selector: 'aspect-text',
   templateUrl: './text.component.html',
   styleUrls: ['./text.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class TextComponent extends ElementComponent implements OnInit, OnDestroy {
@@ -42,13 +42,17 @@ export class TextComponent extends ElementComponent implements OnInit, OnDestroy
   ngOnInit(): void {
     this.selectedColor
       .pipe(takeUntil(this.ngUnsubscribe))
-      .subscribe(color => this.selectedColorChanged.emit(color));
+      .subscribe(color => {
+        this.markForCheck();
+        this.selectedColorChanged.emit(color);
+      });
     if (this.elementModel.markingMode === 'range') {
       this.markingRange = new BehaviorSubject<MarkingRange | null>(null);
       this.markingRange
         .pipe(takeUntil(this.ngUnsubscribe))
         .subscribe(range => {
           this.showHint = range !== null && range.second === null;
+          this.markForCheck();
         });
     }
   }

@@ -8,7 +8,7 @@ import { DragNDropValueObject } from 'common/models/label-interfaces';
   selector: 'aspect-drag-image',
   templateUrl: './drag-image.component.html',
   styleUrls: ['./drag-image.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class DragImageComponent {

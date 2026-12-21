@@ -421,4 +421,40 @@ describe('MediaPlayerControlBarComponent', () => {
 
     expect(emitSpy).not.toHaveBeenCalled();
   });
+
+  /* None of these comes from the template, so the bar has to ask for being drawn itself (#1903). */
+  describe('drawing what the medium reports', () => {
+    const isShownPlaying = (): boolean => fixture.nativeElement
+      .querySelector('.control-button.active-control') !== null;
+    const time = (): string => fixture.nativeElement.querySelector('.time').textContent.trim();
+
+    const load = (): void => {
+      component.ngOnInit();
+      tick();
+      reportLength(8);
+      fixture.detectChanges();
+    };
+
+    it('should show the time while the medium plays', fakeAsync(() => {
+      load();
+      reportPosition(3);
+      fixture.detectChanges();
+      expect(time()).toBe('-00:05');
+      flush();
+    }));
+
+    it('should show the start button as active from the start of the medium to its end', fakeAsync(() => {
+      load();
+      expect(isShownPlaying()).toBe(false);
+
+      player.dispatchEvent(new Event('playing'));
+      fixture.detectChanges();
+      expect(isShownPlaying()).toBe(true);
+
+      player.dispatchEvent(new Event('ended'));
+      fixture.detectChanges();
+      expect(isShownPlaying()).toBe(false);
+      flush();
+    }));
+  });
 });

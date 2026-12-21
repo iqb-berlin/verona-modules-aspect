@@ -69,6 +69,17 @@ describe('MathTableComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith({ id: 'test-id', value: component.tableModel });
   });
 
+  /* The keyboard of the player sets a cell from outside the table. */
+  it('should show a value set in a cell from outside (#1903)', () => {
+    const helperRow = component.tableModel[2];
+    const index = component.tableModel[0].cells.length + component.tableModel[1].cells.length;
+
+    component.setCellValue('5', helperRow.cells[0], helperRow);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('td')[index].textContent).toBe('5');
+  });
+
   it('should ignore disallowed characters', () => {
     const emitSpy = vi.spyOn(component.elementValueChanged, 'emit');
     const helperRow = component.tableModel[2];

@@ -1,6 +1,6 @@
 @if (clozeContext && elementFormControl.errors && elementFormControl.touched) {
   <aspect-cloze-child-error-message [elementModel]="elementModel"
-                                    [elementFormControl]="elementFormControl">
+                                    [errors]="elementFormControl.errors">
   </aspect-cloze-child-error-message>
 }
 <!--The lock goes on the field around the select: Material opens and moves the select in handlers on

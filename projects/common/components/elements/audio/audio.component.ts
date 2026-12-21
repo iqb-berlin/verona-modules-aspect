@@ -9,7 +9,7 @@ import { MediaPlayerElementComponent } from 'common/directives/media-player-elem
   selector: 'aspect-audio',
   templateUrl: './audio.component.html',
   styleUrls: ['./audio.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class AudioComponent extends MediaPlayerElementComponent {

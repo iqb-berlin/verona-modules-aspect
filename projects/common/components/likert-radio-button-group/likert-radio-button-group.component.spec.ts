@@ -11,6 +11,7 @@ import {
   FirstLineAlignedControlDirective
 } from 'common/directives/first-line-aligned-control.directive';
 import { ReadOnlyGuardDirective } from 'common/directives/read-only-guard.directive';
+import { redraw } from 'common/utils/vitest-redraw';
 import { LikertRadioButtonGroupComponent } from './likert-radio-button-group.component';
 
 @Component({
@@ -86,7 +87,7 @@ describe('LikertRadioButtonGroupComponent', () => {
 
   it('should disable pointer events on radio buttons when read-only', () => {
     component.elementModel.readOnly = true;
-    fixture.detectChanges();
+    redraw(fixture);
     const radioButton: HTMLElement = fixture.nativeElement.querySelector('mat-radio-button');
     expect(radioButton.style.pointerEvents).toBe('none');
   });
@@ -95,7 +96,7 @@ describe('LikertRadioButtonGroupComponent', () => {
      path of #1797; a dispatched event does not. */
   it('should keep the answer when an arrow key is pressed while read-only (#1797)', async () => {
     component.elementModel.readOnly = true;
-    fixture.detectChanges();
+    redraw(fixture);
     component.elementFormControl.setValue(0);
     fixture.detectChanges();
     fixture.nativeElement.querySelector('input[type="radio"]').focus();

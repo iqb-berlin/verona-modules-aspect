@@ -1,20 +1,20 @@
 <div class="marking-bar"
      [class.sticky]="sticky">
-  <aspect-text-marking-button *ngIf="elementModel.highlightableYellow"
+  <aspect-text-marking-button *ngIf="highlightableYellow"
                               [color]="selectionColors.yellow"
                               [markingMode]="markingMode"
                               [isMarkingSelected]="selectionColors[selectedColor] === selectionColors.yellow"
                               mode="mark"
                               (selectedMarkingChanged)="changeMarkingData($event)">
   </aspect-text-marking-button>
-  <aspect-text-marking-button *ngIf="elementModel.highlightableTurquoise"
+  <aspect-text-marking-button *ngIf="highlightableTurquoise"
                               [color]="selectionColors.turquoise"
                               [markingMode]="markingMode"
                               [isMarkingSelected]="selectionColors[selectedColor] === selectionColors.turquoise"
                               mode="mark"
                               (selectedMarkingChanged)="changeMarkingData($event)">
   </aspect-text-marking-button>
-  <aspect-text-marking-button *ngIf="elementModel.highlightableOrange"
+  <aspect-text-marking-button *ngIf="highlightableOrange"
                               [color]="selectionColors.orange"
                               [markingMode]="markingMode"
                               [isMarkingSelected]="selectionColors[selectedColor] === selectionColors.orange"

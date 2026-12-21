@@ -8,7 +8,7 @@ import { FormElementComponent } from 'common/directives/form-element-component.d
   selector: 'aspect-checkbox',
   templateUrl: './checkbox.component.html',
   styleUrls: ['./checkbox.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class CheckboxComponent extends FormElementComponent implements OnInit {

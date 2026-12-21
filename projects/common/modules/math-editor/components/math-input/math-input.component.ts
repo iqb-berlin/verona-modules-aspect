@@ -36,7 +36,7 @@ import { MathliveModel } from 'common/modules/math-editor/utils/mathlive-model';
   host: {
     '[class.height-limited]': 'heightLimited'
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class MathInputComponent implements OnInit, OnChanges, OnDestroy {

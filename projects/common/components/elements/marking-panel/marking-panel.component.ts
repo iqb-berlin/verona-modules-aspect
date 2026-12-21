@@ -9,7 +9,7 @@ import { MarkingPanelMarkingData } from 'common/models/marking-data';
 @Component({
   selector: 'aspect-marking-panel',
   templateUrl: './marking-panel.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class MarkingPanelComponent extends ElementComponent {

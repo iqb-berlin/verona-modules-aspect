@@ -1,19 +1,19 @@
 import {
-  Component, EventEmitter, HostListener, Input, Output,
+  ChangeDetectorRef, Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output,
   ChangeDetectionStrategy
 } from '@angular/core';
+import { fromEvent, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { ValueChangeElement } from 'common/models/input-element-interfaces';
 
 @Component({
   selector: 'aspect-image-magnifier',
   templateUrl: './image-magnifier.component.html',
   styleUrls: ['./image-magnifier.component.scss'],
-  /* Not OnPush: the template reads the size of the picture from the page, and Angular is not told when that
-     changes. In the editor the glass is drawn before the picture is loaded and would stay empty (#1903). */
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
-export class ImageMagnifierComponent {
+export class ImageMagnifierComponent implements OnInit, OnDestroy {
   @Input() image!: HTMLImageElement;
   @Input() imageId!: string;
   @Input() zoom!: number;
@@ -24,6 +24,23 @@ export class ImageMagnifierComponent {
   left!: number;
   top!: number;
   backgroundPosition!: string;
+
+  private sizeObserver?: ResizeObserver;
+  private ngUnsubscribe = new Subject<void>();
+
+  constructor(private changeDetectorRef: ChangeDetectorRef) {}
+
+  /**
+   * The template reads the source and the size of the picture from the page, and Angular is not told when
+   * they change. In the editor the glass is drawn before the picture is loaded and would stay empty (#1903).
+   */
+  ngOnInit(): void {
+    fromEvent(this.image, 'load')
+      .pipe(takeUntil(this.ngUnsubscribe))
+      .subscribe(() => this.changeDetectorRef.markForCheck());
+    this.sizeObserver = new ResizeObserver(() => this.changeDetectorRef.detectChanges());
+    this.sizeObserver.observe(this.image);
+  }
 
   @HostListener('mousemove', ['$event'])
   onMousemove(event: MouseEvent): void {
@@ -47,5 +64,11 @@ export class ImageMagnifierComponent {
 
   private calculateBackgroundPosition(max: number, value: number): number {
     return value * this.zoom - (value / max) * this.size;
+  }
+
+  ngOnDestroy(): void {
+    this.sizeObserver?.disconnect();
+    this.ngUnsubscribe.next();
+    this.ngUnsubscribe.complete();
   }
 }

@@ -1994,7 +1994,7 @@ describe('MathInputComponent', () => {
   });
 
   it('should show the mode switch when enabled', () => {
-    component.enableModeSwitch = true;
+    fixture.componentRef.setInput('enableModeSwitch', true);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('mat-button-toggle-group')).toBeTruthy();
   });

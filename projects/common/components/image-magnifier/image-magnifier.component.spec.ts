@@ -64,6 +64,7 @@ describe('ImageMagnifierComponent', () => {
   it('should follow the size of the picture once it is loaded (#1903)', () => {
     Object.defineProperty(component.image, 'width', { value: 300 });
     Object.defineProperty(component.image, 'height', { value: 150 });
+    component.image.dispatchEvent(new Event('load'));
     fixture.detectChanges();
 
     const glass = fixture.nativeElement.querySelector('.magnifier-glass') as HTMLDivElement;

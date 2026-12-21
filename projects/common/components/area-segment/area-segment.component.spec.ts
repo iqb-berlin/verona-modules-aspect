@@ -54,7 +54,7 @@ describe('AreaSegmentComponent', () => {
   });
 
   it('should render aspect-math-input when type is math', () => {
-    component.type = 'math';
+    fixture.componentRef.setInput('type', 'math');
     fixture.detectChanges();
     const areaInput = fixture.nativeElement.querySelector('aspect-area-input');
     expect(areaInput).toBeFalsy();

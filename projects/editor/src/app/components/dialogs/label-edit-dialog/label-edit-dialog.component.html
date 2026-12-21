@@ -26,7 +26,13 @@
         </mat-select>
       </mat-form-field>
     </div>
-    <aspect-text-image-panel [label]="newLabel" [style.justify-content]="'center'"></aspect-text-image-panel>
+    <!--Its own object, renewed with every value: the panel is drawn anew only for another object (#1903).-->
+    <aspect-text-image-panel [label]="{
+      text: newLabel.text,
+      imgSrc: newLabel.imgSrc,
+      imgFileName: newLabel.imgFileName,
+      imgPosition: newLabel.imgPosition
+    }" [style.justify-content]="'center'"></aspect-text-image-panel>
   </div>
 
 </mat-dialog-content>

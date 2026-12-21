@@ -1,7 +1,9 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import {
+  ReactiveFormsModule, UntypedFormControl, UntypedFormGroup, ValidationErrors
+} from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import {
@@ -16,6 +18,7 @@ import {
   FirstLineAlignedControlDirective
 } from 'common/directives/first-line-aligned-control.directive';
 import { ReadOnlyGuardDirective } from 'common/directives/read-only-guard.directive';
+import { redraw } from 'common/utils/vitest-redraw';
 import { CheckboxComponent } from './checkbox.component';
 
 @Component({
@@ -26,7 +29,7 @@ import { CheckboxComponent } from './checkbox.component';
 })
 class MockClozeChildErrorMessageComponent {
   @Input() elementModel!: InputElement;
-  @Input() elementFormControl!: UntypedFormControl;
+  @Input() errors!: ValidationErrors | null;
 }
 
 @Pipe({ name: 'errorTransform', standalone: false })
@@ -82,7 +85,7 @@ describe('CheckboxComponent', () => {
     };
 
     it('should use the shared message in a cloze gap', () => {
-      component.clozeContext = true;
+      fixture.componentRef.setInput('clozeContext', true);
       failValidation();
 
       expect(fixture.nativeElement.querySelector('aspect-cloze-child-error-message')).not.toBeNull();
@@ -97,11 +100,11 @@ describe('CheckboxComponent', () => {
     });
 
     it('should show no message while the control is untouched', () => {
-      component.clozeContext = true;
+      fixture.componentRef.setInput('clozeContext', true);
       component.elementModel.required = true;
       component.elementFormControl.setValidators(() => ({ required: true }));
       component.elementFormControl.updateValueAndValidity();
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(fixture.nativeElement.querySelector('aspect-cloze-child-error-message')).toBeNull();
       expect(fixture.nativeElement.querySelector('mat-error')).toBeNull();
@@ -110,7 +113,7 @@ describe('CheckboxComponent', () => {
 
   it('should render a mat-checkbox with the label if not in tableMode', () => {
     component.elementModel.label = 'Check me';
-    fixture.detectChanges();
+    redraw(fixture);
     const checkbox = fixture.nativeElement.querySelector('mat-checkbox');
     expect(checkbox).not.toBeNull();
     expect(checkbox.textContent).toContain('Check me');
@@ -119,19 +122,19 @@ describe('CheckboxComponent', () => {
 
   it('should render an image instead of the label if imgSrc is set', () => {
     component.elementModel.imgSrc = 'data:image/png;base64,';
-    fixture.detectChanges();
+    redraw(fixture);
     expect(fixture.nativeElement.querySelector('mat-checkbox img')).not.toBeNull();
   });
 
   it('should render an svg checkbox instead of a mat-checkbox in tableMode', () => {
-    component.tableMode = true;
+    fixture.componentRef.setInput('tableMode', true);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.svg-checkbox')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('mat-checkbox')).toBeNull();
   });
 
   it('should toggle the form control value on click in tableMode', () => {
-    component.tableMode = true;
+    fixture.componentRef.setInput('tableMode', true);
     fixture.detectChanges();
     const svgCheckbox = fixture.nativeElement.querySelector('.svg-checkbox');
     svgCheckbox.click();
@@ -148,7 +151,7 @@ describe('CheckboxComponent', () => {
     beforeEach(() => {
       component.elementModel.readOnly = true;
       component.elementModel.label = 'Check me';
-      fixture.detectChanges();
+      redraw(fixture);
     });
 
     it('should keep the answer on a click on the label', async () => {
@@ -169,7 +172,7 @@ describe('CheckboxComponent', () => {
   it('should apply the strike class when crossOutChecked is set and the box is checked', () => {
     component.elementModel.crossOutChecked = true;
     component.elementFormControl.setValue(true);
-    fixture.detectChanges();
+    redraw(fixture);
     const checkbox = fixture.nativeElement.querySelector('mat-checkbox');
     expect(checkbox.classList).toContain('strike');
   });
@@ -189,7 +192,7 @@ describe('CheckboxComponent', () => {
 
     it('should mark the box and switch the directive off when centred', () => {
       component.elementModel.verticalButtonAlignment = 'center';
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(box().classList).toContain('centered-control');
       expect(directive().firstLineAlignedControl).toBe(false);
@@ -197,7 +200,7 @@ describe('CheckboxComponent', () => {
 
     it('should not measure a line when an image stands in for the label', () => {
       component.elementModel.imgSrc = 'data:image/png;base64,iVBORw0KGgo=';
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(directive().firstLineAlignedControl).toBe(false);
     });
@@ -207,7 +210,7 @@ describe('CheckboxComponent', () => {
     it('should leave an image label alone even when centred', () => {
       component.elementModel.imgSrc = 'data:image/png;base64,iVBORw0KGgo=';
       component.elementModel.verticalButtonAlignment = 'center';
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(box().classList).not.toContain('centered-control');
       expect(directive().firstLineAlignedControl).toBe(false);
@@ -219,7 +222,7 @@ describe('CheckboxComponent', () => {
      theme's, which the tests do not load; without it the padding above the label came to nothing. */
   describe('in a gap', () => {
     beforeEach(() => {
-      component.clozeContext = true;
+      fixture.componentRef.setInput('clozeContext', true);
       (fixture.nativeElement as HTMLElement).style.lineHeight = '30px';
       (fixture.nativeElement as HTMLElement).style.setProperty('--mat-checkbox-state-layer-size', '40px');
       fixture.detectChanges();

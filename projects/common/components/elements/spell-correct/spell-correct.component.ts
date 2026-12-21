@@ -10,7 +10,7 @@ import { TextInputComponent } from 'common/directives/text-input-component.direc
   selector: 'aspect-spell-correct',
   templateUrl: './spell-correct.component.html',
   styleUrls: ['./spell-correct.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class SpellCorrectComponent extends TextInputComponent {

@@ -1,6 +1,6 @@
 import {
-  AfterContentChecked,
-  Directive, ElementRef
+  AfterContentChecked, ChangeDetectorRef,
+  Directive, ElementRef, inject
 } from '@angular/core';
 import { UIElement } from 'common/models/elements/element';
 
@@ -10,6 +10,7 @@ import { AspectError } from 'common/classes/aspect-error';
 export abstract class ElementComponent implements AfterContentChecked {
   abstract elementModel: UIElement;
   project!: 'player' | 'editor';
+  protected readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   /**
    * Whether an element drawn by this component begins with a line of text at its top edge.
@@ -41,7 +42,22 @@ export abstract class ElementComponent implements AfterContentChecked {
   }
 
   ngAfterContentChecked(): void {
-    this.project = this.elementRef.nativeElement.closest('aspect-unit') ? 'player' : 'editor';
+    const project = this.elementRef.nativeElement.closest('aspect-unit') ? 'player' : 'editor';
+    if (project === this.project) return;
+    this.project = project;
+    /* A page of the player that is not open yet stands outside the document, and its elements take themselves for
+       elements of the editor. Once it opens, a compound element has to pass that on to its children (#1903). */
+    this.markForCheck();
+  }
+
+  /**
+   * Has the element drawn again. Whoever writes to the model in place, or to a field of the component from
+   * outside, has to say so: the components are `OnPush`, and the model stays the same object (#1903).
+   *
+   * A component that hands an object of the model on to a part of its own overrides this and tells the part.
+   */
+  markForCheck(): void {
+    this.changeDetectorRef.markForCheck();
   }
 
   throwError(code: string, message: string) {

@@ -87,4 +87,17 @@ describe('PointerEventTooltipDirective', () => {
     fixture.destroy();
     expect(document.body.querySelector('aspect-tooltip')).toBeNull();
   });
+
+  /* Placed only after it has been drawn, because the place depends on its size. */
+  it('should place the tooltip below its host (#1903)', fakeAsync(() => {
+    hostElement.style.cssText = 'position: fixed; top: 100px; left: 100px; width: 50px; height: 20px';
+    directive.onPointerDown();
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    const tooltip = document.body.querySelector<HTMLElement>('aspect-tooltip [style*="top"]');
+    expect(parseFloat(tooltip?.style.top ?? '')).toBeGreaterThanOrEqual(120);
+    directive.hideTooltip();
+  }));
 });

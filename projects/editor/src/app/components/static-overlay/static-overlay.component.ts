@@ -44,6 +44,7 @@ export class StaticOverlayComponent extends ElementOverlay {
     if (!start) return;
     this.element.dimensions.width = Math.max(start.width + event.distance.x, 0);
     this.element.dimensions.height = Math.max(start.height + event.distance.y, 0);
+    this.childComponent.instance.markForCheck();
   }
 
   /**

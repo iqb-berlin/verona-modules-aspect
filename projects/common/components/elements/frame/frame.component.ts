@@ -5,7 +5,7 @@ import { ElementComponent } from 'common/directives/element-component.directive'
 @Component({
   selector: 'aspect-frame',
   templateUrl: './frame.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class FrameComponent extends ElementComponent {

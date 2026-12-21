@@ -7,7 +7,7 @@ import { RichTextStart } from 'common/utils/rich-text-start';
   selector: 'aspect-radio-button-group',
   templateUrl: './radio-button-group.component.html',
   styleUrls: ['./radio-button-group.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class RadioButtonGroupComponent extends FormElementComponent {

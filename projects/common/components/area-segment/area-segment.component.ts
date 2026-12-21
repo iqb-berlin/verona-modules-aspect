@@ -13,7 +13,7 @@ import { MathKeyboardPreset } from 'common/models/input-element-interfaces';
   selector: 'aspect-text-area-math-segment',
   templateUrl: './area-segment.component.html',
   styleUrls: ['./area-segment.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class AreaSegmentComponent {

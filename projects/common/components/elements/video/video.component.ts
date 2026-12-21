@@ -9,7 +9,7 @@ import { MediaPlayerElementComponent } from 'common/directives/media-player-elem
   selector: 'aspect-video',
   templateUrl: './video.component.html',
   styleUrls: ['./video.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class VideoComponent extends MediaPlayerElementComponent {

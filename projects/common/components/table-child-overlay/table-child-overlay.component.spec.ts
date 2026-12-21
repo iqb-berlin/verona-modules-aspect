@@ -7,6 +7,7 @@ import { UIElement } from 'common/models/elements/element';
 import { TextElement, TextProperties } from 'common/models/elements/text';
 import { CheckboxElement, CheckboxProperties } from 'common/models/elements/checkbox';
 import { DropListElement, DropListProperties } from 'common/models/elements/drop-list';
+import { redraw } from 'common/utils/vitest-redraw';
 import { TableChildOverlay } from './table-child-overlay.component';
 
 @Component({
@@ -83,7 +84,7 @@ describe('TableChildOverlay', () => {
       id: 'checkbox-id',
       alias: 'checkbox-alias'
     } as Partial<CheckboxProperties>);
-    fixture.detectChanges();
+    redraw(fixture);
     expect(fixture.debugElement.query(By.directive(MockCheckboxComponent))).not.toBeNull();
     expect(fixture.debugElement.query(By.directive(MockTextComponent))).toBeNull();
   });
@@ -98,13 +99,13 @@ describe('TableChildOverlay', () => {
       id: 'drop-list-id',
       alias: 'drop-list-alias'
     } as Partial<DropListProperties>);
-    fixture.detectChanges();
+    redraw(fixture);
     expect(wrapper.classList).toContain('drop-list-padding');
     expect(fixture.debugElement.query(By.directive(MockDropListComponent))).not.toBeNull();
   });
 
   it('should pass the saved text of the element to the text child', () => {
-    component.savedTexts = { 'text-id': 'saved text' };
+    fixture.componentRef.setInput('savedTexts', { 'text-id': 'saved text' });
     fixture.detectChanges();
     const mockText = fixture.debugElement.query(By.directive(MockTextComponent)).componentInstance;
     expect(mockText.savedText).toBe('saved text');
@@ -132,7 +133,7 @@ describe('TableChildOverlay', () => {
   });
 
   it('should disable pointer events on the child component in editor mode', () => {
-    component.editorMode = true;
+    fixture.componentRef.setInput('editorMode', true);
     fixture.detectChanges();
     const mockText: HTMLElement = fixture.nativeElement.querySelector('aspect-text');
     expect(mockText.style.pointerEvents).toBe('none');

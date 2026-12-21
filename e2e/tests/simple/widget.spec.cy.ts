@@ -102,6 +102,8 @@ describe('Widget Element', { testIsolation: false }, () => {
         ]);
         expect(msg).to.not.have.property('sharedParameters');
 
+        // The student takes a while. Right after the click, the button's own effects would draw the answer as well.
+        cy.wait(1500);
         // Post back a vopWidgetReturn message echoing the callId
         cy.window().then(window => {
           window.postMessage({
@@ -147,6 +149,8 @@ describe('Widget Element', { testIsolation: false }, () => {
         expect(msg.parameters).to.deep.equal([{ key: 'BONDING_TYPE', value: 'VALENCE' }]);
         expect(msg).to.not.have.property('sharedParameters');
 
+        // The student takes a while. Right after the click, the button's own effects would draw the answer as well.
+        cy.wait(1500);
         // Post back a vopWidgetReturn message echoing the callId
         cy.window().then(window => {
           window.postMessage({

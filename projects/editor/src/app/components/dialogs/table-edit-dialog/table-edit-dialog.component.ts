@@ -153,6 +153,8 @@ export class TableEditDialogComponent implements OnDestroy {
   async editHeaderCell(coords: { row: number, col: number }): Promise<void> {
     const cell = this.newTable.headerRows[coords.row][coords.col];
     const label = await firstValueFrom(this.dialogService.showLabelEditDialog({ text: cell.text }, true));
-    if (label) cell.text = label.text;
+    if (!label) return;
+    cell.text = label.text;
+    this.tableComp.markForCheck();
   }
 }

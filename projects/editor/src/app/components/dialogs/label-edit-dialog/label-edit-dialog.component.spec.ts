@@ -16,6 +16,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Mock } from 'vitest';
 import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interfaces';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
+import { redraw } from 'common/utils/vitest-redraw';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 import {
   LabelEditDialogComponent
@@ -39,8 +40,9 @@ class MockRichTextEditorComponent {
 
 @Component({
   selector: 'aspect-text-image-panel',
-  template: '<span class="shown-image">{{ label.imgSrc }}</span>',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  template: '<span class="shown-image">{{ label.imgSrc }}</span>' +
+    '<span class="shown-position">{{ label.imgPosition }}</span>',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 class MockTextImagePanelComponent {
@@ -119,6 +121,18 @@ describe('LabelEditDialogComponent', () => {
 
       expect(component.newLabel.imgSrc).toBe('data:image/png;base64,abc');
       expect(component.newLabel.imgFileName).toBe('bild.png');
+    });
+
+    /* The panel in the preview is `OnPush`, and the dialog writes into the label in place. */
+    it('should show an image and its position in the preview as they are changed (#1903)', async () => {
+      dialogService.importImage.mockResolvedValue({ name: 'bild.png', content: 'data:image/png;base64,abc' });
+      await component.loadImage();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.shown-image').textContent).toBe('data:image/png;base64,abc');
+
+      component.newLabel.imgPosition = 'right';
+      redraw(fixture);
+      expect(fixture.nativeElement.querySelector('.shown-position').textContent).toBe('right');
     });
 
     it('should keep the image untouched when the import is cancelled', async () => {

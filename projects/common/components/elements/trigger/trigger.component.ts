@@ -9,7 +9,7 @@ import { TriggerElement, TriggerActionEvent } from 'common/models/elements/trigg
   selector: 'aspect-trigger',
   templateUrl: './trigger.component.html',
   styleUrls: ['./trigger.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 

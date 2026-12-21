@@ -7,7 +7,7 @@ import { RichTextStart } from 'common/utils/rich-text-start';
   selector: 'aspect-toggle-button',
   templateUrl: './toggle-button.component.html',
   styleUrls: ['./toggle-button.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ToggleButtonComponent extends FormElementComponent {

@@ -4,6 +4,7 @@ import { SafeResourceUrl } from '@angular/platform-browser';
 import { ImageElement, ImageProperties } from 'common/models/elements/image';
 import { SafeResourceUrlPipe } from 'common/pipes/safe-resource-url.pipe';
 import { ImageMagnifierComponent } from 'common/components/image-magnifier/image-magnifier.component';
+import { redraw } from 'common/utils/vitest-redraw';
 import { ImageComponent } from './image.component';
 
 @Directive({
@@ -61,7 +62,7 @@ describe('ImageComponent', () => {
 
   it('should not render the image container when src is null', () => {
     component.elementModel.src = null;
-    fixture.detectChanges();
+    redraw(fixture);
     expect(fixture.nativeElement.querySelector('.image-container')).toBeNull();
   });
 
@@ -77,14 +78,14 @@ describe('ImageComponent', () => {
     expect(fixture.nativeElement.querySelector('aspect-image-magnifier')).toBeNull();
     component.elementModel.magnifier = true;
     component.magnifierVisible = true;
-    fixture.detectChanges();
+    redraw(fixture);
     expect(fixture.nativeElement.querySelector('aspect-image-magnifier')).not.toBeNull();
   });
 
   it('should forward elementValueChanged from the magnifier', () => {
     component.elementModel.magnifier = true;
     component.magnifierVisible = true;
-    fixture.detectChanges();
+    redraw(fixture);
     const emitSpy = vi.spyOn(component.elementValueChanged, 'emit');
     const magnifier = fixture.debugElement
       .query(element => element.componentInstance instanceof ImageMagnifierComponent)

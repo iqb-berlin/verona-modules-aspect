@@ -8,7 +8,9 @@
     [selectedColor]="selectedColor.value || 'none'"
     [markingMode]="elementModel.markingMode"
     [showHint]="showHint"
-    [elementModel]="elementModel"
+    [highlightableYellow]="elementModel.highlightableYellow"
+    [highlightableTurquoise]="elementModel.highlightableTurquoise"
+    [highlightableOrange]="elementModel.highlightableOrange"
     (markingDataChanged)="selectedColor.next($event.colorName); markingDataChanged.emit($event)">
   </aspect-text-marking-bar>
   <div #textContainerRef class="text-container"

@@ -1,5 +1,6 @@
-import { ElementRef } from '@angular/core';
-import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import { ChangeDetectorRef, ElementRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormGroupDirective, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { UIElement } from 'common/models/elements/element';
 import { FormElementComponent } from './form-element-component.directive';
 
@@ -12,9 +13,50 @@ class TestFormElementComponent extends FormElementComponent {
 }
 
 describe('FormElementComponent', () => {
-  const createComponent = (): TestFormElementComponent => new TestFormElementComponent(
-    new ElementRef(document.createElement('div'))
-  );
+  let changeDetectorRef: { markForCheck: ReturnType<typeof vi.fn> };
+
+  beforeEach(() => {
+    changeDetectorRef = { markForCheck: vi.fn() };
+    TestBed.configureTestingModule({ providers: [{ provide: ChangeDetectorRef, useValue: changeDetectorRef }] });
+  });
+
+  const createComponent = (): TestFormElementComponent => TestBed
+    .runInInjectionContext(() => new TestFormElementComponent(new ElementRef(document.createElement('div'))));
+
+  /* The player changes the control from outside: with its keyboards, and when the host refuses to leave the unit. */
+  describe('changes of the control from outside (#1903)', () => {
+    let control: UntypedFormControl;
+    let component: TestFormElementComponent;
+
+    beforeEach(() => {
+      control = new UntypedFormControl('');
+      component = createComponent();
+      component.parentForm = new UntypedFormGroup({ element_1: control });
+      component.ngOnInit();
+      changeDetectorRef.markForCheck.mockClear();
+    });
+
+    it.each([
+      ['value', () => control.setValue('neu')],
+      ['error', () => control.setErrors({ required: true })],
+      ['touched state', () => component.parentForm.markAllAsTouched()],
+      // Enter in a field: Material then shows the errors of all fields of the form.
+      ['submit of the form', () => {
+        const form = TestBed.runInInjectionContext(() => new FormGroupDirective([], []));
+        form.form = component.parentForm;
+        form.onSubmit(new Event('submit'));
+      }]
+    ])('should ask to be drawn again for a new %s', (_, change) => {
+      change();
+      expect(changeDetectorRef.markForCheck).toHaveBeenCalled();
+    });
+
+    it('should no longer ask once it is destroyed', () => {
+      component.ngOnDestroy();
+      control.setValue('neu');
+      expect(changeDetectorRef.markForCheck).not.toHaveBeenCalled();
+    });
+  });
 
   it('should take the control the parent form holds for the element id', () => {
     const component = createComponent();

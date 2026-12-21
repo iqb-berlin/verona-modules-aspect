@@ -1,12 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
-  ReactiveFormsModule, UntypedFormControl, UntypedFormGroup, Validators
+  ReactiveFormsModule, UntypedFormControl, UntypedFormGroup, Validators, ValidationErrors
 } from '@angular/forms';
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import {
   TextFieldSimpleElement, TextFieldSimpleProperties
 } from 'common/models/elements/text-field-simple';
 import { InputElement } from 'common/models/elements/element';
+import { redraw } from 'common/utils/vitest-redraw';
 import { TextFieldSimpleComponent } from './text-field-simple.component';
 
 @Component({
@@ -17,7 +18,7 @@ import { TextFieldSimpleComponent } from './text-field-simple.component';
 })
 class MockClozeChildErrorMessageComponent {
   @Input() elementModel!: InputElement;
-  @Input() elementFormControl!: UntypedFormControl;
+  @Input() errors!: ValidationErrors | null;
 }
 
 describe('TextFieldSimpleComponent', () => {
@@ -61,7 +62,7 @@ describe('TextFieldSimpleComponent', () => {
 
   it('should render the input as readonly when the element is read-only', () => {
     component.elementModel.readOnly = true;
-    fixture.detectChanges();
+    redraw(fixture);
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
     expect(input.readOnly).toBe(true);
   });

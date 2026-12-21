@@ -8,6 +8,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { VideoElement, VideoProperties } from 'common/models/elements/video';
 import { PlayerProperties, PropertyGroupGenerators } from 'common/models/elements/property-group-interfaces';
 import { ValueChangeElement } from 'common/models/input-element-interfaces';
+import { redraw } from 'common/utils/vitest-redraw';
 import { VideoComponent } from './video.component';
 
 @Component({
@@ -84,23 +85,23 @@ describe('VideoComponent', () => {
 
   it('should render the video element when src is set', () => {
     component.elementModel.src = 'test.mp4';
-    fixture.detectChanges();
+    redraw(fixture);
     expect(fixture.nativeElement.querySelector('aspect-media-player-control-bar')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('video')).not.toBeNull();
   });
 
   it('should apply the scale class', () => {
     component.elementModel.scale = true;
-    fixture.detectChanges();
+    redraw(fixture);
     expect(fixture.nativeElement.querySelector('.fit-video')).not.toBeNull();
     component.elementModel.scale = false;
-    fixture.detectChanges();
+    redraw(fixture);
     expect(fixture.nativeElement.querySelector('.max-size-video')).not.toBeNull();
   });
 
   it('should emit videoClicked when the video element is clicked', () => {
     component.elementModel.src = 'test.mp4';
-    fixture.detectChanges();
+    redraw(fixture);
     const emitSpy = vi.spyOn(component.videoClicked, 'emit');
     const video = fixture.nativeElement.querySelector('video') as HTMLVideoElement;
     video.click();
@@ -110,7 +111,7 @@ describe('VideoComponent', () => {
   it('should dissolve dependency when the awaited media has finished', () => {
     component.elementModel.player.activeAfterID = 'other-media';
     component.mediaStatusChanged = new Subject<string>();
-    fixture.detectChanges();
+    redraw(fixture);
     expect(component.dependencyDissolved).toBe(false);
     component.mediaStatusChanged.next('other-media');
     expect(component.dependencyDissolved).toBe(true);

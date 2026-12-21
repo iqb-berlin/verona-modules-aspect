@@ -13,7 +13,7 @@ import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.di
   host: {
     '[class.table-word-count]': 'tableMode && elementModel.showWordCount'
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class TextAreaComponent extends TextInputComponent {

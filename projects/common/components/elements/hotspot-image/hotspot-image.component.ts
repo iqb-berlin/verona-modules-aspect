@@ -6,7 +6,7 @@ import { FormElementComponent } from 'common/directives/form-element-component.d
   selector: 'aspect-hotspot-image',
   templateUrl: './hotspot-image.component.html',
   styleUrls: ['./hotspot-image.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class HotspotImageComponent extends FormElementComponent {

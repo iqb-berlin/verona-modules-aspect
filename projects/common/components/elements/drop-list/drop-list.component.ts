@@ -18,7 +18,7 @@ import { DragOperatorService } from 'common/services/drag-operator.service';
   selector: 'aspect-drop-list',
   templateUrl: './drop-list.component.html',
   styleUrls: ['./drop-list.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class DropListComponent extends FormElementComponent implements OnInit, OnDestroy {
@@ -121,7 +121,8 @@ export class DropListComponent extends FormElementComponent implements OnInit, O
     this.elementFormControl.setValue(this.elementFormControl.value);
   }
 
-  ngOnDestroy(): void {
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
     this.dragOpService.unregisterComponent(this);
     this.dragImageOverlayRef?.dispose();
     /* Cleared along with the overlay: every use site guards with `?.`, which a reference to a disposed

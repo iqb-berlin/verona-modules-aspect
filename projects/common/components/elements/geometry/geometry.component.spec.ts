@@ -117,6 +117,14 @@ describe('GeometryComponent', () => {
     fixture.detectChanges();
   });
 
+  /* GeoGebra reports only after the first drawing. */
+  it('should show the spinner once GeoGebra is there (#1903)', async () => {
+    await vi.waitFor(() => expect(ggbApplet).toHaveBeenCalled());
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('aspect-spinner')).not.toBeNull();
+  });
+
   it('should keep GeoGebra\'s keyboard inside the applet (#1549)', () => {
     component.refresh();
 

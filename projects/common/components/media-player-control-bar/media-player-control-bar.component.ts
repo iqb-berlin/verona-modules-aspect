@@ -1,5 +1,5 @@
 import {
-  OnInit, OnChanges, OnDestroy, Component, EventEmitter, Input, Output,
+  ChangeDetectorRef, OnInit, OnChanges, OnDestroy, Component, EventEmitter, Input, Output,
   ChangeDetectionStrategy
 } from '@angular/core';
 import {
@@ -14,7 +14,7 @@ import { ValueChangeElement } from 'common/models/input-element-interfaces';
   selector: 'aspect-media-player-control-bar',
   templateUrl: './media-player-control-bar.component.html',
   styleUrls: ['./media-player-control-bar.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDestroy {
@@ -67,6 +67,8 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
 
   private ngUnsubscribe = new Subject<void>();
 
+  constructor(private changeDetectorRef: ChangeDetectorRef) {}
+
   ngOnInit(): void {
     if (this.mediaSrc) {
       setTimeout(() => this.init()); // audios are not loaded in time (ipad has problem with loading many audios)
@@ -115,6 +117,7 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
       this.started = true;
       this.displayHint = false;
       this.mediaPlayStatusChanged.emit(this.id);
+      this.markForCheck();
     };
     this.player.onended = () => {
       this.checkValidState(this.runCounter + 1);
@@ -136,18 +139,28 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
       this.volume = this.player.volume;
       this.muted = !this.volume;
       this.player.muted = this.muted;
+      this.markForCheck();
     });
     this.volume = this.playerProperties.defaultVolume;
     this.muted = !this.volume;
     this.lastVolume = this.volume;
     this.player.volume = this.volume;
     this.player.muted = this.muted;
+    this.markForCheck();
   }
 
   ngOnChanges(): void {
     if (this.project !== 'editor' && this.dependencyDissolved) {
       this.initHint();
     }
+  }
+
+  /**
+   * Has the bar drawn again. What it shows comes from events of the media and from timers, none of which are
+   * the template's, and its settings are changed in place by the editor (#1903).
+   */
+  markForCheck(): void {
+    this.changeDetectorRef.markForCheck();
   }
 
   play(): void {
@@ -218,6 +231,7 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
     this.currentTime = seconds;
     this.currentRestTime = Math.max(this.playerDuration - seconds, 0);
     this.progress = this.playerDuration ? (seconds / this.playerDuration) * 100 : 0;
+    this.markForCheck();
   }
 
   /**
@@ -237,6 +251,7 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
       this.hintTimeOutId = window.setTimeout(() => {
         if (!this.started && this.dependencyDissolved) {
           this.displayHint = true;
+          this.markForCheck();
         }
       }, this.hintDelay);
     }
@@ -246,6 +261,7 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
   private setStopped(): void {
     this.playing = false;
     this.pausing = true;
+    this.markForCheck();
     this.mediaPlayStatusChanged.emit(null);
     setTimeout(() => this.setPlayerSrc(''));
   }
@@ -320,6 +336,7 @@ export class MediaPlayerControlBarComponent implements OnInit, OnChanges, OnDest
       } else {
         this.duration = 0;
         this.runCounter = 0;
+        this.markForCheck();
         this.durationErrorTimeoutId = window.setTimeout(() => {
           if (this.duration === 0) {
             this.isLoaded.next(true);

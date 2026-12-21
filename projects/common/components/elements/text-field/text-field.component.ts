@@ -9,7 +9,7 @@ import { TextInputComponent } from 'common/directives/text-input-component.direc
   selector: 'aspect-text-field',
   templateUrl: './text-field.component.html',
   styleUrls: ['./text-field.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class TextFieldComponent extends TextInputComponent {

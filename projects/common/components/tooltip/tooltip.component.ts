@@ -7,7 +7,7 @@ import { TooltipPosition } from 'common/models/ui-element-interfaces';
   selector: 'aspect-tooltip',
   templateUrl: './tooltip.component.html',
   styleUrls: ['./tooltip.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class TooltipComponent {

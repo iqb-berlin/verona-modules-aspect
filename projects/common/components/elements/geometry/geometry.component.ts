@@ -24,7 +24,7 @@ declare const GGBApplet: GeoGebraAppletConstructor;
   selector: 'aspect-geometry',
   templateUrl: './geometry.component.html',
   styleUrls: ['./geometry.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class GeometryComponent extends ElementComponent implements AfterViewInit, OnDestroy {
@@ -148,6 +148,7 @@ export class GeometryComponent extends ElementComponent implements AfterViewInit
         .pipe(takeUntil(this.ngUnsubscribe))
         .subscribe((isGeoGebraLoaded: boolean) => {
           this.isGeoGebraLoaded = isGeoGebraLoaded;
+          this.markForCheck();
           if (isGeoGebraLoaded) {
             this.initApplet();
           }

@@ -13,7 +13,7 @@ import {
   selector: 'aspect-cloze',
   templateUrl: './cloze.component.html',
   styleUrls: ['./cloze.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ClozeComponent extends CompoundElementComponent {

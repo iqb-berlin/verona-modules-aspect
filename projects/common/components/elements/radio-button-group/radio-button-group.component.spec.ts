@@ -13,6 +13,7 @@ import {
   FirstLineAlignedControlDirective
 } from 'common/directives/first-line-aligned-control.directive';
 import { ReadOnlyGuardDirective } from 'common/directives/read-only-guard.directive';
+import { redraw } from 'common/utils/vitest-redraw';
 import { RadioButtonGroupComponent } from './radio-button-group.component';
 
 @Pipe({ name: 'errorTransform', standalone: false })
@@ -56,6 +57,21 @@ describe('RadioButtonGroupComponent', () => {
     fixture.detectChanges();
   });
 
+  /* Tab goes to the chosen option of a group and past the others. */
+  it('should leave only the chosen option in the tab order for an answer that is resumed (#1903)', () => {
+    const resumed = TestBed.createComponent(RadioButtonGroupComponent);
+    resumed.componentInstance.elementModel = component.elementModel;
+    resumed.componentInstance.parentForm = new UntypedFormGroup({
+      'test-id': new UntypedFormControl(1)
+    });
+
+    resumed.detectChanges();
+    resumed.detectChanges();
+
+    const inputs: HTMLInputElement[] = Array.from(resumed.nativeElement.querySelectorAll('input[type=radio]'));
+    expect(inputs.map(input => input.tabIndex)).toEqual([-1, 0, -1]);
+  });
+
   it('should render one radio button per option', () => {
     const radioButtons = fixture.nativeElement.querySelectorAll('mat-radio-button');
     expect(radioButtons.length).toBe(3);
@@ -64,7 +80,7 @@ describe('RadioButtonGroupComponent', () => {
 
   it('should display the label', () => {
     component.elementModel.label = 'Test Label';
-    fixture.detectChanges();
+    redraw(fixture);
     const labelElement = fixture.nativeElement.querySelector('label');
     expect(labelElement.textContent).toContain('Test Label');
   });
@@ -78,7 +94,7 @@ describe('RadioButtonGroupComponent', () => {
   it('should strike other options when strikeOtherOptions is set', () => {
     component.elementModel.strikeOtherOptions = true;
     component.elementFormControl.setValue(1);
-    fixture.detectChanges();
+    redraw(fixture);
     const radioButtons = fixture.nativeElement.querySelectorAll('mat-radio-button');
     expect(radioButtons[0].classList).toContain('strike');
     expect(radioButtons[1].classList).not.toContain('strike');
@@ -87,7 +103,7 @@ describe('RadioButtonGroupComponent', () => {
 
   it('should disable pointer events when readOnly', () => {
     component.elementModel.readOnly = true;
-    fixture.detectChanges();
+    redraw(fixture);
     const radioButton = fixture.nativeElement.querySelector('mat-radio-button');
     expect(radioButton.style.pointerEvents).toBe('none');
   });
@@ -96,7 +112,7 @@ describe('RadioButtonGroupComponent', () => {
      path of #1797; a dispatched event does not. */
   it('should keep the answer when an arrow key is pressed while read-only (#1797)', async () => {
     component.elementModel.readOnly = true;
-    fixture.detectChanges();
+    redraw(fixture);
     component.elementFormControl.setValue(0);
     fixture.detectChanges();
     fixture.nativeElement.querySelector('input[type="radio"]').focus();
@@ -122,7 +138,7 @@ describe('RadioButtonGroupComponent', () => {
 
     it('should mark every option and switch the directive off when centred', () => {
       component.elementModel.verticalButtonAlignment = 'center';
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(options().every(option => option.classList.contains('centered-control'))).toBe(true);
       expect(directives().every(directive => !directive.firstLineAlignedControl)).toBe(true);

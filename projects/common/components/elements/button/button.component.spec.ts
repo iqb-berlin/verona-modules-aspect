@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonElement, ButtonProperties } from 'common/models/elements/button';
 import { TooltipPosition } from 'common/models/ui-element-interfaces';
+import { redraw } from 'common/utils/vitest-redraw';
 import { ButtonComponent } from './button.component';
 
 @Directive({
@@ -61,7 +62,7 @@ describe('ButtonComponent', () => {
   it('should emit buttonActionEvent on click when action and param are set', () => {
     component.elementModel.action = 'pageNav';
     component.elementModel.actionParam = 2;
-    fixture.detectChanges();
+    redraw(fixture);
     const emitSpy = vi.spyOn(component.buttonActionEvent, 'emit');
     const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
     button.click();
@@ -79,7 +80,7 @@ describe('ButtonComponent', () => {
     component.elementModel.asLink = true;
     component.elementModel.action = 'unitNav';
     component.elementModel.actionParam = 'next';
-    fixture.detectChanges();
+    redraw(fixture);
     const anchor = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
     expect(anchor).not.toBeNull();
     expect(anchor.getAttribute('href')).toBe('unitNav-next');
@@ -89,7 +90,7 @@ describe('ButtonComponent', () => {
   it('should render an image input when imageSrc is set', () => {
     const imageSrc = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     component.elementModel.imageSrc = imageSrc;
-    fixture.detectChanges();
+    redraw(fixture);
     const imageInput = fixture.nativeElement.querySelector('input[type="image"]') as HTMLInputElement;
     expect(imageInput).not.toBeNull();
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
@@ -124,14 +125,14 @@ describe('ButtonComponent', () => {
      36px a button used to inherit from the cloze (#1619). */
   describe('in a gap', () => {
     beforeEach(() => {
-      component.clozeContext = true;
+      fixture.componentRef.setInput('clozeContext', true);
       (fixture.nativeElement as HTMLElement).style.lineHeight = '30px';
       fixture.detectChanges();
     });
 
     const link = (): HTMLElement => {
       component.elementModel.asLink = true;
-      fixture.detectChanges();
+      redraw(fixture);
       return fixture.nativeElement.querySelector('.link');
     };
 

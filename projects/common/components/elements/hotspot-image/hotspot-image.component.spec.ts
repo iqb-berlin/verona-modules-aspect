@@ -9,6 +9,7 @@ import {
 import { SafeResourceUrlPipe } from 'common/pipes/safe-resource-url.pipe';
 import { MathAtanPipe } from 'common/pipes/math-atan.pipe';
 import { MathDegreesPipe } from 'common/pipes/math-degrees.pipe';
+import { redraw } from 'common/utils/vitest-redraw';
 import { HotspotImageComponent } from './hotspot-image.component';
 
 @Pipe({ name: 'errorTransform', standalone: false })
@@ -69,7 +70,7 @@ describe('HotspotImageComponent', () => {
 
   it('should not render anything without src', () => {
     component.elementModel.src = null;
-    fixture.detectChanges();
+    redraw(fixture);
     expect(fixture.nativeElement.querySelector('.image-container')).toBeNull();
   });
 
@@ -93,7 +94,7 @@ describe('HotspotImageComponent', () => {
 
   it('should NOT toggle the value of a readOnly hotspot on click', () => {
     component.elementModel.value[0].readOnly = true;
-    fixture.detectChanges();
+    redraw(fixture);
     const ellipseHotspot = fixture.nativeElement.querySelector('.hotspot.circle');
     ellipseHotspot.click();
     expect(component.elementFormControl.value[0].value).toBe(false);
@@ -110,7 +111,7 @@ describe('HotspotImageComponent', () => {
 
   it('should NOT toggle any hotspot on click when the element itself is readOnly', () => {
     component.elementModel.readOnly = true;
-    fixture.detectChanges();
+    redraw(fixture);
     const ellipseHotspot = fixture.nativeElement.querySelector('.hotspot.circle');
     const triangleHalves: NodeListOf<HTMLElement> =
       fixture.nativeElement.querySelectorAll('.triangle-half-inner');

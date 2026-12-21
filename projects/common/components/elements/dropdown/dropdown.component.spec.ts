@@ -7,6 +7,7 @@ import { userEvent } from 'vitest/browser';
 import { DropdownElement, DropdownProperties } from 'common/models/elements/dropdown';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import { ReadOnlyGuardDirective } from 'common/directives/read-only-guard.directive';
+import { redraw } from 'common/utils/vitest-redraw';
 import { DropdownComponent } from './dropdown.component';
 
 describe('DropdownComponent', () => {
@@ -48,9 +49,9 @@ describe('DropdownComponent', () => {
   });
 
   it('should display label if not in clozeContext', () => {
-    component.clozeContext = false;
+    fixture.componentRef.setInput('clozeContext', false);
     component.elementModel.label = 'Test Label';
-    fixture.detectChanges();
+    redraw(fixture);
     const labelElement = fixture.nativeElement.querySelector('mat-label');
     expect(labelElement.textContent).toContain('Test Label');
   });
@@ -66,7 +67,7 @@ describe('DropdownComponent', () => {
   });
 
   it('should NOT display label if in clozeContext', () => {
-    component.clozeContext = true;
+    fixture.componentRef.setInput('clozeContext', true);
     fixture.detectChanges();
     const labelElement = fixture.nativeElement.querySelector('mat-label');
     expect(labelElement).toBeNull();
@@ -92,9 +93,9 @@ describe('DropdownComponent', () => {
 
     [true, false].forEach(clozeContext => {
       it(`should size the chosen option with the element's font size, clozeContext=${clozeContext}`, () => {
-        component.clozeContext = clozeContext;
+        fixture.componentRef.setInput('clozeContext', clozeContext);
         component.elementModel.styling.fontSize = 28;
-        fixture.detectChanges();
+        redraw(fixture);
 
         expect(window.getComputedStyle(chosenOption()).fontSize).toBe('28px');
       });
@@ -102,7 +103,7 @@ describe('DropdownComponent', () => {
 
     it('should size the list with the same font size', async () => {
       component.elementModel.styling.fontSize = 28;
-      fixture.detectChanges();
+      redraw(fixture);
 
       const option = await openList();
 
@@ -117,7 +118,7 @@ describe('DropdownComponent', () => {
         italic: true,
         underline: true
       };
-      fixture.detectChanges();
+      redraw(fixture);
 
       const style = window.getComputedStyle(chosenOption());
       expect(style.color).toBe('rgb(0, 96, 100)');
@@ -130,7 +131,7 @@ describe('DropdownComponent', () => {
        Material hides what overflows -- so a larger font lost the tops and tails of its letters. */
     it('should give a large font room to be read', () => {
       component.elementModel.styling.fontSize = 40;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(chosenOption().scrollHeight).toBeLessThanOrEqual(chosenOption().clientHeight);
       expect(window.getComputedStyle(chosenOption()).lineHeight).toBe('normal');
@@ -141,7 +142,7 @@ describe('DropdownComponent', () => {
        grew (#1443). Read at 32px, where the expected values are twice Material's own. */
     it('should grow the arrow with the font size', () => {
       component.elementModel.styling.fontSize = 32;
-      fixture.detectChanges();
+      redraw(fixture);
 
       const arrow = fixture.nativeElement.querySelector('.mat-mdc-select-arrow') as HTMLElement;
       const drawing = arrow.querySelector('svg') as SVGSVGElement;
@@ -184,9 +185,9 @@ describe('DropdownComponent', () => {
      Measured on the rendered wrapper, not on the variable: the variable was set correctly all along. */
   [true, false].forEach(clozeContext => {
     it(`should paint the background colour on the wrapper, clozeContext=${clozeContext}`, () => {
-      component.clozeContext = clozeContext;
+      fixture.componentRef.setInput('clozeContext', clozeContext);
       component.elementModel.styling.backgroundColor = 'rgb(255, 215, 0)';
-      fixture.detectChanges();
+      redraw(fixture);
       const wrapper = fixture.nativeElement.querySelector('.mat-mdc-text-field-wrapper');
       expect(window.getComputedStyle(wrapper).backgroundColor).toBe('rgb(255, 215, 0)');
     });

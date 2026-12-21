@@ -6,6 +6,7 @@ Allgemein
 - Ohne Auswirkung auf die Bedienung: Update auf ngx-tiptap 15 ([#1902](https://github.com/iqb-berlin/verona-modules-aspect/issues/1902))
 - Ohne Auswirkung auf die Bedienung: Bildschirmtastatur und Tastenfeld im Player werden nur noch neu gezeichnet, wenn sich an ihnen etwas ändert ([#1903](https://github.com/iqb-berlin/verona-modules-aspect/issues/1903))
 - Ohne Auswirkung auf die Bedienung: Das Eigenschaftenfeld des Editors wird nur noch neu gezeichnet, wenn sich daran etwas ändert ([#1903](https://github.com/iqb-berlin/verona-modules-aspect/issues/1903))
+- Ohne Auswirkung auf die Bedienung: Die Elemente selbst, im Editor wie im Player, werden nur noch neu gezeichnet, wenn sich an ihnen etwas ändert ([#1903](https://github.com/iqb-berlin/verona-modules-aspect/issues/1903))
 - Ohne Auswirkung auf die Bedienung: Dialoge und Assistenten des Editors sowie kleine gemeinsame Bausteine werden nur noch neu gezeichnet, wenn sich an ihnen etwas ändert ([#1903](https://github.com/iqb-berlin/verona-modules-aspect/issues/1903))
 
 ### Fehlerbehebungen

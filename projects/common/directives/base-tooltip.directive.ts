@@ -1,5 +1,5 @@
 import {
-  ComponentRef, Directive, EmbeddedViewRef, Input, OnDestroy, ViewContainerRef
+  ChangeDetectorRef, ComponentRef, Directive, EmbeddedViewRef, Input, OnDestroy, ViewContainerRef
 } from '@angular/core';
 import { TooltipComponent } from 'common/components/tooltip/tooltip.component';
 import { TooltipPosition } from 'common/models/ui-element-interfaces';
@@ -47,7 +47,13 @@ export abstract class BaseTooltipDirective implements OnDestroy {
   private setTooltipText(): void {
     if (this.componentRef) {
       this.componentRef.instance.tooltipText = this.tooltipText;
+      this.redraw();
     }
+  }
+
+  /** The tooltip is `OnPush` and its fields are written from here, so it is told to draw itself (#1903). */
+  private redraw(): void {
+    this.componentRef?.injector.get(ChangeDetectorRef).markForCheck();
   }
 
   private setTooltipPosition(tooltipPosition: TooltipPosition): void {
@@ -93,6 +99,7 @@ export abstract class BaseTooltipDirective implements OnDestroy {
           const newToolTipInnerHeight = this.componentRef!.instance.tooltip.nativeElement.children[0].offsetHeight;
           const newTopPos = BaseTooltipDirective.getTopPosition(verticalCenter, newToolTipInnerHeight);
           this.componentRef!.instance.top = Math.round(newTopPos);
+          this.redraw();
         }
       });
     }
@@ -108,6 +115,7 @@ export abstract class BaseTooltipDirective implements OnDestroy {
         const newToolTipInnerHeight = this.componentRef!.instance.tooltip.nativeElement.children[0].offsetHeight;
         const newTopPos = BaseTooltipDirective.getTopPosition(verticalCenter, newToolTipInnerHeight);
         this.componentRef!.instance.top = Math.round(newTopPos);
+        this.redraw();
       });
     }
     this.setPosition(leftPos, topPos);
@@ -139,6 +147,7 @@ export abstract class BaseTooltipDirective implements OnDestroy {
   private setPosition(left: number, top: number): void {
     this.componentRef!.instance.left = Math.round(left);
     this.componentRef!.instance.top = Math.round(top);
+    this.redraw();
   }
 
   private destroyComponent(): void {

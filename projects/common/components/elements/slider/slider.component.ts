@@ -6,7 +6,7 @@ import { FormElementComponent } from 'common/directives/form-element-component.d
   selector: 'aspect-slider',
   templateUrl: './slider.component.html',
   styleUrls: ['./slider.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class SliderComponent extends FormElementComponent {

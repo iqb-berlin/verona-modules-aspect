@@ -10,9 +10,9 @@ import { AudioPlayerService } from 'common/services/audio-player.service';
   templateUrl: './text-image-panel.component.html',
   styleUrls: ['./text-image-panel.component.scss'],
   host: {
-    '[class.is-playing]': 'audioPlayerService.playingPanel === this'
+    '[class.is-playing]': 'audioPlayerService.playingPanel() === this'
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class TextImagePanelComponent {

@@ -14,6 +14,7 @@ import {
 import { DragNDropValueObject, TextImageLabel } from 'common/models/label-interfaces';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import { ReadOnlyGuardDirective } from 'common/directives/read-only-guard.directive';
+import { redraw } from 'common/utils/vitest-redraw';
 import { RadioGroupImagesComponent } from './radio-group-images.component';
 
 @Component({
@@ -112,14 +113,14 @@ describe('RadioGroupImagesComponent', () => {
 
   it('should distribute options according to itemsPerRow', () => {
     component.elementModel.itemsPerRow = 2;
-    fixture.detectChanges();
+    redraw(fixture);
     const radioGroup = fixture.nativeElement.querySelector('mat-radio-group');
     expect(radioGroup.style.gridTemplateColumns).toBe('repeat(2, 1fr)');
   });
 
   it('should distribute all options in one row if itemsPerRow is not set', () => {
     component.elementModel.itemsPerRow = null;
-    fixture.detectChanges();
+    redraw(fixture);
     const radioGroup = fixture.nativeElement.querySelector('mat-radio-group');
     expect(radioGroup.style.gridTemplateColumns).toBe('repeat(3, 1fr)');
   });
@@ -134,7 +135,7 @@ describe('RadioGroupImagesComponent', () => {
      path of #1797; a dispatched event does not. */
   it('should keep the answer when an arrow key is pressed while read-only (#1797)', async () => {
     component.elementModel.readOnly = true;
-    fixture.detectChanges();
+    redraw(fixture);
     component.elementFormControl.setValue(0);
     fixture.detectChanges();
     fixture.nativeElement.querySelector('input[type="radio"]').focus();

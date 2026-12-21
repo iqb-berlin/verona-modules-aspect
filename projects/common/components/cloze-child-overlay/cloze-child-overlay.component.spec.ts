@@ -14,6 +14,7 @@ import {
 import { ButtonComponent } from 'common/components/elements/button/button.component';
 import { ButtonElement, ButtonProperties } from 'common/models/elements/button';
 import { TooltipPosition } from 'common/models/ui-element-interfaces';
+import { redraw } from 'common/utils/vitest-redraw';
 import { ClozeChildOverlayComponent } from './cloze-child-overlay.component';
 
 @Directive({
@@ -67,7 +68,7 @@ describe('ClozeChildOverlayComponent', () => {
         ...dimensions
       }
     } as ToggleButtonElement;
-    fixture.detectChanges();
+    redraw(fixture);
     return (fixture.nativeElement as HTMLElement).querySelector('.gap-box > *') as HTMLElement;
   };
 
@@ -125,7 +126,7 @@ describe('ClozeChildOverlayComponent with a text field', () => {
     element.dimensions = { ...element.dimensions, ...dimensions };
     fixture.componentInstance.element = element;
     fixture.componentInstance.parentForm = new UntypedFormGroup({ field: new UntypedFormControl('') });
-    fixture.detectChanges();
+    redraw(fixture);
     const host = fixture.nativeElement as HTMLElement;
     return {
       box: (host.querySelector('.gap-box') as HTMLElement).getBoundingClientRect(),
@@ -186,7 +187,7 @@ describe('ClozeChildOverlayComponent with a button', () => {
     } as Partial<ButtonProperties>);
     element.dimensions = { ...element.dimensions, isHeightFixed: false, minHeight: 50 };
     fixture.componentInstance.element = element;
-    fixture.detectChanges();
+    redraw(fixture);
     const host = fixture.nativeElement as HTMLElement;
 
     expect((host.querySelector('aspect-button') as HTMLElement).getBoundingClientRect().height).toBe(50);

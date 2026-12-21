@@ -19,7 +19,7 @@ import { ValueChangeElement } from 'common/models/input-element-interfaces';
   selector: 'aspect-compound-child-overlay',
   templateUrl: './cloze-child-overlay.component.html',
   styleUrls: ['./cloze-child-overlay.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ClozeChildOverlayComponent {

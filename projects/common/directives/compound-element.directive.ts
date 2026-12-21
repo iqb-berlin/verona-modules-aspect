@@ -16,4 +16,10 @@ export abstract class CompoundElementComponent extends ElementComponent implemen
   }
 
   abstract getFormElementChildrenComponents(): ElementComponent[];
+
+  /** The children stand in the template with their models, which stay the same objects as well. */
+  override markForCheck(): void {
+    super.markForCheck();
+    if (this.compoundChildren) this.getFormElementChildrenComponents().forEach(child => child?.markForCheck());
+  }
 }

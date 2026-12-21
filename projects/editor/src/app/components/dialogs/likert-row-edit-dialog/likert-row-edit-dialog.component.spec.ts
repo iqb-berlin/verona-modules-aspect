@@ -21,6 +21,7 @@ import {
 import { DragNDropValueObject, TextImageLabel, TextLabel } from 'common/models/label-interfaces';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
+import { redraw } from 'common/utils/vitest-redraw';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 import { IDService } from 'editor/src/app/services/id.service';
 import {
@@ -44,8 +45,9 @@ class MockRichTextEditorComponent {
 
 @Component({
   selector: 'aspect-text-image-panel',
-  template: '<span class="shown-image">{{ label.imgSrc }}</span>',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  template: '<span class="shown-image">{{ label.imgSrc }}</span>' +
+    '<span class="shown-position">{{ label.imgPosition }}</span>',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 class MockTextImagePanelComponent {
@@ -133,6 +135,18 @@ describe('LikertRowEditDialogComponent', () => {
     component.newLikertRow.rowLabel.text = 'geändert';
 
     expect(row.rowLabel.text).toBe('Zeile 1');
+  });
+
+  /* The panel in the preview is `OnPush`, and the dialog writes into the label in place. */
+  it('should show an image and its position in the preview as they are changed (#1903)', async () => {
+    dialogService.importImage.mockResolvedValue({ name: 'bild.png', content: 'data:image/png;base64,abc' });
+    await component.loadImage();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.shown-image').textContent).toBe('data:image/png;base64,abc');
+
+    component.newLikertRow.rowLabel.imgPosition = 'right';
+    redraw(fixture);
+    expect(fixture.nativeElement.querySelector('.shown-position').textContent).toBe('right');
   });
 
   it('should apply the imported image to the copied row label', async () => {

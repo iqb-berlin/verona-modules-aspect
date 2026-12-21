@@ -18,6 +18,7 @@ import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import { SafeResourceUrlPipe } from 'common/pipes/safe-resource-url.pipe';
 import { HasRenderableContentPipe } from 'common/pipes/has-renderable-content.pipe';
 import { MatIconModule } from '@angular/material/icon';
+import { redraw } from 'common/utils/vitest-redraw';
 import { DropListComponent } from './drop-list.component';
 
 @Component({
@@ -179,7 +180,7 @@ describe('DropListComponent', () => {
 
   it('should render numbering when showNumbering is set', () => {
     component.elementModel.showNumbering = true;
-    fixture.detectChanges();
+    redraw(fixture);
     const numberings = fixture.nativeElement.querySelectorAll('.numbering');
     expect(numberings.length).toBe(2);
     expect(numberings[0].textContent.trim()).toBe('1.');
@@ -242,7 +243,7 @@ describe('DropListComponent', () => {
     const shared = createValueObject('Shared', 'value_1');
     shared.audioSrc = 'data:audio/mpeg;base64,abc';
     component.viewModel = [shared, shared];
-    fixture.detectChanges();
+    redraw(fixture);
     const panels = fixture.debugElement.queryAll(By.css('aspect-text-image-panel'));
     const listItems: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.drop-list-item'));
     listItems.forEach(item => {
@@ -258,7 +259,7 @@ describe('DropListComponent', () => {
     const shared = createValueObject('Shared', 'value_1');
     shared.audioSrc = 'data:audio/mpeg;base64,abc';
     component.viewModel = [shared];
-    fixture.detectChanges();
+    redraw(fixture);
 
     const secondFixture = TestBed.createComponent(DropListComponent);
     secondFixture.componentInstance.elementModel = new DropListElement({
@@ -306,6 +307,40 @@ describe('DropListComponent', () => {
 /* With the real label panel: its margin is what a word in a gap has to drop. The gap gives its children
    their line; here the host does, with a height to tell it apart from the 36px a list used to inherit
    from the cloze (#1619). */
+/* With the real service: the placeholder is moved by the service, in the view model of the target list. */
+describe('DropListComponent as the target of a touch', () => {
+  const createList = (id: string, texts: string[], more: Partial<DropListProperties>): DropListComponent => {
+    const fixture = TestBed.createComponent(DropListComponent);
+    const value = texts.map(text => createValueObject(text, text));
+    fixture.componentInstance.elementModel = new DropListElement({
+      type: 'drop-list', id, alias: id, value, ...more
+    } as Partial<DropListProperties>);
+    fixture.componentInstance.parentForm = new UntypedFormGroup({ [id]: new UntypedFormControl(value) });
+    fixture.detectChanges();
+    return fixture.componentInstance;
+  };
+
+  it('should draw the placeholder where it was moved to (#1903)', async () => {
+    await TestBed.configureTestingModule({
+      declarations: [DropListComponent, DragImageComponent, MockTextImagePanelComponent, MockErrorTransformPipe],
+      imports: [ReactiveFormsModule, OverlayModule, MatFormFieldModule]
+    }).compileComponents();
+    const service = TestBed.inject(DragOperatorService);
+    const source = createList('source', ['A'], { connectedTo: ['target'] });
+    const target = createList('target', ['D', 'E'], { isSortList: true });
+    const placeholderPosition = (): number => Array.from(target.domElement.querySelectorAll('.drop-list-item'))
+      .findIndex(item => item.classList.contains('show-as-placeholder'));
+
+    service.startDrag(source.domElement.querySelector('.drop-list-item') as HTMLElement, source, 0,
+                      source.viewModel[0], 'touch');
+    target.dragEnter();
+    expect(placeholderPosition()).toBe(2);
+
+    service.positionSortPlaceholder(0);
+    expect(placeholderPosition()).toBe(0);
+  });
+});
+
 describe('DropListComponent in a gap', () => {
   let component: DropListComponent;
   let fixture: ComponentFixture<DropListComponent>;
@@ -345,12 +380,12 @@ describe('DropListComponent in a gap', () => {
       value,
       ...properties
     } as Partial<DropListProperties>);
-    component.parentForm = new UntypedFormGroup({ 'test-id': new UntypedFormControl(value) });
-    component.clozeContext = true;
-    component.inGap = inGap;
+    fixture.componentRef.setInput('parentForm', new UntypedFormGroup({ 'test-id': new UntypedFormControl(value) }));
+    fixture.componentRef.setInput('clozeContext', true);
+    fixture.componentRef.setInput('inGap', inGap);
     const host = fixture.nativeElement as HTMLElement;
     host.style.lineHeight = '30px';
-    fixture.detectChanges();
+    redraw(fixture);
     return host;
   };
 
@@ -390,7 +425,7 @@ describe('DropListComponent in a gap', () => {
     const host = render([createValueObject('Wort', 'value_1')]);
     const height = host.getBoundingClientRect().height;
     component.isHighlighted = true;
-    fixture.detectChanges();
+    redraw(fixture);
 
     expect(host.getBoundingClientRect().height).toBe(height);
     expect(getComputedStyle(host.querySelector('.drop-list') as HTMLElement).outlineWidth).toBe('2px');

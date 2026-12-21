@@ -12,7 +12,7 @@ import { ValueChangeElement } from 'common/models/input-element-interfaces';
   selector: 'aspect-math-table',
   templateUrl: './math-table.component.html',
   styleUrls: ['./math-table.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class MathTableComponent extends ElementComponent implements OnInit {
@@ -36,6 +36,7 @@ export class MathTableComponent extends ElementComponent implements OnInit {
 
   refresh(): void {
     this.createTableModel();
+    this.markForCheck();
   }
 
   private createTableModel(): void {
@@ -351,6 +352,8 @@ export class MathTableComponent extends ElementComponent implements OnInit {
   }
 
   emitModel(): void {
+    // The player's keyboard writes into the cells from outside.
+    this.markForCheck();
     this.elementValueChanged.emit({ id: this.elementModel.id, value: this.tableModel });
   }
 

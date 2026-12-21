@@ -138,8 +138,8 @@ describe('DragImageComponent', () => {
     });
 
     it('should look like a word of the gap', () => {
-      component.clozeContext = true;
-      component.inGap = true;
+      fixture.componentRef.setInput('clozeContext', true);
+      fixture.componentRef.setInput('inGap', true);
       component.initDragPreview(testItem, createSourceElement(), 30, 40);
       const preview = fixture.nativeElement.querySelector('.drag-preview') as HTMLElement;
       const text = document.createElement('div');

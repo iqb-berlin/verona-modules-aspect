@@ -13,7 +13,7 @@ import {
   selector: 'aspect-likert',
   templateUrl: './likert.component.html',
   styleUrls: ['./likert.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class LikertComponent extends CompoundElementComponent {

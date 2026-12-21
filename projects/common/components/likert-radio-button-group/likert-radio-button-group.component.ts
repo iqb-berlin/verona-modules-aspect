@@ -6,7 +6,7 @@ import { LikertRowElement } from 'common/models/elements/likert-row';
   selector: 'aspect-likert-radio-button-group',
   templateUrl: './likert-radio-button-group.component.html',
   styleUrls: ['./likert-radio-button-group.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class LikertRadioButtonGroupComponent extends FormElementComponent {

@@ -10,7 +10,9 @@
        (mousedown)="$event.stopPropagation()"
        cdkDrag>
     <aspect-text-marking-bar
-        [elementModel]="elementComponent.elementModel"
+        [highlightableYellow]="elementComponent.elementModel.highlightableYellow"
+        [highlightableTurquoise]="elementComponent.elementModel.highlightableTurquoise"
+        [highlightableOrange]="elementComponent.elementModel.highlightableOrange"
         (markingDataChanged)="markingDataChanged.emit($event)">
     </aspect-text-marking-bar>
   </div>

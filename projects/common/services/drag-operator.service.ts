@@ -197,6 +197,8 @@ export class DragOperatorService {
     const item = list.splice(sourceIndex, 1)[0];
     list.splice(targetIndex, 0, item);
     this.dragOperation.sortingPlaceholderIndex = targetIndex;
+    /* The events of a touch all go to the list it began in, so nothing else has the target drawn again (#1903). */
+    this.dragOperation.targetComponent.cdr.detectChanges();
   }
 
   /** Whether this list was found able to receive the item when the drag began. The set is worked out

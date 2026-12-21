@@ -1,7 +1,8 @@
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, ComponentRef } from '@angular/core';
 import { CdkDragEnd, CdkDragMove } from '@angular/cdk/drag-drop';
 import { Observable, of } from 'rxjs';
 import { Mock } from 'vitest';
+import { ElementComponent } from 'common/directives/element-component.directive';
 import { UIElement } from 'common/models/elements/element';
 import { PositionedUIElement } from 'common/models/ui-element-interfaces';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
@@ -27,6 +28,7 @@ describe('StaticOverlayComponent', () => {
   let elementService: SpyObj<ElementService>;
   let selectedElements: UIElement[];
   let draggedElement: PositionedUIElement;
+  let elementComponent: { markForCheck: Mock };
 
   const createDragEvent = (x: number, y: number): CdkDragMove & CdkDragEnd => {
     const event = { distance: { x, y } };
@@ -61,6 +63,8 @@ describe('StaticOverlayComponent', () => {
       new DragOperatorService()
     );
     component.element = draggedElement;
+    elementComponent = { markForCheck: vi.fn() };
+    component.childComponent = { instance: elementComponent } as unknown as ComponentRef<ElementComponent>;
   });
 
   it('should resize the element relative to the size at drag start', () => {
@@ -70,6 +74,14 @@ describe('StaticOverlayComponent', () => {
 
     expect(component.element.dimensions.width).toBe(130);
     expect(component.element.dimensions.height).toBe(30);
+  });
+
+  it('should have the element drawn in its new size while it is dragged (#1903)', () => {
+    component.resizeDragStart();
+
+    component.resizeElement(createDragEvent(30, -20));
+
+    expect(elementComponent.markForCheck).toHaveBeenCalled();
   });
 
   it('should never resize the element below zero', () => {

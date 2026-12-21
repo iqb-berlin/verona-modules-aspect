@@ -5,6 +5,7 @@ import { AudioPlayerService } from 'common/services/audio-player.service';
 import { SafeResourceHTMLPipe } from 'common/pipes/safe-resource-html.pipe';
 import { SafeResourceUrlPipe } from 'common/pipes/safe-resource-url.pipe';
 import { HasRenderableContentPipe } from 'common/pipes/has-renderable-content.pipe';
+import { redraw } from 'common/utils/vitest-redraw';
 import { TextImagePanelComponent } from './text-image-panel.component';
 
 describe('TextImagePanelComponent', () => {
@@ -42,7 +43,7 @@ describe('TextImagePanelComponent', () => {
     fixture = TestBed.createComponent(TextImagePanelComponent);
     component = fixture.componentInstance;
     component.label = { ...textImageLabel };
-    TestBed.inject(AudioPlayerService).playingPanel = null;
+    TestBed.inject(AudioPlayerService).playingPanel.set(null);
     fixture.detectChanges();
   });
 
@@ -55,7 +56,7 @@ describe('TextImagePanelComponent', () => {
   /* The label is one box of rich text: what belongs to a line stays on it, what is a paragraph of its
      own gets a line of its own. As a flex container this box gave every child a line (#970, #699). */
   it('should keep text and an inline element of one line on the same line', () => {
-    component.label = { ...textImageLabel, text: '15 <span>cm</span>' };
+    fixture.componentRef.setInput('label', { ...textImageLabel, text: '15 <span>cm</span>' });
     fixture.detectChanges();
     const textElement: HTMLElement = fixture.nativeElement.querySelector('.text');
     const leadingText = document.createRange();
@@ -66,7 +67,7 @@ describe('TextImagePanelComponent', () => {
   });
 
   it('should stack the paragraphs of a label below each other', () => {
-    component.label = { ...textImageLabel, text: '<p>erster Absatz</p><p>zweiter Absatz</p>' };
+    fixture.componentRef.setInput('label', { ...textImageLabel, text: '<p>erster Absatz</p><p>zweiter Absatz</p>' });
     fixture.detectChanges();
     const paragraphs: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.text p'));
     expect(paragraphs.length).toBe(2);
@@ -79,7 +80,7 @@ describe('TextImagePanelComponent', () => {
       ...textImageLabel,
       text: '<p>ein Absatz, der die Breite des Kastens bestimmt</p><p>kurz</p>'
     };
-    fixture.detectChanges();
+    redraw(fixture);
     const textElement: HTMLElement = fixture.nativeElement.querySelector('.text');
     const shortParagraph = fixture.nativeElement.querySelectorAll('.text p')[1] as HTMLElement;
     const boxRect = textElement.getBoundingClientRect();
@@ -106,7 +107,7 @@ describe('TextImagePanelComponent', () => {
   });
 
   it('should not render a text element for an empty label text', () => {
-    component.label = { ...textImageLabel, text: '' };
+    fixture.componentRef.setInput('label', { ...textImageLabel, text: '' });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.text')).toBeNull();
   });
@@ -115,7 +116,7 @@ describe('TextImagePanelComponent', () => {
      paragraph took a line's height under the image (#965). */
   it.each(['<p></p>', '<p><br></p>', '<p>   </p>'])(
     'should not render a text element for the emptied rich text %s', text => {
-      component.label = { ...textImageLabel, text };
+      fixture.componentRef.setInput('label', { ...textImageLabel, text });
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.text')).toBeNull();
     }
@@ -123,7 +124,7 @@ describe('TextImagePanelComponent', () => {
 
   /* A label can be a picture and nothing else -- no text, and yet everything to draw. */
   it('should render a label text that holds an image and no text', () => {
-    component.label = { ...textImageLabel, text: '<p><img src="data:image/png;base64,abc"></p>' };
+    fixture.componentRef.setInput('label', { ...textImageLabel, text: '<p><img src="data:image/png;base64,abc"></p>' });
     fixture.detectChanges();
     const textElement: HTMLElement = fixture.nativeElement.querySelector('.text');
     expect(textElement).toBeTruthy();
@@ -136,7 +137,7 @@ describe('TextImagePanelComponent', () => {
       imgSrc: 'data:image/png;base64,abc',
       imgPosition: 'left'
     };
-    fixture.detectChanges();
+    redraw(fixture);
     expect(fixture.nativeElement.querySelector('img')).toBeTruthy();
     const wrapper: HTMLElement = fixture.nativeElement.querySelector('.image-wrapper');
     expect(wrapper.classList).toContain('row');
@@ -149,7 +150,7 @@ describe('TextImagePanelComponent', () => {
   it('should play audio on mousedown on the audio button', () => {
     const audioPlayerService = TestBed.inject(AudioPlayerService);
     const playSpy = vi.spyOn(audioPlayerService, 'play').mockImplementation(() => {});
-    component.label = dragNDropValue;
+    fixture.componentRef.setInput('label', dragNDropValue);
     fixture.detectChanges();
     const audioButton: HTMLElement = fixture.nativeElement.querySelector('.audio-button');
     expect(audioButton).toBeTruthy();
@@ -159,24 +160,24 @@ describe('TextImagePanelComponent', () => {
 
   it('should add is-playing only on the panel instance that is playing', () => {
     const audioPlayerService = TestBed.inject(AudioPlayerService);
-    component.label = dragNDropValue;
-    audioPlayerService.playingPanel = component;
+    fixture.componentRef.setInput('label', dragNDropValue);
+    audioPlayerService.playingPanel.set(component);
     fixture.detectChanges();
     expect(fixture.nativeElement.classList).toContain('is-playing');
 
-    audioPlayerService.playingPanel = {};
+    audioPlayerService.playingPanel.set({});
     fixture.detectChanges();
     expect(fixture.nativeElement.classList).not.toContain('is-playing');
   });
 
   it('should enlarge the audio button while this panel is playing', () => {
     const audioPlayerService = TestBed.inject(AudioPlayerService);
-    component.label = dragNDropValue;
+    fixture.componentRef.setInput('label', dragNDropValue);
     fixture.detectChanges();
     const audioButton: HTMLElement = fixture.nativeElement.querySelector('.audio-button');
     const idleSize = audioButton.getBoundingClientRect();
 
-    audioPlayerService.playingPanel = component;
+    audioPlayerService.playingPanel.set(component);
     fixture.detectChanges();
     const playingSize = audioButton.getBoundingClientRect();
 
@@ -184,7 +185,7 @@ describe('TextImagePanelComponent', () => {
     expect(playingSize.width).toBeGreaterThan(idleSize.width);
     expect(playingSize.height).toBeGreaterThan(idleSize.height);
 
-    audioPlayerService.playingPanel = null;
+    audioPlayerService.playingPanel.set(null);
     fixture.detectChanges();
     expect(getComputedStyle(audioButton).transform).toBe('none');
   });
@@ -192,7 +193,7 @@ describe('TextImagePanelComponent', () => {
   /* The marker DraggableDirective looks for belongs on the button, not on the icon inside it: the button
      has padding of its own, and a touch landing there is still meant for the audio (#1397). */
   it('should mark the whole audio button as no drag handle', () => {
-    component.label = dragNDropValue;
+    fixture.componentRef.setInput('label', dragNDropValue);
     fixture.detectChanges();
     const audioButton: HTMLElement = fixture.nativeElement.querySelector('.audio-button');
     expect(audioButton.getAttribute('data-draggable-audio')).toBe('true');

@@ -3,18 +3,19 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import { TextElement } from 'common/models/elements/text';
-import { MarkingPanelElement } from 'common/models/elements/marking-panel';
 import { MarkingData } from 'common/models/marking-data';
 
 @Component({
   selector: 'aspect-text-marking-bar',
   templateUrl: './text-marking-bar.component.html',
   styleUrls: ['./text-marking-bar.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class TextMarkingBarComponent {
-  @Input() elementModel!: TextElement | MarkingPanelElement;
+  @Input() highlightableYellow!: boolean;
+  @Input() highlightableTurquoise!: boolean;
+  @Input() highlightableOrange!: boolean;
   @Input() sticky!: boolean;
   @Input() markingMode!: 'selection' | 'word' | 'range';
   @Output() markingDataChanged = new EventEmitter<MarkingData>();

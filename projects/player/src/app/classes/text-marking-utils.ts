@@ -44,6 +44,7 @@ export class TextMarkingUtils {
           value: element.innerHTML
         });
         textComponent.savedText = element.innerHTML;
+        textComponent.markForCheck();
       } else {
         LogService.info('Selection contains elements that are outside the text component!');
       }

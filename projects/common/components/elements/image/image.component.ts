@@ -10,7 +10,7 @@ import { ElementComponent } from 'common/directives/element-component.directive'
   selector: 'aspect-image',
   templateUrl: './image.component.html',
   styleUrls: ['./image.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ImageComponent extends ElementComponent {

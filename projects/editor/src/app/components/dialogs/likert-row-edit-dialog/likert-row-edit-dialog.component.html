@@ -70,8 +70,13 @@
           </mat-select>
         </mat-form-field>
       </div>
-      <aspect-text-image-panel [label]="newLikertRow.rowLabel"
-                               [style.justify-content]="'center'"></aspect-text-image-panel>
+      <!--Its own object, renewed with every value: the panel is drawn anew only for another object (#1903).-->
+      <aspect-text-image-panel [label]="{
+        text: newLikertRow.rowLabel.text,
+        imgSrc: newLikertRow.rowLabel.imgSrc,
+        imgFileName: newLikertRow.rowLabel.imgFileName,
+        imgPosition: newLikertRow.rowLabel.imgPosition
+      }" [style.justify-content]="'center'"></aspect-text-image-panel>
     </div>
   </div>
 </mat-dialog-content>

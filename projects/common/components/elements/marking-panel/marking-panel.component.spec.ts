@@ -6,7 +6,6 @@ import {
 import {
   MarkingPanelElement, MarkingPanelProperties
 } from 'common/models/elements/marking-panel';
-import { TextElement } from 'common/models/elements/text';
 import { MarkingData } from 'common/models/marking-data';
 import { MarkingPanelComponent } from './marking-panel.component';
 
@@ -17,7 +16,9 @@ import { MarkingPanelComponent } from './marking-panel.component';
   standalone: false
 })
 class MockTextMarkingBarComponent {
-  @Input() elementModel!: TextElement | MarkingPanelElement;
+  @Input() highlightableYellow!: boolean;
+  @Input() highlightableTurquoise!: boolean;
+  @Input() highlightableOrange!: boolean;
   @Input() selectedColor!: string;
   @Input() markingMode!: 'selection' | 'word' | 'range';
   @Input() showHint!: boolean;
@@ -59,7 +60,7 @@ describe('MarkingPanelComponent', () => {
   });
 
   it('should pass the selected color to the marking bar', () => {
-    component.selectedColor = 'yellow';
+    fixture.componentRef.setInput('selectedColor', 'yellow');
     fixture.detectChanges();
     expect(getMarkingBar().selectedColor).toBe('yellow');
   });

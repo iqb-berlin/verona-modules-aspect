@@ -1,4 +1,5 @@
-import { ElementRef, QueryList } from '@angular/core';
+import { ChangeDetectorRef, ElementRef, QueryList } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { UIElement } from 'common/models/elements/element';
 import { CompoundElementComponent } from './compound-element.directive';
 import { ElementComponent } from './element-component.directive';
@@ -17,6 +18,13 @@ class TestCompoundElementComponent extends CompoundElementComponent {
 }
 
 describe('CompoundElementComponent', () => {
+  let changeDetectorRef: { markForCheck: ReturnType<typeof vi.fn> };
+
+  beforeEach(() => {
+    changeDetectorRef = { markForCheck: vi.fn() };
+    TestBed.configureTestingModule({ providers: [{ provide: ChangeDetectorRef, useValue: changeDetectorRef }] });
+  });
+
   let component: TestCompoundElementComponent;
   let emitted: ElementComponent[][];
 
@@ -25,7 +33,8 @@ describe('CompoundElementComponent', () => {
   );
 
   beforeEach(() => {
-    component = new TestCompoundElementComponent(new ElementRef(document.createElement('div')));
+    component = TestBed
+      .runInInjectionContext(() => new TestCompoundElementComponent(new ElementRef(document.createElement('div'))));
     emitted = [];
     component.childrenAdded.subscribe(children => emitted.push(children));
   });
@@ -54,5 +63,30 @@ describe('CompoundElementComponent', () => {
     component.ngAfterViewInit();
 
     expect(emitted[0]).toBe(children);
+  });
+
+  /* A child keeps its model when a setting changes, so it is drawn again only when it is told. */
+  it('should have its children drawn again with it (#1903)', () => {
+    const child = { markForCheck: vi.fn() };
+    // A cell or gap can hold no element component yet.
+    component.children = [child as unknown as ElementComponent, undefined as unknown as ElementComponent];
+
+    component.markForCheck();
+
+    expect(changeDetectorRef.markForCheck).toHaveBeenCalled();
+    expect(child.markForCheck).toHaveBeenCalledTimes(1);
+  });
+
+  /* A page of the player opens: only now does the table find itself in the player, and so must what stands in it. */
+  it('should have its children drawn again once it finds itself in the player (#1903)', () => {
+    const child = { markForCheck: vi.fn() };
+    component.children = [child as unknown as ElementComponent];
+    component.ngAfterContentChecked();
+    child.markForCheck.mockClear();
+
+    document.createElement('aspect-unit').appendChild(component.domElement);
+    component.ngAfterContentChecked();
+
+    expect(child.markForCheck).toHaveBeenCalled();
   });
 });

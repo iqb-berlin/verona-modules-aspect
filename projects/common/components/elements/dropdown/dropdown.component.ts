@@ -6,7 +6,7 @@ import { FormElementComponent } from 'common/directives/form-element-component.d
   selector: 'aspect-dropdown',
   templateUrl: './dropdown.component.html',
   styleUrls: ['./dropdown.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class DropdownComponent extends FormElementComponent {

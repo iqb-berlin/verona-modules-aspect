@@ -44,6 +44,7 @@ class MockTableComponent {
   @Output() elementRemoved = new EventEmitter<{ row: number, col: number }>();
   @Output() headerCellEditRequested = new EventEmitter<{ row: number, col: number }>();
   refresh = vi.fn();
+  markForCheck = vi.fn();
 }
 
 describe('TableEditDialogComponent', () => {
@@ -179,6 +180,17 @@ describe('TableEditDialogComponent', () => {
 
       expect(dialog.newTable.headerRows[0][0].text).toBe('<p style="text-align: center">Kopf</p>');
       expect(table.headerRows[0][0].text).toBe('<p>Kopf</p>');
+    });
+
+    /* The text goes into the cell in place, which the table in the dialog does not notice by itself. */
+    it('should have the table drawn with the edited text (#1903)', async () => {
+      dialogService.showLabelEditDialog.mockReturnValue(of({ text: 'neu' }));
+      const tableMock = dialogFixture.debugElement.query(By.directive(MockTableComponent))
+        .componentInstance as MockTableComponent;
+
+      await dialog.editHeaderCell({ row: 0, col: 0 });
+
+      expect(tableMock.markForCheck).toHaveBeenCalled();
     });
 
     it('should keep the text when the label dialog is cancelled', async () => {

@@ -71,7 +71,14 @@
 
   <fieldset [style.height.px]="180" [style.margin-top.px]="10">
     <legend>{{ 'dropListOptionEditDialog.preview' | translate }}</legend>
-    <aspect-text-image-panel [label]="newLabel" [style.justify-content]="'center'"></aspect-text-image-panel>
+    <!--Its own object, renewed with every value: the panel is drawn anew only for another object (#1903).-->
+    <aspect-text-image-panel [label]="{
+      text: newLabel.text,
+      imgSrc: newLabel.imgSrc,
+      imgFileName: newLabel.imgFileName,
+      imgPosition: newLabel.imgPosition,
+      audioSrc: newLabel.audioSrc
+    }" [style.justify-content]="'center'"></aspect-text-image-panel>
   </fieldset>
 
 </mat-dialog-content>

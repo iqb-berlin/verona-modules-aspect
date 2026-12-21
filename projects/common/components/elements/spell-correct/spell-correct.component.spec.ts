@@ -7,6 +7,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import {
   SpellCorrectElement, SpellCorrectProperties
 } from 'common/models/elements/spell-correct';
+import { redraw } from 'common/utils/vitest-redraw';
 import { SpellCorrectComponent } from './spell-correct.component';
 
 @Pipe({ name: 'errorTransform', standalone: false })
@@ -48,6 +49,19 @@ describe('SpellCorrectComponent', () => {
     fixture.detectChanges();
   });
 
+  it('should cross the word out for a correction that is resumed (#1903)', () => {
+    const resumed = TestBed.createComponent(SpellCorrectComponent);
+    resumed.componentInstance.elementModel = component.elementModel;
+    resumed.componentInstance.parentForm = new UntypedFormGroup({
+      'test-id': new UntypedFormControl('korrigiert')
+    });
+
+    resumed.detectChanges();
+    resumed.detectChanges();
+
+    expect(resumed.nativeElement.querySelector('.spell-correct-button').style.textDecorationLine).toBe('line-through');
+  });
+
   it('should display the label on the button', () => {
     const button = fixture.nativeElement.querySelector('.spell-correct-button');
     expect(button.textContent).toContain('Testwort');
@@ -75,7 +89,7 @@ describe('SpellCorrectComponent', () => {
 
   it('should disable the button if the element is readOnly', () => {
     component.elementModel.readOnly = true;
-    fixture.detectChanges();
+    redraw(fixture);
     const button = fixture.nativeElement.querySelector('.spell-correct-button');
     expect(button.disabled).toBe(true);
   });

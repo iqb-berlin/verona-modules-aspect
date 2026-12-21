@@ -1,8 +1,8 @@
 import { CompoundElementComponent } from 'common/directives/compound-element.directive';
 import { TableElement } from 'common/models/elements/table';
 import {
-  AfterViewChecked, ChangeDetectorRef,
-  Component, ElementRef, HostListener, OnInit,
+  AfterViewChecked, AfterViewInit,
+  Component, ElementRef, HostListener, OnDestroy, OnInit,
   Input, Output, EventEmitter,
   QueryList, ViewChildren,
   ChangeDetectionStrategy
@@ -19,10 +19,11 @@ import { UIElementType } from 'common/models/ui-element-interfaces';
   selector: 'aspect-table',
   standalone: false,
   templateUrl: './table.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./table.component.scss']
 })
-export class TableComponent extends CompoundElementComponent implements OnInit, AfterViewChecked {
+export class TableComponent extends CompoundElementComponent
+  implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
   private _elementModel!: TableElement;
   @Input()
   set elementModel(value: TableElement) {
@@ -59,13 +60,28 @@ export class TableComponent extends CompoundElementComponent implements OnInit, 
 
   elementGrid: (UIElement | undefined)[][] = [];
   stickyHeaderOffsets: number[] = [];
-
-  constructor(elementRef: ElementRef, private changeDetectorRef: ChangeDetectorRef) {
-    super(elementRef);
-  }
+  /** A header row grows on its own once its picture or its font has loaded, which draws nothing anew (#1903). */
+  private headerSizeObserver?: ResizeObserver;
 
   ngOnInit(): void {
     this.initElementGrid();
+  }
+
+  override ngAfterViewInit(): void {
+    super.ngAfterViewInit();
+    this.headerSizeObserver = new ResizeObserver(() => this.updateStickyHeaderOffsets());
+    this.observeHeaderCells();
+    // The query list completes `changes` itself when the table is destroyed.
+    this.headerCellElements.changes.subscribe(() => this.observeHeaderCells());
+  }
+
+  private observeHeaderCells(): void {
+    this.headerSizeObserver?.disconnect();
+    this.headerCellElements.forEach(cell => this.headerSizeObserver?.observe(cell.nativeElement));
+  }
+
+  ngOnDestroy(): void {
+    this.headerSizeObserver?.disconnect();
   }
 
   ngAfterViewChecked(): void {
@@ -137,6 +153,7 @@ export class TableComponent extends CompoundElementComponent implements OnInit, 
 
   refresh(): void {
     this.initElementGrid();
+    this.markForCheck();
   }
 
   removeElement(row: number, col: number): void {

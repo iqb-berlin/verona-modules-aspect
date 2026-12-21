@@ -1,6 +1,6 @@
 @if (elementFormControl.errors && elementFormControl.touched) {
   <aspect-cloze-child-error-message [elementModel]="elementModel"
-                                    [elementFormControl]="elementFormControl">
+                                    [errors]="elementFormControl.errors">
   </aspect-cloze-child-error-message>
 }
 <mat-button-toggle-group [class.errors]="elementFormControl.errors && elementFormControl.touched"

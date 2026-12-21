@@ -10,7 +10,7 @@ import { ElementComponent } from 'common/directives/element-component.directive'
   selector: 'aspect-widget-molecule-editor',
   templateUrl: './widget-molecule-editor.component.html',
   styleUrls: ['./widget-molecule-editor.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class WidgetMoleculeEditorComponent extends ElementComponent {

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 /**
  * Plays the sound a label carries -- a drop-list item or an option with an audio file, played when it
@@ -11,13 +11,13 @@ import { Injectable } from '@angular/core';
 export class AudioPlayerService {
   audio!: HTMLAudioElement;
   /** The panel that started the current playback; null when nothing is playing. */
-  playingPanel: object | null = null;
+  readonly playingPanel = signal<object | null>(null);
 
   /** Creates the one audio object, whose source is cleared again whenever it pauses. */
   init(src: string): void {
     this.audio = new Audio(src);
     this.audio.onpause = () => {
-      this.playingPanel = null;
+      this.playingPanel.set(null);
       this.setSrc('');
     };
   }
@@ -33,7 +33,7 @@ export class AudioPlayerService {
     } else {
       this.setSrc(src);
     }
-    this.playingPanel = panel;
+    this.playingPanel.set(panel);
     this.audio.play();
   }
 }

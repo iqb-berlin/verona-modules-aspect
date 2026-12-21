@@ -10,7 +10,7 @@ import { ElementComponent } from 'common/directives/element-component.directive'
   selector: 'aspect-widget-periodic-table',
   templateUrl: './widget-periodic-table.component.html',
   styleUrls: ['./widget-periodic-table.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class WidgetPeriodicTableComponent extends ElementComponent {

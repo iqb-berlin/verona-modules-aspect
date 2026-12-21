@@ -49,7 +49,7 @@
 } @else {
   <aspect-cloze-child-error-message *ngIf="elementFormControl.errors && elementFormControl.touched"
                                     [elementModel]="elementModel"
-                                    [elementFormControl]="elementFormControl">
+                                    [errors]="elementFormControl.errors">
   </aspect-cloze-child-error-message>
   <textarea matInput #input
             class="table-child"

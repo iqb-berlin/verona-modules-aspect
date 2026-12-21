@@ -45,12 +45,12 @@ describe('AudioPlayerService', () => {
   it('should set playingPanel when play is called', () => {
     const panel = {};
     service.play('test.mp3', panel);
-    expect(service.playingPanel).toBe(panel);
+    expect(service.playingPanel()).toBe(panel);
   });
 
   it('should clear playingPanel when the audio is paused', () => {
     service.play('test.mp3', {});
     service.audio.dispatchEvent(new Event('pause'));
-    expect(service.playingPanel).toBeNull();
+    expect(service.playingPanel()).toBeNull();
   });
 });

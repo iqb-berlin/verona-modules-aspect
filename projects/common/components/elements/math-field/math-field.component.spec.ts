@@ -13,6 +13,7 @@ import { By } from '@angular/platform-browser';
 import { GetValuePipe } from 'common/pipes/get-value.pipe';
 import { MathFieldRowsHeightPipe } from 'common/pipes/math-field-rows-height.pipe';
 import { DynamicRowsDirective } from 'common/directives/dynamic-rows.directive';
+import { redraw } from 'common/utils/vitest-redraw';
 import { MathFieldComponent } from './math-field.component';
 
 @Component({
@@ -126,7 +127,7 @@ describe('MathFieldComponent', () => {
 
     it('should fix a multi-line field at the height of its rows', () => {
       component.elementModel.multiline = true;
-      fixture.detectChanges();
+      redraw(fixture);
       expect(mathInput().fixedHeight).toBe(heightOfRows(4));
       expect(mathInput().minHeight).toBe(heightOfRows(4));
     });
@@ -157,13 +158,13 @@ describe('MathFieldComponent', () => {
          the same update, not one keystroke late. */
       it('should follow a change of the characters expected in the same update', () => {
         component.elementModel.expectedCharactersCount = 270;
-        fixture.detectChanges();
+        redraw(fixture);
         expect(mathInput().fixedHeight).toBe(heightOfRows(14));
       });
 
       it('should go back to the row count once the rows are no longer dynamic', () => {
         component.elementModel.hasDynamicRowCount = false;
-        fixture.detectChanges();
+        redraw(fixture);
         expect(mathInput().fixedHeight).toBe(heightOfRows(4));
       });
     });
@@ -171,7 +172,7 @@ describe('MathFieldComponent', () => {
     it('should let a field of automatic height grow beyond its rows', () => {
       component.elementModel.multiline = true;
       component.elementModel.hasAutoHeight = true;
-      fixture.detectChanges();
+      redraw(fixture);
       expect(mathInput().fixedHeight).toBeNull();
       expect(mathInput().minHeight).toBe(heightOfRows(4));
     });
@@ -189,7 +190,7 @@ describe('MathFieldComponent', () => {
 
     it('should limit the field of an element with a maximum height', () => {
       component.elementModel.dimensions.maxHeight = 150;
-      fixture.detectChanges();
+      redraw(fixture);
       expect(mathInput().heightLimited).toBe(true);
       expect(fixture.nativeElement.classList).toContain('height-limited');
     });
@@ -198,7 +199,7 @@ describe('MathFieldComponent', () => {
     it('should not limit a single-line field', () => {
       component.elementModel.multiline = false;
       component.elementModel.dimensions.maxHeight = 150;
-      fixture.detectChanges();
+      redraw(fixture);
       expect(mathInput().heightLimited).toBe(false);
       expect(fixture.nativeElement.classList).not.toContain('height-limited');
     });
@@ -207,7 +208,7 @@ describe('MathFieldComponent', () => {
     it('should not limit the field in a static section', () => {
       component.dynamicallyPositioned = false;
       component.elementModel.dimensions.maxHeight = 150;
-      fixture.detectChanges();
+      redraw(fixture);
       expect(mathInput().heightLimited).toBe(false);
       expect(fixture.nativeElement.classList).not.toContain('height-limited');
     });
@@ -218,7 +219,7 @@ describe('MathFieldComponent', () => {
 
       component.elementModel.dimensions.maxHeight = 150;
       component.elementModel.dimensions.isHeightFixed = true;
-      fixture.detectChanges();
+      redraw(fixture);
       expect(mathInput().heightLimited).toBe(false);
       expect(fixture.nativeElement.classList).not.toContain('height-limited');
     });

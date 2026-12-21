@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { environment } from 'common/environment';
 import { SplitPipe } from 'common/pipes/split.pipe';
 import { WidgetPeriodicTableElement } from 'common/models/elements/widget-periodic-table';
+import { redraw } from 'common/utils/vitest-redraw';
 import { WidgetPeriodicTableComponent } from './widget-periodic-table.component';
 
 describe('WidgetPeriodicTableComponent', () => {
@@ -39,7 +40,7 @@ describe('WidgetPeriodicTableComponent', () => {
 
     it('should show each symbol white and bold on the widget\'s purple', () => {
       component.elementModel.state = 'H He';
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(squares().map(square => square.textContent?.trim())).toEqual(['H', 'He']);
       const style = getComputedStyle(squares()[0]);
@@ -52,7 +53,7 @@ describe('WidgetPeriodicTableComponent', () => {
     it('should show them dark grey when the fields are coloured by block', () => {
       component.elementModel.state = 'H He';
       component.elementModel.highlightBlocks = true;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(getComputedStyle(squares()[0]).backgroundColor).toBe('rgb(66, 66, 66)');
       expect(getComputedStyle(squares()[0]).color).toBe('rgb(255, 255, 255)');

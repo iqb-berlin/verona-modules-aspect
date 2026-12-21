@@ -1,5 +1,5 @@
 import {
-  Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild,
+  ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild,
   ChangeDetectionStrategy
 } from '@angular/core';
 import { RangeSelectionService } from 'common/services/range-selection.service';
@@ -9,7 +9,7 @@ import { EditableLineBreak } from 'common/utils/editable-line-break';
   selector: 'aspect-area-input',
   templateUrl: './area-text-input.component.html',
   styleUrls: ['./area-text-input.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class AreaTextInputComponent implements OnInit, OnChanges {
@@ -29,6 +29,8 @@ export class AreaTextInputComponent implements OnInit, OnChanges {
   }>();
 
   @ViewChild('inputRef') inputRef!: ElementRef;
+
+  constructor(private changeDetectorRef: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.setDisplayType(this.value);
@@ -50,6 +52,7 @@ export class AreaTextInputComponent implements OnInit, OnChanges {
   showValue(value: string): void {
     this.inputRef.nativeElement.textContent = value;
     this.setDisplayType(value);
+    this.changeDetectorRef.markForCheck();
   }
 
   /** Focuses the part with the caret at the offset into its text, counted across its text nodes. A caret

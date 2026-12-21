@@ -11,7 +11,7 @@ import { ElementComponent } from 'common/directives/element-component.directive'
   selector: 'aspect-table-child-overlay',
   standalone: false,
   templateUrl: './table-child-overlay.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./table-child-overlay.component.scss']
 })
 export class TableChildOverlay {

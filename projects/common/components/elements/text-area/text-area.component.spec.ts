@@ -1,6 +1,8 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import {
+  ReactiveFormsModule, UntypedFormControl, UntypedFormGroup, ValidationErrors
+} from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import {
@@ -11,6 +13,7 @@ import { By } from '@angular/platform-browser';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TextAreaElement, TextAreaProperties } from 'common/models/elements/text-area';
 import { InputElement } from 'common/models/elements/element';
+import { redraw } from 'common/utils/vitest-redraw';
 import { TextAreaComponent } from './text-area.component';
 
 @Component({
@@ -21,7 +24,7 @@ import { TextAreaComponent } from './text-area.component';
 })
 class MockClozeChildErrorMessageComponent {
   @Input() elementModel!: InputElement;
-  @Input() elementFormControl!: UntypedFormControl;
+  @Input() errors!: ValidationErrors | null;
 }
 
 @Pipe({ name: 'errorTransform', standalone: false })
@@ -80,7 +83,7 @@ describe('TextAreaComponent', () => {
 
   it('should display the label', () => {
     component.elementModel.label = 'Test Label';
-    fixture.detectChanges();
+    redraw(fixture);
     const labelElement = fixture.nativeElement.querySelector('mat-label');
     expect(labelElement.textContent).toContain('Test Label');
   });
@@ -88,7 +91,7 @@ describe('TextAreaComponent', () => {
   it('should size the textarea with rowCount if dynamic row count is disabled', () => {
     component.elementModel.hasDynamicRowCount = false;
     component.elementModel.rowCount = 5;
-    fixture.detectChanges();
+    redraw(fixture);
     const textarea = fixture.nativeElement.querySelector('textarea');
     expect(textarea.rows).toBe(5);
   });
@@ -105,7 +108,7 @@ describe('TextAreaComponent', () => {
   });
 
   it('should render a plain textarea without form field in tableMode', () => {
-    component.tableMode = true;
+    fixture.componentRef.setInput('tableMode', true);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('textarea.table-child')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('mat-form-field')).toBeNull();
@@ -114,16 +117,16 @@ describe('TextAreaComponent', () => {
   it('should paint the background colour on the textarea in tableMode', () => {
     // In a table cell there is no form field whose wrapper the --backgroundColor variable could
     // reach, so the colour has to sit on the textarea itself (#1361)
-    component.tableMode = true;
+    fixture.componentRef.setInput('tableMode', true);
     component.elementModel.styling.backgroundColor = 'rgb(255, 0, 0)';
-    fixture.detectChanges();
+    redraw(fixture);
     const textarea = fixture.nativeElement.querySelector('textarea.table-child');
     expect(textarea.style.backgroundColor).toBe('rgb(255, 0, 0)');
   });
 
   it('should hand the background colour to the form field outside tableMode', () => {
     component.elementModel.styling.backgroundColor = 'rgb(0, 255, 0)';
-    fixture.detectChanges();
+    redraw(fixture);
     const formField = fixture.nativeElement.querySelector('mat-form-field');
     expect(formField.style.getPropertyValue('--backgroundColor')).toBe('rgb(0, 255, 0)');
   });
@@ -187,7 +190,7 @@ describe('TextAreaComponent', () => {
     it('should keep a textarea grown with its content inside the frame', () => {
       component.elementModel.rowCount = 2;
       component.elementModel.hasAutoHeight = true;
-      fixture.detectChanges();
+      redraw(fixture);
       textarea().style.height = '800px';
 
       expect(textarea().getBoundingClientRect().bottom).toBeLessThanOrEqual(frameBottom());
@@ -195,7 +198,7 @@ describe('TextAreaComponent', () => {
 
     it('should leave the word count strip its line inside the frame', () => {
       component.elementModel.showWordCount = true;
-      fixture.detectChanges();
+      redraw(fixture);
       const strip: HTMLElement = fixture.nativeElement.querySelector('.word-count');
 
       expect(strip.getBoundingClientRect().top).toBeGreaterThanOrEqual(textarea().getBoundingClientRect().bottom);
@@ -208,19 +211,19 @@ describe('TextAreaComponent', () => {
       component.elementModel.rowCount = 1;
       component.elementModel.styling.fontSize = 12;
       component.elementModel.dimensions.maxHeight = null;
-      fixture.detectChanges();
+      redraw(fixture);
       const formField: HTMLElement = fixture.nativeElement.querySelector('mat-form-field');
       const heightWithoutLimit = formField.getBoundingClientRect().height;
 
       component.elementModel.dimensions.maxHeight = 600;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(formField.getBoundingClientRect().height).toBe(heightWithoutLimit);
     });
 
     it('should not limit the textarea without a maximum height', () => {
       component.elementModel.dimensions.maxHeight = null;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(textarea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());
     });
@@ -228,7 +231,7 @@ describe('TextAreaComponent', () => {
     // A fixed height gets no maximum height at the frame, so the textarea keeps its rows there as before.
     it('should not limit the textarea when the element has a fixed height', () => {
       component.elementModel.dimensions.isHeightFixed = true;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(textarea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());
     });
@@ -236,7 +239,7 @@ describe('TextAreaComponent', () => {
     // In a static section the element's box decides; the editor shows no maximum height there.
     it('should not limit the textarea in a static section', () => {
       component.dynamicallyPositioned = false;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(textarea().getBoundingClientRect().bottom).toBeGreaterThan(frameBottom());
     });
@@ -261,14 +264,14 @@ describe('TextAreaComponent', () => {
 
     it('should not be there unless the element asks for it', () => {
       expect(findStrip()).toBeNull();
-      component.tableMode = true;
+      fixture.componentRef.setInput('tableMode', true);
       fixture.detectChanges();
       expect(findStrip()).toBeNull();
     });
 
     it('should sit inside the form field, below the text', () => {
       component.elementModel.showWordCount = true;
-      fixture.detectChanges();
+      redraw(fixture);
 
       const textarea: HTMLElement = fixture.nativeElement.querySelector('textarea');
       expect(fixture.nativeElement.querySelector('mat-form-field').contains(strip())).toBe(true);
@@ -278,7 +281,7 @@ describe('TextAreaComponent', () => {
     // The editor never sets a count, so what it shows is the count the component starts with.
     it('should show no words until a count is set, and then the count', () => {
       component.elementModel.showWordCount = true;
-      fixture.detectChanges();
+      redraw(fixture);
       expect(stripText()).toBe('0 Wörter');
 
       component.wordCount.set(12);
@@ -288,10 +291,10 @@ describe('TextAreaComponent', () => {
     });
 
     it('should share the table cell with the textarea in tableMode', () => {
-      component.tableMode = true;
+      fixture.componentRef.setInput('tableMode', true);
       component.elementModel.showWordCount = true;
       component.wordCount.set(2);
-      fixture.detectChanges();
+      redraw(fixture);
 
       const textarea: HTMLElement = fixture.nativeElement.querySelector('textarea.table-child');
       expect(fixture.nativeElement.classList).toContain('table-word-count');
@@ -303,15 +306,15 @@ describe('TextAreaComponent', () => {
     // The strip takes its share of a cell too small for both; the rows must not pay for it.
     it('should not squeeze the textarea below its rows in a table cell', () => {
       fixture.nativeElement.style.height = '40px';
-      component.tableMode = true;
+      fixture.componentRef.setInput('tableMode', true);
       component.elementModel.hasDynamicRowCount = false;
       component.elementModel.rowCount = 5;
-      fixture.detectChanges();
+      redraw(fixture);
       const textarea: HTMLElement = fixture.nativeElement.querySelector('textarea.table-child');
       const heightWithoutStrip = textarea.getBoundingClientRect().height;
 
       component.elementModel.showWordCount = true;
-      fixture.detectChanges();
+      redraw(fixture);
 
       expect(textarea.getBoundingClientRect().height).toBe(heightWithoutStrip);
     });
@@ -320,7 +323,7 @@ describe('TextAreaComponent', () => {
       component.elementModel.showWordCount = true;
       component.elementModel.styling.bold = true;
       component.elementModel.styling.italic = true;
-      fixture.detectChanges();
+      redraw(fixture);
 
       const text: HTMLElement = fixture.nativeElement.querySelector('.word-count-text');
       expect(window.getComputedStyle(text).fontWeight).toBe('400');
@@ -330,7 +333,7 @@ describe('TextAreaComponent', () => {
     it('should set the count smaller and lighter than the text', () => {
       component.elementModel.showWordCount = true;
       component.elementModel.styling.fontSize = 20;
-      fixture.detectChanges();
+      redraw(fixture);
 
       const text = window.getComputedStyle(fixture.nativeElement.querySelector('.word-count-text'));
       expect(text.fontSize).toBe('15px');
@@ -342,7 +345,7 @@ describe('TextAreaComponent', () => {
     it('should name a single word in the singular, and none in the plural', () => {
       component.elementModel.showWordCount = true;
       component.wordCount.set(1);
-      fixture.detectChanges();
+      redraw(fixture);
       expect(stripText()).toBe('1 Wort');
 
       component.wordCount.set(0);

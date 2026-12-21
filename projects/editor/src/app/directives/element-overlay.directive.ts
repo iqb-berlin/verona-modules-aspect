@@ -85,6 +85,9 @@ export abstract class ElementOverlay implements OnInit, OnDestroy {
         });
     }
 
+    // `editorMode` was set after the first drawing.
+    this.childComponent.instance.markForCheck();
+
     this.selectionService.selectElement({ elementComponent: this, multiSelect: false });
 
     // Geogebra element needs to know when its props are updated, re-init itself
@@ -128,6 +131,12 @@ export abstract class ElementOverlay implements OnInit, OnDestroy {
           }
         }
       );
+
+    /* The panel writes into the model, which stays the same object, so the element is told to draw itself. The
+       report names no element; an element nothing changed on draws the same again (#1903). */
+    this.unitService.elementPropertyUpdated
+      .pipe(takeUntil(this.ngUnsubscribe))
+      .subscribe(() => this.childComponent.instance.markForCheck());
 
     this.unitService.presetValueUpdated
       .pipe(takeUntil(this.ngUnsubscribe))
@@ -191,6 +200,7 @@ export abstract class ElementOverlay implements OnInit, OnDestroy {
     if (this.childComponent.instance instanceof ClozeComponent ||
       this.childComponent.instance instanceof TableComponent) {
       this.childComponent.instance.editorMode = !isEnabled;
+      this.childComponent.instance.markForCheck();
     }
     this.setDropListsDetached(isEnabled);
   }

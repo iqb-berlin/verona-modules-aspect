@@ -13,7 +13,7 @@ import { DYNAMIC_POSITIONING } from 'common/directives/dynamically-positioned.di
     '[class.height-limited]': 'dynamicallyPositioned && elementModel.multiline && ' +
       '!elementModel.dimensions.isHeightFixed && !!elementModel.dimensions.maxHeight'
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class MathFieldComponent extends TextInputComponent {

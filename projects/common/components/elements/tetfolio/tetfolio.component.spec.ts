@@ -8,6 +8,7 @@ import { BehaviorSubject } from 'rxjs';
 import { environment } from 'common/environment';
 import { TetfolioElement } from 'common/models/elements/tetfolio';
 import { DimensionProperties } from 'common/models/elements/property-group-interfaces';
+import { redraw } from 'common/utils/vitest-redraw';
 import { TetfolioComponent } from './tetfolio.component';
 
 @Component({
@@ -37,8 +38,8 @@ describe('TetfolioComponent', () => {
       htmlContent
     });
     Object.assign(component.elementModel.dimensions, dimensions);
-    component.savedState = savedState;
-    fixture.detectChanges();
+    fixture.componentRef.setInput('savedState', savedState);
+    redraw(fixture);
   };
 
   const overlay = (): Element | null => fixture.nativeElement.querySelector('.tetfolio-restore-overlay');
@@ -224,10 +225,10 @@ describe('TetfolioComponent', () => {
       createComponent('<html><body></body></html>', { height: 250 });
       dispatchIframeMessage({ type: 'tetfolioResize', height: 620 });
       component.elementModel.dimensions.isHeightFixed = true;
-      fixture.detectChanges();
+      redraw(fixture);
       expect(containerHeight()).toBe('100%');
       component.elementModel.dimensions.isHeightFixed = false;
-      fixture.detectChanges();
+      redraw(fixture);
       expect(containerHeight()).toBe('620px');
     });
 

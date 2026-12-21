@@ -1,4 +1,5 @@
-import { ElementRef } from '@angular/core';
+import { ChangeDetectorRef, ElementRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { AspectError } from 'common/classes/aspect-error';
 import { UIElement } from 'common/models/elements/element';
 import { ElementComponent } from './element-component.directive';
@@ -11,11 +12,17 @@ class TestElementComponent extends ElementComponent {
 }
 
 describe('ElementComponent', () => {
+  let changeDetectorRef: { markForCheck: ReturnType<typeof vi.fn> };
+
+  beforeEach(() => {
+    changeDetectorRef = { markForCheck: vi.fn() };
+    TestBed.configureTestingModule({ providers: [{ provide: ChangeDetectorRef, useValue: changeDetectorRef }] });
+  });
+
   let host: HTMLElement;
 
-  const componentOn = (node: HTMLElement): TestElementComponent => new TestElementComponent(
-    new ElementRef(node)
-  );
+  const componentOn = (node: HTMLElement): TestElementComponent => TestBed
+    .runInInjectionContext(() => new TestElementComponent(new ElementRef(node)));
 
   beforeEach(() => {
     host = document.createElement('div');
@@ -50,6 +57,23 @@ describe('ElementComponent', () => {
     component.ngAfterContentChecked();
 
     expect(component.project).toBe('editor');
+  });
+
+  /* The project is known only once the element stands in the page, after it may have been drawn already. */
+  it('should ask to be drawn again when the project changes, and only then (#1903)', () => {
+    const component = componentOn(host);
+    component.ngAfterContentChecked();
+    changeDetectorRef.markForCheck.mockClear();
+
+    component.ngAfterContentChecked();
+    expect(changeDetectorRef.markForCheck).not.toHaveBeenCalled();
+
+    const unit = document.createElement('aspect-unit');
+    document.body.appendChild(unit);
+    unit.appendChild(host);
+    component.ngAfterContentChecked();
+    expect(changeDetectorRef.markForCheck).toHaveBeenCalledTimes(1);
+    unit.remove();
   });
 
   // closest() matches the node itself too, not only its ancestors.

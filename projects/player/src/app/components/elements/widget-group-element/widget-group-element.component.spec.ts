@@ -1,6 +1,7 @@
 // eslint-disable-next-line max-classes-per-file
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { ElementComponent } from 'common/directives/element-component.directive';
 import { CastPipe } from 'player/src/app/pipes/cast.pipe';
 import { WidgetPeriodicTableElement } from 'common/models/elements/widget-periodic-table';
 import { WidgetPeriodicTableCall } from 'common/models/widget-interfaces';
@@ -16,11 +17,11 @@ describe('WidgetGroupElementComponent', () => {
 
   @Component({
     selector: 'aspect-widget-periodic-table',
-    template: '',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    template: '{{ elementModel.state }}',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: false
   })
-  class WidgetPeriodicTableStubComponent {
+  class WidgetPeriodicTableStubComponent extends ElementComponent {
     @Input() elementModel!: WidgetPeriodicTableElement;
   }
 
@@ -120,6 +121,9 @@ describe('WidgetGroupElementComponent', () => {
 
     expect((component.elementModel as WidgetPeriodicTableElement).state).toEqual('newState');
     expect(component.changeElementCodeValue).toHaveBeenCalledWith({ id: 'id', value: 'newState' });
+    // The widget's component is `OnPush` and keeps the model it has (#1903)
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('newState');
   });
 
   it('should ignore vopWidgetReturn messages with a non-matching callId', () => {

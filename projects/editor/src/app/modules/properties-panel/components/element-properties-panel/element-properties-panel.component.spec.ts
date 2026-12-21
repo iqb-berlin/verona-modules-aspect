@@ -228,6 +228,29 @@ describe('ElementPropertiesPanelComponent', () => {
     expect(component.combinedProperties?.label).toBe('Click');
   });
 
+  /* The components in the tabs are only drawn again for a new object. Some of them also read what is not in it, such as
+     the expert mode, so it has to be a new one even where no property changed. */
+  it('should show a changed property and hand the tabs a new object after every update (#1903)', () => {
+    const element = { ...buttonElement } as unknown as UIElement;
+    selectedElements.next([element]);
+    fixture.detectChanges();
+    const modelTab = fixture.debugElement
+      .query(debugElement => debugElement.componentInstance instanceof MockUIElementPropertiesComponent)
+      .componentInstance as MockUIElementPropertiesComponent;
+    const before = modelTab.combinedProperties;
+
+    element.alias = 'Neu';
+    elementPropertyUpdated.next();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.panel-title').textContent).toContain('Neu');
+    const renamed = modelTab.combinedProperties;
+    expect(renamed).not.toBe(before);
+
+    elementPropertyUpdated.next();
+    fixture.detectChanges();
+    expect(modelTab.combinedProperties).not.toBe(renamed);
+  });
+
   it('should build combined properties when elements are selected', () => {
     selectedElements.next([buttonElement, secondButtonElement]);
     fixture.detectChanges();

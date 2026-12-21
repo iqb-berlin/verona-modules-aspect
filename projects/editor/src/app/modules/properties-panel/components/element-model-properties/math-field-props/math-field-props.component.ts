@@ -9,7 +9,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
   selector: 'aspect-math-field-props',
   standalone: false,
   templateUrl: './math-field-props.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./math-field-props.component.scss']
 })
 export class MathFieldPropsComponent {

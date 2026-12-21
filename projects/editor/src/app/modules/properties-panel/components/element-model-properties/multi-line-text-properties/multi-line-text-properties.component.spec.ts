@@ -9,6 +9,7 @@ import { By } from '@angular/platform-browser';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslateModule } from '@ngx-translate/core';
+import { redraw } from 'common/utils/vitest-redraw';
 import { UnitService } from 'editor/src/app/services/unit.service';
 import {
   NumberFieldBadInputDirective
@@ -66,9 +67,9 @@ describe('MultiLineTextPropertiesComponent', () => {
     fixture = TestBed.createComponent(MultiLineTextPropertiesComponent);
     component = fixture.componentInstance;
     unitServiceMock.expertMode = true;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       rowCount: 3, hasAutoHeight: false, hasDynamicRowCount: false, expectedCharactersCount: 100
-    };
+    });
     fixture.detectChanges();
   });
 
@@ -78,9 +79,9 @@ describe('MultiLineTextPropertiesComponent', () => {
   });
 
   it('should swap the row count for the expected characters on a dynamic row count', async () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       rowCount: 3, hasAutoHeight: false, hasDynamicRowCount: true, expectedCharactersCount: 100
-    };
+    });
     fixture.detectChanges();
     await fixture.whenStable(); // NgModel writes the box in a microtask
 
@@ -132,7 +133,7 @@ describe('MultiLineTextPropertiesComponent', () => {
 
   it('should emit the toggled word count, outside expert mode as well', () => {
     unitServiceMock.expertMode = false;
-    component.combinedProperties = { ...component.combinedProperties, showWordCount: false };
+    fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, showWordCount: false });
     fixture.detectChanges();
     const emitted: { property: string; value: unknown }[] = [];
     component.updateModel.subscribe(update => emitted.push(update));
@@ -144,7 +145,7 @@ describe('MultiLineTextPropertiesComponent', () => {
 
   // The two height modes exclude each other: the one that is on disables the other's switch, not its own.
   it('should disable the auto height while the row count is dynamic', () => {
-    component.combinedProperties = { hasAutoHeight: false, hasDynamicRowCount: true };
+    fixture.componentRef.setInput('combinedProperties', { hasAutoHeight: false, hasDynamicRowCount: true });
     fixture.detectChanges();
 
     expect(checkboxFor('hasAutoHeight').componentInstance.disabled).toBe(true);
@@ -152,7 +153,7 @@ describe('MultiLineTextPropertiesComponent', () => {
   });
 
   it('should disable the dynamic row count while the height is automatic', () => {
-    component.combinedProperties = { hasAutoHeight: true, hasDynamicRowCount: false };
+    fixture.componentRef.setInput('combinedProperties', { hasAutoHeight: true, hasDynamicRowCount: false });
     fixture.detectChanges();
 
     expect(checkboxFor('hasDynamicRowCount').componentInstance.disabled).toBe(true);
@@ -162,7 +163,7 @@ describe('MultiLineTextPropertiesComponent', () => {
   /* A multi-selection can switch both on for an element (#1703); the panel then has to let either be
      switched off again, rather than disable each for the other. */
   it('should leave both switches enabled when both are on', () => {
-    component.combinedProperties = { hasAutoHeight: true, hasDynamicRowCount: true };
+    fixture.componentRef.setInput('combinedProperties', { hasAutoHeight: true, hasDynamicRowCount: true });
     fixture.detectChanges();
 
     expect(checkboxFor('hasAutoHeight').componentInstance.disabled).toBe(false);
@@ -171,7 +172,7 @@ describe('MultiLineTextPropertiesComponent', () => {
 
   // A selection that disagrees on the automatic height, beside dynamic rows that are on everywhere.
   it('should keep the auto height disabled while it diverges and the row count is dynamic', () => {
-    component.combinedProperties = { hasAutoHeight: null, hasDynamicRowCount: true };
+    fixture.componentRef.setInput('combinedProperties', { hasAutoHeight: null, hasDynamicRowCount: true });
     fixture.detectChanges();
 
     expect(checkboxFor('hasAutoHeight').componentInstance.disabled).toBe(true);
@@ -180,7 +181,7 @@ describe('MultiLineTextPropertiesComponent', () => {
 
   it('should hide the auto height outside expert mode', () => {
     unitServiceMock.expertMode = false;
-    fixture.detectChanges();
+    redraw(fixture);
 
     expect(findCheckbox('hasAutoHeight')).toBeUndefined();
     expect(findCheckbox('hasDynamicRowCount')).not.toBeUndefined();
@@ -188,7 +189,7 @@ describe('MultiLineTextPropertiesComponent', () => {
 
   // The math text area shares only rowCount and hasAutoHeight.
   it('should show only the shared controls when the text-area-only ones are absent', async () => {
-    component.combinedProperties = { rowCount: 4, hasAutoHeight: false };
+    fixture.componentRef.setInput('combinedProperties', { rowCount: 4, hasAutoHeight: false });
     fixture.detectChanges();
     await fixture.whenStable(); // NgModel writes the box in a microtask
 
@@ -199,7 +200,7 @@ describe('MultiLineTextPropertiesComponent', () => {
   });
 
   it('should render nothing for an element without any of the properties', () => {
-    component.combinedProperties = {};
+    fixture.componentRef.setInput('combinedProperties', {});
     fixture.detectChanges();
 
     expect(checkboxes().length).toBe(0);
@@ -230,9 +231,9 @@ describe('MultiLineTextPropertiesComponent', () => {
      divergent fixture and hides it - so it has to be pinned here (#1138). */
   describe('the expected characters field on a divergent selection', () => {
     beforeEach(async () => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         rowCount: 3, hasAutoHeight: false, hasDynamicRowCount: true, expectedCharactersCount: null
-      };
+      });
       fixture.detectChanges();
       await fixture.whenStable();
     });
@@ -247,9 +248,9 @@ describe('MultiLineTextPropertiesComponent', () => {
     });
 
     it('should stay unmarked where the selection agrees', async () => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         rowCount: 3, hasAutoHeight: false, hasDynamicRowCount: true, expectedCharactersCount: 200
-      };
+      });
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -269,7 +270,7 @@ describe('MultiLineTextPropertiesComponent', () => {
     });
 
     it.each([false, true])('should be given for a math field, with a dynamic row count %s', hasDynamicRowCount => {
-      component.combinedProperties = heightOf('math-field', hasDynamicRowCount);
+      fixture.componentRef.setInput('combinedProperties', heightOf('math-field', hasDynamicRowCount));
       fixture.detectChanges();
       expect(hint()?.textContent).toContain('propertiesPanel.fractionRowsHint');
       // Two lines in the narrow panel; one line of room would let the second run into the field below.
@@ -277,7 +278,7 @@ describe('MultiLineTextPropertiesComponent', () => {
     });
 
     it('should not be given for a text area', () => {
-      component.combinedProperties = heightOf('text-area', false);
+      fixture.componentRef.setInput('combinedProperties', heightOf('text-area', false));
       fixture.detectChanges();
       expect(hint()).toBeNull();
       expect(roomForHint()).toBe(false);

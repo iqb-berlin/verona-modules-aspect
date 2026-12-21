@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
@@ -208,7 +209,8 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
   /** Held so that the two focusout events of one blur -- the browser's and mathlive's own -- are acted on once. */
   private focusOutTimeout?: ReturnType<typeof setTimeout>;
 
-  constructor(public elementRef: ElementRef, private ngZone: NgZone, private injector: Injector) {}
+  constructor(public elementRef: ElementRef, private ngZone: NgZone, private injector: Injector,
+              private changeDetectorRef: ChangeDetectorRef) {}
 
   /** The field is set up before the template is first checked: a value that ends in text puts it into text
       mode, and the switch, bound to the mode, would find it changed after its check (#1726). */
@@ -272,9 +274,16 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.settingValueFromOutside && (this.textInputUnderway || fallbackAtLineStart)) {
       event.preventDefault();
     } else {
-      this.modeShown = this.mathFieldElement.mode;
+      this.showMode(this.mathFieldElement.mode);
     }
   };
+
+  /** MathLive's events are none of the template's, so Angular is told that the switch has to be drawn again: the
+      properties panel around the preset field is drawn only then (#1903). */
+  private showMode(mode: ParseMode): void {
+    this.modeShown = mode;
+    this.changeDetectorRef.markForCheck();
+  }
 
   /** Whether the cursor stands at the start of a line: of the field, or of a line of a multi-line field.
       MathLive names a place by the atom left of it; at the start of a line, that is the line's own empty
@@ -316,7 +325,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     this.moveStart = undefined;
     if (!this.lineStartBetween(start.position, this.mathFieldElement.position)) return;
     // Before the cursor goes back: while the switch shows text, formula mode at the start of a line is called off.
-    this.modeShown = 'math';
+    this.showMode('math');
     this.mathFieldElement.selection = start.selection;
     this.mathFieldElement.mode = 'math';
   };
@@ -493,7 +502,7 @@ export class MathInputComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.valueSetFromOutside = this.fieldValue();
     this.valueWritten = this.valueSetFromOutside;
-    this.modeShown = this.mathFieldElement.mode;
+    this.showMode(this.mathFieldElement.mode);
   }
 
   /** The field's value as it goes out: a `!` in text as `\!`, also one MathLive has read and writes as `!`,

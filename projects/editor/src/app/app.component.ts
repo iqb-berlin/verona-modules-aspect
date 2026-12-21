@@ -34,7 +34,7 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe((message: StartCommand): void => {
         this.unitService.loadUnitDefinition(message.unitDefinition);
         if (message.editorConfig?.role?.toUpperCase() === 'DEVELOPER') {
-          this.unitService.expertMode = false;
+          this.unitService.setSectionExpertMode(false);
           this.unitService.allowExpertMode = false;
         }
       });

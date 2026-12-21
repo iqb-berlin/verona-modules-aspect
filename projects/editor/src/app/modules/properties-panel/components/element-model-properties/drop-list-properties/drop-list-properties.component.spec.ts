@@ -101,7 +101,7 @@ describe('DropListPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(DropListPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'drop-list',
       idList: ['droplist1'],
       value: [createValueObject('value_1', 'first'), createValueObject('value_2', 'second')],
@@ -117,7 +117,7 @@ describe('DropListPropertiesComponent', () => {
       startNumberingAtZero: false,
       highlightReceivingDropList: false,
       highlightReceivingDropListColor: '#add8e6'
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -128,7 +128,7 @@ describe('DropListPropertiesComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('propertiesPanel.showNumbering');
 
     selectionServiceMock.onlyCompoundChildrenSelected = true;
-    component.combinedProperties = { ...component.combinedProperties };
+    fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).not.toContain('propertiesPanel.showNumbering');
@@ -138,7 +138,7 @@ describe('DropListPropertiesComponent', () => {
   // A selection of drop lists whose preset items disagree merges `value` to null. An empty list with
   // an active add button would claim both lists are empty, and adding one item would replace both.
   it('should offer no preset list when the item lists diverge', () => {
-    component.combinedProperties = { ...component.combinedProperties, value: null };
+    fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, value: null });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('aspect-option-list-panel')).toBeNull();
@@ -147,9 +147,9 @@ describe('DropListPropertiesComponent', () => {
   /* The items of several lists agree only when none of them has any, and an item added then went into all of them
      with one id and one name (#1740). */
   it('should offer no preset list for several drop lists (#1740)', () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       ...component.combinedProperties, idList: ['droplist1', 'droplist2'], value: []
-    };
+    });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('aspect-option-list-panel')).toBeNull();
@@ -209,7 +209,7 @@ describe('DropListPropertiesComponent', () => {
      covers this (#1138). */
   describe('connected lists the selection disagrees about', () => {
     beforeEach(async () => {
-      component.combinedProperties = { ...component.combinedProperties, connectedTo: null };
+      fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, connectedTo: null });
       fixture.detectChanges();
       await fixture.whenStable();
     });

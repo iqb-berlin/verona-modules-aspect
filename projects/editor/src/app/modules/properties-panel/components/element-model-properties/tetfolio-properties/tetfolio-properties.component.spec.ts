@@ -45,7 +45,7 @@ describe('TetfolioPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(TetfolioPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = { type: 'tetfolio', htmlContent: '' };
+    fixture.componentRef.setInput('combinedProperties', { type: 'tetfolio', htmlContent: '' });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -67,6 +67,24 @@ describe('TetfolioPropertiesComponent', () => {
     await selectZip(zipFileOf({ 'style.css': 'body {}' }));
     expect(component.processingError).toBe('tetfolioZipNoHtml');
     expect(emitted).toHaveLength(0);
+  });
+
+  it('should unlock the button and show the error once the upload is through (#1903)', async () => {
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('.upload-button');
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('.zip-input');
+    const transfer = new DataTransfer();
+    transfer.items.add(zipFileOf({ 'style.css': 'body {}' }));
+    input.files = transfer.files;
+
+    input.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(button.disabled).toBe(true);
+
+    await vi.waitFor(() => expect(component.isProcessing).toBe(false));
+    fixture.detectChanges();
+    expect(button.disabled).toBe(false);
+    expect(fixture.nativeElement.querySelector('mat-spinner')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.error-text').textContent).toContain('tetfolioZipNoHtml');
   });
 
   it('should report an error for a file that is no zip', async () => {

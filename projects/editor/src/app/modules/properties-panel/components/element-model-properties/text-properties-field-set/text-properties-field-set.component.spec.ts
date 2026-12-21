@@ -99,7 +99,7 @@ describe('TextPropsComponent', () => {
 
     fixture = TestBed.createComponent(TextPropsComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'text',
       text: '<p>Alter Text</p>',
       columnCount: 1,
@@ -109,7 +109,7 @@ describe('TextPropsComponent', () => {
       highlightableYellow: false,
       highlightableTurquoise: false,
       highlightableOrange: false
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();

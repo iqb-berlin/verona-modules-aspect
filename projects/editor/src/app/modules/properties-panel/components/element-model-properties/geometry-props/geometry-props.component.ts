@@ -25,7 +25,7 @@ import { GeometryVariableNames } from 'editor/src/app/utils/geometry-variable-na
   selector: 'aspect-geometry-props',
   standalone: false,
   templateUrl: './geometry-props.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./geometry-props.component.scss']
 })
 export class GeometryPropsComponent implements OnInit, OnDestroy {

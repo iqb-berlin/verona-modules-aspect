@@ -94,11 +94,11 @@ describe('OptionsFieldSetComponent', () => {
 
     fixture = TestBed.createComponent(OptionsFieldSetComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'dropdown',
       // Arrays are not merged element by element, so their entries keep their real shape.
       options: [{ text: 'A', imgSrc: null }, { text: 'B', imgSrc: null }] as TextImageLabel[]
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -108,7 +108,7 @@ describe('OptionsFieldSetComponent', () => {
      (#1895). A likert draws them. */
   it('should offer image options only where the element draws them', () => {
     const imageButtonOffered = (type: 'likert' | 'toggle-button'): boolean => {
-      component.combinedProperties = { ...component.combinedProperties, type };
+      fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, type });
       fixture.detectChanges();
       return (fixture.debugElement.query(By.directive(MockOptionListPanelComponent))
         .componentInstance as MockOptionListPanelComponent).showImageButton;
@@ -125,7 +125,7 @@ describe('OptionsFieldSetComponent', () => {
      elsewhere. */
   describe('a selection whose lists disagree', () => {
     it('should offer no option list and write nothing', () => {
-      component.combinedProperties = { type: 'dropdown', options: null };
+      fixture.componentRef.setInput('combinedProperties', { type: 'dropdown', options: null });
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.directive(MockOptionListPanelComponent))).toBeNull();
@@ -134,7 +134,7 @@ describe('OptionsFieldSetComponent', () => {
     });
 
     it('should offer no row list either', () => {
-      component.combinedProperties = { type: 'likert', rows: null };
+      fixture.componentRef.setInput('combinedProperties', { type: 'likert', rows: null });
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.directive(MockOptionListPanelComponent))).toBeNull();
@@ -144,9 +144,9 @@ describe('OptionsFieldSetComponent', () => {
   /* The rows of several likerts agree only when none of them has any, and a row added then went into all of them as
      one and the same row, with one id (#1740). The options stay: they carry no ids. */
   it('should offer no row list for several likerts (#1740)', () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'likert', idList: ['likert1', 'likert2'], rows: [], options: []
-    };
+    });
     fixture.detectChanges();
 
     const titles = fixture.debugElement.queryAll(By.directive(MockOptionListPanelComponent))
@@ -164,9 +164,9 @@ describe('OptionsFieldSetComponent', () => {
     );
 
     it('should show both captions for a likert and emit an edit', () => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         type: 'likert', label: 'Tabelle', label2: 'Erste Spalte'
-      };
+      });
       fixture.detectChanges();
 
       expect(textareas().map(t => t.value)).toEqual(['Tabelle', 'Erste Spalte']);

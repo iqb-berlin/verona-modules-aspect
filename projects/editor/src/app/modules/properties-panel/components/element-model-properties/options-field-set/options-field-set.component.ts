@@ -23,7 +23,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
 @Component({
   selector: 'aspect-options-field-set',
   templateUrl: './options-field-set.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class OptionsFieldSetComponent {

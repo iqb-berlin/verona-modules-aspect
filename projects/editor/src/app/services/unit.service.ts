@@ -295,6 +295,8 @@ export class UnitService {
   updateStateVariables(stateVariables: StateVariable[]): void {
     this.unit.stateVariables = stateVariables;
     this.reRegisterAll();
+    // The properties panel of a selected button or trigger offers the variables to choose from.
+    this.elementPropertyUpdated.next();
     this.updateUnitDefinition();
   }
 
@@ -522,6 +524,8 @@ export class UnitService {
 
   setSectionExpertMode(checked: boolean) {
     this.expertMode = checked;
+    // Which settings the properties panel offers depends on the mode, and it is only drawn again when told.
+    this.elementPropertyUpdated.next();
   }
 
   /** Only a section this page holds, and not its first one, can start a new page. Both ends leave a page

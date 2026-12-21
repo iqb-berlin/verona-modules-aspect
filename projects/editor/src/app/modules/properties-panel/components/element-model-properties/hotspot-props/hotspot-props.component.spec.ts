@@ -51,10 +51,10 @@ describe('HotspotPropsComponent', () => {
 
     fixture = TestBed.createComponent(HotspotPropsComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'hotspot-image',
       value: [createHotspot('rectangle', 0), createHotspot('ellipse', 30)]
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -69,7 +69,7 @@ describe('HotspotPropsComponent', () => {
 
   /* Images whose hotspots differ merge them to null; the add button pushed into it (#1739). */
   it('should offer no hotspots to add to when the selected images differ in theirs (#1739)', () => {
-    component.combinedProperties = { type: 'hotspot-image', value: null };
+    fixture.componentRef.setInput('combinedProperties', { type: 'hotspot-image', value: null });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('button')).toBeNull();

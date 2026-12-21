@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
+import { redraw } from 'common/utils/vitest-redraw';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
@@ -61,9 +62,9 @@ describe('CheckboxPropertiesComponent', () => {
     fixture = TestBed.createComponent(CheckboxPropertiesComponent);
     component = fixture.componentInstance;
     unitServiceMock.expertMode = true;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'checkbox', imgSrc: null, value: false, crossOutChecked: false
-    };
+    });
     fixture.detectChanges();
   });
 
@@ -115,7 +116,7 @@ describe('CheckboxPropertiesComponent', () => {
 
   it('should hide crossOutChecked outside expert mode, keeping the other two', () => {
     unitServiceMock.expertMode = false;
-    fixture.detectChanges();
+    redraw(fixture);
 
     expect(crossOutBox()).toBeNull();
     expect(imageButton()).not.toBeNull();
@@ -127,7 +128,7 @@ describe('CheckboxPropertiesComponent', () => {
      the field level: an element that has no imgSrc gets no image button, even though the section is
      offered. */
   it('should leave out a control the element does not have', () => {
-    component.combinedProperties = { type: 'checkbox', value: false, crossOutChecked: false };
+    fixture.componentRef.setInput('combinedProperties', { type: 'checkbox', value: false, crossOutChecked: false });
     fixture.detectChanges();
 
     expect(imageButton()).toBeNull();
@@ -136,16 +137,16 @@ describe('CheckboxPropertiesComponent', () => {
 
   // A divergent multi selection merges to null; the checkbox renders that as indeterminate.
   it('should pass a divergent crossOutChecked through as null', () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       type: 'checkbox', imgSrc: null, value: false, crossOutChecked: null
-    };
+    });
     fixture.detectChanges();
 
     expect(crossOutBox().componentInstance.value).toBeNull();
   });
 
   it('should keep the image button when an image is set', () => {
-    component.combinedProperties = { type: 'checkbox', imgSrc: 'data:image/png;base64,abc' };
+    fixture.componentRef.setInput('combinedProperties', { type: 'checkbox', imgSrc: 'data:image/png;base64,abc' });
     fixture.detectChanges();
 
     expect(imageButton()).not.toBeNull();
@@ -162,7 +163,7 @@ describe('CheckboxPropertiesComponent', () => {
     });
 
     it('should be offered for an image that can be scaled', () => {
-      component.combinedProperties = { type: 'checkbox', imgSrc: 'data:image/png;base64,abc' };
+      fixture.componentRef.setInput('combinedProperties', { type: 'checkbox', imgSrc: 'data:image/png;base64,abc' });
       fixture.detectChanges();
 
       expect(compressButton()).not.toBeNull();
@@ -170,7 +171,9 @@ describe('CheckboxPropertiesComponent', () => {
     });
 
     it('should stay but be disabled for an image no scaler can shrink', () => {
-      component.combinedProperties = { type: 'checkbox', imgSrc: 'data:image/svg+xml;base64,abc' };
+      fixture.componentRef.setInput('combinedProperties', {
+        type: 'checkbox', imgSrc: 'data:image/svg+xml;base64,abc'
+      });
       fixture.detectChanges();
 
       expect(compressButton()).not.toBeNull();
@@ -187,7 +190,7 @@ describe('CheckboxPropertiesComponent', () => {
     });
 
     it('should take the image out, leaving no image behind', () => {
-      component.combinedProperties = { type: 'checkbox', imgSrc: 'data:image/png;base64,abc' };
+      fixture.componentRef.setInput('combinedProperties', { type: 'checkbox', imgSrc: 'data:image/png;base64,abc' });
       fixture.detectChanges();
       const emitted: { property: string; value: unknown }[] = [];
       component.updateModel.subscribe(update => emitted.push(update));
@@ -199,7 +202,7 @@ describe('CheckboxPropertiesComponent', () => {
   });
 
   it('should emit the compressed image', async () => {
-    component.combinedProperties = { type: 'checkbox', imgSrc: 'data:image/png;base64,gross' };
+    fixture.componentRef.setInput('combinedProperties', { type: 'checkbox', imgSrc: 'data:image/png;base64,gross' });
     const emitted: { property: string; value: unknown }[] = [];
     component.updateModel.subscribe(update => emitted.push(update));
     dialogService.compressEmbeddedImage.mockResolvedValue('data:image/webp;base64,klein');
@@ -211,7 +214,7 @@ describe('CheckboxPropertiesComponent', () => {
   });
 
   it('should emit nothing when the compression is cancelled', async () => {
-    component.combinedProperties = { type: 'checkbox', imgSrc: 'data:image/png;base64,gross' };
+    fixture.componentRef.setInput('combinedProperties', { type: 'checkbox', imgSrc: 'data:image/png;base64,gross' });
     const emitted: { property: string; value: unknown }[] = [];
     component.updateModel.subscribe(update => emitted.push(update));
     dialogService.compressEmbeddedImage.mockResolvedValue(null);

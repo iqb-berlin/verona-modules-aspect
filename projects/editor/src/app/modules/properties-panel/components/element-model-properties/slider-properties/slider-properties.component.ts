@@ -12,7 +12,7 @@ import { UnitService } from 'editor/src/app/services/unit.service';
   selector: 'aspect-slider-properties',
   standalone: false,
   templateUrl: './slider-properties.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./slider-properties.component.scss']
 })
 export class SliderPropertiesComponent {

@@ -12,7 +12,7 @@ import { DialogService } from 'editor/src/app/services/dialog.service';
   selector: 'aspect-text-props',
   standalone: false,
   templateUrl: './text-properties-field-set.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./text-properties-field-set.component.scss']
 })
 export class TextPropsComponent {

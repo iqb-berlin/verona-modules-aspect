@@ -82,8 +82,8 @@ describe('ElementPositionPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(ElementPositionPropertiesComponent);
     component = fixture.componentInstance;
-    component.dimensions = { width: 100, height: 50 } as DimensionProperties;
-    component.positionProperties = { xPosition: 0, yPosition: 0 } as PositionProperties;
+    fixture.componentRef.setInput('dimensions', { width: 100, height: 50 } as DimensionProperties);
+    fixture.componentRef.setInput('positionProperties', { xPosition: 0, yPosition: 0 } as PositionProperties);
     fixture.detectChanges();
   });
 

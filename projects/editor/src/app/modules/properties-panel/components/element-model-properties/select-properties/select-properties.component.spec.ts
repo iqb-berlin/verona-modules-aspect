@@ -10,6 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
+import { redraw } from 'common/utils/vitest-redraw';
 import {
   MergedCheckboxComponent
 } from 'editor/src/app/modules/properties-panel/components/merged-checkbox/merged-checkbox.component';
@@ -66,12 +67,12 @@ describe('SelectPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(SelectPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       strikeOtherOptions: false,
       strikeSelectedOption: false,
       allowUnset: false,
       itemsPerRow: 4
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -83,7 +84,7 @@ describe('SelectPropertiesComponent', () => {
      verticalOrientation directly after strikeSelectedOption for the toggle button. */
   describe('the two properties that came from the grab bag', () => {
     it('should offer the alignment of a radio group and emit the choice', () => {
-      component.combinedProperties = { alignment: 'column', strikeOtherOptions: false };
+      fixture.componentRef.setInput('combinedProperties', { alignment: 'column', strikeOtherOptions: false });
       fixture.detectChanges();
 
       const select = fixture.debugElement.query(By.directive(MatSelect));
@@ -95,7 +96,7 @@ describe('SelectPropertiesComponent', () => {
     });
 
     it('should offer the vertical orientation of a toggle button and emit the toggle', () => {
-      component.combinedProperties = { strikeSelectedOption: false, verticalOrientation: false };
+      fixture.componentRef.setInput('combinedProperties', { strikeSelectedOption: false, verticalOrientation: false });
       fixture.detectChanges();
 
       const boxes = fixture.debugElement.queryAll(By.directive(MergedCheckboxComponent));
@@ -107,7 +108,7 @@ describe('SelectPropertiesComponent', () => {
     });
 
     it('should show neither for an element that has neither', () => {
-      component.combinedProperties = { allowUnset: false };
+      fixture.componentRef.setInput('combinedProperties', { allowUnset: false });
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.directive(MatSelect))).toBeNull();
@@ -122,7 +123,7 @@ describe('SelectPropertiesComponent', () => {
 
   it('should hide the expert mode properties in simple mode', () => {
     unitServiceMock.expertMode = false;
-    fixture.detectChanges();
+    redraw(fixture);
 
     expect(fixture.nativeElement.querySelectorAll('mat-checkbox').length).toBe(3);
     expect(fixture.nativeElement.textContent).not.toContain('propertiesPanel.strikeOtherOptions');
@@ -142,9 +143,9 @@ describe('SelectPropertiesComponent', () => {
 
   // A divergent multi selection merges to null; the merged checkboxes show that as indeterminate.
   it('should show divergent booleans as indeterminate', () => {
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       strikeOtherOptions: null, strikeSelectedOption: null, allowUnset: null
-    };
+    });
     fixture.detectChanges();
 
     const boxes = fixture.debugElement.queryAll(By.directive(MergedCheckboxComponent));
@@ -170,7 +171,7 @@ describe('SelectPropertiesComponent', () => {
     const input = fixture.nativeElement.querySelector('input[type="number"]') as HTMLInputElement;
     expect(input.disabled).toBe(false);
 
-    component.combinedProperties = { itemsPerRow: null };
+    fixture.componentRef.setInput('combinedProperties', { itemsPerRow: null });
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -180,13 +181,13 @@ describe('SelectPropertiesComponent', () => {
 
   it('should re-enable the items per row input when the limit is switched back on', async () => {
     const input = fixture.nativeElement.querySelector('input[type="number"]') as HTMLInputElement;
-    component.combinedProperties = { itemsPerRow: null };
+    fixture.componentRef.setInput('combinedProperties', { itemsPerRow: null });
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(input.disabled).toBe(true);
 
-    component.combinedProperties = { itemsPerRow: 4 };
+    fixture.componentRef.setInput('combinedProperties', { itemsPerRow: 4 });
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -206,8 +207,8 @@ describe('SelectPropertiesComponent', () => {
       .querySelector('input[type="number"]') as HTMLInputElement;
 
     beforeEach(async () => {
-      component.combinedProperties = { ...component.combinedProperties, itemsPerRow: null };
-      component.divergingProperties = new Set(['itemsPerRow']);
+      fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, itemsPerRow: null });
+      fixture.componentRef.setInput('divergingProperties', new Set(['itemsPerRow']));
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
@@ -233,7 +234,7 @@ describe('SelectPropertiesComponent', () => {
   });
 
   it('should render nothing for an element with none of the properties', () => {
-    component.combinedProperties = {};
+    fixture.componentRef.setInput('combinedProperties', {});
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelectorAll('mat-checkbox').length).toBe(0);
@@ -290,7 +291,7 @@ describe('SelectPropertiesComponent', () => {
       .find(anchor => labelled(property)(anchor.nativeElement))
       ?.injector.get(MatTooltip) as MatTooltip;
     const show = (strikeOtherOptions: boolean | null, strikeSelectedOption: boolean | null): void => {
-      component.combinedProperties = { strikeOtherOptions, strikeSelectedOption };
+      fixture.componentRef.setInput('combinedProperties', { strikeOtherOptions, strikeSelectedOption });
       fixture.detectChanges();
     };
 

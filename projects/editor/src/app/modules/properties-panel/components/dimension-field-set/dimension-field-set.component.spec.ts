@@ -79,7 +79,7 @@ describe('DimensionFieldSetComponent', () => {
 
     fixture = TestBed.createComponent(DimensionFieldSetComponent);
     component = fixture.componentInstance;
-    component.dimensions = {
+    fixture.componentRef.setInput('dimensions', {
       width: 100,
       height: 50,
       isWidthFixed: false,
@@ -88,7 +88,7 @@ describe('DimensionFieldSetComponent', () => {
       maxWidth: null,
       minHeight: null,
       maxHeight: null
-    } as DimensionProperties;
+    } as DimensionProperties);
     fixture.detectChanges();
     await fixture.whenStable();
   });
@@ -163,9 +163,9 @@ describe('DimensionFieldSetComponent', () => {
 
     beforeEach(async () => {
       // Both size boxes are disabled until their fixed-size checkbox is ticked.
-      component.dimensions = {
+      fixture.componentRef.setInput('dimensions', {
         ...component.dimensions, isWidthFixed: true, isHeightFixed: true, maxWidth: 400
-      };
+      });
       fixture.detectChanges();
       await fixture.whenStable();
     });
@@ -240,7 +240,7 @@ describe('DimensionFieldSetComponent', () => {
       expect(messageService.showWarning).not.toHaveBeenCalled();
 
       // The service is a spy here, so the model is followed by hand - the round trip the real one makes.
-      component.dimensions = { ...component.dimensions, maxWidth: null };
+      fixture.componentRef.setInput('dimensions', { ...component.dimensions, maxWidth: null });
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -278,8 +278,8 @@ describe('DimensionFieldSetComponent', () => {
 
     const withDivergingMaxWidth = async (): Promise<void> => {
       // What the merge produces for 100 against 200: the value is gone, the divergence is recorded.
-      component.dimensions = { ...component.dimensions, maxWidth: null };
-      component.divergingProperties = new Set(['dimensions.maxWidth']);
+      fixture.componentRef.setInput('dimensions', { ...component.dimensions, maxWidth: null });
+      fixture.componentRef.setInput('divergingProperties', new Set(['dimensions.maxWidth']));
       fixture.detectChanges();
       await fixture.whenStable();
     };
@@ -321,8 +321,8 @@ describe('DimensionFieldSetComponent', () => {
     /* The counter-case, and the reason the set is needed at all: elements that agree on having no
        limit produce the very same null, and there the box is right to say so. */
     it('should leave a shared absent limit unchecked and unmarked', async () => {
-      component.dimensions = { ...component.dimensions, maxWidth: null };
-      component.divergingProperties = new Set<string>();
+      fixture.componentRef.setInput('dimensions', { ...component.dimensions, maxWidth: null });
+      fixture.componentRef.setInput('divergingProperties', new Set<string>());
       fixture.detectChanges();
       await fixture.whenStable();
 

@@ -69,8 +69,8 @@ describe('ActionPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(ActionPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = { action: null, actionParam: null };
-    component.actions = ['unitNav', 'pageNav', 'highlightText', 'stateVariableChange'];
+    fixture.componentRef.setInput('combinedProperties', { action: null, actionParam: null });
+    fixture.componentRef.setInput('actions', ['unitNav', 'pageNav', 'highlightText', 'stateVariableChange']);
     fixture.detectChanges();
   });
 
@@ -111,7 +111,7 @@ describe('ActionPropertiesComponent', () => {
   });
 
   it('should show a hint instead of the state variable editor when none exist', () => {
-    component.combinedProperties = { action: 'stateVariableChange', actionParam: null };
+    fixture.componentRef.setInput('combinedProperties', { action: 'stateVariableChange', actionParam: null });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('propertiesPanel.addStateVariables');

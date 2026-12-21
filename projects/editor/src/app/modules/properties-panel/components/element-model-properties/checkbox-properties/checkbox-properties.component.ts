@@ -21,7 +21,7 @@ import { UnitService } from 'editor/src/app/services/unit.service';
   selector: 'aspect-checkbox-properties',
   templateUrl: './checkbox-properties.component.html',
   styleUrls: ['./checkbox-properties.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class CheckboxPropertiesComponent {

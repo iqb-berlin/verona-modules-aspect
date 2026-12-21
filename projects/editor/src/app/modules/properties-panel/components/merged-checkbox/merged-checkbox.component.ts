@@ -20,7 +20,7 @@ import {
   selector: 'aspect-merged-checkbox',
   templateUrl: './merged-checkbox.component.html',
   styleUrls: ['./merged-checkbox.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class MergedCheckboxComponent implements OnChanges {

@@ -36,7 +36,7 @@ export type PanelUIElementProperties =
   selector: 'aspect-ui-element-properties',
   templateUrl: './ui-element-properties.component.html',
   styleUrls: ['./ui-element-properties.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class UIElementPropertiesComponent implements OnChanges {

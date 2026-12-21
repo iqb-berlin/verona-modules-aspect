@@ -9,7 +9,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
 @Component({
   selector: 'aspect-widget-molecule-editor-properties',
   standalone: false,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './widget-molecule-editor-properties.component.html'
 })
 export class WidgetMoleculeEditorPropertiesComponent {

@@ -23,7 +23,7 @@ describe('MergedCheckboxComponent', () => {
    */
   const setValue = (value: boolean | null | undefined): void => {
     const previousValue = component.value;
-    component.value = value;
+    fixture.componentRef.setInput('value', value);
     component.ngOnChanges({ value: new SimpleChange(previousValue, value, false) });
     fixture.detectChanges();
   };
@@ -95,7 +95,7 @@ describe('MergedCheckboxComponent', () => {
   });
 
   it('should not emit while disabled', () => {
-    component.disabled = true;
+    fixture.componentRef.setInput('disabled', true);
     setValue(null);
 
     expect(checkbox().disabled).toBe(true);
@@ -125,7 +125,7 @@ describe('MergedCheckboxComponent', () => {
     setValue(null);
     checkbox().click();
 
-    component.disabled = true;
+    fixture.componentRef.setInput('disabled', true);
     component.ngOnChanges({ disabled: new SimpleChange(false, true, false) });
     fixture.detectChanges();
 

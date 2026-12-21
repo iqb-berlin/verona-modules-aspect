@@ -16,7 +16,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
   selector: 'aspect-first-column-ratio-properties',
   templateUrl: './first-column-ratio-properties.component.html',
   styleUrls: ['./first-column-ratio-properties.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class FirstColumnRatioPropertiesComponent {

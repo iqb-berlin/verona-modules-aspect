@@ -26,12 +26,12 @@ describe('HighlightPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(HighlightPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       highlightableYellow: false,
       highlightableTurquoise: true,
       highlightableOrange: false
-    };
-    component.disabled = false;
+    });
+    fixture.componentRef.setInput('disabled', false);
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -48,7 +48,7 @@ describe('HighlightPropertiesComponent', () => {
   });
 
   it('should only render checkboxes for defined properties', () => {
-    component.combinedProperties = { highlightableYellow: false };
+    fixture.componentRef.setInput('combinedProperties', { highlightableYellow: false });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelectorAll('mat-checkbox').length).toBe(1);
@@ -69,7 +69,7 @@ describe('HighlightPropertiesComponent', () => {
   });
 
   it('should disable all checkboxes when disabled is set', () => {
-    component.disabled = true;
+    fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();
 
     const inputs = Array.from(

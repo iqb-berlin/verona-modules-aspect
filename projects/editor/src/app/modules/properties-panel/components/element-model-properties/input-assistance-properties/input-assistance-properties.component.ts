@@ -21,7 +21,7 @@ Pick<TextAreaProperties, 'hasReturnKey'>;
 @Component({
   selector: 'aspect-input-assistance-properties',
   templateUrl: './input-assistance-properties.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 

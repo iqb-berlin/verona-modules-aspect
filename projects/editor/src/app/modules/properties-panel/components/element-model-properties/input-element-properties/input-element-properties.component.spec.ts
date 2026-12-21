@@ -4,6 +4,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslateModule } from '@ngx-translate/core';
+import { redraw } from 'common/utils/vitest-redraw';
 import { UnitService } from 'editor/src/app/services/unit.service';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { UIElementType } from 'common/models/ui-element-interfaces';
@@ -43,12 +44,12 @@ describe('InputElementPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(InputElementPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = {
+    fixture.componentRef.setInput('combinedProperties', {
       label: 'Frage 1',
       readOnly: false,
       required: false,
       requiredWarnMessage: 'Pflichtfeld'
-    };
+    });
     emitted = [];
     component.updateModel.subscribe(update => emitted.push(update));
     fixture.detectChanges();
@@ -63,7 +64,7 @@ describe('InputElementPropertiesComponent', () => {
      goes into its coding there as well (#1895). */
   it('should offer a label for a child of a cloze or table only to a checkbox', () => {
     const labelShownFor = (type: UIElementType | null): boolean => {
-      component.combinedProperties = { ...component.combinedProperties, type };
+      fixture.componentRef.setInput('combinedProperties', { ...component.combinedProperties, type });
       fixture.detectChanges();
       return fixture.nativeElement.querySelector('textarea') !== null;
     };
@@ -96,7 +97,7 @@ describe('InputElementPropertiesComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('mat-checkbox').length).toBe(2);
 
     unitServiceMock.expertMode = false;
-    fixture.detectChanges();
+    redraw(fixture);
 
     expect(fixture.nativeElement.querySelectorAll('mat-checkbox').length).toBe(1);
     expect(fixture.nativeElement.querySelectorAll('input[type="text"]').length).toBe(0);
@@ -105,9 +106,9 @@ describe('InputElementPropertiesComponent', () => {
   /* The player requires an empty field with a minimum length or a pattern too, and shows this message there. */
   it('should let the required warn message be edited with required, a minimum length or a pattern (#1893)', () => {
     const warnMessageDisabledWith = (properties: Merged<PanelInputElementProperties>): boolean => {
-      component.combinedProperties = {
+      fixture.componentRef.setInput('combinedProperties', {
         readOnly: false, required: false, requiredWarnMessage: 'Pflichtfeld', ...properties
-      };
+      });
       fixture.detectChanges();
       return (fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement).disabled;
     };
@@ -121,7 +122,7 @@ describe('InputElementPropertiesComponent', () => {
   });
 
   it('should omit the label field for elements without a label', () => {
-    component.combinedProperties = { readOnly: false, required: false };
+    fixture.componentRef.setInput('combinedProperties', { readOnly: false, required: false });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('textarea')).toBeNull();

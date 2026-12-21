@@ -71,11 +71,11 @@ describe('PositionFieldSetComponent', () => {
 
     fixture = TestBed.createComponent(PositionFieldSetComponent);
     component = fixture.componentInstance;
-    component.positionProperties = {
+    fixture.componentRef.setInput('positionProperties', {
       xPosition: 10,
       yPosition: 20,
       zIndex: 0
-    } as PositionProperties;
+    } as PositionProperties);
     fixture.detectChanges();
     await fixture.whenStable();
   });
@@ -105,7 +105,9 @@ describe('PositionFieldSetComponent', () => {
      `min`, so a negative value is legitimate and has to survive being typed. */
   it('should let a negative number be typed into the z-index', async () => {
     const emitted: { property: string; value: unknown }[] = [];
-    component.positionProperties = { xPosition: 10, yPosition: 20, zIndex: 3 } as PositionProperties;
+    fixture.componentRef.setInput('positionProperties', {
+      xPosition: 10, yPosition: 20, zIndex: 3
+    } as PositionProperties);
     fixture.detectChanges();
     await fixture.whenStable();
     component.updateModel.subscribe(update => emitted.push(update));
@@ -160,9 +162,9 @@ describe('PositionFieldSetComponent', () => {
   it('should refuse an emptied grid row range', async () => {
     selectionServiceMock.isSelectionDynamicallyPositioned = true;
     const emitted: { property: string; value: unknown }[] = [];
-    component.positionProperties = {
+    fixture.componentRef.setInput('positionProperties', {
       gridRow: 1, gridRowRange: 2, gridColumn: 1, gridColumnRange: 2
-    } as PositionProperties;
+    } as PositionProperties);
     fixture.detectChanges();
     await fixture.whenStable();
     component.updateModel.subscribe(update => emitted.push(update));
@@ -188,9 +190,9 @@ describe('PositionFieldSetComponent', () => {
   it('should refuse a grid row range of zero', async () => {
     selectionServiceMock.isSelectionDynamicallyPositioned = true;
     const emitted: { property: string; value: unknown }[] = [];
-    component.positionProperties = {
+    fixture.componentRef.setInput('positionProperties', {
       gridRow: 1, gridRowRange: 2, gridColumn: 1, gridColumnRange: 2
-    } as PositionProperties;
+    } as PositionProperties);
     fixture.detectChanges();
     await fixture.whenStable();
     component.updateModel.subscribe(update => emitted.push(update));
@@ -255,9 +257,9 @@ describe('PositionFieldSetComponent', () => {
   it('should pass a divergent margin on as null', () => {
     // The margin fields belong to the dynamic-positioning branch of the template.
     selectionServiceMock.isSelectionDynamicallyPositioned = true;
-    component.positionProperties = {
+    fixture.componentRef.setInput('positionProperties', {
       ...component.positionProperties, marginTop: { value: null, unit: 'px' }
-    } as typeof component.positionProperties;
+    } as typeof component.positionProperties);
     fixture.detectChanges();
 
     const topPanel = fixture.debugElement.queryAll(By.directive(MockSizeInputPanelComponent))
@@ -271,7 +273,7 @@ describe('PositionFieldSetComponent', () => {
   it('should hide the z-index field when disabled', async () => {
     expect(fixture.nativeElement.textContent).toContain('propertiesPanel.zIndex');
 
-    component.isZIndexDisabled = true;
+    fixture.componentRef.setInput('isZIndexDisabled', true);
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -290,9 +292,9 @@ describe('PositionFieldSetComponent', () => {
     });
 
     it('should mark a row range the selection disagrees about', async () => {
-      component.positionProperties = {
+      fixture.componentRef.setInput('positionProperties', {
         gridRow: 1, gridRowRange: null, gridColumn: 1, gridColumnRange: 2
-      } as unknown as Merged<PositionProperties>;
+      } as unknown as Merged<PositionProperties>);
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -300,9 +302,9 @@ describe('PositionFieldSetComponent', () => {
     });
 
     it('should mark both ranges when both disagree', async () => {
-      component.positionProperties = {
+      fixture.componentRef.setInput('positionProperties', {
         gridRow: 1, gridRowRange: null, gridColumn: 1, gridColumnRange: null
-      } as unknown as Merged<PositionProperties>;
+      } as unknown as Merged<PositionProperties>);
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -310,9 +312,9 @@ describe('PositionFieldSetComponent', () => {
     });
 
     it('should stay away where the selection agrees', async () => {
-      component.positionProperties = {
+      fixture.componentRef.setInput('positionProperties', {
         gridRow: 1, gridRowRange: 2, gridColumn: 1, gridColumnRange: 2
-      } as unknown as Merged<PositionProperties>;
+      } as unknown as Merged<PositionProperties>);
       fixture.detectChanges();
       await fixture.whenStable();
 

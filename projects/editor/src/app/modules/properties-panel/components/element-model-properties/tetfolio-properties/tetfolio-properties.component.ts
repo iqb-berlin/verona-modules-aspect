@@ -1,6 +1,6 @@
 import {
   Component, EventEmitter, Input, Output,
-  ChangeDetectionStrategy
+  ChangeDetectorRef, ChangeDetectionStrategy
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { TetfolioProperties } from 'common/models/elements/tetfolio';
@@ -13,7 +13,7 @@ import { Merged } from 'editor/src/app/modules/properties-panel/models/merged-pr
   selector: 'aspect-tetfolio-properties',
   standalone: false,
   templateUrl: './tetfolio-properties.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./tetfolio-properties.component.scss']
 })
 export class TetfolioPropertiesComponent {
@@ -29,7 +29,8 @@ export class TetfolioPropertiesComponent {
   processingError: string | null = null;
   lastZipName: string | null = null;
 
-  constructor(private translateService: TranslateService) { }
+  constructor(private translateService: TranslateService,
+              private changeDetectorRef: ChangeDetectorRef) { }
 
   async onZipSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
@@ -54,6 +55,7 @@ export class TetfolioPropertiesComponent {
       );
     } finally {
       this.isProcessing = false;
+      this.changeDetectorRef.markForCheck();
       input.value = '';
     }
   }

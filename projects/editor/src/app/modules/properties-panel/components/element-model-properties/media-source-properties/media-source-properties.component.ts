@@ -25,7 +25,7 @@ type PanelMediaSourceProperties = MediaSourceProperties & Pick<UIElementProperti
   selector: 'aspect-media-source-properties',
   templateUrl: './media-source-properties.component.html',
   styleUrls: ['./media-source-properties.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class MediaSourcePropertiesComponent {

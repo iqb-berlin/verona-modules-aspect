@@ -32,7 +32,7 @@ describe('ButtonAlignmentPropertiesComponent', () => {
 
     fixture = TestBed.createComponent(ButtonAlignmentPropertiesComponent);
     component = fixture.componentInstance;
-    component.combinedProperties = { verticalButtonAlignment: 'auto' };
+    fixture.componentRef.setInput('combinedProperties', { verticalButtonAlignment: 'auto' });
     fixture.detectChanges();
   });
 
@@ -60,21 +60,23 @@ describe('ButtonAlignmentPropertiesComponent', () => {
   });
 
   it('should hide itself for an element without the property', () => {
-    component.combinedProperties = {};
+    fixture.componentRef.setInput('combinedProperties', {});
     fixture.detectChanges();
     expect(field()).toBeNull();
   });
 
   /* With a picture the box sits under it, and the alignment is not read (#1899). */
   it('should hide itself for a checkbox with a picture', () => {
-    component.combinedProperties = { verticalButtonAlignment: 'auto', imgSrc: 'data:image/png;base64,' };
+    fixture.componentRef.setInput('combinedProperties', {
+      verticalButtonAlignment: 'auto', imgSrc: 'data:image/png;base64,'
+    });
     fixture.detectChanges();
     expect(field()).toBeNull();
   });
 
   /* A divergent selection merges to null, which has to keep the field visible and mark it (#1138). */
   it('should stay visible and marked when the selected elements disagree', () => {
-    component.combinedProperties = { verticalButtonAlignment: null };
+    fixture.componentRef.setInput('combinedProperties', { verticalButtonAlignment: null });
     fixture.detectChanges();
     expect(field()).not.toBeNull();
     expect(marker()).not.toBeNull();

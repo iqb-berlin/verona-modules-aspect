@@ -40,6 +40,7 @@ import {
 import {
   TetfolioGroupElementComponent
 } from 'player/src/app/components/elements/tetfolio-group-element/tetfolio-group-element.component';
+import { ELEMENT_PROJECT } from 'common/directives/element-component.directive';
 import { AppComponent } from './app.component';
 import { PageComponent } from './components/page/page.component';
 import { SectionComponent } from './components/section/section.component';
@@ -151,6 +152,8 @@ import { IsValidPagePipe } from './pipes/is-valid-page.pipe';
     // inside the component tree, where it inherits font, colour and line height from
     // whatever surrounds it (#986).
     { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } },
+    // Also on the pages that are not open yet, which stand outside the document (#1903).
+    { provide: ELEMENT_PROJECT, useValue: 'player' },
     { provide: APIService, useExisting: MetaDataService },
     /* An alias, not a class, as in the editor: `ErrorService` is `providedIn: 'root'`, and `useClass`
        would build Angular a second instance of it. This one holds no state yet, so the two were

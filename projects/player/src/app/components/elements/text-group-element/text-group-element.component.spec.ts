@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { BehaviorSubject } from 'rxjs';
 import { ElementComponent } from 'common/directives/element-component.directive';
 import { TextElement } from 'common/models/elements/text';
@@ -223,9 +224,25 @@ describe('TextGroupElementComponent', () => {
     initComponent(createText({ markingMode: 'selection', hasSelectionPopup: false }));
     expect(fixture.nativeElement.querySelector('aspect-floating-marking-bar')).toBeNull();
 
-    component.elementModel = createText({ markingMode: 'selection', hasSelectionPopup: true });
+    fixture.componentRef.setInput('elementModel', createText({ markingMode: 'selection', hasSelectionPopup: true }));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('aspect-floating-marking-bar')).toBeTruthy();
+  });
+
+  /* The marking support opens and closes the bar on pointer events of the document, after a delay, outside the
+     group's view (#1903). */
+  it('should open and close the marking bar as the marking support has it', () => {
+    initComponent(createText({ markingMode: 'selection', hasSelectionPopup: true }));
+    const markingBar = fixture.debugElement.query(By.directive(MockFloatingMarkingBarComponent))
+      .componentInstance as MockFloatingMarkingBarComponent;
+
+    component.textMarkingSupport.isMarkingBarOpen = true;
+    fixture.detectChanges();
+    expect(markingBar.isMarkingBarOpen).toBe(true);
+
+    component.textMarkingSupport.isMarkingBarOpen = false;
+    fixture.detectChanges();
+    expect(markingBar.isMarkingBarOpen).toBe(false);
   });
 
   it('should stop reacting on marking panel data after destruction', () => {

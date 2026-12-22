@@ -41,7 +41,7 @@ import { ElementTypeService } from 'player/src/app/services/element-type.service
   selector: 'aspect-unit',
   templateUrl: './unit.component.html',
   styleUrls: ['./unit.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class UnitComponent implements OnInit, OnDestroy {
@@ -90,6 +90,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   private onVopPlayerConfigChangedNotification(message: VopPlayerConfigChangedNotification): void {
     SectionCounter.reset();
     this.setPlayerConfig(message.playerConfig || {});
+    this.changeDetectorRef.markForCheck();
   }
 
   private updateSectionNumbering(unit: Unit): void {
@@ -132,6 +133,8 @@ export class UnitComponent implements OnInit, OnDestroy {
             e.message :
             this.translateService.instant('errorMessage.UNIT_DEFINITION_NOT_READABLE'));
         }
+        // The unit is built after the start command, outside any event of this view (#1903).
+        this.changeDetectorRef.markForCheck();
       } else {
         LogService.warn('UNIT_DEFINITION_MISSING', 'player: message has no unitDefinition');
       }

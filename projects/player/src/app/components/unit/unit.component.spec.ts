@@ -1,6 +1,9 @@
+/* eslint-disable max-classes-per-file */
+import { Component, Input } from '@angular/core';
 import {
   ComponentFixture, fakeAsync, TestBed, tick
 } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import {
   MatDialog, MatDialogModule, MatDialogRef, MatDialogState
 } from '@angular/material/dialog';
@@ -22,7 +25,40 @@ import { MetaDataService } from 'player/src/app/services/meta-data.service';
 import { NavigationService } from 'player/src/app/services/navigation.service';
 import { StateVariableStateService } from 'player/src/app/services/state-variable-state.service';
 import { UnitStateService } from 'player/src/app/services/unit-state.service';
+import { AlwaysVisiblePagePipe } from 'player/src/app/pipes/always-visible-page.pipe';
+import { ScrollPagesPipe } from 'common/pipes/scroll-pages.pipe';
+import { Page } from 'common/models/page';
 import { UnitComponent } from './unit.component';
+
+/* The layouts stand in for the real ones: what is asked of the unit is which of them it draws, and with what. */
+@Component({ selector: 'aspect-player-layout', template: '<ng-content></ng-content>', standalone: false })
+class MockPlayerLayoutComponent {
+  @Input() presentationProgressStatus!: BehaviorSubject<string>;
+  @Input() isVisibleIndexPages!: unknown;
+  @Input() currentPageIndex!: number;
+}
+
+@Component({ selector: 'aspect-pages-layout', template: '', standalone: false })
+class MockPagesLayoutComponent {
+  @Input() pages!: Page[];
+  @Input() sectionNumbering!: unknown;
+  @Input() alwaysVisiblePage!: Page | null;
+  @Input() alwaysVisiblePagePosition!: string;
+  @Input() scrollPages!: Page[];
+  @Input() hasScrollPages!: boolean;
+  @Input() scrollPageMode!: string;
+  @Input() showUnitNavNext!: boolean;
+  @Input() isPresentedPagesComplete!: boolean;
+  isVisibleIndexPages = new BehaviorSubject([]);
+  selectedIndex = 0;
+}
+
+@Component({ selector: 'aspect-print-layout', template: '', standalone: false })
+class MockPrintLayoutComponent {
+  @Input() pages!: Page[];
+  @Input() sectionNumbering!: unknown;
+  @Input() printMode!: string;
+}
 
 describe('UnitComponent', () => {
   let component: UnitComponent;
@@ -78,7 +114,10 @@ describe('UnitComponent', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     await TestBed.configureTestingModule({
-      declarations: [UnitComponent],
+      declarations: [
+        UnitComponent, MockPlayerLayoutComponent, MockPagesLayoutComponent, MockPrintLayoutComponent,
+        AlwaysVisiblePagePipe, ScrollPagesPipe
+      ],
       imports: [
         MatDialogModule,
         TranslateModule.forRoot()
@@ -305,6 +344,41 @@ describe('UnitComponent', () => {
 
        expect(component.pages.length).toBe(0);
      }));
+
+  /* The unit is built in a timeout after the start command, and the player config arrives by a message: neither is
+     an event of the unit's view (#1903). */
+  it('should draw the pages of a started unit', fakeAsync(() => {
+    startUnit({ unitDefinition: createUnitDefinition({ pages: [{ sections: [] }] }) });
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.directive(MockPagesLayoutComponent))).not.toBeNull();
+  }));
+
+  it('should draw the print layout once the host asks for it', fakeAsync(() => {
+    startUnit({ unitDefinition: createUnitDefinition({ pages: [{ sections: [] }] }) });
+    fixture.detectChanges();
+
+    vopPlayerConfigChangedNotification.next({
+      type: 'vopPlayerConfigChangedNotification', sessionId: 'session_1', playerConfig: { printMode: 'ON' }
+    } as VopPlayerConfigChangedNotification);
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.directive(MockPrintLayoutComponent))).not.toBeNull();
+    expect(fixture.debugElement.query(By.directive(MockPagesLayoutComponent))).toBeNull();
+  }));
+
+  it('should tell the pages once they have all been presented', fakeAsync(() => {
+    startUnit({ unitDefinition: createUnitDefinition({ pages: [{ sections: [] }] }) });
+    fixture.detectChanges();
+    const pagesLayout = (): MockPagesLayoutComponent => fixture.debugElement
+      .query(By.directive(MockPagesLayoutComponent)).componentInstance;
+    expect(pagesLayout().isPresentedPagesComplete).toBe(false);
+
+    component.presentationProgressStatus.next('COMPLETE');
+    fixture.detectChanges();
+
+    expect(pagesLayout().isPresentedPagesComplete).toBe(true);
+  }));
 
   it('should keep the pages of a message without unit definition', fakeAsync(() => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

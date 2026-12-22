@@ -17,7 +17,7 @@ import {
   selector: 'aspect-tetfolio-group-element',
   templateUrl: './tetfolio-group-element.component.html',
   styleUrls: ['./tetfolio-group-element.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class TetfolioGroupElementComponent

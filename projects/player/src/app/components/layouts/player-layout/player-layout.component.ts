@@ -1,4 +1,6 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component, OnDestroy, ChangeDetectionStrategy, signal
+} from '@angular/core';
 import {
   animate, style, transition, trigger
 } from '@angular/animations';
@@ -31,12 +33,14 @@ import { KeyboardService } from '../../../services/keyboard.service';
       ])
     ])
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class PlayerLayoutComponent implements OnDestroy {
-  isKeypadAnimationDisabled: boolean = false;
-  isKeyboardAnimationDisabled: boolean = false;
+  /* Signals, because they are set when a field toggles the aid and again when the pause after it ends, both outside
+     this view (#1903). */
+  private readonly keypadAnimationDisabled = signal(false);
+  private readonly keyboardAnimationDisabled = signal(false);
   private isKeypadToggling: number = 0;
   private isKeyboardToggling: number = 0;
   private ngUnsubscribe = new Subject<void>();
@@ -65,6 +69,24 @@ export class PlayerLayoutComponent implements OnDestroy {
           this.isKeyboardAnimationDisabled = true;
         }
       });
+  }
+
+  /** Whether the keypad opens and closes without sliding: so for a toggle that follows one right before it. */
+  get isKeypadAnimationDisabled(): boolean {
+    return this.keypadAnimationDisabled();
+  }
+
+  set isKeypadAnimationDisabled(isDisabled: boolean) {
+    this.keypadAnimationDisabled.set(isDisabled);
+  }
+
+  /** Whether the keyboard opens and closes without sliding: so for a toggle that follows one right before it. */
+  get isKeyboardAnimationDisabled(): boolean {
+    return this.keyboardAnimationDisabled();
+  }
+
+  set isKeyboardAnimationDisabled(isDisabled: boolean) {
+    this.keyboardAnimationDisabled.set(isDisabled);
   }
 
   setIsKeypadToggling(): void {

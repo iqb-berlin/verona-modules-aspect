@@ -195,6 +195,20 @@ describe('InteractiveGroupElementComponent', () => {
     expect(component.markingMode).toBe('word');
   });
 
+  // The colour is chosen in a text, outside the group's view, and the panel shows it (#1903).
+  it('should hand the marking colour of a text over to its marking panel', () => {
+    initComponent(createMarkingPanel());
+
+    markingPanelService.broadcastMarkingColorData({
+      id: 'text_1', color: 'yellow', markingMode: 'word', markingPanels: ['marking-panel_1']
+    });
+    fixture.detectChanges();
+
+    const markingPanel = fixture.debugElement.query(By.directive(MarkingPanelStubComponent))
+      .componentInstance as MarkingPanelStubComponent;
+    expect(markingPanel.selectedColor).toBe('yellow');
+  });
+
   it('should ignore the marking colour of another marking panel', () => {
     initComponent(createMarkingPanel());
 
@@ -214,6 +228,20 @@ describe('InteractiveGroupElementComponent', () => {
     });
 
     expect(component.showHint).toBe(true);
+  });
+
+  // The range is started by a click on a word of a text, outside the group's view (#1903).
+  it('should let its marking panel show the hint while a marking range is being selected', () => {
+    initComponent(createMarkingPanel());
+
+    markingPanelService.broadcastRangeClicks({
+      id: 'text_1', markingPanels: ['marking-panel_1'], markingRange: { first: 1, second: null }
+    });
+    fixture.detectChanges();
+
+    const markingPanel = fixture.debugElement.query(By.directive(MarkingPanelStubComponent))
+      .componentInstance as MarkingPanelStubComponent;
+    expect(markingPanel.showHint).toBe(true);
   });
 
   it('should hide the hint for a completed marking range', () => {
@@ -312,6 +340,37 @@ describe('InteractiveGroupElementComponent', () => {
     flushMicrotasks();
 
     expect(mathTable.setCellValue).toHaveBeenCalledExactlyOnceWith('2', second, row);
+  }));
+
+  // The keypad opens after its pause, outside the focus event that started it (#1903).
+  it('should open the floating keypad of a math table once the keypad is open', fakeAsync(() => {
+    const elementModel = new MathTableElement({ id: 'math-table_1', alias: 'math-table_1' });
+    elementModel.showSoftwareKeyboard = false;
+    elementModel.inputAssistancePreset = 'numbers';
+    initComponent(elementModel);
+    component.keypadService = {
+      enterKey: new EventEmitter<string>(),
+      deleteCharacters: new EventEmitter<boolean>(),
+      select: new EventEmitter<string>(),
+      isOpen: true,
+      position: 'floating',
+      toggleAsync: vi.fn().mockResolvedValue(true),
+      close: vi.fn()
+    } as unknown as KeypadService;
+    const floatingKeypad = fixture.debugElement.query(By.directive(MockFloatingKeyPadComponent))
+      .componentInstance as MockFloatingKeyPadComponent;
+    expect(floatingKeypad.isKeypadOpen).toBe(false);
+
+    component.toggleKeyInput({
+      inputElement: document.createElement('td'),
+      row: { cells: [] } as unknown as MathTableRow,
+      cell: { value: '' } as unknown as MathTableCell,
+      focused: true
+    });
+    flushMicrotasks();
+    fixture.detectChanges();
+
+    expect(floatingKeypad.isKeypadOpen).toBe(true);
   }));
 
   /* Tapping a cell and right away the cell that had the focus before ends four pauses in a row; each decided

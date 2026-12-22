@@ -9,7 +9,7 @@ import { TextComponent } from 'common/components/elements/text/text.component';
   selector: 'aspect-floating-marking-bar',
   templateUrl: './floating-marking-bar.component.html',
   styleUrls: ['./floating-marking-bar.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class FloatingMarkingBarComponent implements OnChanges {

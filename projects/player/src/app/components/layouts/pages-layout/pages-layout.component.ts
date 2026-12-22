@@ -21,7 +21,7 @@ import { NativeEventService } from '../../../services/native-event.service';
   selector: 'aspect-pages-layout',
   templateUrl: './pages-layout.component.html',
   styleUrls: ['./pages-layout.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 
@@ -114,6 +114,9 @@ export class PagesLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
 
   setSelectedIndex(selectedIndex: number): void {
     this.selectedIndex = selectedIndex;
+    /* The host turns a page outside this view. Without this, the page waits for the tab header, which Material
+       redraws after the resize below (#1903). */
+    this.changeDetectorRef.markForCheck();
     window.dispatchEvent(new Event('resize'));
   }
 

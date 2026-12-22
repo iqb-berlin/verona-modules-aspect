@@ -14,7 +14,7 @@
                           [markingRange]="markingRange"
                           [text]="markable.word"
                           [contentNode]="markable.contentNode"
-                          [markColor]="selectedColor.value"
+                          [markColor]="selectedColor | async"
                           [(color)]="markable.color"
                           (colorChange)="onColorChange()">
     </aspect-markable-word>

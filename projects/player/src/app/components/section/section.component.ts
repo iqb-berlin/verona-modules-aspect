@@ -8,7 +8,7 @@ import { SectionCounter } from 'common/utils/section-counter';
   selector: 'aspect-section',
   templateUrl: './section.component.html',
   styleUrls: ['./section.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class SectionComponent implements OnInit {

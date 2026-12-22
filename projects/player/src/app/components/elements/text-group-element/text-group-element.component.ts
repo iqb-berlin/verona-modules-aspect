@@ -27,7 +27,7 @@ import { ElementModelElementCodeMappingService } from '../../../services/element
   selector: 'aspect-text-group-element',
   templateUrl: './text-group-element.component.html',
   styleUrls: ['./text-group-element.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class TextGroupElementComponent extends ElementGroupDirective implements OnInit, AfterViewInit, OnDestroy {

@@ -10,7 +10,7 @@ import { KeypadService } from '../../services/keypad.service';
   selector: 'aspect-floating-keypad',
   templateUrl: './floating-keypad.component.html',
   styleUrls: ['./floating-keypad.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class FloatingKeypadComponent implements OnChanges {

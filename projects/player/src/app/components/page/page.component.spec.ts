@@ -1,6 +1,6 @@
 /* eslint-disable max-classes-per-file */
 import {
-  Component, Directive, EventEmitter, Input, Output, Pipe, PipeTransform,
+  Component, Directive, EventEmitter, Input, Output,
   ChangeDetectionStrategy
 } from '@angular/core';
 import {
@@ -9,6 +9,8 @@ import {
 import { By } from '@angular/platform-browser';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { Page } from 'common/models/page';
+import { IsEnabledNavigationTargetPipe } from 'common/pipes/is-enabled-navigation-target.pipe';
+import { NavigationTarget } from 'player/modules/verona/models/verona';
 import { Section } from 'common/models/section';
 import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
 import { VeronaPostService } from 'player/modules/verona/services/verona-post.service';
@@ -21,6 +23,7 @@ describe('PageComponent', () => {
   let fixture: ComponentFixture<PageComponent>;
   let veronaPostService: SpyObj<VeronaPostService>;
   let emittedVisibilities: IsVisibleIndex[];
+  let enabledNavigationTargets: BehaviorSubject<NavigationTarget[] | undefined>;
 
   @Component({
     selector: 'aspect-section',
@@ -65,22 +68,13 @@ describe('PageComponent', () => {
     @Output() intersecting = new EventEmitter();
   }
 
-  @Pipe({
-    name: 'isEnabledNavigationTarget',
-    standalone: false
-  })
-  class MockIsEnabledNavigationTargetPipe implements PipeTransform {
-    transform(): boolean {
-      return true;
-    }
-  }
-
   const inViewDetections = (): MockInViewDetection[] => fixture.debugElement
     .queryAll(By.directive(MockInViewDetection))
     .map(debugElement => debugElement.injector.get(MockInViewDetection));
 
   beforeEach(async () => {
     veronaPostService = createSpyObj<VeronaPostService>(['sendVopUnitNavigationRequestedNotification']);
+    enabledNavigationTargets = new BehaviorSubject<NavigationTarget[] | undefined>(['NEXT']);
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -89,13 +83,13 @@ describe('PageComponent', () => {
         MockUnitNavNextComponent,
         MockSectionVisibilityHandling,
         MockInViewDetection,
-        MockIsEnabledNavigationTargetPipe
+        IsEnabledNavigationTargetPipe
       ],
       providers: [
         { provide: VeronaPostService, useValue: veronaPostService },
         {
           provide: NavigationService,
-          useValue: { enabledNavigationTargets: new BehaviorSubject<string[]>(['NEXT']) }
+          useValue: { enabledNavigationTargets }
         }
       ]
     })
@@ -155,9 +149,9 @@ describe('PageComponent', () => {
   }));
 
   it('should not offer the unit navigation on other than the last page', () => {
-    component.isLastPage = false;
-    component.showUnitNavNext = true;
-    component.isPresentedPagesComplete = true;
+    fixture.componentRef.setInput('isLastPage', false);
+    fixture.componentRef.setInput('showUnitNavNext', true);
+    fixture.componentRef.setInput('isPresentedPagesComplete', true);
 
     fixture.detectChanges();
 
@@ -165,9 +159,9 @@ describe('PageComponent', () => {
   });
 
   it('should not offer the unit navigation while the pages are not presented completely', () => {
-    component.isLastPage = true;
-    component.showUnitNavNext = true;
-    component.isPresentedPagesComplete = false;
+    fixture.componentRef.setInput('isLastPage', true);
+    fixture.componentRef.setInput('showUnitNavNext', true);
+    fixture.componentRef.setInput('isPresentedPagesComplete', false);
 
     fixture.detectChanges();
 
@@ -175,19 +169,33 @@ describe('PageComponent', () => {
   });
 
   it('should offer the unit navigation on the completely presented last page', () => {
-    component.isLastPage = true;
-    component.showUnitNavNext = true;
-    component.isPresentedPagesComplete = true;
+    fixture.componentRef.setInput('isLastPage', true);
+    fixture.componentRef.setInput('showUnitNavNext', true);
+    fixture.componentRef.setInput('isPresentedPagesComplete', true);
 
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.directive(MockUnitNavNextComponent))).toBeTruthy();
   });
 
+  // The host changes what it allows by a message of its own, outside the page's view (#1903).
+  it('should take the unit navigation away once the host no longer allows it', () => {
+    fixture.componentRef.setInput('isLastPage', true);
+    fixture.componentRef.setInput('showUnitNavNext', true);
+    fixture.componentRef.setInput('isPresentedPagesComplete', true);
+    fixture.detectChanges();
+    expect(fixture.debugElement.query(By.directive(MockUnitNavNextComponent))).toBeTruthy();
+
+    enabledNavigationTargets.next(['PREVIOUS']);
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.directive(MockUnitNavNextComponent))).toBeNull();
+  });
+
   it('should request the unit navigation of the host', () => {
-    component.isLastPage = true;
-    component.showUnitNavNext = true;
-    component.isPresentedPagesComplete = true;
+    fixture.componentRef.setInput('isLastPage', true);
+    fixture.componentRef.setInput('showUnitNavNext', true);
+    fixture.componentRef.setInput('isPresentedPagesComplete', true);
     fixture.detectChanges();
 
     fixture.debugElement.query(By.directive(MockUnitNavNextComponent))

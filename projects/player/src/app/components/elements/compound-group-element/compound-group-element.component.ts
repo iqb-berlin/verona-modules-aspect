@@ -56,7 +56,7 @@ import { DeviceService } from '../../../services/device.service';
   selector: 'aspect-compound-group-element',
   templateUrl: './compound-group-element.component.html',
   styleUrls: ['./compound-group-element.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class CompoundGroupElementComponent extends TextInputGroupDirective implements OnInit, AfterViewInit, OnDestroy {
@@ -66,7 +66,6 @@ export class CompoundGroupElementComponent extends TextInputGroupDirective imple
   TableElement!: TableElement;
   ImageElement!: ImageElement;
 
-  isKeypadOpen: boolean = false;
   inputElement!: HTMLTextAreaElement | HTMLInputElement;
   keypadEnterKeySubscription!: Subscription;
   keypadDeleteCharactersSubscription!: Subscription;

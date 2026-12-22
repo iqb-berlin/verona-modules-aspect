@@ -9,7 +9,7 @@ import { ElementGroupInterface, ElementGroupName } from '../../../models/element
   selector: 'aspect-element-group-selection',
   templateUrl: './element-group-selection.component.html',
   styleUrls: ['./element-group-selection.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ElementGroupSelectionComponent implements OnInit {

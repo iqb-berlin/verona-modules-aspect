@@ -20,7 +20,7 @@ import { Response, ResponseStatusType } from '@iqbspecs/response/response.interf
 @Component({
   selector: 'aspect-external-app-group-element',
   templateUrl: './external-app-group-element.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ExternalAppGroupElementComponent

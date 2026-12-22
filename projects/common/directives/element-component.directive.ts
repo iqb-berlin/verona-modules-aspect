@@ -1,16 +1,25 @@
 import {
   AfterContentChecked, ChangeDetectorRef,
-  Directive, ElementRef, inject
+  Directive, ElementRef, inject, InjectionToken
 } from '@angular/core';
 import { UIElement } from 'common/models/elements/element';
 
 import { AspectError } from 'common/classes/aspect-error';
+
+/**
+ * Where the elements stand, for an application that knows it. The player provides `'player'` in its `AppModule`:
+ * a page of the player that is not open yet stands outside the document, where an element cannot find the unit
+ * around it, and no element of an `OnPush` page is checked again when the page opens (#1903). Without the token
+ * -- in the editor -- an element finds out from the page around it.
+ */
+export const ELEMENT_PROJECT = new InjectionToken<'player' | 'editor'>('ELEMENT_PROJECT');
 
 @Directive()
 export abstract class ElementComponent implements AfterContentChecked {
   abstract elementModel: UIElement;
   project!: 'player' | 'editor';
   protected readonly changeDetectorRef = inject(ChangeDetectorRef);
+  private readonly givenProject = inject(ELEMENT_PROJECT, { optional: true });
 
   /**
    * Whether an element drawn by this component begins with a line of text at its top edge.
@@ -35,13 +44,16 @@ export abstract class ElementComponent implements AfterContentChecked {
     return false;
   }
 
-  constructor(public elementRef: ElementRef) {}
+  constructor(public elementRef: ElementRef) {
+    if (this.givenProject) this.project = this.givenProject;
+  }
 
   get domElement(): Element {
     return this.elementRef.nativeElement;
   }
 
   ngAfterContentChecked(): void {
+    if (this.givenProject) return;
     const project = this.elementRef.nativeElement.closest('aspect-unit') ? 'player' : 'editor';
     if (project === this.project) return;
     this.project = project;

@@ -6,7 +6,7 @@ import { ConnectedPosition, Overlay, RepositionScrollStrategy } from '@angular/c
   selector: 'aspect-print-label',
   templateUrl: './print-label.component.html',
   styleUrl: './print-label.component.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class PrintLabelComponent {

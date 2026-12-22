@@ -19,7 +19,7 @@ import { NavigationService } from '../../../services/navigation.service';
   selector: 'aspect-action-group-element',
   templateUrl: './action-group-element.component.html',
   styleUrls: ['./action-group-element.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ActionGroupElementComponent

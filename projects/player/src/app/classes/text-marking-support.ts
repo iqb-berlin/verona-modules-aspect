@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { take, takeUntil } from 'rxjs/operators';
 import { TextMarkingUtils } from 'player/src/app/classes/text-marking-utils';
 import { NativeEventService } from 'player/src/app/services/native-event.service';
@@ -8,7 +9,9 @@ import { MarkingData } from 'common/models/marking-data';
 import { RangeSelectionService } from 'common/services/range-selection.service';
 
 export class TextMarkingSupport {
-  isMarkingBarOpen: boolean = false;
+  /* A signal, because the marking bar of the text opens by it, and it opens and closes on pointer events
+     outside the text's view (#1903). */
+  private readonly markingBarOpen = signal(false);
   selectedColor: string | null = null;
   selectedMode: 'mark' | 'delete' | null = null;
   markingBarPosition: { top: number, left: number } = { top: 0, left: 0 };
@@ -17,6 +20,15 @@ export class TextMarkingSupport {
 
   private ngUnsubscribe = new Subject<void>();
   private openMarkingBarTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  /** Whether the marking bar is shown. Position, rectangle and scroll offset are set before it opens. */
+  get isMarkingBarOpen(): boolean {
+    return this.markingBarOpen();
+  }
+
+  set isMarkingBarOpen(isOpen: boolean) {
+    this.markingBarOpen.set(isOpen);
+  }
 
   constructor(private nativeEventService: NativeEventService,
               private anchorService: AnchorService) {

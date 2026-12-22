@@ -6,7 +6,7 @@ import { PrintMode } from 'player/modules/verona/models/verona';
   selector: 'aspect-print-layout',
   templateUrl: './print-layout.component.html',
   styleUrl: './print-layout.component.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class PrintLayoutComponent {

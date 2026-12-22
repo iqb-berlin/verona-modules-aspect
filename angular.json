@@ -537,7 +537,7 @@
       "style": "scss",
       "type": "component",
       "standalone": false,
-      "changeDetection": "Eager"
+      "changeDetection": "OnPush"
     },
     "@schematics/angular:directive": {
       "type": "directive",

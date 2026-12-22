@@ -1,6 +1,6 @@
 import {
   Component, Input, OnInit, ViewChild, ViewContainerRef,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy, ChangeDetectorRef, inject
 } from '@angular/core';
 import { UIElement } from 'common/models/elements/element';
 import { ElementComponent } from 'common/directives/element-component.directive';
@@ -12,7 +12,7 @@ import { ComponentRegistry } from 'common/utils/component-registry';
   selector: 'aspect-print-element',
   templateUrl: './print-element.component.html',
   styleUrls: ['./print-element.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class PrintElementComponent implements OnInit {
@@ -25,6 +25,8 @@ export class PrintElementComponent implements OnInit {
 
   printElementComponent!: ElementComponent;
   elementComponents: ElementComponent[] = [];
+
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
     if (this.elementModel) {
@@ -39,6 +41,8 @@ export class PrintElementComponent implements OnInit {
             .subscribe((children: ElementComponent[]) => {
               setTimeout(() => {
                 this.elementComponents = [this.printElementComponent, ...children];
+                // The children announce themselves after the first draw (#1903).
+                this.changeDetectorRef.markForCheck();
               });
               children.forEach(child => {
                 child.domElement.setAttribute('data-element-id', child.elementModel.id);

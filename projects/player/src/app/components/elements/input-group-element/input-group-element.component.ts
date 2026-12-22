@@ -21,7 +21,7 @@ import { UnitStateService } from '../../../services/unit-state.service';
   selector: 'aspect-input-group-element',
   templateUrl: './input-group-element.component.html',
   styleUrls: ['./input-group-element.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class InputGroupElementComponent extends ElementFormGroupDirective implements OnInit, AfterViewInit {

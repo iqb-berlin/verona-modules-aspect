@@ -18,7 +18,7 @@ import { ElementModelElementCodeMappingService } from '../../../services/element
   selector: 'aspect-media-player-group-element',
   templateUrl: './media-player-group-element.component.html',
   styleUrls: ['./media-player-group-element.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class MediaPlayerGroupElementComponent extends ElementGroupDirective

@@ -9,7 +9,7 @@ import { MathKeyboardAdapter } from 'common/modules/math-editor/utils/math-keybo
   selector: 'aspect-math-keyboard-container',
   standalone: false,
   templateUrl: './math-keyboard-container.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './math-keyboard-container.component.scss'
 })
 export class MathKeyboardContainerComponent implements AfterViewInit, OnDestroy {

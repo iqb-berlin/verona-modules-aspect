@@ -77,6 +77,21 @@ export default [
     }
   },
   {
+    // The shared restrictions, plus a component that is checked on every event of the application (#1903).
+    files: ['projects/**/*.ts'],
+    ignores: ['projects/**/*.spec.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        ...sharedRestrictedSyntax,
+        {
+          selector: "MemberExpression[object.name='ChangeDetectionStrategy'][property.name=/^(Eager|Default)$/]",
+          message: 'Components are OnPush: a value that changes outside an input or event of the view asks for ' +
+            'its redraw, with a signal or markForCheck() (#1903).'
+        }
+      ]
+    }
+  },
+  {
     // The shared restrictions, plus an existence test beside other tests (rules.md §11).
     files: ['projects/**/*.spec.ts'],
     rules: {

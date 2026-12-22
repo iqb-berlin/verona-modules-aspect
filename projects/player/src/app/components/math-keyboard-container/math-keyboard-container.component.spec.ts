@@ -2,14 +2,13 @@ import {
   ComponentFixture, fakeAsync, TestBed, tick
 } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { createSpyObj, SpyObj } from 'common/utils/vitest-spy-object';
 import { MathKeyboardService } from 'player/src/app/services/math-keyboard.service';
 import { MathKeyboardContainerComponent } from './math-keyboard-container.component';
 
 describe('MathKeyboardContainerComponent', () => {
   let component: MathKeyboardContainerComponent;
   let fixture: ComponentFixture<MathKeyboardContainerComponent>;
-  let mathKeyboardService: SpyObj<MathKeyboardService> & { keyboardHeight: number };
+  let mathKeyboardService: MathKeyboardService;
   let addEventListener: ReturnType<typeof vi.spyOn>;
 
   /* window.mathVirtualKeyboard is provided by mathlive and cannot be replaced, so its
@@ -23,15 +22,14 @@ describe('MathKeyboardContainerComponent', () => {
     addEventListener = vi.spyOn(window.mathVirtualKeyboard, 'addEventListener');
     setKeyboardHeight(0);
 
-    mathKeyboardService = Object.assign(
-      createSpyObj<MathKeyboardService>(['scrollElement']),
-      { keyboardHeight: 0 }
-    );
-
     await TestBed.configureTestingModule({
-      declarations: [MathKeyboardContainerComponent],
-      providers: [{ provide: MathKeyboardService, useValue: mathKeyboardService }]
+      declarations: [MathKeyboardContainerComponent]
     }).compileComponents();
+
+    /* The service itself, because the container takes its height from the signal behind `keyboardHeight`
+       (#1903); only the scrolling is replaced. */
+    mathKeyboardService = TestBed.inject(MathKeyboardService);
+    vi.spyOn(mathKeyboardService, 'scrollElement').mockImplementation(() => {});
 
     fixture = TestBed.createComponent(MathKeyboardContainerComponent);
     component = fixture.componentInstance;

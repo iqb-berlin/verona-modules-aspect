@@ -107,7 +107,7 @@ describe('PrintSectionComponent', () => {
     fixture.detectChanges();
     expect(positioning()).toEqual([false]);
 
-    component.section = createSection([createElement('text-field_1')], true);
+    fixture.componentRef.setInput('section', createSection([createElement('text-field_1')], true));
     fixture.detectChanges();
     expect(positioning()).toEqual([true]);
   });

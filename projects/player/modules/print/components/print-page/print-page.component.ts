@@ -9,7 +9,7 @@ import { PagingMode, PrintMode } from 'player/modules/verona/models/verona';
   selector: 'aspect-print-page',
   templateUrl: './print-page.component.html',
   styleUrls: ['./print-page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 

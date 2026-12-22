@@ -118,7 +118,7 @@ describe('Pages reporting their visibility (#1383)', () => {
 
     component = new PagesLayoutComponent(
       { resize: new Subject<number>().asObservable() } as NativeEventService,
-      { detectChanges: () => {} } as ChangeDetectorRef,
+      { detectChanges: () => {}, markForCheck: () => {} } as ChangeDetectorRef,
       { pageIndex: new Subject<number>().asObservable() } as NavigationService,
       { vopPageNavigationCommand: new Subject<VopPageNavigationCommand>().asObservable() } as VeronaSubscriptionService,
       { pageChanged: new EventEmitter<void>() } as PageChangeService

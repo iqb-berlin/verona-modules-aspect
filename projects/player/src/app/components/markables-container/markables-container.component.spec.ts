@@ -28,6 +28,13 @@ describe('MarkablesContainerComponent', () => {
     .queryAll(By.directive(MarkableWordComponent))
     .map(debugElement => debugElement.componentInstance as MarkableWordComponent);
 
+  /** Hands the markables over as inputs, as a new text would; the container is OnPush (#1903). */
+  const show = (markables: Markable[]): void => {
+    fixture.componentRef.setInput('markables', markables);
+    fixture.componentRef.setInput('allMarkables', markables);
+    fixture.detectChanges();
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [MarkablesContainerComponent, MarkableWordComponent, MarkableDelimiterComponent]
@@ -44,61 +51,43 @@ describe('MarkablesContainerComponent', () => {
   });
 
   it('should show a word per markable', () => {
-    component.markables = [createMarkable(0, 'Lorem'), createMarkable(1, 'ipsum')];
-    component.allMarkables = component.markables;
-
-    fixture.detectChanges();
+    show([createMarkable(0, 'Lorem'), createMarkable(1, 'ipsum')]);
 
     expect(words().map(word => word.text)).toEqual(['Lorem', 'ipsum']);
   });
 
   it('should hand the content node of a markable over to its word', () => {
     const formula = document.createElement('aspect-nodeview-math-formula');
-    component.markables = [createMarkable(0, '', { contentNode: formula })];
-    component.allMarkables = component.markables;
-
-    fixture.detectChanges();
+    show([createMarkable(0, '', { contentNode: formula })]);
 
     expect(words().length).toBe(1);
     expect(words()[0].contentNode).toBe(formula);
   });
 
   it('should show nothing for a markable with neither word nor content node', () => {
-    component.markables = [createMarkable(0, '')];
-    component.allMarkables = component.markables;
-
-    fixture.detectChanges();
+    show([createMarkable(0, '')]);
 
     expect(words().length).toBe(0);
   });
 
   it('should show prefix and suffix as delimiters', () => {
-    component.markables = [createMarkable(0, 'Lorem', { prefix: '(', suffix: ') ' })];
-    component.allMarkables = component.markables;
-
-    fixture.detectChanges();
+    show([createMarkable(0, 'Lorem', { prefix: '(', suffix: ') ' })]);
 
     expect(delimiters().map(delimiter => delimiter.text)).toEqual(['(', ') ']);
   });
 
   it('should hand the marking colour over to the words', () => {
-    component.markables = [createMarkable(0, 'Lorem', { color: 'blue' })];
-    component.allMarkables = component.markables;
-
-    fixture.detectChanges();
+    show([createMarkable(0, 'Lorem', { color: 'blue' })]);
 
     expect(words()[0].markColor).toBe('yellow');
     expect(words()[0].color).toBe('blue');
   });
 
   it('should tell a delimiter about the marking of its neighbour', () => {
-    component.markables = [
+    show([
       createMarkable(0, 'Lorem', { suffix: ' ' }),
       createMarkable(1, 'ipsum', { prefix: '', color: 'blue' })
-    ];
-    component.allMarkables = component.markables;
-
-    fixture.detectChanges();
+    ]);
 
     expect(delimiters()[0].neighbourColor).toBe('blue');
   });

@@ -216,6 +216,37 @@ describe('MarkableSupport', () => {
     expect(markedWords()).toEqual(['Lorem', 'x2', 'dolor']);
   });
 
+  // The colour is chosen in the marking bar or a marking panel, after the words were drawn (#1903).
+  it('should mark in a colour chosen after the words were drawn', () => {
+    elementComponent.selectedColor.next(undefined);
+    elementComponent.markingRange = null;
+    support.createMarkables([], elementComponent);
+    applicationRef.tick();
+
+    elementComponent.selectedColor.next('yellow');
+    applicationRef.tick();
+    span(words()[1]).click();
+    applicationRef.tick();
+
+    expect(markedWords()).toEqual(['ipsum']);
+  });
+
+  /* Each text node of a text gets a container of its own, and the gap at the end of one takes the colour of the
+     first word in the next (#1903). */
+  it('should close the gap to a word marked in the next text node', () => {
+    textContainer.innerHTML = 'Lorem <b>ipsum</b>';
+    support.createMarkables(['0-0-#f9f871'], elementComponent);
+    applicationRef.tick();
+    const gap = (): HTMLElement => textContainer.querySelector('aspect-markable-delimiter span') as HTMLElement;
+    expect(gap().style.backgroundColor).toBe('');
+
+    span(words()[1]).click();
+    span(words()[1]).click();
+    applicationRef.tick();
+
+    expect(gap().style.backgroundColor).toBe('rgb(249, 248, 113)');
+  });
+
   /*
    * Destroying the words is what lets them clean up after themselves. Before the containers were
    * destroyed here, MarkableWordComponent.ngOnDestroy never ran outside of tests, so a range

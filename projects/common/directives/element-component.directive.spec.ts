@@ -2,7 +2,7 @@ import { ChangeDetectorRef, ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AspectError } from 'common/classes/aspect-error';
 import { UIElement } from 'common/models/elements/element';
-import { ElementComponent } from './element-component.directive';
+import { ELEMENT_PROJECT, ElementComponent } from './element-component.directive';
 
 /* The base class of every element component. It is abstract and has no template, so a minimal
    subclass over a real DOM node is enough - `project` is decided by where that node sits, which is
@@ -102,6 +102,19 @@ describe('ElementComponent', () => {
 
     expect(component.project).toBe('player');
     unit.remove();
+  });
+
+  /* A page of the player that is not open yet stands outside the document, and an OnPush page is not checked again
+     when it opens: the player says where its elements stand (#1903). */
+  it('should take the project the application gives, wherever the host stands', () => {
+    TestBed.overrideProvider(ELEMENT_PROJECT, { useValue: 'player' });
+    const detached = document.createElement('div');
+    const component = componentOn(detached);
+
+    expect(component.project).toBe('player');
+    component.ngAfterContentChecked();
+    expect(component.project).toBe('player');
+    expect(changeDetectorRef.markForCheck).not.toHaveBeenCalled();
   });
 
   it('should throw an AspectError carrying code and message', () => {

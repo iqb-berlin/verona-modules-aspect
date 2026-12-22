@@ -9,7 +9,7 @@ import { PrintMode } from 'player/modules/verona/models/verona';
   selector: 'aspect-print-section',
   templateUrl: './print-section.component.html',
   styleUrls: ['./print-section.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class PrintSectionComponent implements OnInit {

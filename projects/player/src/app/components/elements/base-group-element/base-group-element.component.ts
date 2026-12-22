@@ -11,7 +11,7 @@ import { ElementGroupDirective } from '../../../directives/element-group.directi
   selector: 'aspect-base-group-element',
   templateUrl: './base-group-element.component.html',
   styleUrls: ['./base-group-element.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class BaseGroupElementComponent extends ElementGroupDirective implements OnInit, AfterViewInit {

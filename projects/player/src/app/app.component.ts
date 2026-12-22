@@ -10,7 +10,7 @@ import { WakeLockService } from './services/wake-lock.service';
   selector: 'aspect-player',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class AppComponent implements OnInit {

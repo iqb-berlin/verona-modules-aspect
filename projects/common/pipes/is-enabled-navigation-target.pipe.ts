@@ -9,10 +9,12 @@ import { NavigationTargetRule } from 'common/utils/navigation-target-rule';
   name: 'isEnabledNavigationTarget'
 })
 export class IsEnabledNavigationTargetPipe implements PipeTransform {
-  /** Whether a button's action may be offered -- the rule is `NavigationTargetRule.isEnabled`. */
+  /** Whether a button's action may be offered -- the rule is `NavigationTargetRule.isEnabled`. The targets come
+      through the `async` pipe, whose `null` before a first value counts as "the host has not said", like
+      `undefined` (#1903). */
   transform(action: string | null,
             param: UnitNavParam | number | string | StateVariable | null,
-            enabledNavigationTargets: NavigationTarget[] | undefined): boolean {
-    return NavigationTargetRule.isEnabled(action, param, enabledNavigationTargets);
+            enabledNavigationTargets: NavigationTarget[] | null | undefined): boolean {
+    return NavigationTargetRule.isEnabled(action, param, enabledNavigationTargets ?? undefined);
   }
 }

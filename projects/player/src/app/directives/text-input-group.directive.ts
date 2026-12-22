@@ -1,4 +1,4 @@
-import { Directive, OnDestroy } from '@angular/core';
+import { Directive, OnDestroy, signal } from '@angular/core';
 import { ElementFormGroupDirective } from 'player/src/app/directives/element-form-group.directive';
 import { InputElement, TextInputElement, UIElement } from 'common/models/elements/element';
 import { ElementComponent } from 'common/directives/element-component.directive';
@@ -25,7 +25,9 @@ import { filter, startWith, takeUntil } from 'rxjs/operators';
 
 @Directive()
 export abstract class TextInputGroupDirective extends ElementFormGroupDirective implements OnDestroy {
-  isKeypadOpen: boolean = false;
+  /* A signal, because the floating keypad of the group opens by it, and it is set when the keypad's pause is
+     over, after the focus event that started it (#1903). */
+  private readonly keypadOpen = signal(false);
   inputElement!: HTMLTextAreaElement | HTMLInputElement | HTMLElement;
   /** The field this component put under key restriction, kept to release exactly that one again. */
   private restrictedInputElement?: HTMLElement;
@@ -37,6 +39,15 @@ export abstract class TextInputGroupDirective extends ElementFormGroupDirective 
    * dropped the keys it had taken back (#1710).
    */
   private keyToggles: number = 0;
+
+  /** Whether the keypad is open for a field of this group -- the floating keypad beside it shows only then. */
+  get isKeypadOpen(): boolean {
+    return this.keypadOpen();
+  }
+
+  set isKeypadOpen(isOpen: boolean) {
+    this.keypadOpen.set(isOpen);
+  }
 
   keypadEnterKeySubscription!: Subscription;
   keypadDeleteCharactersSubscription!: Subscription;

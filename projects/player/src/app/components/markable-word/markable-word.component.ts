@@ -1,6 +1,6 @@
 import {
   AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, Renderer2, ViewChild,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy, ChangeDetectorRef
 } from '@angular/core';
 import { TextElement } from 'common/models/elements/text';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -12,7 +12,7 @@ import { take, takeUntil } from 'rxjs/operators';
   selector: 'aspect-markable-word',
   standalone: false,
   templateUrl: './markable-word.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './markable-word.component.scss'
 })
 export class MarkableWordComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -21,7 +21,8 @@ export class MarkableWordComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() contentNode: Node | null = null;
   @Input() markingRange!: BehaviorSubject<MarkingRange | null> | null;
   @Input() color!: string | null;
-  @Input() markColor!: string | undefined;
+  /** The colour marking is done in; `null` while the `async` pipe of the container has no value yet. */
+  @Input() markColor!: string | null | undefined;
   @Output() colorChange = new EventEmitter<string | null>();
 
   @ViewChild('wordRef') wordRef!: ElementRef<HTMLSpanElement>;
@@ -29,13 +30,19 @@ export class MarkableWordComponent implements OnInit, AfterViewInit, OnDestroy {
   private ngUnsubscribe = new Subject<void>();
   private cleanMarkingTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(private nativeEventService: NativeEventService, private renderer: Renderer2) {}
+  constructor(private nativeEventService: NativeEventService,
+              private renderer: Renderer2,
+              private changeDetectorRef: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     if (this.markingRange) {
       this.markingRange
         .pipe(takeUntil(this.ngUnsubscribe))
-        .subscribe(() => this.applyRangeColor());
+        .subscribe(() => {
+          this.applyRangeColor();
+          // The range is shared by all words of the text and changed by a click on another one (#1903).
+          this.changeDetectorRef.markForCheck();
+        });
     }
   }
 

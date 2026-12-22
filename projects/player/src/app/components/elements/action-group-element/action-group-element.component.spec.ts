@@ -1,6 +1,6 @@
 /* eslint-disable max-classes-per-file */
 import {
-  Component, Directive, EventEmitter, Input, Output, Pipe, PipeTransform,
+  Component, Directive, EventEmitter, Input, Output,
   ChangeDetectionStrategy
 } from '@angular/core';
 import {
@@ -19,17 +19,9 @@ import { NavigationService } from 'player/src/app/services/navigation.service';
 import { StateVariableStateService } from 'player/src/app/services/state-variable-state.service';
 import { UnitStateService } from 'player/src/app/services/unit-state.service';
 import { CastPipe } from 'player/src/app/pipes/cast.pipe';
+import { IsEnabledNavigationTargetPipe } from 'common/pipes/is-enabled-navigation-target.pipe';
+import { NavigationTarget } from 'player/modules/verona/models/verona';
 import { ActionGroupElementComponent } from './action-group-element.component';
-
-@Pipe({
-  name: 'isEnabledNavigationTarget',
-  standalone: false
-})
-class MockIsEnabledNavigationTarget implements PipeTransform {
-  transform(): boolean {
-    return true;
-  }
-}
 
 @Component({
   selector: 'aspect-button',
@@ -68,7 +60,9 @@ describe('ActionGroupElementComponent', () => {
   let fixture: ComponentFixture<ActionGroupElementComponent>;
   let unitStateService: SpyObj<UnitStateService>;
   let veronaPostService: SpyObj<VeronaPostService>;
-  let navigationService: SpyObj<NavigationService>;
+  let navigationService: SpyObj<NavigationService> & {
+    enabledNavigationTargets: BehaviorSubject<NavigationTarget[] | undefined>
+  };
   let anchorService: SpyObj<AnchorService>;
   let stateVariableStateService: SpyObj<StateVariableStateService>;
 
@@ -87,7 +81,7 @@ describe('ActionGroupElementComponent', () => {
     veronaPostService = createSpyObj<VeronaPostService>(['sendVopUnitNavigationRequestedNotification']);
     navigationService = Object.assign(
       createSpyObj<NavigationService>(['setPage']),
-      { enabledNavigationTargets: new BehaviorSubject<string[]>(['NEXT']) }
+      { enabledNavigationTargets: new BehaviorSubject<NavigationTarget[] | undefined>(['NEXT']) }
     );
     anchorService = createSpyObj<AnchorService>(['toggleAnchor', 'showAnchor', 'hideAllAnchors']);
     stateVariableStateService = createSpyObj<StateVariableStateService>(['changeElementCodeValue']);
@@ -98,7 +92,7 @@ describe('ActionGroupElementComponent', () => {
         ButtonStubComponent,
         TriggerStubComponent,
         MockInViewDetectionDirective,
-        MockIsEnabledNavigationTarget,
+        IsEnabledNavigationTargetPipe,
         CastPipe
       ],
       providers: [
@@ -134,6 +128,21 @@ describe('ActionGroupElementComponent', () => {
 
     expect(unitStateService.registerElementCode)
       .toHaveBeenCalledWith('button_1', 'button_1', null, component.elementComponent.domElement, 1);
+  });
+
+  // The host changes what it allows by a message of its own, outside the element's view (#1903).
+  it('should hide a unit navigation button once the host no longer allows its target', () => {
+    const elementModel = createButton();
+    elementModel.action = 'unitNav';
+    elementModel.actionParam = 'next';
+    initComponent(elementModel);
+    const button = (): HTMLElement => fixture.debugElement.query(By.directive(ButtonStubComponent)).nativeElement;
+    expect(button().classList).not.toContain('hide-navigation');
+
+    navigationService.enabledNavigationTargets.next(['PREVIOUS']);
+    fixture.detectChanges();
+
+    expect(button().classList).toContain('hide-navigation');
   });
 
   it('should request the unit navigation of the host', () => {

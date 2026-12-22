@@ -159,6 +159,17 @@ describe('MarkableWordComponent', () => {
     expect(colorChanges).toEqual(['#f9f871']);
   });
 
+  // The range is closed by a click on another word, outside this word's view (#1903).
+  it('should show its marking once a range closed elsewhere takes it in', () => {
+    const markingRange = new BehaviorSubject<MarkingRange | null>(null);
+    initComponent('yellow', markingRange);
+
+    markingRange.next({ first: 0, second: 2 });
+    fixture.detectChanges();
+
+    expect(word().style.backgroundColor).toBe('rgb(249, 248, 113)');
+  });
+
   it('should mark itself for a range that was selected backwards', () => {
     const markingRange = new BehaviorSubject<MarkingRange | null>(null);
     initComponent('yellow', markingRange);

@@ -1,6 +1,6 @@
 import {
   AfterViewInit, Component, OnDestroy, OnInit, ViewChild,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy, ChangeDetectorRef
 } from '@angular/core';
 import { ElementComponent } from 'common/directives/element-component.directive';
 import { MarkingPanelElement } from 'common/models/elements/marking-panel';
@@ -30,7 +30,7 @@ type KeyInputCell = { inputElement: HTMLElement; row: MathTableRow; cell: MathTa
   selector: 'aspect-interactive-group-element',
   templateUrl: './interactive-group-element.component.html',
   styleUrls: ['./interactive-group-element.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class InteractiveGroupElementComponent
@@ -66,7 +66,8 @@ export class InteractiveGroupElementComponent
     public keypadService: KeypadService,
     private keyboardService: KeyboardService,
     private deviceService: DeviceService,
-    public markingPanelService: MarkingPanelService
+    public markingPanelService: MarkingPanelService,
+    private changeDetectorRef: ChangeDetectorRef
   ) {
     super();
     this.subscribeToMarkingColorChanged();
@@ -125,6 +126,8 @@ export class InteractiveGroupElementComponent
         if (markingColor.markingPanels.includes(this.elementModel.id)) {
           this.selectedColor = markingColor.color;
           this.markingMode = markingColor.markingMode;
+          // The colour is chosen in a text, which may stand on another page (#1903).
+          this.changeDetectorRef.markForCheck();
         }
       });
   }
@@ -135,6 +138,8 @@ export class InteractiveGroupElementComponent
       .subscribe(markingRangeData => {
         this.showHint = markingRangeData.markingPanels.includes(this.elementModel.id) &&
           !!markingRangeData.markingRange && markingRangeData.markingRange.second === null;
+        // The range is started by a click on a word of a text, outside this view (#1903).
+        this.changeDetectorRef.markForCheck();
       });
   }
 
@@ -177,6 +182,8 @@ export class InteractiveGroupElementComponent
           this.subscribeForKeypadEvents(focusedTextInput);
         }
         this.isKeypadOpen = this.keypadService.isOpen;
+        // Set when the keypad's pause is over, after the focus event that started it (#1903).
+        this.changeDetectorRef.markForCheck();
       });
     }
   }

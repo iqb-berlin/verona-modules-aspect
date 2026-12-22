@@ -8,8 +8,6 @@ import { MathFieldComponent } from 'common/components/elements/math-field/math-f
   providedIn: 'root'
 })
 export class MathKeyboardService extends ScrollToInputService {
-  isOpen: boolean = false;
-
   /**
    * Opens the formula keyboard for a field that has the focus, closes it when the field it is open for
    * loses the focus (a focus out of any other field leaves it as it is), and returns the

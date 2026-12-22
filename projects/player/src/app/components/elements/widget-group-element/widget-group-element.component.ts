@@ -23,7 +23,7 @@ import { ElementModelElementCodeMappingService } from '../../../services/element
   selector: 'aspect-widget-group-element',
   templateUrl: './widget-group-element.component.html',
   styleUrls: ['./widget-group-element.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class WidgetGroupElementComponent

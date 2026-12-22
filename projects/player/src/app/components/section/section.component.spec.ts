@@ -97,7 +97,7 @@ describe('SectionComponent', () => {
     fixture.detectChanges();
     expect(positioning()).toEqual([true]);
 
-    component.section = createSection([createElement('text-field_1')], false);
+    fixture.componentRef.setInput('section', createSection([createElement('text-field_1')], false));
     fixture.detectChanges();
     expect(positioning()).toEqual([false]);
   });
@@ -156,7 +156,7 @@ describe('SectionComponent', () => {
 
   it('should keep the number at the top of a static section', () => {
     component.sectionNumbering = { enableSectionNumbering: true, sectionNumberingPosition: 'left' };
-    component.section = createSection([createElement('text-field_1')], false);
+    fixture.componentRef.setInput('section', createSection([createElement('text-field_1')], false));
 
     fixture.detectChanges();
 

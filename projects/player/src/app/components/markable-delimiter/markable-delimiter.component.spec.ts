@@ -9,8 +9,8 @@ describe('MarkableDelimiterComponent', () => {
   const delimiter = (): HTMLElement => fixture.debugElement.query(By.css('span')).nativeElement;
 
   const setColors = (color: string | null, neighbourColor: string | null): void => {
-    component.color = color;
-    component.neighbourColor = neighbourColor;
+    fixture.componentRef.setInput('color', color);
+    fixture.componentRef.setInput('neighbourColor', neighbourColor);
     fixture.detectChanges();
   };
 
@@ -27,7 +27,7 @@ describe('MarkableDelimiterComponent', () => {
   });
 
   it('should show its text', () => {
-    component.text = ', ';
+    fixture.componentRef.setInput('text', ', ');
 
     fixture.detectChanges();
 

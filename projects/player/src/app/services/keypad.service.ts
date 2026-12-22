@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { TextInputComponentType } from 'player/src/app/models/text-input-component.type';
 import { MathTableComponent } from 'common/components/elements/math-table/math-table.component';
 import {
@@ -10,7 +10,17 @@ import { InputService } from './input-service';
   providedIn: 'root'
 })
 export class KeypadService extends InputService {
-  position: 'floating' | 'right' = 'floating';
+  /* A signal, because the player layout and the floating keypad decide by it where the keypad stands (#1903). */
+  private readonly positionState = signal<'floating' | 'right'>('floating');
+
+  /** Where the keypad stands: beside the field, or at the right edge of the player. */
+  get position(): 'floating' | 'right' {
+    return this.positionState();
+  }
+
+  set position(position: 'floating' | 'right') {
+    this.positionState.set(position);
+  }
 
   /**
    * Opens the keypad for a field that has just taken the focus, or closes it, and resolves with the

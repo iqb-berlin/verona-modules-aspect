@@ -50,7 +50,7 @@ describe('PagesLayoutComponent', () => {
 
     component = new PagesLayoutComponent(
       { resize: resize.asObservable() } as NativeEventService,
-      { detectChanges: () => {} } as ChangeDetectorRef,
+      { detectChanges: () => {}, markForCheck: () => {} } as ChangeDetectorRef,
       { pageIndex: pageIndex.asObservable() } as NavigationService,
       { vopPageNavigationCommand: vopPageNavigationCommand.asObservable() } as VeronaSubscriptionService,
       pageChangeService as PageChangeService

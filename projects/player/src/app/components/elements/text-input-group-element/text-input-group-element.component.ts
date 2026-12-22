@@ -27,7 +27,7 @@ import { KeypadService } from '../../../services/keypad.service';
   selector: 'aspect-text-input-group-element',
   templateUrl: './text-input-group-element.component.html',
   styleUrls: ['./text-input-group-element.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 

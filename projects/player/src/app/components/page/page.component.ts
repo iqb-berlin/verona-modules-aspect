@@ -12,7 +12,7 @@ import { NavigationService } from 'player/src/app/services/navigation.service';
   selector: 'aspect-page',
   templateUrl: './page.component.html',
   styleUrls: ['./page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 

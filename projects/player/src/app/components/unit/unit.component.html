@@ -15,7 +15,7 @@
                          [hasScrollPages]="(pages | scrollPages).length > 0"
                          [scrollPageMode]="playerConfig.pagingMode || 'SEPARATE'"
                          [showUnitNavNext]="showUnitNavNext"
-                         [isPresentedPagesComplete]="presentationProgressStatus.value === 'COMPLETE'">
+                         [isPresentedPagesComplete]="(presentationProgressStatus | async) === 'COMPLETE'">
     </aspect-pages-layout>
   </aspect-player-layout>
 } @else if (pages.length) {

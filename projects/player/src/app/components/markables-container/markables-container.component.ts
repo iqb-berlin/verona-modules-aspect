@@ -10,7 +10,7 @@ import { MarkingRange } from 'common/models/marking-data';
   selector: 'aspect-markables-container',
   standalone: false,
   templateUrl: './markables-container.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './markables-container.component.scss'
 })
 export class MarkablesContainerComponent {

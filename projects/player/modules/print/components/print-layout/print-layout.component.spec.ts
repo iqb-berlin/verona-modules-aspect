@@ -60,7 +60,7 @@ describe('PrintLayoutComponent', () => {
   });
 
   it('should print a page per unit page', () => {
-    component.pages = [createPage(), createPage()];
+    fixture.componentRef.setInput('pages', [createPage(), createPage()]);
 
     fixture.detectChanges();
 
@@ -68,7 +68,7 @@ describe('PrintLayoutComponent', () => {
   });
 
   it('should number the printed pages consecutively', () => {
-    component.pages = [createPage(), createPage(), createPage()];
+    fixture.componentRef.setInput('pages', [createPage(), createPage(), createPage()]);
 
     fixture.detectChanges();
 
@@ -76,9 +76,11 @@ describe('PrintLayoutComponent', () => {
   });
 
   it('should hand print mode and section numbering over to every page', () => {
-    component.pages = [createPage()];
-    component.printMode = 'ON_WITH_IDS';
-    component.sectionNumbering = { enableSectionNumbering: true, sectionNumberingPosition: 'left' };
+    fixture.componentRef.setInput('pages', [createPage()]);
+    fixture.componentRef.setInput('printMode', 'ON_WITH_IDS');
+    fixture.componentRef.setInput('sectionNumbering', {
+      enableSectionNumbering: true, sectionNumberingPosition: 'left'
+    });
 
     fixture.detectChanges();
 

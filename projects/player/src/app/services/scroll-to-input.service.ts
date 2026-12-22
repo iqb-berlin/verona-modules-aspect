@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { InputService } from 'player/src/app/services/input-service';
 
 /**
@@ -9,12 +9,22 @@ import { InputService } from 'player/src/app/services/input-service';
   providedIn: 'root'
 })
 export abstract class ScrollToInputService extends InputService {
+  /* A signal, because the container of the formula keyboard takes this height, and the keyboard reports it
+     through an event of its own (#1903). */
+  private readonly height = signal(0);
+
   /**
    * How much of the screen the aid takes. `KeyboardService` sets it when it opens and never puts it
    * back -- after the first open it keeps the last height, closed or not, and only `scrollElement`'s
    * `isOpen` guard keeps that from mattering. `MathKeyboardService` re-measures it and does return to 0.
    */
-  keyboardHeight: number = 0;
+  get keyboardHeight(): number {
+    return this.height();
+  }
+
+  set keyboardHeight(height: number) {
+    this.height.set(height);
+  }
 
   /**
    * Scrolls the field into the part of the screen the aid leaves free -- centred if it fits there,

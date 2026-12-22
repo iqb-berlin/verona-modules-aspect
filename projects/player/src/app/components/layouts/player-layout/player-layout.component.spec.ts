@@ -5,8 +5,14 @@ import {
 import { AlwaysVisiblePagePipe } from 'player/src/app/pipes/always-visible-page.pipe';
 import { ScrollPagesPipe } from 'common/pipes/scroll-pages.pipe';
 import {
-  Component, Directive, Input, ChangeDetectionStrategy
+  Component, Directive, EventEmitter, Input, Output, ChangeDetectionStrategy
 } from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { InputAssistancePreset } from 'common/models/input-element-interfaces';
+import { TextInputComponentType } from 'player/src/app/models/text-input-component.type';
+import { HasReturnKeyPipe } from 'player/src/app/pipes/has-return-key.pipe';
+import { InputAssistanceCustomKeysPipe } from 'player/src/app/pipes/input-assistance-custom-keys.pipe';
+import { InputAssistanceCustomStylePipe } from 'player/src/app/pipes/input-assistance-custom-style.pipe';
 import { Page } from 'common/models/page';
 import { APIService } from 'common/shared.module';
 import { PagingMode } from 'player/modules/verona/models/verona';
@@ -59,6 +65,35 @@ describe('PlayerLayoutComponent', () => {
   })
   class MockMathKeyboardContainerComponent {}
 
+  @Component({ selector: 'aspect-keypad', template: '', standalone: false })
+  class MockKeypadComponent {
+    @Input() preset!: InputAssistancePreset;
+    @Input() customStyle!: unknown;
+    @Input() customKeys!: string;
+    @Input() position!: 'floating' | 'right';
+    @Input() hasArrowKeys!: boolean;
+    @Input() hasReturnKey!: boolean;
+    @Input() hasBackspaceKey!: boolean;
+    @Input() keyStyle!: 'round' | 'square';
+    @Output() backSpaceClicked = new EventEmitter();
+    @Output() keyClicked = new EventEmitter<string>();
+    @Output() select = new EventEmitter<string>();
+  }
+
+  /** A field that asks for the keypad at the right edge. */
+  const field = (hasArrowKeys: boolean): TextInputComponentType => ({
+    elementModel: {
+      type: 'text-field',
+      inputAssistancePreset: 'numbers',
+      inputAssistancePosition: 'right',
+      inputAssistanceCustomKeys: '',
+      hasArrowKeys
+    }
+  }) as unknown as TextInputComponentType;
+
+  const keypad = (): MockKeypadComponent | undefined => fixture.debugElement
+    .query(By.directive(MockKeypadComponent))?.componentInstance;
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
@@ -67,7 +102,11 @@ describe('PlayerLayoutComponent', () => {
         AlwaysVisiblePagePipe,
         ScrollPagesPipe,
         PlayerStateStubDirective,
-        MockMathKeyboardContainerComponent
+        MockMathKeyboardContainerComponent,
+        MockKeypadComponent,
+        HasReturnKeyPipe,
+        InputAssistanceCustomKeysPipe,
+        InputAssistanceCustomStylePipe
       ],
       imports: [
         BrowserAnimationsModule
@@ -121,6 +160,41 @@ describe('PlayerLayoutComponent', () => {
     expect(component.isKeyboardAnimationDisabled).toBe(true);
     tick(200);
     expect(component.isKeyboardAnimationDisabled).toBe(false);
+  }));
+
+  // The keypad opens after its pause, outside any event of the layout (#1903).
+  it('should show the keypad at the right edge once it opens for a field', () => {
+    expect(keypad()).toBeUndefined();
+
+    keypadService.open(document.createElement('input'), field(false));
+    fixture.detectChanges();
+
+    expect(keypad()?.position).toBe('right');
+  });
+
+  it('should give the keypad the keys of the field it is opened for next', () => {
+    keypadService.open(document.createElement('input'), field(false));
+    fixture.detectChanges();
+
+    keypadService.open(document.createElement('input'), field(true));
+    fixture.detectChanges();
+
+    expect(keypad()?.hasArrowKeys).toBe(true);
+  });
+
+  // The pause after a toggle ends outside the layout's view; the next toggle slides again (#1903).
+  it('should let the keypad slide again once the pause after a quick toggle is over', fakeAsync(() => {
+    keypadService.open(document.createElement('input'), field(false));
+    keypadService.willToggle.emit(true);
+    keypadService.willToggle.emit(false);
+    fixture.detectChanges();
+    const keypadHost = (): HTMLElement => fixture.debugElement.query(By.directive(MockKeypadComponent)).nativeElement;
+    expect(keypadHost().classList).toContain('ng-animate-disabled');
+
+    tick(200);
+    fixture.detectChanges();
+
+    expect(keypadHost().classList).not.toContain('ng-animate-disabled');
   }));
 
   it('should stop reacting on toggles after destruction', fakeAsync(() => {

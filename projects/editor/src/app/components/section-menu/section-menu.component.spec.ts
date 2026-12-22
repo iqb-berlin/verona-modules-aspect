@@ -16,7 +16,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { LikertElement } from 'common/models/elements/likert';
 import {
   LikertRowElement
@@ -82,6 +82,7 @@ describe('SectionMenuComponent', () => {
     clipboard = createSpyObj<Clipboard>(['copy']);
     selectionService = new SelectionService();
     unitServiceMock = {
+      unitChanged: new Subject<void>(),
       expertMode: true,
       savedSectionCode: undefined,
       unit: {
@@ -329,7 +330,7 @@ describe('SectionMenuComponent', () => {
 
     it('should offer moving the first section of a page onto a regular page before it', () => {
       pages.unshift(new EditorPage());
-      component.pageIndex = 1;
+      fixture.componentRef.setInput('pageIndex', 1);
       fixture.detectChanges();
 
       expect(hasMoveUpButton()).toBe(true);
@@ -341,7 +342,7 @@ describe('SectionMenuComponent', () => {
       const alwaysVisiblePage = new EditorPage();
       alwaysVisiblePage.alwaysVisible = true;
       pages.unshift(alwaysVisiblePage);
-      component.pageIndex = 1;
+      fixture.componentRef.setInput('pageIndex', 1);
       fixture.detectChanges();
 
       expect(hasMoveUpButton()).toBe(false);

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { UIElement } from 'common/models/elements/element';
 import { Section } from 'common/models/section';
@@ -26,8 +26,10 @@ import {
   providedIn: 'root'
 })
 export class SelectionService {
-  selectedPageIndex: number = 0;
-  selectedSectionIndex: number = 0;
+  /* Signals, because the canvas and its menus show which page and section are selected, and whoever writes the
+     two indices does not know them (#1903). */
+  private readonly pageIndex = signal(0);
+  private readonly sectionIndex = signal(0);
   private _selectedElements!: BehaviorSubject<UIElement[]>;
   selectedElementComponents: (ElementOverlay | ClozeChildOverlayComponent | TableChildOverlay)[] = [];
   /**
@@ -80,6 +82,22 @@ export class SelectionService {
    * section's visibility rules takes the author there (#1520). The section that renders it takes the request.
    */
   requestedSection = new BehaviorSubject<{ pageIndex: number; sectionIndex: number } | null>(null);
+
+  get selectedPageIndex(): number {
+    return this.pageIndex();
+  }
+
+  set selectedPageIndex(index: number) {
+    this.pageIndex.set(index);
+  }
+
+  get selectedSectionIndex(): number {
+    return this.sectionIndex();
+  }
+
+  set selectedSectionIndex(index: number) {
+    this.sectionIndex.set(index);
+  }
 
   constructor() {
     this._selectedElements = new BehaviorSubject([] as UIElement[]);

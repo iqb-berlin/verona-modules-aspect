@@ -9,14 +9,17 @@ import { ElementOverlay } from 'editor/src/app/directives/element-overlay.direct
 import {
   DynamicSectionHelperGridComponent
 } from 'editor/src/app/components/dynamic-section-helper-grid/dynamic-section-helper-grid.component';
+import {
+  UnitDependentComponent
+} from 'editor/src/app/directives/unit-dependent-component.directive';
 
 @Component({
   selector: 'aspect-editor-dynamic-section',
   standalone: false,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dynamic-section.component.html'
 })
-export class DynamicSectionComponent {
+export class DynamicSectionComponent extends UnitDependentComponent {
   @Input() section!: Section;
   @Input() sectionIndex!: number;
   @Input() pageIndex!: number;
@@ -31,5 +34,7 @@ export class DynamicSectionComponent {
   @ViewChild(DynamicSectionHelperGridComponent) helperGrid!: DynamicSectionHelperGridComponent;
   @ViewChildren('elementComponent') childElementComponents!: QueryList<ElementOverlay>;
 
-  constructor(protected dragNDropService: DragNDropService) { }
+  constructor(protected dragNDropService: DragNDropService) {
+    super();
+  }
 }

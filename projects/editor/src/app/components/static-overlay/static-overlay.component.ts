@@ -8,7 +8,7 @@ import { ElementOverlay } from 'editor/src/app/directives/element-overlay.direct
   selector: 'aspect-editor-static-overlay',
   standalone: false,
   templateUrl: './static-overlay.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./static-overlay.component.scss']
 })
 export class StaticOverlayComponent extends ElementOverlay {

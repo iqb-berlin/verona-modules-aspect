@@ -1,8 +1,7 @@
 import {
-  AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, QueryList, ViewChildren,
+  AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, QueryList, ViewChildren,
   ChangeDetectionStrategy
 } from '@angular/core';
-import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
@@ -16,15 +15,18 @@ import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { SectionCounter } from 'common/utils/section-counter';
 import { PositionedUIElement } from 'common/models/ui-element-interfaces';
 import { EditorSection } from 'editor/src/app/models/editor-section';
+import {
+  UnitDependentComponent
+} from 'editor/src/app/directives/unit-dependent-component.directive';
 
 @Component({
   selector: 'aspect-editor-section-view',
   standalone: false,
   templateUrl: './section.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./section.component.scss']
 })
-export class SectionComponent implements AfterViewInit, OnDestroy {
+export class SectionComponent extends UnitDependentComponent implements AfterViewInit {
   /** How long a revealed element keeps its highlight, in milliseconds. */
   private static readonly REVEAL_HIGHLIGHT_DURATION = 2000;
 
@@ -41,13 +43,14 @@ export class SectionComponent implements AfterViewInit, OnDestroy {
 
   sectionCounter: number | undefined;
   highlightedElementComponent: ElementOverlay | undefined;
-  private ngUnsubscribe = new Subject<void>();
 
   constructor(public selectionService: SelectionService,
               public unitService: UnitService,
               public elementService: ElementService,
               public sectionService: SectionService,
-              private hostElement: ElementRef<HTMLElement>) { }
+              private hostElement: ElementRef<HTMLElement>) {
+    super();
+  }
 
   /**
    * Takes an element request once the overlays exist. Subscribing only now is what lets the tabbed view work: a
@@ -96,11 +99,6 @@ export class SectionComponent implements AfterViewInit, OnDestroy {
     elementComponent.highlight(SectionComponent.REVEAL_HIGHLIGHT_DURATION);
   }
 
-  ngOnDestroy(): void {
-    this.ngUnsubscribe.next();
-    this.ngUnsubscribe.complete();
-  }
-
   updateSectionCounter(): void {
     this.sectionCounter = undefined;
     if (this.unitService.unit.enableSectionNumbering &&
@@ -108,6 +106,8 @@ export class SectionComponent implements AfterViewInit, OnDestroy {
         !this.section.ignoreNumbering) {
       this.sectionCounter = SectionCounter.getNext();
     }
+    // The page view asks for this, after the change that renumbers has long been drawn.
+    this.changeDetectorRef.markForCheck();
   }
 
   selectElement(elementID: string): void {

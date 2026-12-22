@@ -61,17 +61,20 @@ describe('PageViewComponent', () => {
   let sectionService: SpyObj<SectionService>;
   let unitService: SpyObj<UnitService>;
   let sectionCountUpdated: Subject<void>;
+  let unitChanged: Subject<void>;
   let page: EditorPage;
 
   beforeEach(async () => {
     page = new EditorPage();
     page.addSection();
     sectionCountUpdated = new Subject<void>();
+    unitChanged = new Subject<void>();
     sectionService = createSpyObj<SectionService>(['addSection']);
     selectionService = new SelectionService();
     unitService = createSpyObj<UnitService>(['moveSectionToNewpage', 'collapsePage']);
     Object.assign(unitService, {
       sectionCountUpdated,
+      unitChanged,
       unit: { pages: [page], showUnitNavNext: false }
     });
 
@@ -147,13 +150,14 @@ describe('PageViewComponent', () => {
      must not do while the page before it is the permanently visible one (#1298). */
   it('should not offer removing the page break in front of the permanently visible page', () => {
     const collapseButton = (): HTMLButtonElement => fixture.nativeElement.querySelectorAll('button')[1];
-    component.pageIndex = 1;
+    fixture.componentRef.setInput('pageIndex', 1);
     unitService.unit.pages = [new EditorPage(), page];
     fixture.detectChanges();
 
     expect(collapseButton().disabled).toBe(false);
 
     unitService.unit.pages[0].alwaysVisible = true;
+    unitChanged.next();
     fixture.detectChanges();
 
     expect(collapseButton().disabled).toBe(true);
@@ -165,7 +169,7 @@ describe('PageViewComponent', () => {
   it('should not offer removing the page break behind a permanently visible page at any index', () => {
     const alwaysVisible = new EditorPage();
     alwaysVisible.alwaysVisible = true;
-    component.pageIndex = 2;
+    fixture.componentRef.setInput('pageIndex', 2);
     unitService.unit.pages = [new EditorPage(), alwaysVisible, page];
     fixture.detectChanges();
 

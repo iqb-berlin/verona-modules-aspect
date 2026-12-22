@@ -1,8 +1,7 @@
 import {
-  Component, OnDestroy, Input, Output, EventEmitter, ViewChild, ElementRef,
+  Component, Input, Output, EventEmitter, ViewChild, ElementRef,
   ChangeDetectionStrategy
 } from '@angular/core';
-import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { TranslateService } from '@ngx-translate/core';
@@ -16,6 +15,9 @@ import { UnitService } from 'editor/src/app/services/unit.service';
 import { DialogService } from 'editor/src/app/services/dialog.service';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { VisibilityRuleTarget, VisibilityRuleTargets } from 'editor/src/app/utils/visibility-rule-targets';
+import {
+  UnitDependentComponent
+} from 'editor/src/app/directives/unit-dependent-component.directive';
 
 /**
  * One row of the element list.
@@ -36,10 +38,10 @@ export interface SectionElementEntry {
   selector: 'aspect-section-menu',
   standalone: false,
   templateUrl: './section-menu.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./section-menu.component.scss']
 })
-export class SectionMenuComponent implements OnDestroy {
+export class SectionMenuComponent extends UnitDependentComponent {
   @Input() section!: EditorSection;
   @Input() sectionIndex!: number;
   @Input() lastSectionIndex!: number;
@@ -49,7 +51,6 @@ export class SectionMenuComponent implements OnDestroy {
   @Output() elementHoverEnd = new EventEmitter();
 
   @ViewChild('colorPicker') colorPicker!: ElementRef;
-  private ngUnsubscribe = new Subject<void>();
 
   sectionElements: SectionElementEntry[] = [];
 
@@ -63,7 +64,9 @@ export class SectionMenuComponent implements OnDestroy {
               private messageService: MessageService,
               private idService: IDService,
               private translateService: TranslateService,
-              private clipboard: Clipboard) { }
+              private clipboard: Clipboard) {
+    super();
+  }
 
   updateModel(
     property: string, value: string | number | boolean | VisibilityRule[] | { value: number; unit: string }[]
@@ -178,11 +181,6 @@ export class SectionMenuComponent implements OnDestroy {
 
   openColorPicker(): void {
     this.colorPicker.nativeElement.click();
-  }
-
-  ngOnDestroy(): void {
-    this.ngUnsubscribe.next();
-    this.ngUnsubscribe.complete();
   }
 
   copySection() {

@@ -5,7 +5,7 @@ import { AngularNodeViewComponent } from 'ngx-tiptap';
   selector: 'aspect-nodeview-button',
   templateUrl: './button-nodeview.component.html',
   styleUrls: ['./button-nodeview.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ButtonNodeviewComponent extends AngularNodeViewComponent { }

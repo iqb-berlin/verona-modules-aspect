@@ -136,7 +136,11 @@ export abstract class ElementOverlay implements OnInit, OnDestroy {
        report names no element; an element nothing changed on draws the same again (#1903). */
     this.unitService.elementPropertyUpdated
       .pipe(takeUntil(this.ngUnsubscribe))
-      .subscribe(() => this.childComponent.instance.markForCheck());
+      .subscribe(() => {
+        // The overlay itself shows the element's position and size.
+        this.changeDetectorRef.markForCheck();
+        this.childComponent.instance.markForCheck();
+      });
 
     this.unitService.presetValueUpdated
       .pipe(takeUntil(this.ngUnsubscribe))
@@ -167,15 +171,18 @@ export abstract class ElementOverlay implements OnInit, OnDestroy {
 
   highlight(duration?: number): void {
     this.temporaryHighlight = true;
+    this.changeDetectorRef.markForCheck();
     if (duration) {
       setTimeout(() => {
         this.temporaryHighlight = false;
+        this.changeDetectorRef.markForCheck();
       }, duration);
     }
   }
 
   removeHighlight(): void {
     this.temporaryHighlight = false;
+    this.changeDetectorRef.markForCheck();
   }
 
   selectElement(event?: MouseEvent): void {
@@ -197,6 +204,7 @@ export abstract class ElementOverlay implements OnInit, OnDestroy {
 
   setInteractionEnabled(isEnabled: boolean): void {
     this.preventInteraction = !isEnabled;
+    this.changeDetectorRef.markForCheck();
     if (this.childComponent.instance instanceof ClozeComponent ||
       this.childComponent.instance instanceof TableComponent) {
       this.childComponent.instance.editorMode = !isEnabled;

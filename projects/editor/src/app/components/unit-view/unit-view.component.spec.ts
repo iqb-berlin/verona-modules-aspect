@@ -94,6 +94,7 @@ describe('UnitViewComponent', () => {
     ]);
     Object.assign(unitService, {
       pageOrderChanged,
+      unitChanged: new Subject<void>(),
       hintIndicator,
       allowExpertMode: true,
       expertMode: true,
@@ -179,6 +180,18 @@ describe('UnitViewComponent', () => {
     expect(component.pagesLoaded).toBe(true);
   }));
 
+  it('should take the tabs out of the page and put them back', fakeAsync(() => {
+    const tabs = (): Element | null => fixture.nativeElement.querySelector('mat-tab-group');
+
+    pageOrderChanged.next();
+    fixture.detectChanges();
+    expect(tabs()).toBeNull();
+
+    tick();
+    fixture.detectChanges();
+    expect(tabs()).not.toBeNull();
+  }));
+
   it('should toggle between list and single page mode', () => {
     component.toggleViewMode();
     expect(component.showPagesAsList).toBe(false);
@@ -231,6 +244,7 @@ describe('UnitViewComponent', () => {
     const alwaysVisiblePage = new EditorPage();
     alwaysVisiblePage.alwaysVisible = true;
     unitService.unit.pages = [alwaysVisiblePage, ...pages];
+    unitService.unitChanged.next();
     fixture.detectChanges();
 
     const rendered = renderedPageViews();

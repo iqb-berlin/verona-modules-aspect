@@ -1,5 +1,5 @@
 import {
-  Component, OnDestroy, OnInit, ChangeDetectionStrategy
+  Component, OnInit, ChangeDetectionStrategy
 } from '@angular/core';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { PageChangeService } from 'common/services/page-change.service';
@@ -7,19 +7,22 @@ import { PageService } from 'editor/src/app/services/page.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { takeUntil } from 'rxjs/operators';
-import { merge, Subject } from 'rxjs';
+import { merge } from 'rxjs';
 import { OverviewDialogComponent } from 'editor/src/app/components/dialogs/overview-dialog/overview-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { DialogService } from 'editor/src/app/services/dialog.service';
+import {
+  UnitDependentComponent
+} from 'editor/src/app/directives/unit-dependent-component.directive';
 
 @Component({
   selector: 'aspect-editor-unit-view',
   templateUrl: './unit-view.component.html',
   styleUrls: ['./unit-view.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
-export class UnitViewComponent implements OnInit, OnDestroy {
+export class UnitViewComponent extends UnitDependentComponent implements OnInit {
   pagesLoaded = true;
   showPagesAsList = true;
   /**
@@ -29,14 +32,15 @@ export class UnitViewComponent implements OnInit, OnDestroy {
    * clicks and with such a request, and with nothing else.
    */
   listTabIndex = 0;
-  private ngUnsubscribe = new Subject<void>();
 
   constructor(public selectionService: SelectionService,
               public unitService: UnitService,
               private dialog: MatDialog,
               private dialogService: DialogService,
               public pageService: PageService,
-              public pageChangeService: PageChangeService) { }
+              public pageChangeService: PageChangeService) {
+    super();
+  }
 
   ngOnInit(): void {
     this.unitService.pageOrderChanged
@@ -51,6 +55,7 @@ export class UnitViewComponent implements OnInit, OnDestroy {
       .subscribe(request => {
         if (request && this.showPagesAsList && this.unitService.unit.pages[0].alwaysVisible) {
           this.listTabIndex = this.selectionService.selectedPageIndex === 0 ? 0 : 1;
+          this.changeDetectorRef.markForCheck();
         }
       });
   }
@@ -70,8 +75,10 @@ export class UnitViewComponent implements OnInit, OnDestroy {
      With this we can temporarily remove it from the DOM and then add it again, re-initializing it. */
   refreshTabs(): void {
     this.pagesLoaded = false;
+    this.changeDetectorRef.markForCheck();
     setTimeout(() => {
       this.pagesLoaded = true;
+      this.changeDetectorRef.markForCheck();
     });
   }
 
@@ -106,10 +113,5 @@ export class UnitViewComponent implements OnInit, OnDestroy {
 
   setUnitNavNext(event: MatCheckboxChange) {
     this.unitService.setUnitNavNext(event.checked);
-  }
-
-  ngOnDestroy(): void {
-    this.ngUnsubscribe.next();
-    this.ngUnsubscribe.complete();
   }
 }

@@ -7,7 +7,7 @@ import { VeronaAPIService } from 'editor/src/app/services/verona-api.service';
   selector: 'aspect-toolbar',
   templateUrl: './toolbar.component.html',
   styleUrls: ['./toolbar.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ToolbarComponent {

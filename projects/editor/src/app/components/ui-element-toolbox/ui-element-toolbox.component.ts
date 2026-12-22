@@ -32,15 +32,18 @@ import {
 import { TetfolioElement } from 'common/models/elements/tetfolio';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
+import {
+  UnitDependentComponent
+} from 'editor/src/app/directives/unit-dependent-component.directive';
 
 @Component({
   selector: 'aspect-ui-element-toolbox',
   templateUrl: './ui-element-toolbox.component.html',
   styleUrls: ['./ui-element-toolbox.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
-export class UiElementToolboxComponent {
+export class UiElementToolboxComponent extends UnitDependentComponent {
   hoverRadioButton: boolean = false;
   hoverFormulaButton: boolean = false;
 
@@ -48,7 +51,9 @@ export class UiElementToolboxComponent {
               public unitService: UnitService,
               private templateService: TemplateService,
               private elementService: ElementService,
-              protected dragNDropService: DragNDropService) { }
+              protected dragNDropService: DragNDropService) {
+    super();
+  }
 
   /** Stays on the indices, although a new element has no element to follow: after a load the
      selection is whatever overlay rendered last -- the last section of the last page -- while the

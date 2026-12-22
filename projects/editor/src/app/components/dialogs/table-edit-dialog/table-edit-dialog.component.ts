@@ -29,7 +29,7 @@ export interface TableEditResult {
   selector: 'aspect-editor-table-edit-dialog',
   standalone: false,
   templateUrl: './table-edit-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./table-edit-dialog.component.scss']
 })
 export class TableEditDialogComponent implements OnDestroy {

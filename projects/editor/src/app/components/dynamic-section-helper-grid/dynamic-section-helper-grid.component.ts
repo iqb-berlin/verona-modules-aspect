@@ -8,15 +8,18 @@ import { Section } from 'common/models/section';
 import { UnitService } from 'editor/src/app/services/unit.service';
 import { ElementService } from 'editor/src/app/services/element.service';
 import { UIElementType } from 'common/models/ui-element-interfaces';
+import {
+  UnitDependentComponent
+} from 'editor/src/app/directives/unit-dependent-component.directive';
 
 @Component({
   selector: '[app-dynamic-section-helper-grid]',
   standalone: false,
   templateUrl: './dynamic-section-helper-grid.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./dynamic-section-helper-grid.component.scss']
 })
-export class DynamicSectionHelperGridComponent implements OnInit, OnChanges {
+export class DynamicSectionHelperGridComponent extends UnitDependentComponent implements OnInit, OnChanges {
   @Input() autoColumnSize!: boolean;
   @Input() autoRowSize!: boolean;
   @Input() gridColumnSizes!: { value: number; unit: string }[];
@@ -32,7 +35,9 @@ export class DynamicSectionHelperGridComponent implements OnInit, OnChanges {
   columnCountArray: unknown[] = [];
   rowCountArray: unknown[] = [];
 
-  constructor(public unitService: UnitService, private elementService: ElementService) {}
+  constructor(public unitService: UnitService, private elementService: ElementService) {
+    super();
+  }
 
   ngOnInit(): void {
     this.calculateColumnCount();
@@ -49,6 +54,7 @@ export class DynamicSectionHelperGridComponent implements OnInit, OnChanges {
   refresh(): void {
     this.calculateColumnCount();
     this.calculateRowCount();
+    this.changeDetectorRef.markForCheck();
   }
 
   private calculateColumnCount(): void {

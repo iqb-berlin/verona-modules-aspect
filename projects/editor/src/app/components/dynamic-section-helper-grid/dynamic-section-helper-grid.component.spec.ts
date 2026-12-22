@@ -1,3 +1,4 @@
+import { Subject } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SimpleChange } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -41,7 +42,7 @@ describe('DynamicSectionHelperGridComponent', () => {
       declarations: [DynamicSectionHelperGridComponent],
       imports: [CommonModule, DragDropModule],
       providers: [
-        { provide: UnitService, useValue: {} as UnitService },
+        { provide: UnitService, useValue: { unitChanged: new Subject<void>() } as UnitService },
         { provide: ElementService, useValue: elementService }
       ]
     }).compileComponents();
@@ -71,8 +72,11 @@ describe('DynamicSectionHelperGridComponent', () => {
 
     component.refresh();
 
+    fixture.detectChanges();
+
     expect(component.columnCountArray.length).toBe(1);
     expect(component.rowCountArray.length).toBe(1);
+    expect(fixture.nativeElement.querySelectorAll('.grid-placeholder').length).toBe(1);
   });
 
   it('should use the configured size arrays when sizing is not automatic', () => {

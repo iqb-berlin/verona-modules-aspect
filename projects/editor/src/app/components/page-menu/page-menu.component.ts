@@ -1,34 +1,37 @@
 import {
-  Component, EventEmitter, Input, OnDestroy, Output,
+  Component, EventEmitter, Input, Output,
   ChangeDetectionStrategy
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { SelectionService } from 'editor/src/app/services/selection.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
 import { MessageService } from 'editor/src/app/services/message.service';
-import { Subject } from 'rxjs';
 import { PageService } from 'editor/src/app/services/page.service';
 import { EditorPage } from 'editor/src/app/models/editor-page';
+import {
+  UnitDependentComponent
+} from 'editor/src/app/directives/unit-dependent-component.directive';
 
 @Component({
   selector: 'aspect-unit-view-page-menu',
   standalone: false,
   templateUrl: 'page-menu.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./page-menu.component.scss']
 })
-export class PageMenu implements OnDestroy {
+export class PageMenu extends UnitDependentComponent {
   @Input() page!: EditorPage;
   @Input() pageIndex!: number;
   @Output() pageOrderChanged = new EventEmitter<void>();
   @Output() alwaysVisiblePageModified = new EventEmitter();
-  private ngUnsubscribe = new Subject<void>();
 
   constructor(public unitService: UnitService,
               public pageService: PageService,
               public selectionService: SelectionService,
               private messageService: MessageService,
-              private translateService: TranslateService) {}
+              private translateService: TranslateService) {
+    super();
+  }
 
   movePage(direction: 'left' | 'right'): void {
     this.pageService.moveSelectedPage(this.selectionService.selectedPageIndex, direction);
@@ -86,10 +89,5 @@ export class PageMenu implements OnDestroy {
   private movePageToFront(page: EditorPage): void {
     const pageIndex = this.unitService.unit.pages.indexOf(page);
     this.unitService.unit.movePageToFront(pageIndex);
-  }
-
-  ngOnDestroy(): void {
-    this.ngUnsubscribe.next();
-    this.ngUnsubscribe.complete();
   }
 }

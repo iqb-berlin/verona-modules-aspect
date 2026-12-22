@@ -1,3 +1,4 @@
+import { Subject } from 'rxjs';
 import {
   Component, EventEmitter, Input, Output,
   ChangeDetectionStrategy
@@ -46,7 +47,7 @@ describe('StaticSectionComponent', () => {
       declarations: [StaticSectionComponent, MockStaticOverlayComponent],
       imports: [CommonModule],
       providers: [
-        { provide: UnitService, useValue: {} as UnitService },
+        { provide: UnitService, useValue: { unitChanged: new Subject<void>() } as UnitService },
         { provide: ElementService, useValue: elementService }
       ]
     }).compileComponents();
@@ -74,7 +75,7 @@ describe('StaticSectionComponent', () => {
     expect(wrapper.style.outlineStyle).toBe('dotted');
     expect(wrapper.style.outlineWidth).toBe('1px');
 
-    component.isSelected = true;
+    fixture.componentRef.setInput('isSelected', true);
     fixture.detectChanges();
 
     expect(wrapper.style.outlineStyle).toBe('solid');

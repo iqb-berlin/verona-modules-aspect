@@ -13,7 +13,7 @@ import { UnitService } from './services/unit.service';
   selector: 'aspect-editor',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 

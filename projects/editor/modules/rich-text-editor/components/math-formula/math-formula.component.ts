@@ -11,7 +11,7 @@ import { MathFormulaMarkup } from 'common/utils/math-formula-markup';
   selector: 'aspect-nodeview-math-formula',
   standalone: false,
   templateUrl: './math-formula.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './math-formula.component.scss'
 })
 export class MathFormulaNodeviewComponent extends AngularNodeViewComponent implements OnInit {

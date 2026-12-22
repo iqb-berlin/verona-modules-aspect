@@ -40,13 +40,13 @@ describe('ElementOverlay', () => {
   let overlay: TestElementOverlay;
   let selectionServiceSpy: SpyObj<SelectionService>;
   let elementServiceSpy: SpyObj<ElementService>;
-  let changeDetectorMock: { detectChanges: ReturnType<typeof vi.fn> };
+  let changeDetectorMock: { detectChanges: ReturnType<typeof vi.fn>; markForCheck: ReturnType<typeof vi.fn> };
   let dragOperatorService: DragOperatorService;
 
   beforeEach(() => {
     selectionServiceSpy = createSpyObj<SelectionService>(['selectElement']);
     elementServiceSpy = createSpyObj<ElementService>(['showDefaultEditDialog']);
-    changeDetectorMock = { detectChanges: vi.fn() };
+    changeDetectorMock = { detectChanges: vi.fn(), markForCheck: vi.fn() };
     dragOperatorService = new DragOperatorService();
     overlay = new TestElementOverlay(
       selectionServiceSpy,
@@ -418,6 +418,28 @@ describe('ElementOverlay on the canvas', () => {
 
     expect(row()).toContain('neu');
   });
+
+  // The author arrives from the element list or from the hints area, so nothing on the canvas was clicked.
+  it('should show and hide the highlight of an element', fakeAsync(() => {
+    const isHighlighted = (): boolean => fixture.nativeElement.querySelector('.temporaryHighlight') !== null;
+    show(createCheckbox());
+
+    fixture.componentInstance.highlight(150);
+    fixture.detectChanges();
+    expect(isHighlighted()).toBe(true);
+
+    tick(150);
+    fixture.detectChanges();
+    expect(isHighlighted()).toBe(false);
+
+    fixture.componentInstance.highlight();
+    fixture.detectChanges();
+    expect(isHighlighted()).toBe(true);
+
+    fixture.componentInstance.removeHighlight();
+    fixture.detectChanges();
+    expect(isHighlighted()).toBe(false);
+  }));
 
   /* While the editor edits, a child takes no clicks: one that is meant to select a checkbox would tick it. */
   describe.each([

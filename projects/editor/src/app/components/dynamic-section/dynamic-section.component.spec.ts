@@ -1,4 +1,5 @@
 // eslint-disable-next-line max-classes-per-file
+import { Subject } from 'rxjs';
 import {
   Component, EventEmitter, Input, Output, Pipe, PipeTransform,
   ChangeDetectionStrategy
@@ -21,6 +22,7 @@ import {
 import { DragNDropService } from 'editor/src/app/services/drag-n-drop.service';
 import { ElementService } from 'editor/src/app/services/element.service';
 import { UnitService } from 'editor/src/app/services/unit.service';
+import { redraw } from 'common/utils/vitest-redraw';
 import {
   DYNAMIC_POSITIONING, DynamicallyPositionedDirective
 } from 'common/directives/dynamically-positioned.directive';
@@ -76,7 +78,7 @@ describe('DynamicSectionComponent', () => {
       ],
       imports: [CommonModule, DragDropModule],
       providers: [
-        { provide: UnitService, useValue: {} as UnitService },
+        { provide: UnitService, useValue: { unitChanged: new Subject<void>() } as UnitService },
         { provide: ElementService, useValue: {} as ElementService },
         { provide: DragNDropService, useValue: new DragNDropService() }
       ]
@@ -155,5 +157,24 @@ describe('DynamicSectionComponent', () => {
       .injector.get(ElementGridChangeListenerDirective).elementChanged.emit();
 
     expect(refreshSpy).toHaveBeenCalled();
+  });
+
+  // The drag begins in the element bar or at another element, and this section hears of it from the service only.
+  it('should let a drag through a frame while it lasts (#1590, #1903)', () => {
+    const dragNDropService = TestBed.inject(DragNDropService);
+    const pointerEvents = (): string[] => fixture.debugElement
+      .queryAll(By.directive(MockDynamicOverlayComponent))
+      .map(overlay => (overlay.nativeElement as HTMLElement).style.pointerEvents);
+    component.section.elements[1].type = 'frame';
+    redraw(fixture);
+    expect(pointerEvents()).toEqual(['auto', 'auto']);
+
+    dragNDropService.isDragInProgress = true;
+    fixture.detectChanges();
+    expect(pointerEvents()).toEqual(['auto', 'none']);
+
+    dragNDropService.isDragInProgress = false;
+    fixture.detectChanges();
+    expect(pointerEvents()).toEqual(['auto', 'auto']);
   });
 });

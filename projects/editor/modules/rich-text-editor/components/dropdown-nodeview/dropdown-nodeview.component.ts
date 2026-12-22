@@ -4,7 +4,7 @@ import { AngularNodeViewComponent } from 'ngx-tiptap';
 @Component({
   selector: 'aspect-nodeview-dropdown',
   templateUrl: './dropdown-nodeview.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class DropdownNodeviewComponent extends AngularNodeViewComponent { }

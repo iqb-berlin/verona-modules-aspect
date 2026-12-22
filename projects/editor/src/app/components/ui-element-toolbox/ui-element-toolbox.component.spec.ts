@@ -1,3 +1,4 @@
+import { Subject } from 'rxjs';
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
@@ -46,6 +47,7 @@ describe('UiElementToolboxComponent', () => {
     selectionService = new SelectionService();
 
     const unitServiceMock = {
+      unitChanged: new Subject<void>(),
       expertMode: true,
       unit: { pages, stateVariables: [] }
     } as unknown as UnitService;

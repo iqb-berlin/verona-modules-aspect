@@ -5,7 +5,7 @@ import { UnitService } from 'editor/src/app/services/unit.service';
   selector: 'aspect-show-state-variables-button',
   templateUrl: './show-state-variables-button.component.html',
   styleUrls: ['./show-state-variables-button.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 

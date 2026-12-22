@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal, WritableSignal } from '@angular/core';
 import {
   BehaviorSubject, combineLatest, Observable, Subject
 } from 'rxjs';
@@ -54,7 +54,10 @@ import { DuplicateItemName, DuplicateItemNames } from 'editor/src/app/utils/dupl
   providedIn: 'root'
 })
 export class UnitService {
-  unit: EditorUnit;
+  private readonly currentUnit: WritableSignal<EditorUnit>;
+  /** Sent with every report to the host. The unit is changed in place, so what shows it is drawn again by this alone;
+      a unit that is replaced is noticed through the signal behind `unit` (#1903). */
+  unitChanged: Subject<void> = new Subject<void>();
   elementPropertyUpdated: Subject<void> = new Subject<void>();
   geometryElementPropertyUpdated: Subject<string> = new Subject<string>();
   mathTableElementPropertyUpdated: Subject<string> = new Subject<string>();
@@ -105,8 +108,8 @@ export class UnitService {
 
   referenceManager: ReferenceManager;
   savedSectionCode: string | undefined;
-  allowExpertMode: boolean = true;
-  expertMode: boolean = true;
+  private readonly isExpertModeAllowed = signal(true);
+  private readonly isExpertMode = signal(true);
   /** A pending sanitization dialog holds the definition of the load that opened it. Every further load
      supersedes it: confirming it later would replace the unit that is loaded by then and report the
      older one to the host under the newer session. Announcing the newer load is all this side has to
@@ -118,13 +121,37 @@ export class UnitService {
      in the sanitization dialog never does (#1253). */
   private unitReplaced = new Subject<void>();
 
+  get unit(): EditorUnit {
+    return this.currentUnit();
+  }
+
+  set unit(unit: EditorUnit) {
+    this.currentUnit.set(unit);
+  }
+
+  get allowExpertMode(): boolean {
+    return this.isExpertModeAllowed();
+  }
+
+  set allowExpertMode(isAllowed: boolean) {
+    this.isExpertModeAllowed.set(isAllowed);
+  }
+
+  get expertMode(): boolean {
+    return this.isExpertMode();
+  }
+
+  set expertMode(isEnabled: boolean) {
+    this.isExpertMode.set(isEnabled);
+  }
+
   constructor(private selectionService: SelectionService,
               private veronaApiService: VeronaAPIService,
               private dialogService: DialogService,
               private idService: IDService,
               private translateService: TranslateService,
               private loadErrorService: LoadErrorService) {
-    this.unit = new EditorUnit(undefined, this.idService);
+    this.currentUnit = signal(new EditorUnit(undefined, this.idService));
     this.referenceManager = new ReferenceManager(this.unit);
   }
 
@@ -244,6 +271,7 @@ export class UnitService {
    * What the unit needs to be played and edited goes along every time (#1709).
    */
   updateUnitDefinition(): void {
+    this.unitChanged.next();
     this.registerHeldNames();
     const origins = VariableInfoOrigins.collect(this.unit);
     const findings = this.refreshUnitHints(origins);

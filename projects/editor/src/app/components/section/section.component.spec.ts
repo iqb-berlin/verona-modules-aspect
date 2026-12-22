@@ -1,4 +1,5 @@
 // eslint-disable-next-line max-classes-per-file
+import { Subject } from 'rxjs';
 import {
   Component, EventEmitter, Input, Output, QueryList,
   ChangeDetectionStrategy
@@ -71,6 +72,7 @@ describe('SectionComponent', () => {
   let sectionService: SpyObj<SectionService>;
   let elementService: SpyObj<ElementService>;
   let unitServiceMock: UnitService;
+  let unitChanged: Subject<void>;
   let pages: EditorPage[];
 
   const createPositionedElement = (id: string, xPosition: number, yPosition: number): PositionedUIElement => ({
@@ -102,7 +104,9 @@ describe('SectionComponent', () => {
     pages[0].sections[0].height = 300;
     pages[0].hasMaxWidth = true;
     pages[0].maxWidth = 750;
+    unitChanged = new Subject<void>();
     unitServiceMock = {
+      unitChanged,
       unit: {
         pages,
         enableSectionNumbering: true,
@@ -143,6 +147,7 @@ describe('SectionComponent', () => {
 
   it('should render the static section for statically positioned sections', () => {
     component.section.dynamicPositioning = false;
+    unitChanged.next();
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('aspect-editor-static-section')).toBeTruthy();
@@ -163,12 +168,23 @@ describe('SectionComponent', () => {
     expect(component.sectionCounter).toBeUndefined();
   });
 
+  // The numbers are given out in a timeout after the change of the unit, which has been drawn by then (#1903).
+  it('should show the number it is given later', () => {
+    const number = (): string => fixture.nativeElement.querySelector('.numbering-box').textContent.trim();
+    expect(number()).toBe('');
+
+    component.updateSectionCounter();
+    fixture.detectChanges();
+
+    expect(number()).toBe('1.');
+  });
+
   /* The static section used to set the section index only. In the list view all pages are visible at
      once, so a click in a static section on another page left the page index behind, and the write
      paths that read it then acted on a section of the page before (#1204). */
   it('should set both indices when an element in a static section is selected', () => {
     component.section.dynamicPositioning = false;
-    component.pageIndex = 1;
+    fixture.componentRef.setInput('pageIndex', 1);
     selectionService.selectedPageIndex = 0;
     fixture.detectChanges();
 

@@ -1,3 +1,4 @@
+import { computed } from '@angular/core';
 import { fakeAsync, tick } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { of, Subject } from 'rxjs';
@@ -271,6 +272,38 @@ describe('UnitService - variable info validation (#1043, #1129)', () => {
        service.setSectionExpertMode(false);
        expect(shown).toEqual([{ variables: 1, expertMode: true }, { variables: 1, expertMode: false }]);
      });
+
+  /* The canvas is drawn again for these two reasons only: the unit is another one, or something in it changed. */
+  it('lets the canvas know of another unit, an empty one as well (#1903)', () => {
+    const stateVariables = computed(() => service.unit.stateVariables.length);
+    expect(stateVariables()).toBe(0);
+
+    service.loadUnitDefinition(unitWithStateVariables(new StateVariable('state_1', 'state_1', '')));
+    expect(stateVariables()).toBe(1);
+
+    service.loadUnitDefinition('');
+    expect(stateVariables()).toBe(0);
+  });
+
+  it('lets the canvas know of a change inside the unit once it is made (#1903)', () => {
+    const shown: boolean[] = [];
+    service.unitChanged.subscribe(() => shown.push(service.unit.enableSectionNumbering));
+
+    service.setSectionNumbering(true);
+    service.setSectionNumbering(false);
+
+    expect(shown).toEqual([true, false]);
+  });
+
+  it('lets the menus know of the expert mode and of whether it may be chosen (#1903)', () => {
+    const mode = computed(() => [service.expertMode, service.allowExpertMode]);
+    expect(mode()).toEqual([true, true]);
+
+    service.setSectionExpertMode(false);
+    service.allowExpertMode = false;
+
+    expect(mode()).toEqual([false, false]);
+  });
 
   it('applies edited state variables and reports them', () => {
     service.loadUnitDefinition(JSON.stringify(createUnitBlueprint('März')));

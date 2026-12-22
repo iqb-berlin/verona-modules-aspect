@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 /**
  * The one flag that says whether something is being dragged onto or across the editor's canvas -- a new
@@ -14,5 +14,14 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class DragNDropService {
-  isDragInProgress = false;
+  /** A signal, because the section that reads it is redrawn by nothing else when a drag begins or ends (#1903). */
+  private readonly dragInProgress = signal(false);
+
+  get isDragInProgress(): boolean {
+    return this.dragInProgress();
+  }
+
+  set isDragInProgress(isInProgress: boolean) {
+    this.dragInProgress.set(isInProgress);
+  }
 }

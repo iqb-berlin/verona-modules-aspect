@@ -5,7 +5,7 @@ import { AngularNodeViewComponent } from 'ngx-tiptap';
   selector: 'aspect-nodeview-checkbox',
   templateUrl: './checkbox-nodeview.component.html',
   styleUrls: ['./checkbox-nodeview.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class CheckboxNodeviewComponent extends AngularNodeViewComponent { }
